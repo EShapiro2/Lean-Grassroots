@@ -14,7 +14,7 @@ contract. -/
 
 /-- The types of terms.
 "Terms, atoms and implications are typed, with the types of Typed GLP"
-Difference: widening.  Decision 2. -/
+Difference: widening.  Decisions 2, 110. -/
 structure TypeSystem where
   Ty : Type
   /-- A variable of such a type is a variable over agents. -/
@@ -224,7 +224,7 @@ def personLit (x : Var) : BLit := ⟨false, x, ⟨Pred.person, []⟩⟩
 /-- "An implication with agents `x` and `y`, both its guards, and with body `x:person, y:person`
 is introductory if its head has only atoms, with `y` in each head atom of `x` and `x` in each
 head atom of `y`."
-Difference: reading.  Decision 6. -/
+Difference: reading.  Decisions 6, 111. -/
 def IntroductoryAt (x y : Var) : Prop :=
   x ≠ y ∧ (∀ z, z ∈ C.agents ↔ z = x ∨ z = y) ∧ x ∈ C.guards ∧ y ∈ C.guards ∧
   (∀ l, l ∈ C.body ↔ l = personLit x ∨ l = personLit y) ∧
@@ -237,7 +237,7 @@ def Introductory : Prop := ∃ x y, C.IntroductoryAt x y
 /-- "An implication `C'` augments an implication `C` if the head, the body and the guards of `C'`
 include those of `C` and, for each agent `x` of `C`, `C'` creates `x` if and only if `C` creates
 `x`."
-Difference: none. -/
+Difference: widening.  Decision 111. -/
 def Augments (C' C : Imp TS) : Prop :=
   (∀ l ∈ C.head, l ∈ C'.head) ∧ (∀ l ∈ C.body, l ∈ C'.body) ∧ (∀ x ∈ C.guards, x ∈ C'.guards) ∧
   ∀ x ∈ C.agents, C'.Creates x ↔ C.Creates x
@@ -331,7 +331,7 @@ def HasPred (𝒢 : Set (Contract TS)) (φ : Pred) : Prop :=
 `undertake`.  The head of each has only literals of predicates that it declares and of
 `undertake`, and the head literals of one implication of `G₁, …, Gₖ` that it augments, with its
 variables renamed."
-Difference: reading.  Decision 9. -/
+Difference: widening, reading.  Decisions 9, 111. -/
 def C1 (𝒢 : Set (Contract TS)) : Prop :=
   (∀ n ∈ G.imps, (∀ l ∈ n.imp.head, G.HasPred 𝒢 l.atom.pred ∨ l.atom.pred = Pred.undertake) ∧
     (∀ l ∈ n.imp.body, G.HasPred 𝒢 l.atom.pred ∨ l.atom.pred = Pred.undertake)) ∧
@@ -367,7 +367,7 @@ def C3 (𝒢 : Set (Contract TS)) : Prop :=
 "No head of its implications has an atom of `person`.  A head atom of `undertake`, a persistent
 primitive predicate that no contract declares, is `x:undertake(t)` with `t` of the type contract
 and `x` not a guard, in an implication with guards."
-Difference: reading.  Decision 98. -/
+Difference: reading.  Decisions 4, 98. -/
 def C4 (𝒢 : Set (Contract TS)) : Prop :=
   ∀ n ∈ G.imps, ∀ l ∈ n.imp.head, l.neg = false →
     l.atom.pred ≠ Pred.person ∧

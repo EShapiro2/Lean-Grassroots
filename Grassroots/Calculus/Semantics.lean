@@ -75,7 +75,7 @@ def Records (s : LocalState Ag) (q : Ag) : Prop := ∃ a ∈ s, ∃ t ∈ a.args
 /-- A ground instance of an implication of a contract, taken with the contract.
 "A ground instance `g` of an implication `C` has a well-typed value, an agent or a ground term,
 for each universally quantified variable of `C`."
-Difference: representation.  Decision 12. -/
+Difference: representation.  Decisions 12, 112. -/
 structure Act (TS : TypeSystem) (Ag : Type) where
   contract : Contract TS
   imp : Imp TS
@@ -231,7 +231,7 @@ def Act.Undertakes (W : World TS Ag) (a : Act TS Ag) (p : Ag) (T : String) : Pro
 `p:undertake(T′)` of its head, with `T′` the canonical text of a contract `G′` of `𝒢`, `p` has
 undertaken the supercontracts of `G′` in `c` or undertakes their terms by the act.  If `p` neither
 guards the act nor is created by it, then `p` is not a person and has undertaken `G` in `c`."
-Difference: none. -/
+Difference: widening.  Decision 113. -/
 structure Ready (W : World TS Ag) (𝒢 : Set (Contract TS)) (c : Config Ag) (a : Act TS Ag) :
     Prop where
   /-- (R1) -/

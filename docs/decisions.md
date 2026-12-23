@@ -1,6 +1,6 @@
 # Lean Grassroots: the record
 
-Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 109, on 2026-12-23, for Udi's approval.
+Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 113, on 2026-12-23, for Udi's approval.
 
 ## Tools
 
@@ -140,7 +140,7 @@ Decisions 93 to 104 are of definitions that Lean T1 and Lean T2 wrote before; th
 93. The terms.  A variable is its name, a string.  The anonymous variable is the leaf `none` of a term of a body.  A functor is a string, and a term is given by its leaves.  A predicate is `person`, `undertake` or a pair of a canonical text and a name.  Ground atoms and ground literals are atoms and literals of agents and values.
 94. The signature (`Sig`) has five properties of predicates: primitive, computable, reflexive, functional and personal, with the arity.  `sig 𝒢` is the signature of a set of contracts.  The constraints on the declarations are in `DeclForm`.  The universally quantified variables of an implication are those of its head, body and guards.
 95. The graph of an implication.  An edge (`Edge`) is of two agents `u ≠ v`.  Two agents are connected by the reflexive and transitive closure of the symmetric relation of the edges.  A component has a guard if each agent of it is connected to a guard or to an agent that the implication creates.
-96. C2: `person` is declared primitive, not reflexive and not functional.  That it has no arguments is not stated in Lean.
+96. C2: `person` is declared primitive, not reflexive and not functional.  That it has no arguments is not stated in Lean.  It is in `model`, which adds the atom of `person` with no argument.
 97. C3: each implication of a contract augments the implication of its origin, and an introductory implication has the contract's own name in its origin.
 98. C4: a term `t` of the type contract is the canonical text of a contract of `𝒢` or a variable of the type contract.
 99. `SyntacticallyGrassroots` does not include that the contract is well-formed; a statement that needs both assumes both.
@@ -154,3 +154,12 @@ Decisions 93 to 104 are of definitions that Lean T1 and Lean T2 wrote before; th
 107. The implication of an act and the act of an implication are without the name; `λ` and `ε` carry the name.  The fact of a literal (`effOf`, `condOf`) is a fact whose literal it is, chosen; a literal of no fact has a default.
 108. `λ(T)` is the contract with these declarations and implications; that it is well-formed is not stated in Lean.  Its supercontracts are the contracts that `T` is a subcontract of, and those of `ε(G)` are the supercontracts of `G`.  In the third part of Proposition (A contract and its implications), `λ` is taken of the two full texts with one canonical text.
 109. Lemma (A guard on each side): the act has its participants in `P ∪ P′`, as an act that may be taken in a state over `P ∪ P′` has.  That `c` is over `P ∪ P′` is not assumed.
+
+## Calculus, the rows that Lean Paper #1 noted
+
+`docs/rows-noted-2026-12-23.md` of `EShapiro2/Lean-Grassrooots-Paper` at 179a141 has them.
+
+110. "Terms, atoms and implications are typed": each variable of an implication has a type (`Imp.ty`).  A declaration of a predicate has no arity and no types of its arguments (`Decl`), so an atom is not checked against a declaration.
+111. C1: the implication of the supercontract is renamed with the types of the implication that augments it, and `Imp.Augments` does not compare types.  C4 is of the literals `x:s` of a head, by decision 4.  `Imp.IntroductoryAt` has `x ≠ y`.
+112. By decision 12, two acts of Lean that differ at a name outside the implication are one ground instance of the paper, and "transitions that take different acts are different" is of acts of Lean.  `World.agentOf` gives a person, chosen, for a ground term that is not an agent; an act has agents as the values of its agents, so no theorem of an act has the chosen person.
+113. R4, its second sentence: `Ready.r4` has it of a term that is the canonical text of a contract of `𝒢`.  The two agree where the values of the type contract are the canonical texts (`Setting`).  The theorems of Section 5 assume `ContractSet.WellFormed` and not `Setting`.
