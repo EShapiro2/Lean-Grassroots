@@ -1,54 +1,40 @@
 # Handover of Lean T2
 
-Written by Lean T2 on 2026-12-23, on emerging from its 1st compaction, and again from its 2nd and its 3rd.  Lean T2 stays and goes on.
+Written by Lean T2 on 2026-12-23, after its 3rd compaction.  Lean T2 stays and goes on.
 
 ## Where the work stands
 
-The branch is `claude/project-thread-oe8w76` of `EShapiro2/Lean-Grassroots`; `main` does not exist.  It has the work of Lean T1 (`docs/handover-Lean-T1.md`, commit 3183869).
+The branch is `claude/project-thread-oe8w76` of `EShapiro2/Lean-Grassroots`; `main` does not exist.  `README.md` has the table of the statements, `docs/decisions.md` the decisions, 1 to 72.  `sh scripts/check.sh` passed with 46 statements at commit 1ccf364.
 
-Done, commit 56161d3: DigitalRealisation Section 3, in `Grassroots/Digital/`.
+Done before the 3rd compaction:
 
-- `Contracts.lean`: the sphere, Digital Proxy, Appoint, `𝒢^D`, what Section 3 assumes (`Sphere.Valid`).
-- `Acts.lean`: the reading, D1, D2, ready, the result, Appoint of `p`, the corresponding act, `μ` on volitions, runs of `𝒢^D` over `P^h`.
-- `Facts.lean`, `Appoint.lean`: the facts of an act of `𝒢` and of an Appoint.
-- `Projection.lean`: Lemma (Projection), `projection_represented` and `projection_ready`.
-- `Realisation.lean`: Theorem (Digital realisation), `digital_realisation`.
+- DigitalRealisation Section 3, `Grassroots/Digital/`, commit 3288fbc: Lemma (Projection) and Theorem (Digital realisation), of the paper's Digital `G`.
+- Calculus Sections 3 and 5, `Grassroots/Calculus/`, each statement proved but Proposition (Volition-guarded transactions): commits 92e61fb, 283adf7, b80bc66 (`Projections.lean`), 8e6ade6 (`Wards.lean`).
 
-These are of any set of contracts `𝒢'` (decision 25).
+Done after it, VMAT Sections 2 and 3, `Grassroots/VMAT/`, of `EShapiro2/Grassroots-atomic-transactions` at 9a2957b:
 
-Done after it: the theorem of the paper's Digital `G`, with the map `μ` on the terms (decisions 38 to 43).
-
-- `Retext.lean`: a map of the canonical texts on terms, atoms, implications and contracts.
-- `RetextSemantics.lean`: the world `W.pull e`; `Run.retext`, `Run.retext_correct`.
-- `RetextSetting.lean`: `Setting.pull`, the contracts Digital `G` are a set of contracts as `𝒢` is.
-- `DigitalG.lean`: `digitalOf`, `digitalSet`, `digitalWorld`, `Sphere.ValidOf`, and `projection_represented_mu`, `projection_ready_mu`, `digital_realisation_mu`.
-
-That is commit 3288fbc.
-
-Done after it, of the Calculus, in `Grassroots/Calculus/`:
-
-- Commit 92e61fb, Sections 2.1 and 3.3 (decisions 44 to 49): `Language.lean`, `Realising.lean`, with `eps_lam`, `lam_eps`, `equivalent_iff`.
-- Commit 283adf7 (decisions 50 to 52): `Persons.lean`, `Anonymity.lean`, `OneKind.lean`, with Observation (Persons), Observation (Participants are persons), Proposition (No privileged agent).
-
-- Commit b80bc66 (decisions 53, 54): `Projections.lean`, with Proposition (Runs and activities), `runs_and_activities`.
-- Commit 8e6ade6 (decisions 55, 56): `Wards.lean`, with Proposition (Wards), `wards`.
-
-`sh scripts/check.sh` passed with 30 statements.  `README.md` has the table.
+- e99e18b: `Transactions.lean` (Section 2.1), `TransitionSystems.lean` with Lemma (Extension), `TransSys.extension`.
+- 14547a3: `Closure.lean`, `Volitional.lean` with `vmSys` and Lemma (Enabled Classes).
+- 87c87db: `scripts/check.sh` passes a statement that depends on some of Lean's three axioms.
+- 4d7df89: `Protocols.lean` with Proposition (Coalescence).
+- 5ca6d26: `Interleavings.lean` (`interleaving_safe`, `interleaving_live`), `TransactionsBased.lean` with `tb_oblivious`.
+- 1ccf364: `VolitionalProtocols.lean` with `vProtocol`, `volitional_containment`, `interleaving_safety`, `v_oblivious`, `guarded_oblivious`, `volitional_coalescence`.
 
 ## The next step
 
-VMAT Sections 2 and 3, of `EShapiro2/Grassroots-atomic-transactions` at 9a2957b, in a new folder `Grassroots/VMAT/`; nothing of it is written.  Its `sections/transition-systems.tex` and `sections/grassroots-protocols.tex` are read; `sections/appendix-proofs.tex` has the proofs.  Then the Calculus's Proposition (Volition-guarded transactions), and VMAT Section 4.
+The Calculus's Proposition (Volition-guarded transactions), `sections/01b-contract-object.tex` line 173 and its proof in `sections/appendix-grassroots-proofs.tex`: the agent configurations of a run of `𝒢` over `P` are a safe run of `𝓕(P)`, and of a correct run a correct run.  It needs: the transaction that a ready act induces, as an `MTrans` with `S := LocalState Ag`; `R` as a `VSpec` with no if-then-else transaction; the equivalence of one volition; `S(P)`; `VPSpec` of them; the sequence of agent configurations with consecutive equal ones taken once.  Nothing of it is written.
+
+Then VMAT Section 4, `sections/platforms.tex`, `platform-sn.tex`, `platform-coins.tex`, not yet read.
 
 Section 4 of the Calculus, Section 2.2 and Proposition (The operations commute) wait.  Definition (Operations on well-formed contracts), `sections/01c-algebra.tex`, has a fault: the result has the implications of `G`, but its predicates are pairs with its own canonical text.  Lean T2 reported it to the coordinator on 2026-12-23 for the Calculus's owner; no answer yet.
 
 ## For Udi
 
 - Asked, not answered: whether the branch is pushed as `main`.
-- Not yet asked: the decisions of `docs/decisions.md`, 1 to 56, for his approval.
+- Not yet asked: the decisions of `docs/decisions.md`, 1 to 72, for his approval.
 - Not yet told: with the name of the origin act in an origin, the two maps of Section 3.3 do not give the name back (decision 46).
 - Not yet told: Definition (Full text) of Section 2.2 leaves open the name of the one act of several acts of one origin, the name in the new place of a lifted phrase, and which names type an inherited act.
-- Not yet told by Lean T2: the fault of Section 4, above, with the place of the lifted argument, union's record of how a contract was made, and Nimrod's comment inside the definition.
 
 ## The cloud container
 
-Lean 4.37.1 is at `/opt/lean` (`export PATH=/opt/lean/bin:$PATH`); Mathlib is built in `.lake`.  One file: `lake env lean <file>`, after `lake build` of what it imports.  The papers are cloned at `/home/user/gcc-grassroots-contracts-calculus` (edf61ff) and `/home/user/digitalrealisation-of-grassroots-contracts` (3d22ca3) and `/home/user/grassroots-atomic-transactions` (9a2957b), the rules at `/home/user/glp`.
+Lean 4.37.1 is at `/opt/lean` (`export PATH=/opt/lean/bin:$PATH`); Mathlib is built in `.lake`.  One file: `lake env lean <file>`, after `lake build` of what it imports.  The papers are cloned at `/home/user/gcc-grassroots-contracts-calculus` (edf61ff), `/home/user/digitalrealisation-of-grassroots-contracts` (3d22ca3) and `/home/user/grassroots-atomic-transactions` (9a2957b), the rules at `/home/user/glp`.
