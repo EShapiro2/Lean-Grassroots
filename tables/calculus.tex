@@ -1,10 +1,10 @@
 % The rows of the Lean formalisation of Grassroots Contracts Calculus.
 % Made by scripts/tables.py of EShapiro2/Lean-Grassroots; do not edit.
 % The paper: EShapiro2/GCC-Grassroots-Contracts-Calculus at edf61ff5ef456a8ffe499e749b949bf3ae1f7a17.
-% The formalisation: EShapiro2/Lean-Grassroots at 22750e8877bf2fe755d424a86464ac3caf5d8718.
+% The formalisation: EShapiro2/Lean-Grassroots at 589fe6a1e14d4532fd534f704e212fc27b526a94.
 % The file that inputs this one defines \LeanTable, \LeanRow, \LeanNotFormalised, LeanSentences, LeanDecl
 % (a verbatim environment) and \LeanArgument, and the macros of the paper.
-\LeanTable{calculus}{EShapiro2/GCC-Grassroots-Contracts-Calculus}{edf61ff5ef456a8ffe499e749b949bf3ae1f7a17}{EShapiro2/Lean-Grassroots}{22750e8877bf2fe755d424a86464ac3caf5d8718}
+\LeanTable{calculus}{EShapiro2/GCC-Grassroots-Contracts-Calculus}{edf61ff5ef456a8ffe499e749b949bf3ae1f7a17}{EShapiro2/Lean-Grassroots}{589fe6a1e14d4532fd534f704e212fc27b526a94}
 
 \LeanRow{Grassroots.Calculus.Run.speechActs}{def}{Grassroots/Calculus/Activity.lean}{24}{representation}{19}
 \begin{LeanSentences}
@@ -815,7 +815,7 @@ A local state \emph{records} the agents that occur in its atoms.
 def Records (s : LocalState Ag) (q : Ag) : Prop := ∃ a ∈ s, ∃ t ∈ a.args, t.Occurs q
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Act}{structure}{Grassroots/Calculus/Semantics.lean}{79}{representation}{12}
+\LeanRow{Grassroots.Calculus.Act}{structure}{Grassroots/Calculus/Semantics.lean}{79}{representation}{12, 112}
 \begin{LeanSentences}
 \LeanSource{Definition}{Operational semantics}{def:semantics}
 \textbf{Acts.}  A \emph{ground instance} $g$ of an implication $C$ has a well-typed value, an agent or a ground term, for each universally quantified variable of $C$.
@@ -992,7 +992,7 @@ def Act.Undertakes (W : World TS Ag) (a : Act TS Ag) (p : Ag) (T : String) : Pro
   (⟨false, p, undertakeAtom T⟩ : GLit Ag) ∈ a.head W
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Ready}{structure}{Grassroots/Calculus/Semantics.lean}{235}{none}{}
+\LeanRow{Grassroots.Calculus.Ready}{structure}{Grassroots/Calculus/Semantics.lean}{235}{widening}{113}
 \begin{LeanSentences}
 \LeanSource{Definition}{Operational semantics}{def:semantics}
 An act of $G$ is \emph{ready} in $c$ if:
@@ -1198,7 +1198,7 @@ structure Setting (W : World TS Ag) (𝒢 : Set (Contract TS)) : Prop where
     ∀ ts v w, a.args = ts ++ [v] → b.args = ts ++ [w] → v = w
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.TypeSystem}{structure}{Grassroots/Calculus/Syntax.lean}{18}{widening}{2}
+\LeanRow{Grassroots.Calculus.TypeSystem}{structure}{Grassroots/Calculus/Syntax.lean}{18}{widening}{2, 110}
 \begin{LeanSentences}
 \LeanSource{Definition}{Syntax}{def:syntax}
 Terms, atoms and implications are typed, with the types of Typed GLP~\cite{shapiro2026types}.
@@ -1471,7 +1471,7 @@ structure WellFormed (S : Sig) : Prop where
   w9 : C.W9 S
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Imp.IntroductoryAt}{def}{Grassroots/Calculus/Syntax.lean}{228}{reading}{6}
+\LeanRow{Grassroots.Calculus.Imp.IntroductoryAt}{def}{Grassroots/Calculus/Syntax.lean}{228}{reading}{6, 111}
 \begin{LeanSentences}
 \LeanSource{Definition}{Syntax}{def:syntax}
 \textbf{Introduction.}  An implication with agents $x$ and $y$, both its guards, and with body $x{:}\mathit{person}, y{:}\mathit{person}$ is \emph{introductory} if its head has only atoms, with $y$ in each head atom of $x$ and $x$ in each head atom of $y$.
@@ -1485,7 +1485,7 @@ def IntroductoryAt (x y : Var) : Prop :=
   (∀ l ∈ C.head, l.agent = y → ∃ t ∈ l.atom.args, t.Occurs x)
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Imp.Augments}{def}{Grassroots/Calculus/Syntax.lean}{241}{none}{}
+\LeanRow{Grassroots.Calculus.Imp.Augments}{def}{Grassroots/Calculus/Syntax.lean}{241}{widening}{111}
 \begin{LeanSentences}
 \LeanSource{Definition}{Syntax}{def:syntax}
 An implication $C'$ \emph{augments} an implication $C$ if the head, the body and the guards of $C'$ include those of $C$ and, for each agent $x$ of $C$, $C'$ creates $x$ if and only if $C$ creates $x$.
@@ -1574,7 +1574,7 @@ def HasPred (𝒢 : Set (Contract TS)) (φ : Pred) : Prop :=
   G.Declares φ ∨ ∃ K, G.IsSuper 𝒢 K ∧ K.Declares φ
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Contract.C1}{def}{Grassroots/Calculus/Syntax.lean}{335}{reading}{9}
+\LeanRow{Grassroots.Calculus.Contract.C1}{def}{Grassroots/Calculus/Syntax.lean}{335}{widening, reading}{9, 111}
 \begin{LeanSentences}
 \LeanSource{Definition}{Syntax}{def:syntax}
 Its implications are of the predicates that it declares, of the predicates of $G_1, \ldots, G_k$ and of $\mathit{undertake}$.
@@ -1620,7 +1620,7 @@ def C3 (𝒢 : Set (Contract TS)) : Prop :=
     ∃ name, K.Declares (Pred.decl K.text name) ∧ ∃ T, d.pred = Pred.decl T name)
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Contract.C4}{def}{Grassroots/Calculus/Syntax.lean}{371}{reading}{98}
+\LeanRow{Grassroots.Calculus.Contract.C4}{def}{Grassroots/Calculus/Syntax.lean}{371}{reading}{4, 98}
 \begin{LeanSentences}
 \LeanSource{Definition}{Syntax}{def:syntax}
 No head of its implications has an atom of $\mathit{person}$.
