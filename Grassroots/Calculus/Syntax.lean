@@ -223,7 +223,7 @@ structure Contract (TS : TypeSystem) where
   supers : List String
 
 /-- The term of the canonical text `T`, a value of the type contract. -/
-def textTm {α : Type} (T : String) : Tm α := Tm.const (Const.str T)
+def textTm {α : Type} (T : String) : Tm α := Tm.const (Const.text T)
 
 /-- The atom `undertake(T)`. -/
 def undertakeAtom {α : Type} (T : String) : Atom (Tm α) := ⟨Pred.undertake, [textTm T]⟩

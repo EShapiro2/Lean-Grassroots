@@ -147,7 +147,7 @@ theorem undertakeAct_head (K : Contract TS) (p : Ag) :
 
 theorem undertakeAct_body (K : Contract TS) (p : Ag) :
     (undertakeAct K p).body W = ⟨false, p, ⟨Pred.person, []⟩⟩ ::
-      K.supers.map (fun T => ⟨false, p, ⟨Pred.undertake, [Tm.const (Const.str T)]⟩⟩) := by
+      K.supers.map (fun T => ⟨false, p, ⟨Pred.undertake, [Tm.const (Const.text T)]⟩⟩) := by
   simp [undertakeAct, Act.body, Act.bodyLit, Contract.impliedUndertaking, Contract.undLit,
     undertakeAtom, textTm, Imp.personLit, Lit.toBody, Tm.map, Function.comp_def]
 
@@ -249,7 +249,7 @@ theorem undertakeAct_ready {K : Contract TS} (hK : K ∈ 𝒢) {c : Config Ag} {
       congrArg (fun l : GLit Ag => l.atom) hu'
     have h3 : T = K.text := by
       simp only [undertakeAtom, textTm, Atom.mk.injEq, List.cons.injEq, Tm.const.injEq,
-        Const.str.injEq, and_true, true_and] at h2
+        Const.text.injEq, and_true, true_and] at h2
       exact h2
     subst h1
     have h4 : K' = K := hS.s1 K' hK' K hK (hT.trans h3)

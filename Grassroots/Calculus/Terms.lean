@@ -15,11 +15,13 @@ namespace Grassroots.Calculus
 /-- A variable, by its name.  The anonymous variable has no name; see `Tm`. -/
 abbrev Var := String
 
-/-- "A constant is an integer, a rational number or a string." -/
+/-- "A constant is an integer, a rational number or a string."  A string that is a value of the
+type contract, the canonical text of a contract, is `text s`; any other string is `str s`. -/
 inductive Const
   | int (n : Int)
   | rat (q : Rat)
   | str (s : String)
+  | text (s : String)
   deriving DecidableEq
 
 /-- Terms with leaves in `α`: a leaf, a constant, or a compound term `f(t₁, …, tₖ)`.

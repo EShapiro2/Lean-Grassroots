@@ -1,6 +1,6 @@
 # Lean Grassroots: the record
 
-Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 37, on 2026-12-23, for Udi's approval.
+Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 38, on 2026-12-23, for Udi's approval.
 
 ## Tools
 
@@ -53,3 +53,4 @@ Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1
 35. Will in a run of `𝒢^D` over `P^h` is of the volition of an act of `𝒢^D` over `P^h`, of a person among its participants.
 36. A run of `𝒢^D` over `P^h` is a sequence of states and one of labels, as in 14, and is correct as a run of the Calculus is.
 37. The signers of an act are defined.  The transaction of an act, with its signatures, and the keys are not in Lean.
+38. A canonical text, as a term of the type contract, is a constant of a kind of its own (`Const.text`), and any other string is `Const.str`.  So a map of the canonical texts changes the terms of the type contract and no other string.

@@ -170,7 +170,7 @@ theorem not_undertakes_proxy (p : Ag) : ¬ a.Undertakes W p X.proxyText := by
   obtain ⟨hneg, -, hpred, hargs⟩ := e
   obtain ⟨K, hK, hk⟩ := undertake_text hX ha hl0 hneg hpred
   rw [hk] at hargs
-  simp only [textTm, List.cons.injEq, Tm.const.injEq, Const.str.injEq, and_true] at hargs
+  simp only [textTm, List.cons.injEq, Tm.const.injEq, Const.text.injEq, and_true] at hargs
   exact hX.text_new K hK hargs
 
 /-- "`undertake` is persistent." -/
