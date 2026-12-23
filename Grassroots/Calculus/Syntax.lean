@@ -1,0 +1,361 @@
+/-
+Grassroots Contracts Calculus, Section 3.1, Definition (Syntax).
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit edf61ff5, sections/01b-contract-object.tex.
+-/
+import Grassroots.Calculus.Terms
+
+namespace Grassroots.Calculus
+
+/-! ## Types
+
+The paper takes the types of Typed GLP.  Here a type system is a parameter, with what the
+definitions name: the variables over agents, the agent variables, the answer types and the type
+contract. -/
+
+/-- The types of terms. -/
+structure TypeSystem where
+  Ty : Type
+  /-- A variable of such a type is a variable over agents. -/
+  overAgents : Ty → Prop
+  /-- "A variable of a type that includes an agent is an agent variable." -/
+  includesAgent : Ty → Prop
+  /-- "A type with no recursion or parameters is an answer type." -/
+  answer : Ty → Prop
+  /-- The type contract. -/
+  contract : Ty → Prop
+  /-- The type of agents. -/
+  agent : Ty
+  agent_over : overAgents agent
+  over_includes : ∀ τ, overAgents τ → includesAgent τ
+
+/-! ## Implications -/
+
+/-- A literal of a head.  The anonymous variable is only in the body. -/
+abbrev HLit := Lit Var (Tm Var)
+/-- A literal of a body.  The leaf `none` is the anonymous variable. -/
+abbrev BLit := Lit Var (Tm (Option Var))
+
+/-- A volition-guarded implication `H ← B guarded by Q`, with the type of each variable.
+A list is read as the set of its members. -/
+structure Imp (TS : TypeSystem) where
+  head : List HLit
+  body : List BLit
+  guards : List Var
+  ty : Var → TS.Ty
+
+/-- The declarations of predicates that the conditions W1 to W9 refer to. -/
+structure Sig where
+  primitive : Pred → Prop
+  computable : Pred → Prop
+  reflexive : Pred → Prop
+  persistent : Pred → Prop
+  functional : Pred → Prop
+
+/-- A head literal as a body literal. -/
+def Lit.toBody (l : HLit) : BLit := ⟨l.neg, l.agent, ⟨l.atom.pred, l.atom.args.map (Tm.map some)⟩⟩
+
+namespace Imp
+variable {TS : TypeSystem} (C : Imp TS)
+
+/-- "The agents of `C` are the variables `x` of its literals `x:s` and `¬x:s`." -/
+def agents : Set Var := {x | (∃ l ∈ C.head, l.agent = x) ∨ (∃ l ∈ C.body, l.agent = x)}
+
+/-- The variables that occur in the head: its agents and the variables of its atoms. -/
+def headVars : Set Var := {x | ∃ l ∈ C.head, l.agent = x ∨ ∃ t ∈ l.atom.args, t.Occurs x}
+
+/-- The variables that occur in the body. -/
+def bodyVars : Set Var := {x | ∃ l ∈ C.body, l.agent = x ∨ ∃ t ∈ l.atom.args, t.Occurs (some x)}
+
+/-- The universally quantified variables of `C`. -/
+def vars : Set Var := C.headVars ∪ C.bodyVars ∪ {x | x ∈ C.guards}
+
+/-- "If `Q` is not empty, an agent of `C` that is not a guard and does not occur in `B` is
+created by `C`." -/
+def Creates (x : Var) : Prop := C.guards ≠ [] ∧ x ∈ C.agents ∧ x ∉ C.guards ∧ x ∉ C.bodyVars
+
+/-- `x` has the body atom `l`, a primitive agent atom of `B`. -/
+def PrimBodyAtom (S : Sig) (x : Var) (l : BLit) : Prop :=
+  l ∈ C.body ∧ l.neg = false ∧ l.agent = x ∧ S.primitive l.atom.pred
+
+/-- The form of an implication: the head is not empty, the guards are agents of `C`, and each
+agent of `C` is a variable over agents. -/
+def Form : Prop :=
+  C.head ≠ [] ∧ (∀ x ∈ C.guards, x ∈ C.agents) ∧ (∀ x ∈ C.agents, TS.overAgents (C.ty x))
+
+/-- (W1) Head. -/
+def W1 (S : Sig) : Prop :=
+  (∀ l ∈ C.head, S.primitive l.atom.pred) ∧
+  (∀ l ∈ C.head, S.reflexive l.atom.pred → l.atom.args ≠ [Tm.leaf l.agent]) ∧
+  (∀ l ∈ C.head, l.neg = true → ¬ S.persistent l.atom.pred)
+
+/-- (W2) Deletion. -/
+def W2 : Prop := ∀ l ∈ C.head, l.neg = true → ({ l with neg := false } : HLit).toBody ∈ C.body
+
+/-- (W3) Functional. -/
+def W3 (S : Sig) : Prop :=
+  ∀ l ∈ C.head, l.neg = false → S.functional l.atom.pred →
+    (∀ l' ∈ C.head, l'.neg = false → l'.agent = l.agent → l'.atom.pred = l.atom.pred → l' = l) ∧
+    ∃ ts v, l.atom.args = ts ++ [v] ∧
+      (¬ C.Creates l.agent →
+        (⟨true, l.agent, ⟨l.atom.pred, ts.map (Tm.map some) ++ [Tm.leaf none]⟩⟩ : BLit) ∈ C.body)
+
+/-- (W4) Computable atoms. -/
+def W4 (S : Sig) : Prop :=
+  ∀ l ∈ C.body, S.computable l.atom.pred → ∀ t ∈ l.atom.args, ¬ t.Occurs none
+
+/-- (W5) No guard. -/
+def W5 : Prop := C.guards = [] → ∀ x ∈ C.agents, ∃ l ∈ C.head, l.agent = x
+
+/-- (W6) Guard. -/
+def W6 : Prop := C.guards ≠ [] → ∀ x ∈ C.headVars, TS.answer (C.ty x)
+
+/-- (W7) "The variables given by an agent `x` are defined inductively." -/
+inductive GivenBy (S : Sig) (x : Var) : Var → Prop
+  | body {l : BLit} {t : Tm (Option Var)} {v : Var} : C.PrimBodyAtom S x l → t ∈ l.atom.args →
+      t.Occurs (some v) → GivenBy S x v
+  | head {v : Var} : x ∈ C.guards → v ∈ C.headVars → GivenBy S x v
+  | comp {l : BLit} {ts : List (Tm (Option Var))} {u : Tm (Option Var)} {v : Var} :
+      l ∈ C.body → l.neg = false → l.agent = x → S.computable l.atom.pred →
+      S.functional l.atom.pred → l.atom.args = ts ++ [u] →
+      (∀ t ∈ ts, ∀ w, t.Occurs (some w) → GivenBy S x w) → u.Occurs (some v) → GivenBy S x v
+
+/-- "An agent `x` of `C` is an initiator if each other universally quantified variable is given
+by `x`." -/
+def Initiator (S : Sig) (x : Var) : Prop := x ∈ C.agents ∧ ∀ v ∈ C.vars, v ≠ x → C.GivenBy S x v
+
+/-- (W7) Initiator. -/
+def W7 (S : Sig) : Prop :=
+  (∃ x, C.Initiator S x) ∧ (C.guards ≠ [] → ∃ x ∈ C.guards, C.Initiator S x)
+
+/-- `v` occurs in a primitive body atom of `u`. -/
+def InPrimBodyAtomOf (S : Sig) (u v : Var) : Prop :=
+  ∃ l, C.PrimBodyAtom S u l ∧ ∃ t ∈ l.atom.args, t.Occurs (some v)
+
+/-- (W8) Agent provenance. -/
+def W8 (S : Sig) : Prop :=
+  ∀ l ∈ C.head, l.neg = false → ∀ t ∈ l.atom.args, ∀ v, t.Occurs v → TS.includesAgent (C.ty v) →
+    v ∈ C.agents ∨ ∃ u, C.InPrimBodyAtomOf S u v
+
+/-- An edge of the graph of `C`. -/
+def Edge (S : Sig) (u v : Var) : Prop :=
+  u ∈ C.agents ∧ v ∈ C.agents ∧ u ≠ v ∧ C.InPrimBodyAtomOf S u v
+
+/-- Two agents of `C` are in one connected component of its graph. -/
+def Connected (S : Sig) : Var → Var → Prop :=
+  Relation.ReflTransGen (fun u v => C.Edge S u v ∨ C.Edge S v u)
+
+/-- (W9) Volition. -/
+def W9 (S : Sig) : Prop :=
+  (∀ u ∈ C.agents, ∀ v ∈ C.agents, C.Connected S u v) ∨
+  (∀ u ∈ C.agents, ∃ w, C.Connected S u w ∧ (w ∈ C.guards ∨ C.Creates w))
+
+/-- "Well-formed implications." -/
+structure WellFormed (S : Sig) : Prop where
+  form : C.Form
+  w1 : C.W1 S
+  w2 : C.W2
+  w3 : C.W3 S
+  w4 : C.W4 S
+  w5 : C.W5
+  w6 : C.W6
+  w7 : C.W7 S
+  w8 : C.W8 S
+  w9 : C.W9 S
+
+/-- The body literal `x:person`. -/
+def personLit (x : Var) : BLit := ⟨false, x, ⟨Pred.person, []⟩⟩
+
+/-- "An implication with agents `x` and `y`, both its guards, and with body `x:person, y:person`
+is introductory if its head has only atoms, with `y` in each head atom of `x` and `x` in each
+head atom of `y`." -/
+def IntroductoryAt (x y : Var) : Prop :=
+  x ≠ y ∧ (∀ z, z ∈ C.agents ↔ z = x ∨ z = y) ∧ x ∈ C.guards ∧ y ∈ C.guards ∧
+  (∀ l, l ∈ C.body ↔ l = personLit x ∨ l = personLit y) ∧
+  (∀ l ∈ C.head, l.neg = false) ∧
+  (∀ l ∈ C.head, l.agent = x → ∃ t ∈ l.atom.args, t.Occurs y) ∧
+  (∀ l ∈ C.head, l.agent = y → ∃ t ∈ l.atom.args, t.Occurs x)
+
+def Introductory : Prop := ∃ x y, C.IntroductoryAt x y
+
+/-- "An implication `C'` augments an implication `C` if the head, the body and the guards of `C'`
+include those of `C` and, for each agent `x` of `C`, `C'` creates `x` if and only if `C` creates
+`x`." -/
+def Augments (C' C : Imp TS) : Prop :=
+  (∀ l ∈ C.head, l ∈ C'.head) ∧ (∀ l ∈ C.body, l ∈ C'.body) ∧ (∀ x ∈ C.guards, x ∈ C'.guards) ∧
+  ∀ x ∈ C.agents, C'.Creates x ↔ C.Creates x
+
+/-- An implication with its variables renamed by `ρ`. -/
+def rename (ρ : Var → Var) (ty : Var → TS.Ty) : Imp TS where
+  head := C.head.map fun l => ⟨l.neg, ρ l.agent, ⟨l.atom.pred, l.atom.args.map (Tm.map ρ)⟩⟩
+  body := C.body.map fun l =>
+    ⟨l.neg, ρ l.agent, ⟨l.atom.pred, l.atom.args.map (Tm.map (Option.map ρ))⟩⟩
+  guards := C.guards.map ρ
+  ty := ty
+
+end Imp
+
+/-! ## Contracts -/
+
+/-- A declaration of a predicate, with its origin, the canonical text of a contract. -/
+structure Decl where
+  pred : Pred
+  computable : Bool
+  reflexive : Bool
+  persistent : Bool
+  functional : Bool
+  origin : String
+
+/-- An implication of a contract, with its name and its origin: "a name of a contract and an
+implication that it augments". -/
+structure NamedImp (TS : TypeSystem) where
+  name : String
+  imp : Imp TS
+  originContract : String
+  originImp : Imp TS
+
+/-- A contract: its name, its canonical text (S1), its declarations, its implications, and the
+canonical texts of its supercontracts, `G₁, …, Gₖ`. -/
+structure Contract (TS : TypeSystem) where
+  name : String
+  text : String
+  decls : List Decl
+  imps : List (NamedImp TS)
+  supers : List String
+
+/-- The term of the canonical text `T`, a value of the type contract. -/
+def textTm {α : Type} (T : String) : Tm α := Tm.const (Const.str T)
+
+/-- The atom `undertake(T)`. -/
+def undertakeAtom {α : Type} (T : String) : Atom (Tm α) := ⟨Pred.undertake, [textTm T]⟩
+
+section ContractSet
+variable {TS : TypeSystem}
+
+/-- The declarations of a set of contracts.  `person` is primitive, and `undertake` is "a
+persistent primitive predicate that no contract declares". -/
+def sig (𝒢 : Set (Contract TS)) : Sig where
+  primitive φ := φ = Pred.person ∨ φ = Pred.undertake ∨
+    ∃ G ∈ 𝒢, ∃ d ∈ G.decls, d.pred = φ ∧ d.computable = false
+  computable φ := ∃ G ∈ 𝒢, ∃ d ∈ G.decls, d.pred = φ ∧ d.computable = true
+  reflexive φ := ∃ G ∈ 𝒢, ∃ d ∈ G.decls, d.pred = φ ∧ d.reflexive = true
+  persistent φ := φ = Pred.undertake ∨ ∃ G ∈ 𝒢, ∃ d ∈ G.decls, d.pred = φ ∧ d.persistent = true
+  functional φ := ∃ G ∈ 𝒢, ∃ d ∈ G.decls, d.pred = φ ∧ d.functional = true
+
+namespace Contract
+variable (G : Contract TS)
+
+/-- `G` declares the predicate `φ`. -/
+def Declares (φ : Pred) : Prop := ∃ d ∈ G.decls, d.pred = φ
+
+/-- `K` is a supercontract of `G` in `𝒢`. -/
+def IsSuper (𝒢 : Set (Contract TS)) (K : Contract TS) : Prop := K ∈ 𝒢 ∧ K.text ∈ G.supers
+
+/-- The predicates of `G`: "those that it declares and those of its supercontracts". -/
+def HasPred (𝒢 : Set (Contract TS)) (φ : Pred) : Prop :=
+  G.Declares φ ∨ ∃ K, G.IsSuper 𝒢 K ∧ K.Declares φ
+
+/-- (C1) -/
+def C1 (𝒢 : Set (Contract TS)) : Prop :=
+  (∀ n ∈ G.imps, (∀ l ∈ n.imp.head, G.HasPred 𝒢 l.atom.pred ∨ l.atom.pred = Pred.undertake) ∧
+    (∀ l ∈ n.imp.body, G.HasPred 𝒢 l.atom.pred ∨ l.atom.pred = Pred.undertake)) ∧
+  (∀ n ∈ G.imps,
+    (∀ l ∈ n.imp.head, G.Declares l.atom.pred ∨ l.atom.pred = Pred.undertake) ∨
+    ∃ K, G.IsSuper 𝒢 K ∧ ∃ m ∈ K.imps, ∃ ρ : Var → Var, Function.Injective ρ ∧
+      n.imp.Augments (m.imp.rename ρ n.imp.ty) ∧
+      ∀ l ∈ n.imp.head, G.Declares l.atom.pred ∨ l.atom.pred = Pred.undertake ∨
+        l ∈ (m.imp.rename ρ n.imp.ty).head)
+
+/-- (C2) -/
+def C2 : Prop :=
+  (∀ d ∈ G.decls, d.pred = Pred.person →
+    d.computable = false ∧ d.reflexive = false ∧ d.functional = false) ∧
+  ((G.Declares Pred.person ∧ G.supers = []) ∨ (¬ G.Declares Pred.person ∧ G.supers ≠ []))
+
+/-- (C3) -/
+def C3 (𝒢 : Set (Contract TS)) : Prop :=
+  (∀ n ∈ G.imps, n.imp.Augments n.originImp) ∧
+  (∀ n ∈ G.imps, n.imp.Introductory → n.originContract = G.name ∧ n.originImp = n.imp ∧
+    ∀ n' ∈ G.imps, n'.originImp = n.imp → n' = n) ∧
+  (∀ d ∈ G.decls, d.pred ≠ Pred.person → ∃ K ∈ 𝒢, K.text = d.origin ∧
+    ∃ name, K.Declares (Pred.decl K.text name) ∧ ∃ T, d.pred = Pred.decl T name)
+
+/-- (C4) -/
+def C4 (𝒢 : Set (Contract TS)) : Prop :=
+  ∀ n ∈ G.imps, ∀ l ∈ n.imp.head, l.neg = false →
+    l.atom.pred ≠ Pred.person ∧
+    (l.atom.pred = Pred.undertake →
+      (∃ t, l.atom.args = [t] ∧
+        ((∃ K ∈ 𝒢, t = textTm K.text) ∨ ∃ v, t = Tm.leaf v ∧ TS.contract (n.imp.ty v))) ∧
+      l.agent ∉ n.imp.guards ∧ n.imp.guards ≠ [])
+
+/-- The form of the declarations: a computable predicate is declared neither reflexive nor
+persistent; no contract declares `undertake`; and (S3) each declared predicate other than
+`person` is a pair of the canonical text of the contract and a name. -/
+def DeclForm : Prop :=
+  ∀ d ∈ G.decls, (d.computable = true → d.reflexive = false ∧ d.persistent = false) ∧
+    (d.pred = Pred.person ∨ ∃ name, d.pred = Pred.decl G.text name)
+
+/-- "Well-formed contract", in a set of contracts. -/
+structure WellFormed (𝒢 : Set (Contract TS)) : Prop where
+  imps : ∀ n ∈ G.imps, n.imp.WellFormed (sig 𝒢)
+  decls : G.DeclForm
+  c1 : G.C1 𝒢
+  c2 : G.C2
+  c3 : G.C3 𝒢
+  c4 : G.C4 𝒢
+
+/-- "A well-formed contract is syntactically grassroots if it or one of its supercontracts has an
+introductory implication." -/
+def SyntacticallyGrassroots (𝒢 : Set (Contract TS)) : Prop :=
+  ∃ K ∈ 𝒢, (K = G ∨ K.text ∈ G.supers) ∧ ∃ n ∈ K.imps, n.imp.Introductory
+
+/-- The variable of the implied undertaking. -/
+def undertaker : Var := "x"
+
+/-- The head literal `x:undertake(T)`. -/
+def undLit (x : Var) (T : String) : HLit := ⟨false, x, undertakeAtom T⟩
+
+/-- "The implied undertaking of a contract `G` of `𝒢`, with canonical text `T`, is the implication
+`x:undertake(T) ← x:person, x:undertake(T₁), …, x:undertake(Tₖ)` guarded by `x`." -/
+def impliedUndertaking : Imp TS where
+  head := [undLit undertaker G.text]
+  body := Imp.personLit undertaker :: G.supers.map fun T => (undLit undertaker T).toBody
+  guards := [undertaker]
+  ty := fun _ => TS.agent
+
+open Classical in
+/-- The agents that `C` creates, each an agent of a head literal. -/
+noncomputable def _root_.Grassroots.Calculus.Imp.createdList (C : Imp TS) : List Var :=
+  (C.head.map (fun l => l.agent)).filter (fun x => decide (C.Creates x))
+
+/-- An implication of `G` with "the head of each having also
+`x:undertake(T), x:undertake(T₁), …, x:undertake(Tₖ)` for each agent `x` that it creates". -/
+noncomputable def withUndertakings (C : Imp TS) : Imp TS where
+  head := C.head ++ C.createdList.flatMap (fun x => (G.text :: G.supers).map (undLit x))
+  body := C.body
+  guards := C.guards
+  ty := C.ty
+
+/-- "The implications of `G` in `𝒢` are its implied undertaking … and its implications", each
+with the undertakings of the agents that it creates. -/
+def ImpIn (C : Imp TS) : Prop :=
+  C = G.impliedUndertaking ∨ ∃ n ∈ G.imps, C = G.withUndertakings n.imp
+
+end Contract
+
+/-- "Sets of contracts": `𝒢` is a set of well-formed contracts with S1 to S3.  S3 is in
+`Contract.DeclForm`.  The supercontracts of a contract are finitely many, and it is none of
+them. -/
+structure ContractSet.WellFormed (𝒢 : Set (Contract TS)) : Prop where
+  wf : ∀ G ∈ 𝒢, G.WellFormed 𝒢
+  /-- (S1) No two contracts have the same canonical text. -/
+  s1 : ∀ G ∈ 𝒢, ∀ K ∈ 𝒢, G.text = K.text → G = K
+  /-- (S2) `𝒢` has each supercontract of each of its contracts; "a subcontract of a subcontract
+  of a contract is a subcontract of that contract". -/
+  s2 : ∀ G ∈ 𝒢, ∀ T ∈ G.supers, ∃ K ∈ 𝒢, K.text = T ∧ ∀ T' ∈ K.supers, T' ∈ G.supers
+  /-- No contract is a supercontract of itself. -/
+  irrefl : ∀ G ∈ 𝒢, G.text ∉ G.supers
+
+end ContractSet
+
+end Grassroots.Calculus
