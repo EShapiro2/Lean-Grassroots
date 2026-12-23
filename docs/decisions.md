@@ -1,6 +1,6 @@
 # Lean Grassroots: the record
 
-Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 52, on 2026-12-23, for Udi's approval.
+Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 54, on 2026-12-23, for Udi's approval.
 
 ## Tools
 
@@ -74,3 +74,5 @@ Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1
 50. Observation (Persons): "each implication of a contract of `𝒢`" is each implication of the contract in `𝒢`.  Argument 0 of an atom in the local state of `p` is `p`.  The Lean statement does not assume that `ψ` is primitive.
 51. Proposition (No privileged agent): the computable predicates are invariant if an atom of a computable predicate of `𝒢` is true of `p` exactly if the atom under `σ` is true of `σ(p)`.  The Lean statement assumes also that a term is a well-typed value of a type exactly if the term under `σ` is; the proof has "then `σ ∘ g` is a ground instance of it".  It is in two parts: `σ` carries each run of `𝒢` over `P` to a run over `σ(P)`, and each run over `σ(P)` is of a run over `P`.
 52. Observation (Participants are persons): "no implication of a contract of `𝒢` creates an agent" is of the implications that the contracts of `𝒢` have.
+53. Proposition (Runs and activities): the sequence `s` has no element after its end.  Each act of `s` is an act of its contract in `𝒢`, with its participants in `P`.  The condition on the acts with no guard: if two acts have one volition and no guard, the ground instance of the one, taken with the contract of the other, is an act.  The Lean statement assumes also that the canonical texts of the contracts of `𝒢` are the values of the type contract (`Setting`).
+54. The proof of Proposition (Runs and activities) in Lean departs from the paper's in two steps.  R3: each agent with an atom in its local state has undertaken a contract, so an agent that the act creates has the empty local state, by the part at `G`; Observation (First act) is not used.  "Its volition is over `P`": each guard of the act has a Will of the volition in `r_G`, so the volition is over `P`; Lemma (Records) is not used, and an act with no guard needs no Will.

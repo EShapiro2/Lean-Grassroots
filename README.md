@@ -29,7 +29,7 @@ Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `edf61ff5` (2026-1
 | Section 1, a grassroots contract | `Contract.Grassroots` | defined |
 | Definition (Activity) | `Run.speechActs`, `projection`, `IsActivity`, `Participant`, `Interact`, `Run.activityOf` | defined |
 | Observation (Local state) | `Step.conf_eq` | proved, as a fact of one transition |
-| Proposition (Runs and activities) | | not yet |
+| Proposition (Runs and activities) | `Projections.lean`: `PartEq`, `confSeq`, `mRun`; `runs_and_activities` | proved |
 | Lemma (Extension) | `extension` | proved |
 | Lemma (Records) | `records` | proved |
 | Lemma (A guard on each side) | `sides` | proved |
