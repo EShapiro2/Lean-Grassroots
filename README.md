@@ -97,3 +97,7 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 | Definitions (Left), (Interactive Among the Agents That Have Not Left), (Volitionally Grassroots) | `HasLeft`, `InteractiveNotLeft`, `FirstInteractionsWilled`, `VolitionallyGrassroots` | defined |
 | "An interactive protocol is interactive among the agents that have not left"; "a grassroots protocol meeting the condition on first interactions is volitionally grassroots" | `interactiveNotLeft_of_interactive`, `volitionallyGrassroots_of_grassroots` | proved |
 | Corollary (Volitional Coalescence) | `volitional_coalescence` | proved |
+| Section 4, the befriend and unfriend transactions of the Introduction | `SocialGraph.lean`: `SG.IsBefriend`, `SG.IsUnfriend`, `SG.spec` | defined |
+| Definition (Grassroots Social Graph) | `SG.localStates`, `SG.rel`, `SG.SGp` | defined |
+| Lemma (Mutuality), and the note on the graphs of two consecutive configurations | `SG.mutuality`, `SG.graph_step` | proved |
+| Corollary (the grassroots social graph is volitionally grassroots) | `SG.volitionallyGrassroots`; `SG.contained`, `SG.oblivious`, `SG.interactive`, `SG.firstInteractionsWilled`; `Extending.lean`: `Protocol.interactive_of_extend`, `will_and_take` | proved |

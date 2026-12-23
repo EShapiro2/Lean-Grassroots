@@ -49,3 +49,8 @@ open Grassroots.Digital
 #print axioms Grassroots.VMAT.volitional_coalescence
 #print axioms Grassroots.Calculus.volition_guarded_safe
 #print axioms Grassroots.Calculus.volition_guarded_correct
+#print axioms Grassroots.VMAT.Protocol.interactive_of_extend
+#print axioms Grassroots.VMAT.will_and_take
+#print axioms Grassroots.VMAT.SG.graph_step
+#print axioms Grassroots.VMAT.SG.mutuality
+#print axioms Grassroots.VMAT.SG.volitionallyGrassroots

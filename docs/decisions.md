@@ -1,6 +1,6 @@
 # Lean Grassroots: the record
 
-Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 77, on 2026-12-23, for Udi's approval.
+Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 81, on 2026-12-23, for Udi's approval.
 
 ## Tools
 
@@ -108,3 +108,10 @@ Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1
 75. `∼` holds of two transactions that two acts with one volition induce.  The class of a volition is the set of the transactions that the acts with it induce (`clsOfVol`).  A class is over `P` if it has a transaction of `R(P)`, by decision 69: participants in a set `P′ ⊆ P` and local states in `S(P′)`; this is the paper's "participants in `P` and local states in `S(P)`", since `S` is monotonic.
 76. "With consecutive equal ones taken once" (`once`): element `k` is the agent configuration of the first state of block `k`, a block being a longest interval of states with one agent configuration; the sequence ends if the last block does not end.  A run of `𝒢` in Lean has a state at each index, the last state repeated after its end, and these states add nothing.
 77. The Lean statement assumes, as decision 53 does, that the canonical texts of the contracts of `𝒢` are the values of the type contract (`Setting`).  It is in two parts: the agent configurations of a run are a run of `𝓕(P)` and safe; those of a correct run are a run and correct.
+
+## VMAT, Section 4
+
+78. The agents are countably many (`Countable Ag`), by "We assume a countably infinite set of agents `Π`"; the classes of each platform are then countably many.
+79. The equivalence of a platform is the least equivalence, on the machine transactions of the platform, that identifies the transactions of one name (`labelRel`).  For the social graph a name is befriend or unfriend with a pair.
+80. Grassroots Social Graph.  The local state of an agent is a set of agents, and `S(P)` is the sets of agents of `P`, by "`S(P) := 2^P`"; "a finite set `c_p ⊆ P`" is the case of a finite `P`.  Befriend and Unfriend are of two agents `p ≠ q`, by "both actions are specified as binary transactions".  "Guarded by `p` or `q`": the unfriend transaction with the guard `p`, and the one with the guard `q`.
+81. Lemma (Mutuality) is proved of each two agents.  The note after it is `SG.graph_step`: a transition has the machine states unchanged, or adds the edge of two agents that are not friends, or removes the edge of two friends.  The Corollary is proved as the paper proves it: contained and guarded, so oblivious; interactive, by a befriend that the two will; the first interaction is a befriend.  A guard that wills the class before the extension has no volition change in it.

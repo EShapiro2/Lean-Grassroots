@@ -35,5 +35,7 @@ import Grassroots.VMAT.Protocols
 import Grassroots.VMAT.Interleavings
 import Grassroots.VMAT.TransactionsBased
 import Grassroots.VMAT.VolitionalProtocols
+import Grassroots.VMAT.Extending
+import Grassroots.VMAT.SocialGraph
 import Grassroots.Calculus.Destutter
 import Grassroots.Calculus.VolitionGuarded
