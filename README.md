@@ -57,3 +57,17 @@ The theorem is in two steps (`docs/decisions.md`, 25 and 39 to 43).  First, Sect
 | Lemma (Projection) (1) | `Sphere.projection_represented_mu` | proved |
 | Lemma (Projection) (2) | `Sphere.projection_ready_mu` | proved |
 | Theorem (Digital realisation) | `Sphere.digital_realisation_mu` | proved |
+
+## Volition-Guarded Multiagent Atomic Transactions
+
+Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28).  Lean: `Grassroots/VMAT/`.
+
+| Statement of the paper | Lean | State |
+|---|---|---|
+| Definition (Machine State, Configuration, Transaction, Volition-Guarded Multiagent Atomic Transaction) | `Transactions.lean`: `ConfigOver`, `MTrans`, `VGTrans` | defined |
+| Definition (Transaction Equivalence) | `TransEquiv`, `cls`, `classes` | defined |
+| Definition (Agent State and Configuration) | `AState`, `IsAgentConfig`, `Wills` | defined |
+| Definition (Volitional Transaction) | `VolitionChange`, `VolMachTrans`, `VolTrans` | defined |
+| Definitions (Volition-Guarded If-Then-Else Transaction), (Else Transaction) | `ITE`, `ITE.thenB`, `ITE.elseB`, `ElseTrans` | defined |
+| Definition (Transition System, Computation, Run, Safe, Live, Correct) | `TransitionSystems.lean`: `TransSys`, `IsComputation`, `IsRun`, `Safe`, `Live`, `Correct` | defined |
+| Lemma (Extension) | `TransSys.extension` | proved |

@@ -1,6 +1,6 @@
 # Lean Grassroots: the record
 
-Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 56, on 2026-12-23, for Udi's approval.
+Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 60, on 2026-12-23, for Udi's approval.
 
 ## Tools
 
@@ -78,3 +78,10 @@ Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1
 54. The proof of Proposition (Runs and activities) in Lean departs from the paper's in two steps.  R3: each agent with an atom in its local state has undertaken a contract, so an agent that the act creates has the empty local state, by the part at `G`; Observation (First act) is not used.  "Its volition is over `P`": each guard of the act has a Will of the volition in `r_G`, so the volition is over `P`; Lemma (Records) is not used, and an act with no guard needs no Will.
 55. Proposition (Wards): Guardians is a contract `G` of `𝒢` that has the implications Ward acquaint and Wards acquaint as the paper writes them, and `G` or a supercontract of `G` has Acquaint as the paper writes it.  `knows` and `has_guardian` are two predicates, and each variable of the three implications is of the type of agents.  The runs are of `𝒢`, which has `G`; "runs of Guardians" is the case of Guardians with its supercontracts.  The Lean statement is of the two runs of the two activities.
 56. "A ward with a guardian that is a person at the end of its activity" (`WardAtEnd`): the agent is not a person, and in a state of its run after the last act of the activity its local state has `has_guardian(g)`, with `g` a person.  In the proof the guardians undertake `G` and its supercontracts before the act, as the persons do in the proof of item 2.
+
+## VMAT, Section 2
+
+57. The agents `Π` are a type, and the machine states are a type whose `default` is the initial state `s₀`.  A set `S` of machine states, as `S(P)` of a protocol, is a set of that type.  A member of `S^Q` is a function on all agents that has a state of `S` at each agent of `Q` and `s₀` at each other agent (`ConfigOver`).  So a configuration over `P` is one over `P ∪ P′`, and the agent state of an agent outside `P` is `(∅, s₀)`.
+58. A machine transaction has its participants, which are finitely many and at least one, by "we assume `P` to be nonempty and finite".  An equivalence is a relation on all machine transactions that holds only of those of `M`; a class is the set of the transactions equivalent to one (`cls`), and a volitional state is a set of such sets.
+59. A sequence of states, finite or infinite, is a function from `ℕ` to `Option` with no state after its end, and with a first state.  A suffix of a run begins at a state of the run.  The liveness classes are countably many: the set of the classes of the transitions `t` with `t ∼ t` is countable.
+60. The states of a transition system are a set of a type, which has the initial state and the states of each transition.
