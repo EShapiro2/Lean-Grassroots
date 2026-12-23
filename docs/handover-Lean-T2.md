@@ -1,6 +1,6 @@
 # Handover of Lean T2
 
-Written by Lean T2 on 2026-12-23, on emerging from its 1st compaction.  Lean T2 stays and goes on.
+Written by Lean T2 on 2026-12-23, on emerging from its 1st compaction, and again from its 2nd.  Lean T2 stays and goes on.
 
 ## Where the work stands
 
@@ -23,16 +23,26 @@ Done after it: the theorem of the paper's Digital `G`, with the map `μ` on the 
 - `RetextSetting.lean`: `Setting.pull`, the contracts Digital `G` are a set of contracts as `𝒢` is.
 - `DigitalG.lean`: `digitalOf`, `digitalSet`, `digitalWorld`, `Sphere.ValidOf`, and `projection_represented_mu`, `projection_ready_mu`, `digital_realisation_mu`.
 
-`sh scripts/check.sh` passed with 19 statements.  `README.md` has the table.
+That is commit 3288fbc.
+
+Done after it, of the Calculus, in `Grassroots/Calculus/`:
+
+- Commit 92e61fb, Sections 2.1 and 3.3 (decisions 44 to 49): `Language.lean`, `Realising.lean`, with `eps_lam`, `lam_eps`, `equivalent_iff`.
+- Commit 283adf7 (decisions 50 to 52): `Persons.lean`, `Anonymity.lean`, `OneKind.lean`, with Observation (Persons), Observation (Participants are persons), Proposition (No privileged agent).
+
+`sh scripts/check.sh` passed with 28 statements at 283adf7.  `README.md` has the table.
 
 ## The next step
 
-Bring Udi the two matters below.  Then, by the plan Udi approved: Calculus Sections 2 and 4, VMAT Sections 2 and 3 with the Proposition on volition-guarded transactions, VMAT Section 4.
+Proposition (Runs and activities), by the proof in the paper's `sections/appendix-grassroots-proofs.tex`; nothing of it is written.  Then Proposition (Wards), Section 4, Section 2.2; then VMAT Sections 2 and 3 with the Proposition on volition-guarded transactions, and VMAT Section 4.
 
-## For Udi, not yet asked
+## For Udi
 
-- The decisions of `docs/decisions.md`, 1 to 43, for his approval.
-- Whether the branch is merged to `main`.
+- Asked, not answered: whether the branch is pushed as `main`.
+- Not yet asked: the decisions of `docs/decisions.md`, 1 to 52, for his approval.
+- Not yet told: with the name of the origin act in an origin, the two maps of Section 3.3 do not give the name back (decision 46).
+- Not yet told: Definition (Full text) of Section 2.2 leaves open the name of the one act of several acts of one origin, the name in the new place of a lifted phrase, and which names type an inherited act.
+- Not yet told: Definition (algebra) of Section 4 does not say the place of the lifted argument, and union needs the record of which contracts a contract is obtained from; its union item has an open comment by Nimrod.
 
 ## The cloud container
 
