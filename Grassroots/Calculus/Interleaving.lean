@@ -5,6 +5,7 @@ Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit edf61ff5,
 sections/01d-grassroots.tex and sections/appendix-grassroots-proofs.tex.
 -/
 import Grassroots.Calculus.Records
+import Grassroots.Calculus.Sequences
 
 namespace Grassroots.Calculus
 
@@ -159,22 +160,9 @@ end
 
 /-- An interleaving of a run `r` over `P` and a run `r'` over `P'`: "a sequence from the initial
 state of `𝒢` over `P ∪ P'` whose transitions are those of `r` and of `r'`, each in its order".
-Before its transition `m` it has the first `f m` transitions of `r` and the first `f' m` of
-`r'`; `side m` is the run of its transition `m`, and `none` once both have ended.  It has each
+It is an interleaving of their sequences of transitions (`SeqInterleaving`), and it has each
 transition of `r` and of `r'`. -/
-structure Interleaving (r : Run W 𝒢 P) (r' : Run W 𝒢 P') where
-  f : ℕ → ℕ
-  f' : ℕ → ℕ
-  side : ℕ → Option Bool
-  f_zero : f 0 = 0
-  f'_zero : f' 0 = 0
-  left : ∀ m, side m = some false → r.label (f m) ≠ none ∧ f (m + 1) = f m + 1 ∧ f' (m + 1) = f' m
-  right : ∀ m, side m = some true →
-    r'.label (f' m) ≠ none ∧ f' (m + 1) = f' m + 1 ∧ f (m + 1) = f m
-  stop : ∀ m, side m = none →
-    r.label (f m) = none ∧ r'.label (f' m) = none ∧ f (m + 1) = f m ∧ f' (m + 1) = f' m
-  fair : ∀ k, r.label k ≠ none → ∃ m, k < f m
-  fair' : ∀ k, r'.label k ≠ none → ∃ m, k < f' m
+abbrev Interleaving (r : Run W 𝒢 P) (r' : Run W 𝒢 P') := SeqInterleaving r.label r'.label
 
 namespace Interleaving
 variable {r : Run W 𝒢 P} {r' : Run W 𝒢 P'} (I : Interleaving r r')
@@ -188,6 +176,11 @@ def label (m : ℕ) : Option (Label TS Ag) :=
   | some false => r.label (I.f m)
   | some true => r'.label (I.f' m)
   | none => none
+
+theorem label_eq_seq : I.label = I.seq := by
+  funext m
+  unfold Interleaving.label SeqInterleaving.seq
+  split <;> simp_all
 
 /-- The interleaving is a run of `𝒢` over `P ∪ P'`. -/
 def run (hS : ContractSet.WellFormed 𝒢) (hdisj : ∀ p, p ∈ P → p ∉ P') : Run W 𝒢 (P ∪ P') where

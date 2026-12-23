@@ -31,3 +31,9 @@ Each decision of how a definition of a paper is written in Lean.  Lean T1 took t
 16. An interleaving has each transition of each of the two runs.  Item 1 of Theorem (Grassroots) needs this.
 17. Lemma (Records) is stated of the first `n` transitions of a run, finite or infinite.
 18. Item 2: "neither of whose local states records the other" is of the local states at the end of `r`.
+19. A sequence of acts, finite or infinite, is a function from the numbers to an act or nothing.  The subsequence that a selection keeps is by the count of the kept elements (`Sequences.lean`).
+20. An interleaving of two activities is an interleaving of two sequences, as that of two runs: it has each act of each, in its order.
+21. Projection on `G`: an act of a supercontract of `G` is an act of a contract of `𝒢` whose canonical text is of a supercontract of `G`; an act creates an agent if it has a created agent; an agent undertakes by it the terms of a contract `K` of `𝒢` if its head has `p:undertake(T)`, `T` the canonical text of `K`.
+22. Grassroots, first condition: the activity for a finite set `P` of two or more persons is an activity over `P` of which each agent of `P` is a participant, as the proof of the corollary has it.
+23. Grassroots, second and third conditions: the "sets of potential participants" of the two activities are the sets `P` and `P'` over which they are.
+24. Grassroots, third condition: a finite sequence is a prefix of a sequence that has its elements first, in their order.

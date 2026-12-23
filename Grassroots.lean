@@ -7,4 +7,6 @@ import Grassroots.Calculus.Countable
 import Grassroots.Calculus.Records
 import Grassroots.Calculus.Extension
 import Grassroots.Calculus.Meeting
+import Grassroots.Calculus.Sequences
 import Grassroots.Calculus.Interleaving
+import Grassroots.Calculus.Activity

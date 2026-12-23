@@ -10,3 +10,5 @@ open Grassroots.Calculus
 #print axioms grassroots_item1
 #print axioms grassroots_item2
 #print axioms grassroots_item3
+#print axioms exists_interleaving_of_subseq
+#print axioms grassroots_contracts

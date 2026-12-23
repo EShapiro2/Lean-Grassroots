@@ -19,7 +19,8 @@ Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `edf61ff5` (2026-1
 | Proposition (Volition-guarded transactions) | | not yet; needs VMAT |
 | Section 3.3, Definitions (Implication of an act), (The two maps), Proposition (A contract and its implications) | | not yet; needs Section 2 |
 | Section 5, interleaving | `Interleaving`, `Interleaving.run` | defined |
-| Definition (Activity) | | not yet |
+| Section 1, a grassroots contract | `Contract.Grassroots` | defined |
+| Definition (Activity) | `Run.speechActs`, `projection`, `IsActivity`, `Participant`, `Interact`, `Run.activityOf` | defined |
 | Observation (Local state) | `Step.conf_eq` | proved, as a fact of one transition |
 | Proposition (Runs and activities) | | not yet |
 | Lemma (Extension) | `extension` | proved |
@@ -28,7 +29,7 @@ Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `edf61ff5` (2026-1
 | Theorem (Grassroots), item 1 | `grassroots_item1` | proved |
 | Theorem (Grassroots), item 2 | `grassroots_item2` | proved |
 | Theorem (Grassroots), item 3 | `grassroots_item3` | proved |
-| Corollary (Grassroots contracts) | | not yet |
+| Corollary (Grassroots contracts) | `grassroots_contracts` | proved |
 | Observation (Participants are persons) | | not yet |
 | Proposition (Wards) | | not yet |
 | Proposition (No privileged agent) | | not yet |
