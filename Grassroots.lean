@@ -10,6 +10,9 @@ import Grassroots.Calculus.Meeting
 import Grassroots.Calculus.Sequences
 import Grassroots.Calculus.Interleaving
 import Grassroots.Calculus.Activity
+import Grassroots.Calculus.Persons
+import Grassroots.Calculus.Anonymity
+import Grassroots.Calculus.OneKind
 import Grassroots.Calculus.Language
 import Grassroots.Calculus.Realising
 import Grassroots.Digital.Contracts

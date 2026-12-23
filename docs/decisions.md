@@ -1,6 +1,6 @@
 # Lean Grassroots: the record
 
-Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 49, on 2026-12-23, for Udi's approval.
+Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 52, on 2026-12-23, for Udi's approval.
 
 ## Tools
 
@@ -68,3 +68,9 @@ Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1
 47. The vocabulary with its atoms is `Lexicon`.  The places of a phrase are numbered, and place 0 is of the agent.  It has the phrases of the vocabulary of `T`, the phrases of the contracts that `T` is a subcontract of, and `x has undertaken c`.  "With the places of the phrase as its variables": each place other than the first occurs in an argument of the atom.  "No two of these atoms have a common instance" is of terms in the places, with one term in the first place of both.
 48. `λ` is written of the full text of `T` (`Lexicon.lam`), with the canonical text of `T` given.  The plain text, the writings and the canonical text as the first writing are not in Lean.  The full text has the name of the contract.  `ε(G)` is with the vocabulary.
 49. "`G` that declares the predicates of the vocabulary and no other": the list of the declarations of `G` is that of the vocabulary.  The equalities of Proposition (A contract and its implications) are of lists as they are written.  The Lean statements do not assume that `G` is well-formed.
+
+## Calculus, further statements of Sections 3 and 5
+
+50. Observation (Persons): "each implication of a contract of `𝒢`" is each implication of the contract in `𝒢`.  Argument 0 of an atom in the local state of `p` is `p`.  The Lean statement does not assume that `ψ` is primitive.
+51. Proposition (No privileged agent): the computable predicates are invariant if an atom of a computable predicate of `𝒢` is true of `p` exactly if the atom under `σ` is true of `σ(p)`.  The Lean statement assumes also that a term is a well-typed value of a type exactly if the term under `σ` is; the proof has "then `σ ∘ g` is a ground instance of it".  It is in two parts: `σ` carries each run of `𝒢` over `P` to a run over `σ(P)`, and each run over `σ(P)` is of a run over `P`.
+52. Observation (Participants are persons): "no implication of a contract of `𝒢` creates an agent" is of the implications that the contracts of `𝒢` have.

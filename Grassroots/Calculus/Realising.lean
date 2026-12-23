@@ -10,26 +10,6 @@ namespace Grassroots.Calculus
 
 variable {TS : TypeSystem} {N : Type}
 
-theorem Tm.map_map {α β γ : Type} (f : α → β) (g : β → γ) (t : Tm α) :
-    Tm.map g (Tm.map f t) = Tm.map (fun a => g (f a)) t := by
-  simp only [Tm.map, Tm.bind_bind, Tm.bind_leaf]
-
-theorem Tm.map_eq_map {α β : Type} {f g : α → β} {t : Tm α} (h : Tm.map f t = Tm.map g t) :
-    ∀ a, t.Occurs a → f a = g a := by
-  induction t using Tm.induct with
-  | hleaf b =>
-    intro a ha
-    simp only [Tm.map, Tm.bind_leaf, Tm.leaf.injEq] at h
-    rw [Tm.occurs_leaf] at ha
-    rw [ha]
-    exact h
-  | hconst c => intro a ha; exact absurd ha Tm.not_occurs_const
-  | happ n ts ih =>
-    intro a ha
-    simp only [Tm.map, Tm.bind_app, Tm.app.injEq, true_and] at h
-    obtain ⟨t, ht, ho⟩ := Tm.occurs_app.1 ha
-    exact ih t ht (List.map_inj_left.1 h t ht) a ho
-
 /-! ## The vocabulary and its atoms -/
 
 /-- "The phrase `x has undertaken c`, of every vocabulary, has the atom `undertake(x, c)`." -/

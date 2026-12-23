@@ -12,6 +12,10 @@ open Grassroots.Calculus
 #print axioms grassroots_item3
 #print axioms exists_interleaving_of_subseq
 #print axioms grassroots_contracts
+#print axioms persons
+#print axioms no_privileged_agent
+#print axioms no_privileged_agent_onto
+#print axioms participants_persons
 #print axioms Lexicon.actOf_impOf
 #print axioms Lexicon.impOf_actOf
 #print axioms Lexicon.eps_lam

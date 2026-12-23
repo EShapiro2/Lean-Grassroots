@@ -101,14 +101,14 @@ theorem retext_eq_leaf {f : String → String} {t : Tm α} {a : α} :
 theorem IsInstance.retext (f : String → String) {pat : Tm (Option α)} {t : Tm α}
     (h : IsInstance pat t) : IsInstance (Tm.retext f pat) (Tm.retext f t) := by
   obtain ⟨r, rfl, rfl⟩ := h
-  refine ⟨map (Sum.map id (Tm.retext f)) (Tm.retext f r), ?_, ?_⟩
+  refine ⟨Tm.map (Sum.map id (Tm.retext f)) (Tm.retext f r), ?_, ?_⟩
   · rw [retext_map]
-    simp only [map, bind_bind, bind_leaf]
+    simp only [Tm.map, bind_bind, bind_leaf]
     congr 1
     funext x
     cases x <;> rfl
   · rw [retext_bind]
-    simp only [map, bind_bind, bind_leaf]
+    simp only [Tm.map, bind_bind, bind_leaf]
     congr 1
     funext x
     cases x <;> simp

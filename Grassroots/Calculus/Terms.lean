@@ -151,6 +151,66 @@ theorem IsInstance.occurs {pat : Tm (Option α)} {t : Tm α} (h : IsInstance pat
     exact occurs_bind.2 ⟨_, hx, by simp⟩
   | inr u => simp at hxa
 
+/-! ### Renaming of leaves -/
+
+theorem map_map (f : α → β) (g : β → γ) (t : Tm α) :
+    map g (map f t) = map (fun a => g (f a)) t := by
+  simp only [map, bind_bind, bind_leaf]
+
+theorem map_id (t : Tm α) : map (fun a => a) t = t := bind_leaf_eq t
+
+theorem map_eq_map {f g : α → β} {t : Tm α} (h : map f t = map g t) :
+    ∀ a, t.Occurs a → f a = g a := by
+  induction t using induct with
+  | hleaf b =>
+    intro a ha
+    simp only [map, bind_leaf, leaf.injEq] at h
+    rw [occurs_leaf] at ha
+    rw [ha]
+    exact h
+  | hconst c => intro a ha; exact absurd ha not_occurs_const
+  | happ n ts ih =>
+    intro a ha
+    simp only [map, bind_app, app.injEq, true_and] at h
+    obtain ⟨t, ht, ho⟩ := occurs_app.1 ha
+    exact ih t ht (List.map_inj_left.1 h t ht) a ho
+
+theorem map_bind (f : β → γ) (σ : α → Tm β) (t : Tm α) :
+    map f (bind σ t) = bind (fun a => map f (σ a)) t := by
+  simp only [map, bind_bind]
+
+theorem bind_map (f : α → β) (σ : β → Tm γ) (t : Tm α) :
+    bind σ (map f t) = bind (fun a => σ (f a)) t := by
+  simp only [map, bind_bind, bind_leaf]
+
+theorem map_cancel {f : α → β} {g : β → α} (h : ∀ a, g (f a) = a) (t : Tm α) :
+    map g (map f t) = t := by
+  rw [map_map]
+  simp only [h]
+  exact map_id t
+
+theorem map_injective {f : α → β} {g : β → α} (h : ∀ a, g (f a) = a) :
+    Function.Injective (map f : Tm α → Tm β) :=
+  Function.LeftInverse.injective (g := map g) (map_cancel h)
+
+theorem map_eq_leaf {f : α → β} {t : Tm α} {b : β} :
+    map f t = leaf b ↔ ∃ a, t = leaf a ∧ f a = b := by
+  cases t <;> simp [map]
+
+/-- An instance of a term with the anonymous variable, with its leaves renamed. -/
+theorem IsInstance.map (f : α → β) {pat : Tm (Option α)} {t : Tm α} (h : IsInstance pat t) :
+    IsInstance (Tm.map (Option.map f) pat) (Tm.map f t) := by
+  obtain ⟨r, rfl, rfl⟩ := h
+  refine ⟨Tm.map (Sum.map f (Tm.map f)) r, ?_, ?_⟩
+  · rw [map_map, map_map]
+    congr 1
+    funext x
+    cases x <;> rfl
+  · rw [map_bind, bind_map]
+    congr 1
+    funext x
+    cases x <;> simp [Tm.map]
+
 end Tm
 
 /-- A predicate.  `person` and `undertake` are of every set of contracts.  By S3, each other

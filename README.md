@@ -15,7 +15,7 @@ Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `edf61ff5` (2026-1
 | Observation (Consent) | `consent` | proved |
 | Observation (First act) | `first_act` | proved |
 | Lemma (Functional predicates) | `MayBeTaken.produce_isLocalState`, `Run.isOver` | proved |
-| Observation (Persons) | | not yet |
+| Observation (Persons) | `persons` | proved |
 | Proposition (Volition-guarded transactions) | | not yet; needs VMAT |
 | Section 2.1, facts and parametric acts | `Language.lean`: `Phrase`, `Vocabulary`, `Fact`, `Effect`, `Condition`, `PAct` | defined |
 | Section 2.2, the contract that is its own full text | `Language.lean`: `OAct`, `FullText` | defined |
@@ -37,9 +37,9 @@ Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `edf61ff5` (2026-1
 | Theorem (Grassroots), item 2 | `grassroots_item2` | proved |
 | Theorem (Grassroots), item 3 | `grassroots_item3` | proved |
 | Corollary (Grassroots contracts) | `grassroots_contracts` | proved |
-| Observation (Participants are persons) | | not yet |
+| Observation (Participants are persons) | `participants_persons` | proved |
 | Proposition (Wards) | | not yet |
-| Proposition (No privileged agent) | | not yet |
+| Proposition (No privileged agent) | `no_privileged_agent`, `no_privileged_agent_onto` | proved |
 
 ## Digital Realisation of Grassroots Contracts
 
