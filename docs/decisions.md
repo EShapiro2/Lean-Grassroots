@@ -1,6 +1,6 @@
 # Lean Grassroots: the record
 
-Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 63, on 2026-12-23, for Udi's approval.
+Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 66, on 2026-12-23, for Udi's approval.
 
 ## Tools
 
@@ -88,3 +88,9 @@ Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1
 61. The `P`-closure of a machine transaction is over the machine states `S` given: its transitions are pairs of members of `S^P`.
 62. Definition (Volitional Multiagent Transition System): `R` is a set of volition-guarded transactions and a set of if-then-else transactions (`VSpec`).  The equivalence `∼` is of a set `M` of machine transactions that has `T_R`, as Section 3.3 has it of `T_R` for `R(P)`.  The transactions of `R` are over `S`, and `s₀` is in `S`.  In (d), the class of an else-branch is that of its then-branch.  A transition of `T_V` is a pair of agent configurations.
 63. Lemma (Enabled Classes): "the liveness class of the transitions whose inducing machine transaction is in `[t]` is enabled in `c`" is that `c` is the source of a transition with an inducing machine transaction in `[t]` (`enabled_classes`); `enabled_classes_sys` has it of the class of a transition of the system.
+
+## VMAT, Section 3
+
+64. A protocol has a transition system and a set of agent states for each set of agents; the statements are of the finite, nonempty sets.  Each system is a multiagent transition system, so its initial configuration has the initial agent state at each agent, and the initial configurations agree.  The agent states are a type whose `default` is the initial agent state.
+65. Definition (Interleaving): the run `r` has a state at `i_k`, and `r′` at `j_k`, for each `e_k`.  "If `r` is finite of length `n` then `i_k = n` for some `k`, and if `r` is infinite then for every `m` there is a `k` with `i_k = m`": for each state `c_m` of `r` there is a `k` with `i_k = m`.
+66. A prefix of a run is a finite sequence that the run begins with (`SeqPrefix`).  `P` and `P′` coalesce in a run if they are instances in a prefix `u` of a prefix `u′` of the run, and each agent of `P` and each agent of `P′` are in one component of the interaction graph of `u′`.  Proposition (Coalescence) assumes that `Q` is finite.

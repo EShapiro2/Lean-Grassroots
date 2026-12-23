@@ -36,3 +36,4 @@ open Grassroots.Digital
 #print axioms Grassroots.VMAT.closureSet_mono
 #print axioms Grassroots.VMAT.enabled_classes
 #print axioms Grassroots.VMAT.enabled_classes_sys
+#print axioms Grassroots.VMAT.Protocol.coalescence

@@ -31,3 +31,4 @@ import Grassroots.VMAT.Transactions
 import Grassroots.VMAT.TransitionSystems
 import Grassroots.VMAT.Closure
 import Grassroots.VMAT.Volitional
+import Grassroots.VMAT.Protocols

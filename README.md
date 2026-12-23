@@ -78,3 +78,9 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 | Definition (Volitional Multiagent Transition System) | `Volitional.lean`: `VSpec`, `VSpec.Valid`, `VSpec.Induces`, `vmSys` | defined; `∼_V` is a partial equivalence with countably many classes, proved (`VSpec.Induces.unique`) |
 | Definition (Enabled) | `VGTrans.MachineEnabled`, `VGTrans.Enabled`, `ITE.ElseEnabled`, `VSpec.ClassEnabledIn` | defined |
 | Lemma (Enabled Classes) | `enabled_classes`, `enabled_classes_sys` | proved |
+| Definition (Protocol) | `Protocols.lean`: `LocalStates`, `Protocol` | defined |
+| Definition (Interleaving) | `IsInterleavingBy`, `IsInterleaving` | defined |
+| Definition (Interaction, Interactive Run, First Interaction) | `restrict`, `Protocol.Interaction`, `InteractionBetween`, `Interactive`, `FirstInteraction` | defined |
+| Definition (Oblivious, Interactive, Grassroots) | `Protocol.Oblivious`, `IsInteractive`, `IsGrassroots` | defined |
+| Definition (Interaction Graph, Instance, Coalescence) | `Protocol.Edge`, `Connected`, `IsInstance`, `Coalesce` | defined |
+| Proposition (Coalescence) | `Protocol.coalescence` | proved |
