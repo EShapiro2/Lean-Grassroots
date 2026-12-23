@@ -106,11 +106,11 @@ include hS
 
 theorem sig_not_functional_undertake : ¬ (sig 𝒢).functional Pred.undertake := by
   rintro ⟨G, hG, d, hd, hp, -⟩
-  rcases ((hS.wf G hG).decls d hd).2 with h | ⟨n, h⟩ <;> rw [hp] at h <;> cases h
+  rcases ((hS.wf G hG).decls.1 d hd).2 with h | ⟨n, h⟩ <;> rw [hp] at h <;> cases h
 
 theorem sig_not_reflexive_undertake : ¬ (sig 𝒢).reflexive Pred.undertake := by
   rintro ⟨G, hG, d, hd, hp, -⟩
-  rcases ((hS.wf G hG).decls d hd).2 with h | ⟨n, h⟩ <;> rw [hp] at h <;> cases h
+  rcases ((hS.wf G hG).decls.1 d hd).2 with h | ⟨n, h⟩ <;> rw [hp] at h <;> cases h
 
 theorem sig_not_reflexive_person : ¬ (sig 𝒢).reflexive Pred.person := by
   rintro ⟨G, hG, d, hd, hp, hr⟩

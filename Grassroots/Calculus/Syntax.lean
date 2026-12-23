@@ -289,11 +289,13 @@ def C4 (𝒢 : Set (Contract TS)) : Prop :=
       l.agent ∉ n.imp.guards ∧ n.imp.guards ≠ [])
 
 /-- The form of the declarations: a computable predicate is declared neither reflexive nor
-persistent; no contract declares `undertake`; and (S3) each declared predicate other than
-`person` is a pair of the canonical text of the contract and a name. -/
+persistent; no contract declares `undertake`; (S3) each declared predicate other than `person`
+is a pair of the canonical text of the contract and a name; and a contract declares a predicate
+once. -/
 def DeclForm : Prop :=
-  ∀ d ∈ G.decls, (d.computable = true → d.reflexive = false ∧ d.persistent = false) ∧
-    (d.pred = Pred.person ∨ ∃ name, d.pred = Pred.decl G.text name)
+  (∀ d ∈ G.decls, (d.computable = true → d.reflexive = false ∧ d.persistent = false) ∧
+    (d.pred = Pred.person ∨ ∃ name, d.pred = Pred.decl G.text name)) ∧
+  ∀ d ∈ G.decls, ∀ d' ∈ G.decls, d.pred = d'.pred → d = d'
 
 /-- "Well-formed contract", in a set of contracts. -/
 structure WellFormed (𝒢 : Set (Contract TS)) : Prop where
