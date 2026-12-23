@@ -37,5 +37,6 @@ import Grassroots.VMAT.TransactionsBased
 import Grassroots.VMAT.VolitionalProtocols
 import Grassroots.VMAT.Extending
 import Grassroots.VMAT.SocialGraph
+import Grassroots.VMAT.Coins
 import Grassroots.Calculus.Destutter
 import Grassroots.Calculus.VolitionGuarded

@@ -1,6 +1,6 @@
 # Lean Grassroots: the record
 
-Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 81, on 2026-12-23, for Udi's approval.
+Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 84, on 2026-12-23, for Udi's approval.
 
 ## Tools
 
@@ -115,3 +115,6 @@ Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1
 79. The equivalence of a platform is the least equivalence, on the machine transactions of the platform, that identifies the transactions of one name (`labelRel`).  For the social graph a name is befriend or unfriend with a pair.
 80. Grassroots Social Graph.  The local state of an agent is a set of agents, and `S(P)` is the sets of agents of `P`, by "`S(P) := 2^P`"; "a finite set `c_p ⊆ P`" is the case of a finite `P`.  Befriend and Unfriend are of two agents `p ≠ q`, by "both actions are specified as binary transactions".  "Guarded by `p` or `q`": the unfriend transaction with the guard `p`, and the one with the guard `q`.
 81. Lemma (Mutuality) is proved of each two agents.  The note after it is `SG.graph_step`: a transition has the machine states unchanged, or adds the edge of two agents that are not friends, or removes the edge of two friends.  The Corollary is proved as the paper proves it: contained and guarded, so oblivious; interactive, by a befriend that the two will; the first interaction is a befriend.  A guard that wills the class before the extension has no volition change in it.
+82. Coins.  A `p`-coin is the agent `p`, and the local state of an agent is a multiset of agents; `S(P)` has the multisets of agents of `P`.  A lot is `k ≥ 1` coins of one issuer.  Swap, Pay and Redeem are of two agents `p ≠ q`, by "for `p ≠ q ∈ Π`".  A transaction is a machine transaction, so its two configurations differ: a Swap of a lot for the same lot, and a Redeem that takes a `q`-coin, are not transactions.
+83. The name of a transaction (`GC.Kind`): Mint with the agent and the number; Swap with the pair, and the number and the issuer of each lot; Pay with the payer, the payee and the number; Redeem with the bearer, the issuer and the issuer of the coin taken.  `∼` is the least equivalence that identifies the transactions of one name (decision 79).
+84. Lemma (Conservation of Money): the set `P` is finite, and the number of `p`-coins held is the sum over the agents of `P`.  A transition is a Mint by `p` of `k` coins if it is the volitional machine transaction of a Mint by `p` of `k` coins of `GC(P)` (`GC.MintStep`); "the number of `p`-coins `p` has minted in the prefix" is the sum of these `k` (`GC.minted`).  The Corollary is proved as the paper proves it; in the first-interaction part, in a run of `GC(P ∪ P′)` with no interaction between `P` and `P′`, each agent of `P` holds coins of `P` and each agent of `P′` coins of `P′` (`GC.sides`).

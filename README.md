@@ -101,3 +101,7 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 | Definition (Grassroots Social Graph) | `SG.localStates`, `SG.rel`, `SG.SGp` | defined |
 | Lemma (Mutuality), and the note on the graphs of two consecutive configurations | `SG.mutuality`, `SG.graph_step` | proved |
 | Corollary (the grassroots social graph is volitionally grassroots) | `SG.volitionallyGrassroots`; `SG.contained`, `SG.oblivious`, `SG.interactive`, `SG.firstInteractionsWilled`; `Extending.lean`: `Protocol.interactive_of_extend`, `will_and_take` | proved |
+| Definition (Coins, Lots), the grassroots coins volition-guarded transactions | `Coins.lean`: `GC.lot`, `GC.IsMint`, `GC.IsSwap`, `GC.IsPay`, `GC.IsRedeem`, `GC.Kind`, `GC.spec` | defined |
+| Definition (Grassroots Coins) | `GC.localStates`, `GC.rel`, `GC.GCp`; "a redemption is also the swap of the same two coins", `GC.IsRedeem.isSwap` | defined; the remark proved |
+| Lemma (Conservation of Money) | `GC.conservation`; `GC.MintStep`, `GC.minted` | proved |
+| Corollary (grassroots coins are volitionally grassroots) | `GC.volitionallyGrassroots`; `GC.contained`, `GC.oblivious`, `GC.interactive`, `GC.sides`, `GC.firstInteractionsWilled` | proved |

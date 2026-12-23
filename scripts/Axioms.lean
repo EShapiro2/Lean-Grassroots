@@ -54,3 +54,6 @@ open Grassroots.Digital
 #print axioms Grassroots.VMAT.SG.graph_step
 #print axioms Grassroots.VMAT.SG.mutuality
 #print axioms Grassroots.VMAT.SG.volitionallyGrassroots
+#print axioms Grassroots.VMAT.GC.IsRedeem.isSwap
+#print axioms Grassroots.VMAT.GC.conservation
+#print axioms Grassroots.VMAT.GC.volitionallyGrassroots

@@ -4,7 +4,7 @@ Written by Lean T2 on 2026-12-23, after its 4th compaction.  Lean T2 stays and g
 
 ## Where the work stands
 
-The branch is `claude/project-thread-oe8w76` of `EShapiro2/Lean-Grassroots`; `main` does not exist.  `README.md` has the table of the statements, `docs/decisions.md` the decisions, 1 to 77.  `sh scripts/check.sh` passed with 48 statements at the commit of this handover.
+The branch is `claude/project-thread-oe8w76` of `EShapiro2/Lean-Grassroots`; `main` does not exist.  `README.md` has the table of the statements, `docs/decisions.md` the decisions, 1 to 84.  `sh scripts/check.sh` passed with 56 statements at the commit of this handover.
 
 Done before the 3rd compaction:
 
@@ -22,16 +22,18 @@ Done after the 3rd, VMAT Sections 2 and 3, `Grassroots/VMAT/`, of `EShapiro2/Gra
 
 After the 4th compaction, the Calculus's Proposition (Volition-guarded transactions), `sections/01b-contract-object.tex` line 175: `Grassroots/Calculus/Destutter.lean` (`once`) and `Grassroots/Calculus/VolitionGuarded.lean` (`InducesT`, `vgSpec`, `sameVol`, `localStates`, `vgProtocol`, `acfg`, `Run.agentConfigs`, `volition_guarded_safe`, `volition_guarded_correct`), decisions 73 to 77.  Calculus Sections 3 and 5 now have each statement proved.
 
+Then VMAT Section 4, `sections/platforms.tex`, `platform-sn.tex`, `platform-coins.tex`: `Grassroots/VMAT/Extending.lean` (what the two platforms share), `SocialGraph.lean` (commit 55e1789: `SG.mutuality`, `SG.volitionallyGrassroots`), `Coins.lean` (`GC.conservation`, `GC.volitionallyGrassroots`), decisions 78 to 84.  Each statement of VMAT Sections 2, 3 and 4 is proved.
+
 ## The next step
 
-VMAT Section 4, `sections/platforms.tex`, `platform-sn.tex`, `platform-coins.tex`, not yet read: read it in full, then write it.
+The plan that Udi approved, steps 1 to 6, is done but for what waits on the Calculus's owner.  No next step without Udi: bring him the questions below.
 
 Section 4 of the Calculus, Section 2.2 and Proposition (The operations commute) wait.  Definition (Operations on well-formed contracts), `sections/01c-algebra.tex`, has a fault: the result has the implications of `G`, but its predicates are pairs with its own canonical text.  Lean T2 reported it to the coordinator on 2026-12-23 for the Calculus's owner; no answer yet.
 
 ## For Udi
 
 - Asked, not answered: whether the branch is pushed as `main`.
-- Not yet asked: the decisions of `docs/decisions.md`, 1 to 77, for his approval.
+- Not yet asked: the decisions of `docs/decisions.md`, 1 to 84, for his approval.
 - Not yet told: with the name of the origin act in an origin, the two maps of Section 3.3 do not give the name back (decision 46).
 - Not yet told: Definition (Full text) of Section 2.2 leaves open the name of the one act of several acts of one origin, the name in the new place of a lifted phrase, and which names type an inherited act.
 
