@@ -38,7 +38,7 @@ Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `edf61ff5` (2026-1
 | Theorem (Grassroots), item 3 | `grassroots_item3` | proved |
 | Corollary (Grassroots contracts) | `grassroots_contracts` | proved |
 | Observation (Participants are persons) | `participants_persons` | proved |
-| Proposition (Wards) | | not yet |
+| Proposition (Wards) | `Wards.lean`: `acquaint`, `wardAcquaint`, `wardsAcquaint`, `WardAtEnd`; `wards` | proved |
 | Proposition (No privileged agent) | `no_privileged_agent`, `no_privileged_agent_onto` | proved |
 
 ## Digital Realisation of Grassroots Contracts

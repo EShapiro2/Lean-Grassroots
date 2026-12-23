@@ -1,6 +1,6 @@
 # Lean Grassroots: the record
 
-Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 54, on 2026-12-23, for Udi's approval.
+Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 56, on 2026-12-23, for Udi's approval.
 
 ## Tools
 
@@ -76,3 +76,5 @@ Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1
 52. Observation (Participants are persons): "no implication of a contract of `𝒢` creates an agent" is of the implications that the contracts of `𝒢` have.
 53. Proposition (Runs and activities): the sequence `s` has no element after its end.  Each act of `s` is an act of its contract in `𝒢`, with its participants in `P`.  The condition on the acts with no guard: if two acts have one volition and no guard, the ground instance of the one, taken with the contract of the other, is an act.  The Lean statement assumes also that the canonical texts of the contracts of `𝒢` are the values of the type contract (`Setting`).
 54. The proof of Proposition (Runs and activities) in Lean departs from the paper's in two steps.  R3: each agent with an atom in its local state has undertaken a contract, so an agent that the act creates has the empty local state, by the part at `G`; Observation (First act) is not used.  "Its volition is over `P`": each guard of the act has a Will of the volition in `r_G`, so the volition is over `P`; Lemma (Records) is not used, and an act with no guard needs no Will.
+55. Proposition (Wards): Guardians is a contract `G` of `𝒢` that has the implications Ward acquaint and Wards acquaint as the paper writes them, and `G` or a supercontract of `G` has Acquaint as the paper writes it.  `knows` and `has_guardian` are two predicates, and each variable of the three implications is of the type of agents.  The runs are of `𝒢`, which has `G`; "runs of Guardians" is the case of Guardians with its supercontracts.  The Lean statement is of the two runs of the two activities.
+56. "A ward with a guardian that is a person at the end of its activity" (`WardAtEnd`): the agent is not a person, and in a state of its run after the last act of the activity its local state has `has_guardian(g)`, with `g` a person.  In the proof the guardians undertake `G` and its supercontracts before the act, as the persons do in the proof of item 2.

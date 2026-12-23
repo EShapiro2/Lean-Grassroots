@@ -30,18 +30,19 @@ Done after it, of the Calculus, in `Grassroots/Calculus/`:
 - Commit 92e61fb, Sections 2.1 and 3.3 (decisions 44 to 49): `Language.lean`, `Realising.lean`, with `eps_lam`, `lam_eps`, `equivalent_iff`.
 - Commit 283adf7 (decisions 50 to 52): `Persons.lean`, `Anonymity.lean`, `OneKind.lean`, with Observation (Persons), Observation (Participants are persons), Proposition (No privileged agent).
 
-- After it (decisions 53, 54): `Projections.lean`, with Proposition (Runs and activities), `runs_and_activities`.
+- Commit b80bc66 (decisions 53, 54): `Projections.lean`, with Proposition (Runs and activities), `runs_and_activities`.
+- After it (decisions 55, 56): `Wards.lean`, with Proposition (Wards), `wards`.
 
-`sh scripts/check.sh` passed with 29 statements.  `README.md` has the table.
+`sh scripts/check.sh` passed with 30 statements.  `README.md` has the table.
 
 ## The next step
 
-Proposition (Wards), in the paper's `sections/01d-grassroots.tex`; nothing of it is written.  Then Section 4, Section 2.2; then VMAT Sections 2 and 3 with the Proposition on volition-guarded transactions, and VMAT Section 4.
+Section 4 of the Calculus, `sections/01c-algebra.tex`, and Section 2.2; nothing of them is written but `OAct` and `FullText`.  Sections 3 and 5 have each statement in Lean.  Then then VMAT Sections 2 and 3 with the Proposition on volition-guarded transactions, and VMAT Section 4.
 
 ## For Udi
 
 - Asked, not answered: whether the branch is pushed as `main`.
-- Not yet asked: the decisions of `docs/decisions.md`, 1 to 54, for his approval.
+- Not yet asked: the decisions of `docs/decisions.md`, 1 to 56, for his approval.
 - Not yet told: with the name of the origin act in an origin, the two maps of Section 3.3 do not give the name back (decision 46).
 - Not yet told: Definition (Full text) of Section 2.2 leaves open the name of the one act of several acts of one origin, the name in the new place of a lifted phrase, and which names type an inherited act.
 - Not yet told: Definition (algebra) of Section 4 does not say the place of the lifted argument, and union needs the record of which contracts a contract is obtained from; its union item has an open comment by Nimrod.

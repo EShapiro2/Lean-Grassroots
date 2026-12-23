@@ -22,6 +22,7 @@ open Grassroots.Calculus
 #print axioms Lexicon.lam_eps
 #print axioms Lexicon.equivalent_iff
 #print axioms runs_and_activities
+#print axioms wards
 open Grassroots.Digital
 #print axioms Sphere.projection_represented
 #print axioms Sphere.projection_ready
