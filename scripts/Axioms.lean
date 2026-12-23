@@ -16,3 +16,7 @@ open Grassroots.Digital
 #print axioms Sphere.projection_represented
 #print axioms Sphere.projection_ready
 #print axioms Sphere.digital_realisation
+#print axioms Setting.pull
+#print axioms Sphere.projection_represented_mu
+#print axioms Sphere.projection_ready_mu
+#print axioms Sphere.digital_realisation_mu

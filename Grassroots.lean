@@ -16,3 +16,7 @@ import Grassroots.Digital.Facts
 import Grassroots.Digital.Appoint
 import Grassroots.Digital.Projection
 import Grassroots.Digital.Realisation
+import Grassroots.Digital.Retext
+import Grassroots.Digital.RetextSemantics
+import Grassroots.Digital.RetextSetting
+import Grassroots.Digital.DigitalG

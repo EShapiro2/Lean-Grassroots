@@ -69,8 +69,8 @@ def Represented (c : Config Ag) (p : Ag) : Prop := X.proxyAtom (X.h p) ∈ c p
 open Classical in
 /-- "The reading of `c` is the configuration `c̃` over `P` with
 `c̃_p = c_{h(p)} \ {proxy_of(p), undertake(T_P)}` for each person `p`, with `T_P` the canonical
-text of Digital Proxy, and `c̃_p = c_p` for each other `p`."  Here "the projection `α(c)` of `c`"
-is the reading of `c`, since `μ` is the identity on the terms. -/
+text of Digital Proxy, and `c̃_p = c_p` for each other `p`."  The projection `α(c)` of `c`
+is `μ` of the reading of `c`, `retextConf μ` of it (`DigitalG.lean`). -/
 noncomputable def read (c : Config Ag) : Config Ag := fun p =>
   if p ∈ X.P then
     if W.person p then c (X.h p) \ {X.proxyOfAtom p, undertakeAtom X.proxyText} else c p

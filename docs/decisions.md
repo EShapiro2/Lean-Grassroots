@@ -1,6 +1,6 @@
 # Lean Grassroots: the record
 
-Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 38, on 2026-12-23, for Udi's approval.
+Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 43, on 2026-12-23, for Udi's approval.
 
 ## Tools
 
@@ -40,7 +40,7 @@ Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1
 
 ## Digital Realisation, Section 3
 
-25. Digital `G` is written as `G`: it has the canonical text of `G`.  So `μ` is the identity on the terms, `𝒢^D` is `𝒢` with Digital Proxy, and `α(c)` is the reading of `c`.  The renaming of the canonical texts, with `μ` on the terms, is not yet in Lean.
+25. Section 3 is first written of any set of contracts `𝒢'`, with `𝒢'` and Digital Proxy as `𝒢^D`, and with the identity on the terms.  The theorem of the paper is that of `𝒢'` the set of the contracts Digital `G`, with the map `μ` (39 to 43).
 26. What Section 3 assumes (`Sphere.Valid`): `𝒢` is as in Definition (Operational semantics); Identity is a contract of `𝒢` and declares `person`; the canonical text of Digital Proxy is of no contract of `𝒢`; no proxy agent is a person; `P` has no proxy agent; `h` is one-to-one from the persons of `P` to `D`.  The proofs do not use that `D` is countably infinite, nor that `P` is finite and nonempty.
 27. `proxy` and `proxy_of` are the pairs of the canonical text of Digital Proxy and a name, by S3.  The variables `x` and `m` of Appoint are of the type of agents.
 28. A configuration over `P^h` is a function on all agents, as in 11.  The reading of a configuration has the empty local state outside `P`.
@@ -54,3 +54,8 @@ Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1
 36. A run of `𝒢^D` over `P^h` is a sequence of states and one of labels, as in 14, and is correct as a run of the Calculus is.
 37. The signers of an act are defined.  The transaction of an act, with its signatures, and the keys are not in Lean.
 38. A canonical text, as a term of the type contract, is a constant of a kind of its own (`Const.text`), and any other string is `Const.str`.  So a map of the canonical texts changes the terms of the type contract and no other string.
+39. Digital `G` is `G` with the `T` that `μ` carries to `T′` for each canonical text `T′`: in its own canonical text, in its supercontracts, in its predicates, in the terms of its implications, and in the origins (`digitalOf`).
+40. `μ` is a one-to-one map of the strings onto the strings.  The paper has `μ` of the canonical texts of the contracts Digital `G`.
+41. The origin of an implication names a contract.  A one-to-one map `ν` of the strings onto the strings carries the name of Digital `G` to the name of `G`.
+42. The world of `𝒢^D` (`digitalWorld`): a term `t` is a well-typed value of a type in it if `μ(t)` is one in the world of `𝒢`, and a computable atom `s` is true of an agent in it if `μ(s)` is in the world of `𝒢`.  So the values of the type contract in it are the canonical texts of the contracts Digital `G`.
+43. What Section 3 assumes of `𝒢` (`Sphere.ValidOf`) is 26, with the Identity of `𝒢^D` being Digital Identity, and with the canonical text of Digital Proxy that of no contract Digital `G`.  The contracts Digital `G` are then a set of contracts as `𝒢` is (`Setting.pull`), which the paper does not state.

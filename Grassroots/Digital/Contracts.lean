@@ -2,8 +2,8 @@
 Grassroots Contracts: The Digital Sphere, Section 3, Definition (Digital contracts).
 Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit 3d22ca37, main.tex.
 
-Here Digital `G` is written as `G`: it has the canonical text of `G`, and the map `μ` is the
-identity on the terms.  So `𝒢^D` is `𝒢` with Digital Proxy.
+Here `𝒢` is any set of contracts, and `𝒢^D` is `𝒢` with Digital Proxy.  `DigitalG.lean` takes as
+this `𝒢` the set of the contracts Digital `G` of the paper, and has the map `μ` on the terms.
 -/
 import Grassroots.Calculus.Meeting
 

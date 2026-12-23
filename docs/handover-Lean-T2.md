@@ -14,24 +14,24 @@ Done, commit 56161d3: DigitalRealisation Section 3, in `Grassroots/Digital/`.
 - `Projection.lean`: Lemma (Projection), `projection_represented` and `projection_ready`.
 - `Realisation.lean`: Theorem (Digital realisation), `digital_realisation`.
 
-These are proved with Digital `G` written as `G`, so with `μ` the identity on the terms (decision 25).  `sh scripts/check.sh` passed with 15 statements.
+These are of any set of contracts `𝒢'`, with `𝒢'` and Digital Proxy as `𝒢^D` (decision 25).
 
-Done with this handover: `Const.text`, the canonical text as a constant of a kind of its own (decision 38), in `Calculus/Terms.lean`, `Syntax.lean`, `Meeting.lean` and `Digital/Facts.lean`.
+Done after it: the theorem of the paper's Digital `G`, with the map `μ` on the terms (decisions 38 to 43).
+
+- `Retext.lean`: a map of the canonical texts on terms, atoms, implications and contracts.
+- `RetextSemantics.lean`: the world `W.pull e`; the map on acts, configurations, volitions, states and runs; `Run.retext`, `Run.retext_correct`.
+- `RetextSetting.lean`: `Setting.pull`, the contracts Digital `G` are a set of contracts as `𝒢` is.
+- `DigitalG.lean`: `digitalOf`, `digitalSet`, `digitalWorld`, `Sphere.ValidOf`, and `projection_represented_mu`, `projection_ready_mu`, `digital_realisation_mu`.
+
+`sh scripts/check.sh` passed with 19 statements.  `README.md` has the table.
 
 ## The next step
 
-The renaming of the canonical texts, so that the Lean theorem is of the paper's Digital `G`.
-
-1. `Grassroots/Calculus/Retext.lean`, begun and not yet committed: a map `f` of the canonical texts on constants, terms, predicates, atoms, literals, implications, and contracts (with a map `ν` of the names of contracts).  Three proofs in it fail yet: `Lit.retext_cancel`, `impliedUndertaking_retext`, `withUndertakings_retext`.
-2. Then, of a permutation `e` of the strings: the world `W.pull e` (its types and its computable predicates read through `e`), acts, and that `sig`, truth, `produce`, ready, steps, runs and correct runs go from `(W.pull e, 𝒢*)` to `(W, 𝒢)`, `𝒢` the image of `𝒢*`.
-3. Then that `Setting` goes from `(W, 𝒢)` to `(W.pull e, 𝒢*)`, so that the theorem assumes only what the paper assumes of `𝒢`.
-4. Then the theorem of the paper's Digital `G`: `digital_realisation` of `(W*, 𝒢*)`, and the renaming back.  Record the decisions (the map `μ` as a permutation of the strings, the map of names), add the theorem to `scripts/Axioms.lean`, change the table of `README.md` and decision 25.
-
-After it, by the plan Udi approved: Calculus Sections 2 and 4, VMAT Sections 2 and 3 with the Proposition on volition-guarded transactions, VMAT Section 4.
+Bring Udi the two matters below.  Then, by the plan Udi approved: Calculus Sections 2 and 4, VMAT Sections 2 and 3 with the Proposition on volition-guarded transactions, VMAT Section 4.
 
 ## For Udi, not yet asked
 
-- The decisions of `docs/decisions.md`, 1 to 38, for his approval.
+- The decisions of `docs/decisions.md`, 1 to 43, for his approval.
 - Whether the branch is merged to `main`.
 
 ## The cloud container
