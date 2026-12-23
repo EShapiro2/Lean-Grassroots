@@ -155,26 +155,20 @@ theorem Connected.mono {Q : Set Ag} {u u' : ℕ → Option (Ag → A)} {a b : Ag
   | refl => exact Relation.ReflTransGen.refl
   | tail _ he ih => exact Relation.ReflTransGen.tail ih (Edge.mono F he hp)
 
-/-- Proposition (Coalescence): "Let `𝓕` be a grassroots protocol, `Q ⊂ Π`, and `P, P' ⊆ Q`
-disjoint instances in a prefix `r` of a correct run of `𝓕(Q)`.  Then `r` is a prefix of a correct
-run of `𝓕(Q)` in which `P` and `P'` coalesce." -/
+/-- The argument of the proof of Proposition (Coalescence): two disjoint instances in `u` coalesce
+in a run that `u` is a prefix of and that has an interaction between them. -/
 theorem coalescence_of_interactive {Q P P' : Set Ag} (hdisj : Disjoint P P')
     {u : ℕ → Option (Ag → A)} (hI : F.IsInstance Q u P) (hI' : F.IsInstance Q u P')
-    (hstep : ∀ p q, p ∈ P → q ∈ P' → ¬ F.Interactive Q {p} {q} u →
+    (hstep : ¬ F.Interactive Q P P' u →
       ∃ r₂, (F.sys Q).IsRun r₂ ∧ (F.sys Q).Correct r₂ ∧ SeqPrefix u r₂ ∧
-        F.Interactive Q {p} {q} r₂) :
+        F.Interactive Q P P' r₂) :
     ∃ r₂, (F.sys Q).IsRun r₂ ∧ (F.sys Q).Correct r₂ ∧ SeqPrefix u r₂ ∧ F.Coalesce Q r₂ P P' := by
-  obtain ⟨p, hp⟩ := hI.1
-  obtain ⟨q, hq⟩ := hI'.1
-  have hno : ¬ F.Interactive Q {p} {q} u := by
+  have hno : ¬ F.Interactive Q P P' u := by
     rintro ⟨n, s, s', hs, hs', x, hx, y, hy, hint⟩
-    rw [Set.mem_singleton_iff] at hx hy
-    subst hx; subst hy
-    have : y ∈ P := (hI.2.2 x hp y).2 ⟨hint.2.2.1, Relation.ReflTransGen.single ⟨n, s, s', hs, hs', hint⟩⟩
-    exact Set.disjoint_left.1 hdisj this hq
-  obtain ⟨r₂, hrun, hcorr, hpre, n, s, s', hs, hs', x, hx, y, hy, hint⟩ := hstep p q hp hq hno
-  rw [Set.mem_singleton_iff] at hx hy
-  subst hx; subst hy
+    have : y ∈ P := (hI.2.2 x hx y).2
+      ⟨hint.2.2.1, Relation.ReflTransGen.single ⟨n, s, s', hs, hs', hint⟩⟩
+    exact Set.disjoint_left.1 hdisj this hy
+  obtain ⟨r₂, hrun, hcorr, hpre, n, s, s', hs, hs', x, hx, y, hy, hint⟩ := hstep hno
   refine ⟨r₂, hrun, hcorr, hpre, ?_⟩
   obtain ⟨L, hnone, heq⟩ := hpre
   set N := max L (n + 2) with hN
@@ -194,9 +188,9 @@ theorem coalescence_of_interactive {Q P P' : Set Ag} (hdisj : Disjoint P P')
       have : m < N := by omega
       simp [this, heq m hm]
     have h1 : F.Connected Q (fun m => if m < N then r₂ m else none) a x :=
-      Connected.mono F ((hI.2.2 a ha x).1 hp).2 hpre'
+      Connected.mono F ((hI.2.2 a ha x).1 hx).2 hpre'
     have h2 : F.Connected Q (fun m => if m < N then r₂ m else none) y b :=
-      Connected.mono F ((hI'.2.2 y hq b).1 hb).2 hpre'
+      Connected.mono F ((hI'.2.2 y hy b).1 hb).2 hpre'
     have h3 : F.Edge Q (fun m => if m < N then r₂ m else none) x y := by
       refine ⟨n, s, s', ?_, ?_, hint⟩
       · have : n < N := by omega
@@ -205,19 +199,16 @@ theorem coalescence_of_interactive {Q P P' : Set Ag} (hdisj : Disjoint P P')
         simp [this, hs']
     exact h1.trans ((Relation.ReflTransGen.single h3).trans h2)
 
-/-- Proposition (Coalescence). -/
+/-- Proposition (Coalescence): "Let `𝓕` be a grassroots protocol, `Q ⊂ Π`, and `P, P' ⊆ Q`
+disjoint instances in a prefix `r` of a correct run of `𝓕(Q)`.  Then `r` is a prefix of a correct
+run of `𝓕(Q)` in which `P` and `P'` coalesce." -/
 theorem coalescence (hG : F.IsGrassroots) {Q P P' : Set Ag} (hQ : Q.Finite)
     (hdisj : Disjoint P P') {u r : ℕ → Option (Ag → A)} (hr : (F.sys Q).IsRun r)
     (hc : (F.sys Q).Correct r) (hu : SeqPrefix u r) (hI : F.IsInstance Q u P)
     (hI' : F.IsInstance Q u P') :
-    ∃ r₂, (F.sys Q).IsRun r₂ ∧ (F.sys Q).Correct r₂ ∧ SeqPrefix u r₂ ∧ F.Coalesce Q r₂ P P' := by
-  refine coalescence_of_interactive F hdisj hI hI' ?_
-  intro p q hp hq hno
-  refine hG.2 Q {p} {q} hQ (by simpa using hI.2.1 hp) (by simpa using hI'.2.1 hq)
-    (Set.singleton_nonempty p) (Set.singleton_nonempty q) ?_ u r hr hc hu hno
-  rw [Set.disjoint_singleton]
-  rintro rfl
-  exact Set.disjoint_left.1 hdisj hp hq
+    ∃ r₂, (F.sys Q).IsRun r₂ ∧ (F.sys Q).Correct r₂ ∧ SeqPrefix u r₂ ∧ F.Coalesce Q r₂ P P' :=
+  coalescence_of_interactive F hdisj hI hI'
+    (hG.2 Q P P' hQ hI.2.1 hI'.2.1 hI.1 hI'.1 hdisj u r hr hc hu)
 
 end Protocol
 

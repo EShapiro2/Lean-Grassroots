@@ -139,20 +139,21 @@ end IsInterleavingBy
 
 section Generic
 variable {TP TP' TU : TransSys (Ag → A)} {P P' : Set Ag} {r r' e : ℕ → Option (Ag → A)}
-  {i j : ℕ → ℕ}
+  {i j : ℕ → ℕ} {G G' : (Ag → A) → Prop}
 
 /-- Safety: an interleaving of a safe run of the one system and a safe run of the other is a safe
 run of the third, if each transition of the one, with the agents of the other stationary, is a
 transition of the third. -/
 theorem interleaving_safe (hr : TP.IsRun r) (hs : TP.Safe r) (hr' : TP'.IsRun r')
     (hs' : TP'.Safe r') (h : IsInterleavingBy P P' r r' e i j)
-    (hout' : ∀ d, d ∈ TP'.states → ∀ p, p ∉ P' → d p = default)
+    (hG : ∀ k c, r k = some c → G c) (hG' : ∀ k d, r' k = some d → G' d)
+    (hout' : ∀ d, G' d → ∀ p, p ∉ P' → d p = default)
     (hinit : glue P TP.init TP'.init = TU.init)
-    (hl : ∀ c c' d, (c, c') ∈ TP.T → d ∈ TP'.states → (glue P c d, glue P c' d) ∈ TU.T)
-    (hl' : ∀ c d d', c ∈ TP.states → (d, d') ∈ TP'.T → (glue P c d, glue P c d') ∈ TU.T) :
+    (hl : ∀ c c' d, (c, c') ∈ TP.T → G' d → (glue P c d, glue P c' d) ∈ TU.T)
+    (hl' : ∀ c d d', G c → (d, d') ∈ TP'.T → (glue P c d, glue P c d') ∈ TU.T) :
     TU.IsRun e ∧ TU.Safe e := by
   have hout : ∀ d k, r' k = some d → ∀ p, p ∉ P' → d p = default :=
-    fun d k hd => hout' d (hr'.1.mem k d hd)
+    fun d k hd => hout' d (hG' k d hd)
   have he0 : e 0 = some TU.init := by
     obtain ⟨k, hk, -⟩ := h.all 0 hr.1.nonempty
     obtain ⟨e0, he0⟩ := Option.ne_none_iff_exists'.1 (h.e_ne_none_of_le hk (Nat.zero_le k))
@@ -168,11 +169,11 @@ theorem interleaving_safe (hr : TP.IsRun r) (hs : TP.Safe r) (hr' : TP'.IsRun r'
     · rw [hi] at hc'
       rw [hj, hd] at hd'
       rw [← Option.some.inj hd']
-      exact hl c c' d (hs _ c c' hc hc') (hr'.1.mem _ d hd)
+      exact hl c c' d (hs _ c c' hc hc') (hG' _ d hd)
     · rw [hi, hc] at hc'
       rw [hj] at hd'
       rw [← Option.some.inj hc']
-      exact hl' c d d' (hr.1.mem _ c hc) (hs' _ d d' hd hd')
+      exact hl' c d d' (hG _ c hc) (hs' _ d d' hd hd')
   refine ⟨⟨⟨h.closed, by rw [he0]; simp, ?_⟩, he0⟩, hsafe⟩
   intro n
   induction n with
@@ -191,34 +192,34 @@ theorem interleaving_safe (hr : TP.IsRun r) (hs : TP.Safe r) (hr' : TP'.IsRun r'
 configuration of an interleaving are of one class of the first system, enabled in its
 configuration, and a transition of that class is, in the interleaving, a member of the class of
 `x`. -/
-def SideP (TP TP' TU : TransSys (Ag → A)) (P : Set Ag) (x : (Ag → A) × (Ag → A)) : Prop :=
+def SideP (TP TU : TransSys (Ag → A)) (G G' : (Ag → A) → Prop) (P : Set Ag)
+    (x : (Ag → A) × (Ag → A)) : Prop :=
   ∃ K : (Ag → A) × (Ag → A) → Prop, (∀ y y', K y → K y' → TP.rel y y') ∧
-    (∀ c d, c ∈ TP.states → d ∈ TP'.states → TU.ClassEnabled x (glue P c d) →
-      ∃ y, K y ∧ TP.ClassEnabled y c) ∧
-    ∀ y c c' d, K y → TP.rel y (c, c') → d ∈ TP'.states → TU.rel x (glue P c d, glue P c' d)
+    (∀ c d, G c → G' d → TU.ClassEnabled x (glue P c d) → ∃ y, K y ∧ TP.ClassEnabled y c) ∧
+    ∀ y c c' d, K y → TP.rel y (c, c') → G' d → TU.rel x (glue P c d, glue P c' d)
 
 /-- The class of `x` in the third system is of the side of the second. -/
-def SideP' (TP TP' TU : TransSys (Ag → A)) (P : Set Ag) (x : (Ag → A) × (Ag → A)) : Prop :=
+def SideP' (TP' TU : TransSys (Ag → A)) (G G' : (Ag → A) → Prop) (P : Set Ag)
+    (x : (Ag → A) × (Ag → A)) : Prop :=
   ∃ K : (Ag → A) × (Ag → A) → Prop, (∀ y y', K y → K y' → TP'.rel y y') ∧
-    (∀ c d, c ∈ TP.states → d ∈ TP'.states → TU.ClassEnabled x (glue P c d) →
-      ∃ y, K y ∧ TP'.ClassEnabled y d) ∧
-    ∀ y c d d', K y → TP'.rel y (d, d') → c ∈ TP.states → TU.rel x (glue P c d, glue P c d')
+    (∀ c d, G c → G' d → TU.ClassEnabled x (glue P c d) → ∃ y, K y ∧ TP'.ClassEnabled y d) ∧
+    ∀ y c d d', K y → TP'.rel y (d, d') → G c → TU.rel x (glue P c d, glue P c d')
 
 /-- Liveness: an interleaving of a live run of the one system and a live run of the other is a
 live run of the third, if each class of the third is of the side of the one, or of the side of the
 other, or is enabled in no configuration of the interleaving. -/
-theorem interleaving_live (hr : TP.IsRun r) (hlive : TP.Live r) (hr' : TP'.IsRun r')
-    (hlive' : TP'.Live r') (h : IsInterleavingBy P P' r r' e i j)
-    (hout' : ∀ d, d ∈ TP'.states → ∀ p, p ∉ P' → d p = default)
-    (hside : ∀ x, TU.rel x x → SideP TP TP' TU P x ∨ SideP' TP TP' TU P x ∨
+theorem interleaving_live (hlive : TP.Live r) (hlive' : TP'.Live r') (h : IsInterleavingBy P P' r r' e i j)
+    (hG : ∀ k c, r k = some c → G c) (hG' : ∀ k d, r' k = some d → G' d)
+    (hout' : ∀ d, G' d → ∀ p, p ∉ P' → d p = default)
+    (hside : ∀ x, TU.rel x x → SideP TP TU G G' P x ∨ SideP' TP' TU G G' P x ∨
       ∀ k ek, e k = some ek → ¬ TU.ClassEnabled x ek) : TU.Live e := by
   have hout : ∀ d k, r' k = some d → ∀ p, p ∉ P' → d p = default :=
-    fun d k hd => hout' d (hr'.1.mem k d hd)
+    fun d k hd => hout' d (hG' k d hd)
   rintro ⟨x, hxx, n, hn, hen, hno⟩
   obtain ⟨en, hen0⟩ := Option.ne_none_iff_exists'.1 hn
   obtain ⟨c0, d0, hc0, hd0, rfl⟩ := h.eq_glue hout hen0
   rcases hside x hxx with ⟨K, hK, hEn, hTk⟩ | ⟨K, hK, hEn, hTk⟩ | hnever
-  · obtain ⟨y0, hy0, s0, hys0⟩ := hEn c0 d0 (hr.1.mem _ _ hc0) (hr'.1.mem _ _ hd0)
+  · obtain ⟨y0, hy0, s0, hys0⟩ := hEn c0 d0 (hG _ _ hc0) (hG' _ _ hd0)
       (hen n _ le_rfl hen0)
     have hy00 : TP.rel y0 y0 := TP.trans _ _ _ hys0 (TP.symm _ _ hys0)
     apply hlive
@@ -229,7 +230,7 @@ theorem interleaving_live (hr : TP.IsRun r) (hlive : TP.Live r) (hr' : TP'.IsRun
       obtain ⟨c, d, hc, hd, rfl⟩ := h.eq_glue hout hek'
       rw [hik, hs] at hc
       rw [← Option.some.inj hc] at hek'
-      obtain ⟨y, hy, s', hys'⟩ := hEn s d (hr.1.mem _ _ hs) (hr'.1.mem _ _ hd)
+      obtain ⟨y, hy, s', hys'⟩ := hEn s d (hG _ _ hs) (hG' _ _ hd)
         (hen k _ hk hek')
       exact ⟨s', TP.trans _ _ _ (hK y0 y hy0 hy) hys'⟩
     · intro m s s' hm hs hs' hrel
@@ -243,8 +244,8 @@ theorem interleaving_live (hr : TP.IsRun r) (hlive : TP.Live r) (hr' : TP'.IsRun
       rw [hjk, hd] at hd'
       rw [← Option.some.inj hc] at hek'
       rw [← Option.some.inj hc', ← Option.some.inj hd'] at hek1'
-      exact hno k _ _ hk hek' hek1' (hTk y0 s s' d hy0 hrel (hr'.1.mem _ _ hd))
-  · obtain ⟨y0, hy0, s0, hys0⟩ := hEn c0 d0 (hr.1.mem _ _ hc0) (hr'.1.mem _ _ hd0)
+      exact hno k _ _ hk hek' hek1' (hTk y0 s s' d hy0 hrel (hG' _ _ hd))
+  · obtain ⟨y0, hy0, s0, hys0⟩ := hEn c0 d0 (hG _ _ hc0) (hG' _ _ hd0)
       (hen n _ le_rfl hen0)
     have hy00 : TP'.rel y0 y0 := TP'.trans _ _ _ hys0 (TP'.symm _ _ hys0)
     apply hlive'
@@ -255,7 +256,7 @@ theorem interleaving_live (hr : TP.IsRun r) (hlive : TP.Live r) (hr' : TP'.IsRun
       obtain ⟨c, d, hc, hd, rfl⟩ := h.eq_glue hout hek'
       rw [hjk, hs] at hd
       rw [← Option.some.inj hd] at hek'
-      obtain ⟨y, hy, s', hys'⟩ := hEn c s (hr.1.mem _ _ hc) (hr'.1.mem _ _ hs)
+      obtain ⟨y, hy, s', hys'⟩ := hEn c s (hG _ _ hc) (hG' _ _ hs)
         (hen k _ hk hek')
       exact ⟨s', TP'.trans _ _ _ (hK y0 y hy0 hy) hys'⟩
     · intro m s s' hm hs hs' hrel
@@ -269,7 +270,7 @@ theorem interleaving_live (hr : TP.IsRun r) (hlive : TP.Live r) (hr' : TP'.IsRun
       rw [hik, hc] at hc'
       rw [← Option.some.inj hd] at hek'
       rw [← Option.some.inj hc', ← Option.some.inj hd'] at hek1'
-      exact hno k _ _ hk hek' hek1' (hTk y0 c s s' hy0 hrel (hr.1.mem _ _ hc))
+      exact hno k _ _ hk hek' hek1' (hTk y0 c s s' hy0 hrel (hG _ _ hc))
   · exact hnever n _ hen0 (hen n _ le_rfl hen0)
 
 end Generic

@@ -176,7 +176,9 @@ theorem tb_oblivious {SF : LocalStates Ag S} {R : Set (MTrans Ag S)}
   have hout' : ∀ d, d ∈ ((tbProtocol SF R r h).sys P').states → ∀ p, p ∉ P' → d p = default :=
     fun d hd' p hp => hd'.2 p hp
   have hsafe := interleaving_safe (TU := (tbProtocol SF R r h).sys (P ∪ P')) hr₁ hc₁.1 hr₂ hc₂.1
-    hby hout' (by funext p; simp [glue, tbProtocol, closureSys])
+    hby (G := fun c => c ∈ ((tbProtocol SF R r h).sys P).states)
+    (G' := fun d => d ∈ ((tbProtocol SF R r h).sys P').states)
+    (fun k c hc => hr₁.1.mem k c hc) (fun k d hd' => hr₂.1.mem k d hd') hout' (by funext p; simp [glue, tbProtocol, closureSys])
     (by
       rintro c c' d ⟨t, ht, hx⟩ hd'
       exact ⟨t, restrictTo_mono SF R Set.subset_union_left ht, closure_glue_left hx hd'⟩)
@@ -184,7 +186,10 @@ theorem tb_oblivious {SF : LocalStates Ag S} {R : Set (MTrans Ag S)}
       rintro c d d' hc ⟨t, ht, hx⟩
       exact ⟨t, restrictTo_mono SF R Set.subset_union_right ht, closure_glue_right hd hx hc⟩)
   refine ⟨hsafe.1, hsafe.2, ?_⟩
-  refine interleaving_live hr₁ hc₁.2 hr₂ hc₂.2 hby hout' ?_
+  refine interleaving_live hc₁.2 hc₂.2 hby
+    (G := fun c => c ∈ ((tbProtocol SF R r h).sys P).states)
+    (G' := fun d => d ∈ ((tbProtocol SF R r h).sys P').states)
+    (fun k c hc => hr₁.1.mem k c hc) (fun k d hd' => hr₂.1.mem k d hd') hout' ?_
   rintro x ⟨t, t₀, ⟨htt₀, htU, -⟩, hxt, -⟩
   have heq := h.equiv
   by_cases hsP : t.parts ⊆ P

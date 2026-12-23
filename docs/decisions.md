@@ -1,6 +1,6 @@
 # Lean Grassroots: the record
 
-Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 68, on 2026-12-23, for Udi's approval.
+Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 72, on 2026-12-23, for Udi's approval.
 
 ## Tools
 
@@ -96,3 +96,7 @@ Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1
 66. A prefix of a run is a finite sequence that the run begins with (`SeqPrefix`).  `P` and `P′` coalesce in a run if they are instances in a prefix `u` of a prefix `u′` of the run, and each agent of `P` and each agent of `P′` are in one component of the interaction graph of `u′`.  Proposition (Coalescence) assumes that `Q` is finite.
 67. `R(P)` has the transactions of `R` that are over `Q` and `S(P′)` for a set `P′` with `Q ⊆ P′ ⊆ P`.  The equivalence restricted to `R(P)` holds of two transactions of `R(P)` (`relOn`).
 68. The Proposition on oblivious transactions-based protocols: "no equivalence class whose transactions have participants spanning both `P` and `P′` is ever enabled in any interleaving": for a transaction `t` of `R(P ∪ P′)` with a participant in `P` and one in `P′`, no configuration of the interleaving is the source of a transition of the closure of a transaction of `R(P ∪ P′)` equivalent to `t`.  The two arguments of its proof, Safety and Liveness, are proved of any three transition systems (`interleaving_safe`, `interleaving_live`).
+69. Definition (Volitional Transactions-Based Protocol): `R(P)` has the volition-guarded transactions of `R` whose machine transaction is over `Q` and `S(P′)`, and the if-then-else transactions of `p` with `p ∈ P′` and their three states in `S(P′)`, for a set `P′ ⊆ P`.  The protocol assumes, for each `P`, what Definition (Volitional Multiagent Transition System) assumes of `R(P)`, `S(P)` and `∼` over `P` (`VPSpec`).  `R` is contained if each of its volition-guarded transactions with participants in `P` and source in `S(P)`, and each of its if-then-else transactions of an agent of `P` with source in `S(P)`, is in `R(P)`.
+70. The Proposition on oblivious volitional protocols: for a transaction `t` of `T_{R(P ∪ P′)}` with a participant in `P` and one in `P′`, the class `[t]` is enabled, by Definition (Enabled), in no configuration of the interleaving.  In the proof, the agents of `P′` hold no class of a transaction with its participants in `P`, since an agent holds only classes in which it participates.
+71. Corollary (Guarded Obliviousness): "two or more participants" is two participants that differ.
+72. "In whose last configuration some agent of `P` and some agent of `P′` have not left": the prefix has a last configuration, with an agent of `P` and an agent of `P′` that have not left in it.  The first interaction is transition `n` of the run, and "induced by `(t, Q′)`" is that the transition is the volitional machine transaction of a volition-guarded transaction of `R(P ∪ P′)`.

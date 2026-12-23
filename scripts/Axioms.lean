@@ -40,3 +40,10 @@ open Grassroots.Digital
 #print axioms Grassroots.VMAT.interleaving_safe
 #print axioms Grassroots.VMAT.interleaving_live
 #print axioms Grassroots.VMAT.tb_oblivious
+#print axioms Grassroots.VMAT.volitional_containment
+#print axioms Grassroots.VMAT.interleaving_safety
+#print axioms Grassroots.VMAT.v_oblivious
+#print axioms Grassroots.VMAT.guarded_oblivious
+#print axioms Grassroots.VMAT.interactiveNotLeft_of_interactive
+#print axioms Grassroots.VMAT.volitionallyGrassroots_of_grassroots
+#print axioms Grassroots.VMAT.volitional_coalescence

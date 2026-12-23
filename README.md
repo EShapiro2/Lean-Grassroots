@@ -88,3 +88,11 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 | Definition (Contained) | `Contained` | defined |
 | Definition (Transactions-Based Protocol) | `TBSpec`, `relOn`, `tbProtocol` | defined |
 | Proposition (a transactions-based protocol over a contained set is oblivious) | `tb_oblivious`; `Interleavings.lean`: `interleaving_safe`, `interleaving_live` | proved |
+| Definition (Volitional Transactions-Based Protocol) | `VolitionalProtocols.lean`: `VSpec.restrictTo`, `VSpec.Contained`, `VPSpec`, `vProtocol` | defined |
+| Lemma (Volitional Containment) | `volitional_containment` | proved |
+| Lemma (Interleaving Safety) | `interleaving_safety`, `interleaving_safe_v` | proved |
+| Proposition (a volitional transactions-based protocol over a contained set is oblivious) | `v_oblivious` | proved |
+| Corollary (Guarded Obliviousness) | `guarded_oblivious` | proved |
+| Definitions (Left), (Interactive Among the Agents That Have Not Left), (Volitionally Grassroots) | `HasLeft`, `InteractiveNotLeft`, `FirstInteractionsWilled`, `VolitionallyGrassroots` | defined |
+| "An interactive protocol is interactive among the agents that have not left"; "a grassroots protocol meeting the condition on first interactions is volitionally grassroots" | `interactiveNotLeft_of_interactive`, `volitionallyGrassroots_of_grassroots` | proved |
+| Corollary (Volitional Coalescence) | `volitional_coalescence` | proved |
