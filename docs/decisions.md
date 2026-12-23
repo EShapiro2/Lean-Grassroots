@@ -1,6 +1,6 @@
 # Lean Grassroots: the record
 
-Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 60, on 2026-12-23, for Udi's approval.
+Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 63, on 2026-12-23, for Udi's approval.
 
 ## Tools
 
@@ -85,3 +85,6 @@ Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1
 58. A machine transaction has its participants, which are finitely many and at least one, by "we assume `P` to be nonempty and finite".  An equivalence is a relation on all machine transactions that holds only of those of `M`; a class is the set of the transactions equivalent to one (`cls`), and a volitional state is a set of such sets.
 59. A sequence of states, finite or infinite, is a function from `ℕ` to `Option` with no state after its end, and with a first state.  A suffix of a run begins at a state of the run.  The liveness classes are countably many: the set of the classes of the transitions `t` with `t ∼ t` is countable.
 60. The states of a transition system are a set of a type, which has the initial state and the states of each transition.
+61. The `P`-closure of a machine transaction is over the machine states `S` given: its transitions are pairs of members of `S^P`.
+62. Definition (Volitional Multiagent Transition System): `R` is a set of volition-guarded transactions and a set of if-then-else transactions (`VSpec`).  The equivalence `∼` is of a set `M` of machine transactions that has `T_R`, as Section 3.3 has it of `T_R` for `R(P)`.  The transactions of `R` are over `S`, and `s₀` is in `S`.  In (d), the class of an else-branch is that of its then-branch.  A transition of `T_V` is a pair of agent configurations.
+63. Lemma (Enabled Classes): "the liveness class of the transitions whose inducing machine transaction is in `[t]` is enabled in `c`" is that `c` is the source of a transition with an inducing machine transaction in `[t]` (`enabled_classes`); `enabled_classes_sys` has it of the class of a transition of the system.

@@ -32,3 +32,7 @@ open Grassroots.Digital
 #print axioms Sphere.projection_ready_mu
 #print axioms Sphere.digital_realisation_mu
 #print axioms Grassroots.VMAT.TransSys.extension
+#print axioms Grassroots.VMAT.closureSet_union
+#print axioms Grassroots.VMAT.closureSet_mono
+#print axioms Grassroots.VMAT.enabled_classes
+#print axioms Grassroots.VMAT.enabled_classes_sys

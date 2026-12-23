@@ -71,3 +71,10 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 | Definitions (Volition-Guarded If-Then-Else Transaction), (Else Transaction) | `ITE`, `ITE.thenB`, `ITE.elseB`, `ElseTrans` | defined |
 | Definition (Transition System, Computation, Run, Safe, Live, Correct) | `TransitionSystems.lean`: `TransSys`, `IsComputation`, `IsRun`, `Safe`, `Live`, `Correct` | defined |
 | Lemma (Extension) | `TransSys.extension` | proved |
+| Definition (Multiagent Transition System) | `Closure.lean`: `IsMultiagent` | defined |
+| Definition (Transaction Closure) | `closure`, `closureSet`, `relClosure`, `UnaryTransition`; `closureSys` | defined |
+| Definition (Transactions-Based Multiagent Transition System) | `tbSys` | defined |
+| Lemma (Compositionality of Closure) | `closureSet_union`, `closureSet_mono` | proved |
+| Definition (Volitional Multiagent Transition System) | `Volitional.lean`: `VSpec`, `VSpec.Valid`, `VSpec.Induces`, `vmSys` | defined; `∼_V` is a partial equivalence with countably many classes, proved (`VSpec.Induces.unique`) |
+| Definition (Enabled) | `VGTrans.MachineEnabled`, `VGTrans.Enabled`, `ITE.ElseEnabled`, `VSpec.ClassEnabledIn` | defined |
+| Lemma (Enabled Classes) | `enabled_classes`, `enabled_classes_sys` | proved |

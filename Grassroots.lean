@@ -29,3 +29,5 @@ import Grassroots.Digital.RetextSetting
 import Grassroots.Digital.DigitalG
 import Grassroots.VMAT.Transactions
 import Grassroots.VMAT.TransitionSystems
+import Grassroots.VMAT.Closure
+import Grassroots.VMAT.Volitional
