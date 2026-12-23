@@ -1,6 +1,6 @@
 # Lean Grassroots: the record
 
-Each decision of how a definition of a paper is written in Lean.  Lean T1 took them on 2026-12-23, for Udi's approval.
+Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 37, on 2026-12-23, for Udi's approval.
 
 ## Tools
 
@@ -37,3 +37,19 @@ Each decision of how a definition of a paper is written in Lean.  Lean T1 took t
 22. Grassroots, first condition: the activity for a finite set `P` of two or more persons is an activity over `P` of which each agent of `P` is a participant, as the proof of the corollary has it.
 23. Grassroots, second and third conditions: the "sets of potential participants" of the two activities are the sets `P` and `P'` over which they are.
 24. Grassroots, third condition: a finite sequence is a prefix of a sequence that has its elements first, in their order.
+
+## Digital Realisation, Section 3
+
+25. Digital `G` is written as `G`: it has the canonical text of `G`.  So `μ` is the identity on the terms, `𝒢^D` is `𝒢` with Digital Proxy, and `α(c)` is the reading of `c`.  The renaming of the canonical texts, with `μ` on the terms, is not yet in Lean.
+26. What Section 3 assumes (`Sphere.Valid`): `𝒢` is as in Definition (Operational semantics); Identity is a contract of `𝒢` and declares `person`; the canonical text of Digital Proxy is of no contract of `𝒢`; no proxy agent is a person; `P` has no proxy agent; `h` is one-to-one from the persons of `P` to `D`.  The proofs do not use that `D` is countably infinite, nor that `P` is finite and nonempty.
+27. `proxy` and `proxy_of` are the pairs of the canonical text of Digital Proxy and a name, by S3.  The variables `x` and `m` of Appoint are of the type of agents.
+28. A configuration over `P^h` is a function on all agents, as in 11.  The reading of a configuration has the empty local state outside `P`.
+29. Definition (Digital acts) is of any act.  The reading of an act is its head and its body, as sets of literals, without the literals of `proxy` and `proxy_of` and with `p` in place of `h(p)` for each `p` that it appoints; its participants and its guards, with `p` in place of `h(p)`; and, as the agents that it creates, the agents of `P` that the act creates.
+30. D2 is R1 to R4 of a head, a body, participants, guards and created agents (`ReadyOf`), with the contracts and the declarations of `𝒢^D`.  An act of the Calculus is ready if and only if they hold of its own (`ready_iff`).
+31. "Let the participants of `g` be agents of `P` and the agents `h(p)` of the persons `p` that it appoints" is a condition of ready (`DReady.parts`).
+32. The Appoint of `p` is an act with Digital Proxy, the implication of Appoint in `𝒢^D`, `p` for `x`, `h(p)` for `m`, and a well-typed value for each other name, as in 12.
+33. The act that corresponds to the Appoint of `p` is the implied undertaking of Identity with the values of that Appoint.  The act that corresponds to an act of Digital `G` is that act, by 25.
+34. `μ` carries the volition of the Appoint of a person `p` of `P` to the volition of the implied undertaking of Identity with `p` for `x`, and each other volition to itself, by 25.
+35. Will in a run of `𝒢^D` over `P^h` is of the volition of an act of `𝒢^D` over `P^h`, of a person among its participants.
+36. A run of `𝒢^D` over `P^h` is a sequence of states and one of labels, as in 14, and is correct as a run of the Calculus is.
+37. The signers of an act are defined.  The transaction of an act, with its signatures, and the keys are not in Lean.

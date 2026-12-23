@@ -36,10 +36,16 @@ Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `edf61ff5` (2026-1
 
 ## Digital Realisation of Grassroots Contracts
 
-Source: `EShapiro2/DigitalRealisation-of-Grassroots-Contracts`, commit `3d22ca37` (2026-12-21).
+Source: `EShapiro2/DigitalRealisation-of-Grassroots-Contracts`, commit `3d22ca37` (2026-12-21).  Lean: `Grassroots/Digital/`.
+
+In Lean, Digital `G` is written as `G`, with the canonical text of `G`, and `μ` is the identity on the terms (`docs/decisions.md`, 25).  The renaming of the canonical texts is not yet in Lean.
 
 | Statement of the paper | Lean | State |
 |---|---|---|
-| Section 3, Definitions (Digital contracts), (Digital configurations, projection), (Digital acts) | | not yet |
-| Lemma (Projection) | | not yet |
-| Theorem (Digital realisation) | | not yet |
+| Section 3, Definition (Digital contracts) | `Contracts.lean`: `Sphere`, `Sphere.Valid`, `proxyContract`, `digital` | defined, with Digital `G` written as `G` |
+| Definition (Digital configurations, projection) | `Acts.lean`: `Represented`, `read`, `projState` | defined |
+| Definition (Digital acts) | `Acts.lean`: `Appoints`, `readHead`, `readBody`, `D1`, `DReady`, `dproduce`, `signers` | defined; the transaction, with its signatures, not |
+| The acts of `𝒢^D` over `P^h`, the map `μ` on volitions, the runs of `𝒢^D` over `P^h` | `Acts.lean`: `IsAppointOf`, `DAct`, `bar`, `mu`, `DStep`, `DRun`, `DRun.Correct` | defined |
+| Lemma (Projection) (1) | `Sphere.projection_represented` | proved |
+| Lemma (Projection) (2) | `Sphere.projection_ready` | proved |
+| Theorem (Digital realisation) | `Sphere.DRun.projection`, `Sphere.digital_realisation` | proved, with Digital `G` written as `G` |

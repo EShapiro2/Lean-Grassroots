@@ -10,3 +10,9 @@ import Grassroots.Calculus.Meeting
 import Grassroots.Calculus.Sequences
 import Grassroots.Calculus.Interleaving
 import Grassroots.Calculus.Activity
+import Grassroots.Digital.Contracts
+import Grassroots.Digital.Acts
+import Grassroots.Digital.Facts
+import Grassroots.Digital.Appoint
+import Grassroots.Digital.Projection
+import Grassroots.Digital.Realisation
