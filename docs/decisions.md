@@ -1,6 +1,6 @@
 # Lean Grassroots: the record
 
-Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 66, on 2026-12-23, for Udi's approval.
+Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 68, on 2026-12-23, for Udi's approval.
 
 ## Tools
 
@@ -94,3 +94,5 @@ Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1
 64. A protocol has a transition system and a set of agent states for each set of agents; the statements are of the finite, nonempty sets.  Each system is a multiagent transition system, so its initial configuration has the initial agent state at each agent, and the initial configurations agree.  The agent states are a type whose `default` is the initial agent state.
 65. Definition (Interleaving): the run `r` has a state at `i_k`, and `r′` at `j_k`, for each `e_k`.  "If `r` is finite of length `n` then `i_k = n` for some `k`, and if `r` is infinite then for every `m` there is a `k` with `i_k = m`": for each state `c_m` of `r` there is a `k` with `i_k = m`.
 66. A prefix of a run is a finite sequence that the run begins with (`SeqPrefix`).  `P` and `P′` coalesce in a run if they are instances in a prefix `u` of a prefix `u′` of the run, and each agent of `P` and each agent of `P′` are in one component of the interaction graph of `u′`.  Proposition (Coalescence) assumes that `Q` is finite.
+67. `R(P)` has the transactions of `R` that are over `Q` and `S(P′)` for a set `P′` with `Q ⊆ P′ ⊆ P`.  The equivalence restricted to `R(P)` holds of two transactions of `R(P)` (`relOn`).
+68. The Proposition on oblivious transactions-based protocols: "no equivalence class whose transactions have participants spanning both `P` and `P′` is ever enabled in any interleaving": for a transaction `t` of `R(P ∪ P′)` with a participant in `P` and one in `P′`, no configuration of the interleaving is the source of a transition of the closure of a transaction of `R(P ∪ P′)` equivalent to `t`.  The two arguments of its proof, Safety and Liveness, are proved of any three transition systems (`interleaving_safe`, `interleaving_live`).

@@ -84,3 +84,7 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 | Definition (Oblivious, Interactive, Grassroots) | `Protocol.Oblivious`, `IsInteractive`, `IsGrassroots` | defined |
 | Definition (Interaction Graph, Instance, Coalescence) | `Protocol.Edge`, `Connected`, `IsInstance`, `Coalesce` | defined |
 | Proposition (Coalescence) | `Protocol.coalescence` | proved |
+| Definition (Transactions Over a Local-State Function) | `TransactionsBased.lean`: `OverLS`, `restrictTo` | defined |
+| Definition (Contained) | `Contained` | defined |
+| Definition (Transactions-Based Protocol) | `TBSpec`, `relOn`, `tbProtocol` | defined |
+| Proposition (a transactions-based protocol over a contained set is oblivious) | `tb_oblivious`; `Interleavings.lean`: `interleaving_safe`, `interleaving_live` | proved |

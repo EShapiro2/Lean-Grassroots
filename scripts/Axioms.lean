@@ -37,3 +37,6 @@ open Grassroots.Digital
 #print axioms Grassroots.VMAT.enabled_classes
 #print axioms Grassroots.VMAT.enabled_classes_sys
 #print axioms Grassroots.VMAT.Protocol.coalescence
+#print axioms Grassroots.VMAT.interleaving_safe
+#print axioms Grassroots.VMAT.interleaving_live
+#print axioms Grassroots.VMAT.tb_oblivious
