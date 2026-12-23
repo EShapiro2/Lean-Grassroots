@@ -16,7 +16,8 @@ Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `edf61ff5` (2026-1
 | Observation (First act) | `first_act` | proved |
 | Lemma (Functional predicates) | `MayBeTaken.produce_isLocalState`, `Run.isOver` | proved |
 | Observation (Persons) | `persons` | proved |
-| Proposition (Volition-guarded transactions) | | not yet; needs VMAT |
+| The induced transactions, `R`, `∼`, `S(P)`, `𝓕`, the agent configurations of a run | `VolitionGuarded.lean`: `InducesT`, `vgSpec`, `sameVol`, `localStates`, `vgProtocol`, `acfg`, `Run.agentConfigs`; `Destutter.lean`: `once` | defined |
+| Proposition (Volition-guarded transactions) | `volition_guarded_safe`, `volition_guarded_correct` | proved |
 | Section 2.1, facts and parametric acts | `Language.lean`: `Phrase`, `Vocabulary`, `Fact`, `Effect`, `Condition`, `PAct` | defined |
 | Section 2.2, the contract that is its own full text | `Language.lean`: `OAct`, `FullText` | defined |
 | Section 2.2, the syntax of a contract, Definitions (Acts and citations of a contract), (Full text) | | not yet |

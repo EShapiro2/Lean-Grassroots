@@ -1,6 +1,6 @@
 # Lean Grassroots: the record
 
-Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 72, on 2026-12-23, for Udi's approval.
+Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 77, on 2026-12-23, for Udi's approval.
 
 ## Tools
 
@@ -100,3 +100,11 @@ Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1
 70. The Proposition on oblivious volitional protocols: for a transaction `t` of `T_{R(P ∪ P′)}` with a participant in `P` and one in `P′`, the class `[t]` is enabled, by Definition (Enabled), in no configuration of the interleaving.  In the proof, the agents of `P′` hold no class of a transaction with its participants in `P`, since an agent holds only classes in which it participates.
 71. Corollary (Guarded Obliviousness): "two or more participants" is two participants that differ.
 72. "In whose last configuration some agent of `P` and some agent of `P′` have not left": the prefix has a last configuration, with an agent of `P` and an agent of `P′` that have not left in it.  The first interaction is transition `n` of the run, and "induced by `(t, Q′)`" is that the transition is the volitional machine transaction of a volition-guarded transaction of `R(P ∪ P′)`.
+
+## Calculus, Proposition (Volition-guarded transactions)
+
+73. The machine states are the local states, and the initial machine state `s₀` is the empty local state.  "A configuration `d` over `A`" has a local state of the signature of `𝒢` at each agent of `A` and the empty local state at each other agent.  "The acts of the contracts of `𝒢`" are the acts of `𝒢` (`IsAct`).  `R` has no if-then-else transaction.
+74. `S(P)`: the local states of the signature of `𝒢` in which each agent that an atom records is in `P` (`Records`, of Lemma (Records)).
+75. `∼` holds of two transactions that two acts with one volition induce.  The class of a volition is the set of the transactions that the acts with it induce (`clsOfVol`).  A class is over `P` if it has a transaction of `R(P)`, by decision 69: participants in a set `P′ ⊆ P` and local states in `S(P′)`; this is the paper's "participants in `P` and local states in `S(P)`", since `S` is monotonic.
+76. "With consecutive equal ones taken once" (`once`): element `k` is the agent configuration of the first state of block `k`, a block being a longest interval of states with one agent configuration; the sequence ends if the last block does not end.  A run of `𝒢` in Lean has a state at each index, the last state repeated after its end, and these states add nothing.
+77. The Lean statement assumes, as decision 53 does, that the canonical texts of the contracts of `𝒢` are the values of the type contract (`Setting`).  It is in two parts: the agent configurations of a run are a run of `𝓕(P)` and safe; those of a correct run are a run and correct.
