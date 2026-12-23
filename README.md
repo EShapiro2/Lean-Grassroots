@@ -129,3 +129,9 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 | Definition (Grassroots Coins) | `GC.localStates`, `GC.rel`, `GC.GCp`; "a redemption is also the swap of the same two coins", `GC.IsRedeem.isSwap` | defined; the remark proved |
 | Lemma (Conservation of Money) | `GC.conservation`; `GC.MintStep`, `GC.minted` | proved |
 | Corollary (grassroots coins are volitionally grassroots) | `GC.volitionallyGrassroots`; `GC.contained`, `GC.oblivious`, `GC.interactive`, `GC.sides`, `GC.firstInteractionsWilled` | proved |
+
+## The tables
+
+`python3 scripts/tables.py` makes the rows of the formalisation, for the paper on its validity (`EShapiro2/Lean-Grassrooots-Paper`, Section 2.3).  A row has a declaration of Lean, the sentences of the paper that it formalises, the difference between the two (none, representation, widening, narrowing or reading) and the number of the decision.  A declaration is a row if its comment has the line `Difference: <kind>.`; the comment has a quotation of each of its sentences, `Decision <n>.`, and for a theorem `Implies: <the argument that the Lean theorem implies the theorem of the paper>`.
+
+The program reads `scripts/tables.json`, which names each paper, its commit and its Lean folder, and the clone of each paper beside this repo (or `--repo NAME=PATH`).  It finds each quotation in the source of the paper at that commit, by its words outside mathematics, and prints the sentences from that source.  It fails if a quotation is not in the paper, if a sentence of a formalised definition or theorem is in no row, if a row has no sentence, and if a difference is of no kind.  It writes `tables/<paper>.tex`, with the two commits, and `tables/<paper>-report.md`, with what failed.

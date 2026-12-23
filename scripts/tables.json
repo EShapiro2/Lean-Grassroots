@@ -1,0 +1,54 @@
+{
+  "lean_repo": "EShapiro2/Lean-Grassroots",
+  "papers": [
+    {
+      "name": "calculus",
+      "title": "Grassroots Contracts Calculus",
+      "repo": "EShapiro2/GCC-Grassroots-Contracts-Calculus",
+      "dir": "gcc-grassroots-contracts-calculus",
+      "commit": "edf61ff5",
+      "main": "main.tex",
+      "lean": [
+        "Grassroots/Calculus"
+      ],
+      "not_formalised": {
+        "def:english-sentences": "Section 2.2: waits on the paper's owner: the fault of Definition (Operations on well-formed contracts), mailed 2026-12-23",
+        "def:full-text": "Section 2.2: waits on the paper's owner: the fault of Definition (Operations on well-formed contracts), mailed 2026-12-23",
+        "def:algebra": "waits on the paper's owner: the fault of Definition (Operations on well-formed contracts), mailed 2026-12-23",
+        "prop:keep": "waits on the paper's owner: the fault of Definition (Operations on well-formed contracts), mailed 2026-12-23",
+        "def:inheritance": "waits on the paper's owner: the fault of Definition (Operations on well-formed contracts), mailed 2026-12-23",
+        "def:graph": "waits on the paper's owner: the fault of Definition (Operations on well-formed contracts), mailed 2026-12-23",
+        "def:english-operations": "waits on the paper's owner: the fault of Definition (Operations on well-formed contracts), mailed 2026-12-23",
+        "prop:commute": "waits on the paper's owner: the fault of Definition (Operations on well-formed contracts), mailed 2026-12-23"
+      }
+    },
+    {
+      "name": "digital",
+      "title": "Grassroots Contracts: The Digital Sphere",
+      "repo": "EShapiro2/DigitalRealisation-of-Grassroots-Contracts",
+      "dir": "digitalrealisation-of-grassroots-contracts",
+      "commit": "3d22ca37",
+      "main": "main.tex",
+      "lean": [
+        "Grassroots/Digital"
+      ],
+      "not_formalised": {
+        "def:minors": "Section 4, Definition (Control): not in the plan"
+      }
+    },
+    {
+      "name": "vmat",
+      "title": "Volition-Guarded Multiagent Atomic Transactions",
+      "repo": "EShapiro2/Grassroots-atomic-transactions",
+      "dir": "grassroots-atomic-transactions",
+      "commit": "9a2957b",
+      "main": "main VMAT.tex",
+      "lean": [
+        "Grassroots/VMAT"
+      ],
+      "not_formalised": {
+        "proposition:bitcoin": "the appendix on Bitcoin: not in the plan"
+      }
+    }
+  ]
+}
