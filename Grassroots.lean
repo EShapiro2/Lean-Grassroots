@@ -40,3 +40,5 @@ import Grassroots.VMAT.SocialGraph
 import Grassroots.VMAT.Coins
 import Grassroots.Calculus.Destutter
 import Grassroots.Calculus.VolitionGuarded
+import Grassroots.Calculus.Examples
+import Grassroots.Calculus.ExampleRun

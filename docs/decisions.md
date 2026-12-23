@@ -1,6 +1,6 @@
 # Lean Grassroots: the record
 
-Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 84, on 2026-12-23, for Udi's approval.
+Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 91, on 2026-12-23, for Udi's approval.
 
 ## Tools
 
@@ -118,3 +118,13 @@ Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1
 82. Coins.  A `p`-coin is the agent `p`, and the local state of an agent is a multiset of agents; `S(P)` has the multisets of agents of `P`.  A lot is `k ≥ 1` coins of one issuer.  Swap, Pay and Redeem are of two agents `p ≠ q`, by "for `p ≠ q ∈ Π`".  A transaction is a machine transaction, so its two configurations differ: a Swap of a lot for the same lot, and a Redeem that takes a `q`-coin, are not transactions.
 83. The name of a transaction (`GC.Kind`): Mint with the agent and the number; Swap with the pair, and the number and the issuer of each lot; Pay with the payer, the payee and the number; Redeem with the bearer, the issuer and the issuer of the coin taken.  `∼` is the least equivalence that identifies the transactions of one name (decision 79).
 84. Lemma (Conservation of Money): the set `P` is finite, and the number of `p`-coins held is the sum over the agents of `P`.  A transition is a Mint by `p` of `k` coins if it is the volitional machine transaction of a Mint by `p` of `k` coins of `GC(P)` (`GC.MintStep`); "the number of `p`-coins `p` has minted in the prefix" is the sum of these `k` (`GC.minted`).  The Corollary is proved as the paper proves it; in the first-interaction part, in a run of `GC(P ∪ P′)` with no interaction between `P` and `P′`, each agent of `P` holds coins of `P` and each agent of `P′` coins of `P′` (`GC.sides`).
+
+## Calculus, the examples
+
+85. The examples have a type system of three types: of the agents, of the contracts and of the strings; each is an answer type.  The agents of the world are the natural numbers and the persons are the even numbers; no predicate is computable.
+86. The canonical texts `T`, `T′` and `T″` of Identity, Acquaintance and Friendship are, in the examples, the strings "Identity", "Acquaintance" and "Friendship".
+87. Identity declares `person` and has no implication: its one term, Accountability, is an undertaking, which is "in the natural language only" (Section 2.2).  Friendship is a subcontract of Acquaintance and, by S2, of Identity.
+88. The paper has Introduce and Befriend as parametric acts in the Logic pragmas (Appendix A), and not as implications.  The Lean implications are those of Definition (Implication of an act), with the act read by Definition (Acts and citations of a contract): Introduce is guarded by Alice and Bob and has the effect `Bob:knows(Carol)`; Befriend has the conditions `¬Alice:friend(Bob)` and `¬Bob:friend(Alice)` of "which requires that `x` and `y` are not friends".
+89. Deliver proposal of DAO:3 is proved well-formed as an implication, with its four predicates declared primitive and nothing else, and with `Prop` and `Delos` of the type of the strings.  The paper does not have the declarations of DAO in its text; DAO as a contract is not in Lean.
+90. The run of Section 3.2: `p` is the agent 0 and `q` the agent 2.  The twelve steps are twenty transitions, since a step "Will and Act" is two and steps 4 and 8 are four each; the state after step 5 is `s9`.  The volitions `i₁` to `i₄` are the volitions of the acts.
+91. The run that is not correct: `p` wills `i₁` and no transition follows; `i₁` is enabled in its last state.

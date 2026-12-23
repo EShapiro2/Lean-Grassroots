@@ -42,6 +42,22 @@ Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `edf61ff5` (2026-1
 | Proposition (Wards) | `Wards.lean`: `acquaint`, `wardAcquaint`, `wardsAcquaint`, `WardAtEnd`; `wards` | proved |
 | Proposition (No privileged agent) | `no_privileged_agent`, `no_privileged_agent_onto` | proved |
 
+The examples of the paper, as theorems (`Examples.lean`, `ExampleRun.lean`), for the validation of the formalisation:
+
+| Example of the paper | Lean | State |
+|---|---|---|
+| A type system and a world | `Examples.TS`, `Examples.W` | defined |
+| Identity, Acquaintance and Friendship (Section 1.1, Appendix A) are a set of contracts of Definition (Syntax), with the assumptions of Definition (Operational semantics) | `identity`, `acquaintance`, `friendship`, `𝒢`; `wf_𝒢`, `setting` | proved |
+| Acquaintance and Friendship are syntactically grassroots; "Identity is well-formed and has no introductory implication" (Section 6.2) | `acquaintance_grassroots`, `friendship_grassroots`, `wf_identity`, `identity_not_grassroots` | proved |
+| Acquaint is introductory; Introduce is not | `acquaintI_introductory`, `introduce_not_introductory` | proved |
+| The implication with no guard of Section 3.1 "fails Volition"; "It also has no initiator" | `noGuard`; `noGuard_not_w9`, `noGuard_no_initiator`, `noGuard_not_w7` | proved |
+| Unfriend of Friendship:2 and Deliver proposal of DAO:3 are well-formed | `wf_unfriend`, `wf_deliver` | proved |
+| The run of twelve steps of Section 3.2 is a run | `theRun`, of the transitions `step_0` to `step_19` | proved |
+| "No volition is enabled in the last state, so the run is correct" | `last_not_enabled`, `theRun_correct` | proved |
+| The local states after steps 2, 7 and 12 | `conf_s2`, `conf_s11`, `conf_s20` | proved |
+| After step 5, `i₂` "is not enabled, since `q` does not will it" | `i2_eq`, `i2_not_enabled` | proved |
+| A run that is not correct | `badRun`, `badRun_not_correct` | proved |
+
 ## Digital Realisation of Grassroots Contracts
 
 Source: `EShapiro2/DigitalRealisation-of-Grassroots-Contracts`, commit `3d22ca37` (2026-12-21).  Lean: `Grassroots/Digital/`.
