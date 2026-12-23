@@ -1,6 +1,6 @@
 # Lean Grassroots: the record
 
-Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 91, on 2026-12-23, for Udi's approval.
+Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 92, on 2026-12-23, for Udi's approval.
 
 ## Tools
 
@@ -128,3 +128,7 @@ Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1
 89. Deliver proposal of DAO:3 is proved well-formed as an implication, with its four predicates declared primitive and nothing else, and with `Prop` and `Delos` of the type of the strings.  The paper does not have the declarations of DAO in its text; DAO as a contract is not in Lean.
 90. The run of Section 3.2: `p` is the agent 0 and `q` the agent 2.  The twelve steps are twenty transitions, since a step "Will and Act" is two and steps 4 and 8 are four each; the state after step 5 is `s9`.  The volitions `i₁` to `i₄` are the volitions of the acts.
 91. The run that is not correct: `p` wills `i₁` and no transition follows; `i₁` is enabled in its last state.
+
+## Digital Sphere, the examples
+
+92. The sphere of the examples has Identity, Acquaintance and Friendship of decision 86 as its contracts, the string "Digital Proxy" as the canonical text of Digital Proxy, the odd numbers as the proxy agents, the persons 0 and 2 as `P`, and `h(p) = p + 1`.  It is a sphere of `Sphere.Valid`, of a set of contracts with Digital Proxy; the contracts Digital `G` with the map `μ` (`Sphere.ValidOf`) have no example yet.  The sentence on the signers of Acquaint is proved of each act with two participants, persons of `P`, and no literal of `proxy` in its head.

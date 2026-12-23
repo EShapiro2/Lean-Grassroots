@@ -74,3 +74,10 @@ open Grassroots.Digital
 #print axioms Grassroots.Calculus.Examples.badRun_not_correct
 #print axioms Grassroots.Calculus.Examples.conf_s11
 #print axioms Grassroots.Calculus.Examples.conf_s20
+#print axioms Grassroots.Digital.Sphere.IsAppointOf.signers
+#print axioms Grassroots.Digital.Sphere.signers_two
+#print axioms Grassroots.Digital.Examples.valid
+#print axioms Grassroots.Digital.Examples.appoint_appoints
+#print axioms Grassroots.Digital.Examples.appoint_ready
+#print axioms Grassroots.Digital.Examples.appoint_signers
+#print axioms Grassroots.Digital.Examples.acquaint_signers

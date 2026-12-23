@@ -75,6 +75,14 @@ The theorem is in two steps (`docs/decisions.md`, 25 and 39 to 43).  First, Sect
 | Lemma (Projection) (2) | `Sphere.projection_ready_mu` | proved |
 | Theorem (Digital realisation) | `Sphere.digital_realisation_mu` | proved |
 
+The example of the paper, as theorems (`Digital/Examples.lean`):
+
+| Example of the paper | Lean | State |
+|---|---|---|
+| "The signers of the Appoint of `p` are `h(p)` and `p`" | `Sphere.IsAppointOf.signers` | proved |
+| "The signers of an act of Acquaint of two persons `p` and `q` are `h(p)` and `h(q)`" | `Sphere.signers_two` | proved, of each act of two persons of `P` with no literal of `proxy` in its head |
+| A sphere of which what Section 3 assumes holds, and the Appoint of a person | `Examples.X`, `Examples.valid`, `Examples.appointAct`; `appoint_appoints`, `appoint_ready`, `appoint_signers`, `acquaint_signers` | proved |
+
 ## Volition-Guarded Multiagent Atomic Transactions
 
 Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28).  Lean: `Grassroots/VMAT/`.

@@ -42,3 +42,4 @@ import Grassroots.Calculus.Destutter
 import Grassroots.Calculus.VolitionGuarded
 import Grassroots.Calculus.Examples
 import Grassroots.Calculus.ExampleRun
+import Grassroots.Digital.Examples
