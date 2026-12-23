@@ -12,11 +12,15 @@ import Mathlib.Tactic.Push
 
 namespace Grassroots.Calculus
 
-/-- A variable, by its name.  The anonymous variable has no name; see `Tm`. -/
+/-- A variable, by its name.  The anonymous variable has no name; see `Tm`.
+"Variables are written `x, y, z, …`, and each occurrence of the anonymous variable `_` is a
+different variable."
+Difference: representation.  Decision 93. -/
 abbrev Var := String
 
 /-- "A constant is an integer, a rational number or a string."  A string that is a value of the
-type contract, the canonical text of a contract, is `text s`; any other string is `str s`. -/
+type contract, the canonical text of a contract, is `text s`; any other string is `str s`.
+Difference: representation.  Decision 38. -/
 inductive Const
   | int (n : Int)
   | rat (q : Rat)
@@ -28,7 +32,11 @@ inductive Const
 * `Tm Var`: a term of a head; its leaves are variables.
 * `Tm (Option Var)`: a term of a body; the leaf `none` is the anonymous variable.
 * `Tm Ag`: a ground term; its leaves are agents.
-* `Tm (Option Ag)`: a term of the body of a ground instance. -/
+* `Tm (Option Ag)`: a term of the body of a ground instance.
+"With `f` a functor and `φ` a predicate, of arity `k`:" "term `t ::= x | _ | constant | f(t₁, …,
+tₖ)` atom `s ::= φ(t₁, …, tₖ)` agent literal `ℓ ::= x:s | ¬x:s` implication `C ::= H ← B` guarded
+by `Q`"
+Difference: representation.  Decision 93. -/
 inductive Tm (α : Type) : Type
   | leaf (a : α)
   | const (c : Const)
@@ -214,20 +222,27 @@ theorem IsInstance.map (f : α → β) {pat : Tm (Option α)} {t : Tm α} (h : I
 end Tm
 
 /-- A predicate.  `person` and `undertake` are of every set of contracts.  By S3, each other
-predicate that a contract declares is a pair of the canonical text of that contract and a name. -/
+predicate that a contract declares is a pair of the canonical text of that contract and a name.
+"Each predicate that a contract of `𝒢` declares, other than `person`, is a pair of the canonical
+text of that contract and a name."
+Difference: representation.  Decision 93. -/
 inductive Pred
   | person
   | undertake
   | decl (text name : String)
   deriving DecidableEq
 
-/-- An atom `φ(t₁, …, tₖ)` with terms in `τ`. -/
+/-- An atom `φ(t₁, …, tₖ)` with terms in `τ`.
+"term `t` atom `s ::= φ(t₁, …, tₖ)` agent literal"
+Difference: representation.  Decision 93. -/
 structure Atom (τ : Type) where
   pred : Pred
   args : List τ
 
 /-- An agent literal: `x:s` if `neg = false`, and `¬x:s` if `neg = true`.
-An agent literal `x:s` is an agent atom. -/
+An agent literal `x:s` is an agent atom.
+"In an agent literal, `x` is a variable over agents, and `x:s` is an agent atom."
+Difference: representation.  Decision 93. -/
 structure Lit (A τ : Type) where
   neg : Bool
   agent : A

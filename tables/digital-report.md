@@ -1,10 +1,10 @@
 # The rows of Grassroots Contracts: The Digital Sphere
 
-The paper: `EShapiro2/DigitalRealisation-of-Grassroots-Contracts` at `3d22ca37732a536dea0c97b8db05e8c5462bc9d1`.  The formalisation: `EShapiro2/Lean-Grassroots` at `2653d9ea4713767dec596217f51fdb137de01ad3`.
+The paper: `EShapiro2/DigitalRealisation-of-Grassroots-Contracts` at `3d22ca37732a536dea0c97b8db05e8c5462bc9d1`.  The formalisation: `EShapiro2/Lean-Grassroots` at `c595ce3788cc90bd8b91b63dfe21896621e3bfe2` with changes not committed.
 
 - Rows: 0.
 - Definitions and theorems of the paper: 6, of them not formalised: 1.
-- Quotations not in the paper: 4.
+- Quotations not in the paper: 1.
 - Sentences of a formalised definition or theorem in no row: 30.
 - Rows with no sentence of the paper: 0.
 - Declarations with a quotation and no difference, which are not rows: 64.
@@ -16,22 +16,14 @@ The paper: `EShapiro2/DigitalRealisation-of-Grassroots-Contracts` at `3d22ca3773
 
 ## Quotations not in the paper
 
-- `Grassroots/Digital/Acts.lean:192` `Grassroots.Digital.Sphere.DMayBeTaken`: "as in Definition
-(Digital acts)"
-- `Grassroots/Digital/Acts.lean:202` `Grassroots.Digital.Sphere.DStep`: "The runs of   over   are from it by the rules Will, Unwill and Act of the Calculus.
-Act is of the acts of   over  ; in it, ready is as in Definition (Digital acts), and
-  is in place of  .  Will is of the volition   of an act of   over  ."
 - `Grassroots/Digital/Contracts.lean:57` `Grassroots.Digital.Sphere.proxyContract`: "Digital Proxy declares the primitive predicates   and  , the second
 functional.  Its supercontract is Digital Identity, and it has the one implication of Appoint."
-- `Grassroots/Digital/Realisation.lean:138` `Grassroots.Digital.Sphere.DRun.lift`: "So D1 holds of   in
- , and   is ready in   by Lemma (Projection), with   for each guard   of it."
 
 ## Sentences in no row
 
 ### Definition (Digital contracts), `def:digital-contracts`, main.tex:180
 
-- main.tex:180: \label{def:digital-contracts}
-For each $G \in \mathcal{G}$, \emph{Digital} $G$ has the predicate declarations and the implications of $G$, and its supercontracts are Digital $G'$ for each supercontract $G'$ of $G$.
+- main.tex:180: For each $G \in \mathcal{G}$, \emph{Digital} $G$ has the predicate declarations and the implications of $G$, and its supercontracts are Digital $G'$ for each supercontract $G'$ of $G$.
 - main.tex:181: The origin of a predicate or of an implication of Digital $G$ is its origin in $G$, with Digital $G'$ for each contract $G'$.
 - main.tex:181: \emph{Digital Proxy} declares the primitive predicates $\mathit{proxy}$ and $\mathit{proxy\_of}$, the second functional: $x$ has $m$ as a digital proxy $= \mathit{proxy}(x,m)$, and $m$ is the digital proxy of $x$ $= \mathit{proxy\_of}(m,x)$.
 - main.tex:181: Its supercontract is Digital Identity, and it has the one implication of \emph{Appoint}, Digital Proxy:1, which creates $m$:
@@ -46,15 +38,13 @@ $\mathcal{G}^D$ is the set of Digital Proxy and the contracts Digital $G$ for $G
 - main.tex:183: We consider computable predicates such that a computable atom $s$ is true of an agent if and only if $\mu(s)$ is.
 ### Definition (Digital configurations, projection), `def:projection`, main.tex:188
 
-- main.tex:188: \label{def:projection}
-Let $c$ be a configuration over $P^h$.
+- main.tex:188: Let $c$ be a configuration over $P^h$.
 - main.tex:189: A person $p$ of $P$ is \emph{represented} in $c$ if $\mathit{proxy}(h(p)) \in c_p$.
 - main.tex:189: The \emph{reading} of $c$ is the configuration $\tilde{c}$ over $P$ with $\tilde{c}_p = c_{h(p)} \setminus \{\mathit{proxy\_of}(p), \mathit{undertake}(T_P)\}$ for each person $p$, with $T_P$ the canonical text of Digital Proxy, and $\tilde{c}_p = c_p$ for each other $p$.
 - main.tex:189: The \emph{projection} $\alpha(c)$ of $c$ is the configuration $\mu(\tilde{c})$ over $P$.
 ### Definition (Digital acts), `def:digital-acts`, main.tex:192
 
-- main.tex:192: \label{def:digital-acts}
-An act $g$ of a contract of the digital sphere \emph{appoints} a person $p$ of $P$ if it creates $h(p)$ and its head has $p{:}\mathit{proxy}(h(p))$ and $h(p){:}\mathit{proxy\_of}(p)$, and also $h(p){:}\mathit{undertake}(T)$, for the canonical text $T$ of Digital Identity.
+- main.tex:192: An act $g$ of a contract of the digital sphere \emph{appoints} a person $p$ of $P$ if it creates $h(p)$ and its head has $p{:}\mathit{proxy}(h(p))$ and $h(p){:}\mathit{proxy\_of}(p)$, and also $h(p){:}\mathit{undertake}(T)$, for the canonical text $T$ of Digital Identity.
 - main.tex:193: Let the participants of $g$ be agents of $P$ and the agents $h(p)$ of the persons $p$ that it appoints.
 - main.tex:193: The \emph{reading} $\tilde{g}$ of $g$ is $g$ without its literals of $\mathit{proxy}$ and $\mathit{proxy\_of}$, and with $p$ in place of $h(p)$ in each other literal, for each $p$ that it appoints.
 - main.tex:193: The act $g$ is \emph{ready} in a configuration $c$ over $P^h$ if:
@@ -67,11 +57,9 @@ An act $g$ of a contract of the digital sphere \emph{appoints} a person $p$ of $
 - main.tex:198: The \emph{transaction} of $g$ has its contract and its ground instance, and its signers sign it, each with its private key.
 ### Lemma (Projection), `lem:projection`, main.tex:207
 
-- main.tex:207: \label{lem:projection}
-Let $c$ be a configuration of a run of $\mathcal{G}^D$ over $P^h$, $T$ the canonical text of Digital Identity, $g$ an act of $\mathcal{G}^D$ over $P^h$, and $\bar{g}$ the act that corresponds to it, with head $\bar{h}$.
+- main.tex:207: Let $c$ be a configuration of a run of $\mathcal{G}^D$ over $P^h$, $T$ the canonical text of Digital Identity, $g$ an act of $\mathcal{G}^D$ over $P^h$, and $\bar{g}$ the act that corresponds to it, with head $\bar{h}$.
 - main.tex:210: A person $p$ of $P$ is represented in $c$ if and only if $\mathit{undertake}(T) \in \tilde{c}_p$, and $\tilde{c}_p$ is empty otherwise.
 - main.tex:211: The act $g$ is ready in $c$ if and only if D1 holds of it in $c$ and $\bar{g}$ is ready in $\alpha(c)$, and then $\alpha(c \odot g) = \alpha(c) \oplus \bar{h}$.
 ### Theorem (Digital realisation), `thm:realisation`, main.tex:220
 
-- main.tex:220: \label{thm:realisation}
-The projection of a run of $\mathcal{G}^D$ over $P^h$ is a run of $\mathcal{G}$ over $P$, and the projection of a correct run is correct.
+- main.tex:220: The projection of a run of $\mathcal{G}^D$ over $P^h$ is a run of $\mathcal{G}$ over $P$, and the projection of a correct run is correct.

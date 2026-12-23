@@ -28,7 +28,7 @@ structure Vocabulary where
 /-- "A phrase of the vocabulary with a name in each place is a fact, as `Alice knows Bob`."
 "A word with a type is a name", and here a name is a variable, by Section 3.3.  The name in the
 first place is of an agent.  With `N = Var`, each other place has a name.  With
-`N = Option Var`, "a place of a condition may have `any` in place of a name", and `none` is
+`N = Option Var`, "a place of a condition may have 'any' in place of a name", and `none` is
 `any`. -/
 structure Fact (N : Type) where
   phrase : Phrase
@@ -57,7 +57,7 @@ structure ActBody (TS : TypeSystem) where
   conditions : List Condition
   ty : Var → TS.Ty
 
-/-- "A sentence `N: P may jointly E, provided K.` is a parametric act, … with `N` its name." -/
+/-- "A sentence '`N`: `P` may jointly `E`, provided `K`.' is a parametric act, … with `N` its name." -/
 structure PAct (TS : TypeSystem) where
   name : String
   body : ActBody TS

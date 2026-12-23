@@ -90,12 +90,12 @@ end Implications
 
 section WardAct
 
-/-- The values: `p` for Wendy, `g` for Alice and `q` for Bob. -/
+/-- The values: `p` for `Wendy`, `g` for `Alice` and `q` for `Bob`. -/
 def wardVal (p g q : Ag) : Var → Tm Ag := fun v =>
   if v = "Wendy" then Tm.leaf p else if v = "Alice" then Tm.leaf g else Tm.leaf q
 
-/-- "The ground instance of Ward acquaint with `p` for Wendy, a guardian of `p` that is a person
-for Alice and `q` for Bob", taken with `G`. -/
+/-- "The ground instance of Ward acquaint with `p` for `Wendy`, a guardian of `p` that is a person
+for `Alice` and `q` for `Bob`", taken with `G`. -/
 def wardAct (G : Contract TS) (kn hg : Pred) (p g q : Ag) : Act TS Ag :=
   ⟨G, wardAcquaint TS kn hg, wardVal p g q⟩
 
@@ -248,12 +248,12 @@ end WardAct
 
 section WardsAct
 
-/-- The values: `p` for Wendy, `q` for Will, `g` for Alice and `g'` for Bob. -/
+/-- The values: `p` for `Wendy`, `q` for `Will`, `g` for `Alice` and `g'` for `Bob`. -/
 def wardsVal (p q g g' : Ag) : Var → Tm Ag := fun v =>
   if v = "Wendy" then Tm.leaf p else if v = "Will" then Tm.leaf q
   else if v = "Alice" then Tm.leaf g else Tm.leaf g'
 
-/-- "Wards acquaint with `p` for Wendy, `q` for Will, `g` for Alice and `g'` for Bob", taken with
+/-- "Wards acquaint with `p` for `Wendy`, `q` for `Will`, `g` for `Alice` and `g'` for `Bob`", taken with
 `G`. -/
 def wardsAct (G : Contract TS) (kn hg : Pred) (p q g g' : Ag) : Act TS Ag :=
   ⟨G, wardsAcquaint TS kn hg, wardsVal p q g g'⟩
@@ -528,8 +528,8 @@ variable (hS : Setting W 𝒢) {G : Contract TS} (hG : G ∈ 𝒢) {kn hg : Pred
   (hgP : (sig 𝒢).primitive hg) (hknU : kn ≠ Pred.undertake)
 include hS hG hgP hknU
 
-/-- "Take the ground instance of Ward acquaint with `p` for Wendy, a guardian of `p` that is a
-person for Alice and `q` for Bob.  Its body holds, each literal of its head changes the
+/-- "Take the ground instance of Ward acquaint with `p` for `Wendy`, a guardian of `p` that is a
+person for `Alice` and `q` for `Bob`.  Its body holds, each literal of its head changes the
 configuration, and it is guarded by the guardian and `q`.  The proof of item 2 applies from
 here." -/
 theorem ward_person_key {nw : NamedImp TS} (hnw : nw ∈ G.imps)
@@ -565,8 +565,8 @@ theorem ward_person_key {nw : NamedImp TS} (hnw : nw ∈ G.imps)
     · exact hw4
 
 /-- "Extend `r` as in the proof of item 2 by Acquaint of `g` and `g'`, then by a Will for each of
-`g` and `g'` of the volition of Wards acquaint with `p` for Wendy, `q` for Will, `g` for Alice and
-`g'` for Bob, and then by that act.  Its body holds and each literal of its head changes the
+`g` and `g'` of the volition of Wards acquaint with `p` for `Wendy`, `q` for `Will`, `g` for `Alice` and
+`g'` for `Bob`, and then by that act.  Its body holds and each literal of its head changes the
 configuration, since Acquaint changes no local state of `p` or `q`." -/
 theorem wards_key {K : Contract TS} (hK : K ∈ 𝒢) (hKG : K = G ∨ K.text ∈ G.supers)
     {na : NamedImp TS} (hna : na ∈ K.imps) (hnae : na.imp = acquaint TS kn)

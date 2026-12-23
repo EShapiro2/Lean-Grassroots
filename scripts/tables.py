@@ -84,6 +84,7 @@ class Paper:
             nonlocal start
             raw = text[start:end].strip()
             if count[0] > 0:
+                raw = re.sub(r"^\\label\{[^}]*\}\s*", "", raw)
                 self.sentences.append(dict(file=name, line=text.count("\n", 0, start) + 1,
                                            text=raw, env=env if proof == 0 else None,
                                            nwords=count[0]))
@@ -149,7 +150,12 @@ class Paper:
                         start = i
                         continue
                     title = None
-                    if cmd == "begin" and ename in ENVS:
+                    if cmd == "begin" and ename == "restatable":
+                        o = re.compile(r"(?:\[([^\]]*)\])?\{([^}]*)\}\{[^}]*\}").match(text, j)
+                        if o and o.group(2) in ENVS:
+                            title, kind = o.group(1) or "", o.group(2)
+                            j = o.end()
+                    elif cmd == "begin" and ename in ENVS:
                         o = re.compile(r"\[([^\]]*)\]").match(text, j)
                         title = o.group(1) if o else ""
                         j = o.end() if o else j
@@ -174,7 +180,7 @@ class Paper:
                         i = j
                         start = i
                         continue
-                    if cmd == "end" and (ename in ENVS or (ename == "contractbox" and env is not None)):
+                    if cmd == "end" and (ename in ENVS or (ename in ("contractbox", "restatable") and env is not None)):
                         close(m.start())
                         env = None
                         i = j
@@ -250,6 +256,9 @@ TOP = re.compile(r"^(?:/--|/-!|@\[|theorem |lemma |def |abbrev |structure |induc
 
 def lean_words(s):
     s = re.sub(r"`[^`]*`", " ", s)
+    # "Lemma (Extension)" is "Lemma~\ref{...}" in the paper: the name in brackets is no word of it
+    s = re.sub(r"\b(Lemma|Theorem|Proposition|Corollary|Observation|Definition|Section|Appendix|Figure)"
+               r"s?\s+\([^)]*\)", r"\1", s)
     return [w.lower() for w in re.findall(r"[A-Za-z]+", s) if len(w) >= 2]
 
 
@@ -336,7 +345,9 @@ def quotations(doc):
 
 def fields(doc):
     body = re.sub(r"`[^`]*`", "`x`", doc)
-    diff = re.findall(r"Difference:\s*([a-z]+)", body)
+    diff = []
+    for m in re.finditer(r"Difference:\s*([a-z, ]+)", body):
+        diff += [x for x in re.split(r"[,\s]+", m.group(1).replace(" and ", " ")) if x]
     decs = []
     for m in re.finditer(r"Decisions?\s+((?:\d+(?:,\s*|\s+and\s+)?)+)", body):
         decs += [int(x) for x in re.findall(r"\d+", m.group(1))]

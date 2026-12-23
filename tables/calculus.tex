@@ -1,7 +1,1091 @@
 % The rows of the Lean formalisation of Grassroots Contracts Calculus.
 % Made by scripts/tables.py of EShapiro2/Lean-Grassroots; do not edit.
 % The paper: EShapiro2/GCC-Grassroots-Contracts-Calculus at edf61ff5ef456a8ffe499e749b949bf3ae1f7a17.
-% The formalisation: EShapiro2/Lean-Grassroots at 2653d9ea4713767dec596217f51fdb137de01ad3.
+% The formalisation: EShapiro2/Lean-Grassroots at c595ce3788cc90bd8b91b63dfe21896621e3bfe2 (with changes not committed).
 % The file that inputs this one defines \LeanTable, \LeanRow, LeanSentences, LeanDecl
 % (a verbatim environment) and \LeanArgument, and the macros of the paper.
-\LeanTable{calculus}{EShapiro2/GCC-Grassroots-Contracts-Calculus}{edf61ff5ef456a8ffe499e749b949bf3ae1f7a17}{EShapiro2/Lean-Grassroots}{2653d9ea4713767dec596217f51fdb137de01ad3}
+\LeanTable{calculus}{EShapiro2/GCC-Grassroots-Contracts-Calculus}{edf61ff5ef456a8ffe499e749b949bf3ae1f7a17}{EShapiro2/Lean-Grassroots}{c595ce3788cc90bd8b91b63dfe21896621e3bfe2}
+
+\LeanRow{Grassroots.Calculus.World}{structure}{Grassroots/Calculus/Semantics.lean}{13}{representation, widening}{2, 15, 101}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+Let $\mathcal{G}$ be as in Definition~\ref{def:syntax}, $\Pi$ a countably infinite set of agents, countably many of them \emph{persons} and countably many not, and $P \subset \Pi$ finite and nonempty.
+We take each type to have a ground term, and $\mathrm{ag}(s) = \emptyset$ for each atom $s$ of the time or the place of an agent.
+\textbf{Truth.}  A computable predicate has an algorithm that determines, for each agent $p$ and each of its ground atoms, whether the atom is true of $p$.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure World (TS : TypeSystem) (Ag : Type) where
+  /-- The agents that are persons. -/
+  person : Ag → Prop
+  /-- "`Π` a countably infinite set of agents, countably many of them persons and countably many
+  not." -/
+  countable : Countable Ag
+  persons_infinite : {p | person p}.Infinite
+  others_infinite : {p | ¬ person p}.Infinite
+  /-- A ground term is a well-typed value of a type. -/
+  hasType : Tm Ag → TS.Ty → Prop
+  /-- The values of a variable over agents are the agents. -/
+  over_iff : ∀ τ, TS.overAgents τ → ∀ t, hasType t τ ↔ ∃ p, t = Tm.leaf p
+  /-- An agent occurs only in a term of a type that includes an agent. -/
+  no_agent : ∀ τ, ¬ TS.includesAgent τ → ∀ t, hasType t τ → ∀ p, ¬ t.Occurs p
+  /-- "We take each type to have a ground term" (Appendix A). -/
+  inhabited : ∀ τ, ∃ t, hasType t τ
+  /-- "A computable predicate has an algorithm that determines, for each agent `p` and each of its
+  ground atoms, whether the atom is true of `p`." -/
+  compTrue : Ag → Atom (Tm Ag) → Prop
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.GAtom}{abbrev}{Grassroots/Calculus/Semantics.lean}{39}{representation}{93}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+\textbf{Configurations.}  A \emph{ground term} is an agent of $\Pi$, a constant, or a compound term of ground terms, and an atom of ground terms is a \emph{ground atom}.
+\end{LeanSentences}
+\begin{LeanDecl}
+abbrev GAtom (Ag : Type) := Atom (Tm Ag)
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.GLit}{abbrev}{Grassroots/Calculus/Semantics.lean}{43}{representation}{93}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+Its literals are $p{:}s$ and $\neg p{:}s$, with $p$ an agent and $s$ an atom, which is ground if it has no existentially quantified variable.
+\end{LeanSentences}
+\begin{LeanDecl}
+abbrev GLit (Ag : Type) := Lit Ag (Tm Ag)
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.PLit}{abbrev}{Grassroots/Calculus/Semantics.lean}{47}{representation}{93}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+Its literals are $p{:}s$ and $\neg p{:}s$, with $p$ an agent and $s$ an atom, which is ground if it has no existentially quantified variable.
+\end{LeanSentences}
+\begin{LeanDecl}
+abbrev PLit (Ag : Type) := Lit Ag (Tm (Option Ag))
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Config}{abbrev}{Grassroots/Calculus/Semantics.lean}{57}{representation}{11}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+A function $c$ from $P$ to local states is a \emph{configuration} over $P$, with $c_p$ the local state of $p \in P$.
+\end{LeanSentences}
+\begin{LeanDecl}
+abbrev Config (Ag : Type) := Ag → LocalState Ag
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.IsLocalState}{structure}{Grassroots/Calculus/Semantics.lean}{63}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+A finite set of ground primitive atoms with at most one atom $\varphi(t_1, \ldots, t_k, v)$ of each functional predicate $\varphi$ for each $t_1, \ldots, t_k$ is a \emph{local state}, and the empty set is the \emph{initial local state}.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure IsLocalState (S : Sig) (s : LocalState Ag) : Prop where
+  finite : s.Finite
+  primitive : ∀ a ∈ s, S.primitive a.pred
+  functional : ∀ a ∈ s, ∀ b ∈ s, S.functional a.pred → a.pred = b.pred →
+    ∀ ts v w, a.args = ts ++ [v] → b.args = ts ++ [w] → v = w
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Records}{def}{Grassroots/Calculus/Semantics.lean}{71}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Activity}{def:activity}
+A local state \emph{records} the agents that occur in its atoms.
+\end{LeanSentences}
+\begin{LeanDecl}
+def Records (s : LocalState Ag) (q : Ag) : Prop := ∃ a ∈ s, ∃ t ∈ a.args, t.Occurs q
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Act}{structure}{Grassroots/Calculus/Semantics.lean}{79}{representation}{12}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+\textbf{Acts.}  A \emph{ground instance} $g$ of an implication $C$ has a well-typed value, an agent or a ground term, for each universally quantified variable of $C$.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure Act (TS : TypeSystem) (Ag : Type) where
+  contract : Contract TS
+  imp : Imp TS
+  /-- The value of each universally quantified variable. -/
+  val : Var → Tm Ag
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Act.head}{def}{Grassroots/Calculus/Semantics.lean}{113}{representation}{3, 12}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+Its \emph{head}, its \emph{body}, its \emph{guards}, its \emph{participants} and the agents it \emph{creates} are the head, the body, the guards, the agents and the agents created by $C$, with these values.
+\end{LeanSentences}
+\begin{LeanDecl}
+noncomputable def head : List (GLit Ag) := a.imp.head.map (a.headLit W)
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Act.body}{def}{Grassroots/Calculus/Semantics.lean}{119}{representation}{3, 12}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+Its \emph{head}, its \emph{body}, its \emph{guards}, its \emph{participants} and the agents it \emph{creates} are the head, the body, the guards, the agents and the agents created by $C$, with these values.
+\end{LeanSentences}
+\begin{LeanDecl}
+noncomputable def body : List (PLit Ag) := a.imp.body.map (a.bodyLit W)
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Act.participants}{def}{Grassroots/Calculus/Semantics.lean}{125}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+Its \emph{head}, its \emph{body}, its \emph{guards}, its \emph{participants} and the agents it \emph{creates} are the head, the body, the guards, the agents and the agents created by $C$, with these values.
+\end{LeanSentences}
+\begin{LeanDecl}
+def participants : Set Ag := {p | ∃ x ∈ a.imp.agents, W.agentOf (a.val x) = p}
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Act.guards}{def}{Grassroots/Calculus/Semantics.lean}{131}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+Its \emph{head}, its \emph{body}, its \emph{guards}, its \emph{participants} and the agents it \emph{creates} are the head, the body, the guards, the agents and the agents created by $C$, with these values.
+\end{LeanSentences}
+\begin{LeanDecl}
+def guards : Set Ag := {p | ∃ x ∈ a.imp.guards, W.agentOf (a.val x) = p}
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Act.created}{def}{Grassroots/Calculus/Semantics.lean}{137}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+Its \emph{head}, its \emph{body}, its \emph{guards}, its \emph{participants} and the agents it \emph{creates} are the head, the body, the guards, the agents and the agents created by $C$, with these values.
+\end{LeanSentences}
+\begin{LeanDecl}
+def created : Set Ag := {p | ∃ x, a.imp.Creates x ∧ W.agentOf (a.val x) = p}
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Act.WellTyped}{def}{Grassroots/Calculus/Semantics.lean}{142}{representation}{12}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+\textbf{Acts.}  A \emph{ground instance} $g$ of an implication $C$ has a well-typed value, an agent or a ground term, for each universally quantified variable of $C$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def WellTyped : Prop := ∀ x, W.hasType (a.val x) (a.imp.ty x)
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Act.Proper}{def}{Grassroots/Calculus/Semantics.lean}{146}{reading}{102}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+It is \emph{proper} if no two variables over agents have the same value.
+\end{LeanSentences}
+\begin{LeanDecl}
+def Proper : Prop :=
+  ∀ x ∈ a.imp.vars, ∀ y ∈ a.imp.vars, TS.overAgents (a.imp.ty x) → TS.overAgents (a.imp.ty y) →
+    x ≠ y → a.val x ≠ a.val y
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Act.IsAct}{structure}{Grassroots/Calculus/Semantics.lean}{153}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+A proper ground instance of an implication of $G$ in $\mathcal{G}$, taken with $G$, is an \emph{act} of $G$.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure IsAct (𝒢 : Set (Contract TS)) : Prop where
+  mem : a.contract ∈ 𝒢
+  impIn : a.contract.ImpIn a.imp
+  wellTyped : a.WellTyped W
+  proper : a.Proper
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.model}{def}{Grassroots/Calculus/Semantics.lean}{169}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+The \emph{model} of an agent $p$ in a configuration $c$ is $c_p$ with the atom $\varphi(p)$ for each reflexive predicate $\varphi$, and with $\mathit{person}$ if $p$ is a person.
+\end{LeanSentences}
+\begin{LeanDecl}
+def model (c : Config Ag) (p : Ag) : Set (GAtom Ag) :=
+  {a | a ∈ c p ∨ (S.reflexive a.pred ∧ a.args = [Tm.leaf p]) ∨
+    (W.person p ∧ a.pred = Pred.person ∧ a.args = [])}
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Atom.IsInstance}{def}{Grassroots/Calculus/Semantics.lean}{176}{reading}{103}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+A primitive atom is \emph{true} in a model if it has an instance in the model.
+\end{LeanSentences}
+\begin{LeanDecl}
+def Atom.IsInstance (pat : Atom (Tm (Option Ag))) (a : GAtom Ag) : Prop :=
+  pat.pred = a.pred ∧ List.Forall₂ Tm.IsInstance pat.args a.args
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.TrueAt}{def}{Grassroots/Calculus/Semantics.lean}{183}{reading}{103}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+An atom is \emph{true at} $p$ in $c$ if it is primitive and true in the model of $p$ in $c$, or computable and true of $p$.
+A primitive atom is \emph{true} in a model if it has an instance in the model.
+\end{LeanSentences}
+\begin{LeanDecl}
+def TrueAt (c : Config Ag) (p : Ag) (s : Atom (Tm (Option Ag))) : Prop :=
+  (S.primitive s.pred ∧ ∃ a ∈ model W S c p, Atom.IsInstance s a) ∨
+  (S.computable s.pred ∧ ∃ a : GAtom Ag, a.pred = s.pred ∧ s.args = a.args.map (Tm.map some) ∧
+    W.compTrue p a)
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Holds}{def}{Grassroots/Calculus/Semantics.lean}{192}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+$c \models b$, and $b$ \emph{holds} in $c$, if $s$ is true at $p$ in $c$ for each $p{:}s \in b$, and is not for each $\neg p{:}s \in b$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def Holds (c : Config Ag) (b : List (PLit Ag)) : Prop :=
+  ∀ l ∈ b, (l.neg = false → TrueAt W S c l.agent l.atom) ∧
+    (l.neg = true → ¬ TrueAt W S c l.agent l.atom)
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Changes}{def}{Grassroots/Calculus/Semantics.lean}{201}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+A literal $p{:}s$ of $h$ \emph{changes} $c$ if $s \notin c_p$, and a literal $\neg p{:}s$ of $h$ changes $c$ if $s \in c_p$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def Changes (c : Config Ag) (l : GLit Ag) : Prop :=
+  (l.neg = false → l.atom ∉ c l.agent) ∧ (l.neg = true → l.atom ∈ c l.agent)
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.produce}{def}{Grassroots/Calculus/Semantics.lean}{209}{widening}{104}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+In it the local state of each $p$ is $c_p$ with $s$ added for each $p{:}s \in h$ and $s$ removed for each $\neg p{:}s \in h$.
+If $b$ holds in $c$ and each literal of $h$ changes $c$, then $c \oplus h$ is the configuration over $P$ that $h$ \emph{produces} from $c$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def produce (c : Config Ag) (h : List (GLit Ag)) : Config Ag :=
+  fun p => {s | (s ∈ c p ∧ (⟨true, p, s⟩ : GLit Ag) ∉ h) ∨ (⟨false, p, s⟩ : GLit Ag) ∈ h}
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Undertaken}{def}{Grassroots/Calculus/Semantics.lean}{217}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+\textbf{Undertaking.}  An agent $p$ \emph{has undertaken} a contract $G$ of $\mathcal{G}$, with canonical text $T$, in $c$ if $c_p$ has $\mathit{undertake}(T)$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def Undertaken (c : Config Ag) (p : Ag) (T : String) : Prop := undertakeAtom T ∈ c p
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Act.Undertakes}{def}{Grassroots/Calculus/Semantics.lean}{222}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+It \emph{undertakes} the terms of $G$ by an act with $p{:}\mathit{undertake}(T)$ in its head.
+\end{LeanSentences}
+\begin{LeanDecl}
+def Act.Undertakes (W : World TS Ag) (a : Act TS Ag) (p : Ag) (T : String) : Prop :=
+  (⟨false, p, undertakeAtom T⟩ : GLit Ag) ∈ a.head W
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Ready}{structure}{Grassroots/Calculus/Semantics.lean}{233}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+An act of $G$ is \emph{ready} in $c$ if:
+Its body holds in $c$, and each literal of its head changes $c$.
+Each of its participants has undertaken $G$ in $c$, or undertakes its terms by the act.
+Each agent that it creates is not a person, and has the empty local state in $c$.
+For each atom $p{:}\mathit{undertake}(T')$ of its head, with $T'$ the canonical text of a contract $G'$ of $\mathcal{G}$, $p$ has undertaken the supercontracts of $G'$ in $c$ or undertakes their terms by the act.
+If $p$ neither guards the act nor is created by it, then $p$ is not a person and has undertaken $G$ in $c$.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure Ready (W : World TS Ag) (𝒢 : Set (Contract TS)) (c : Config Ag) (a : Act TS Ag) :
+    Prop where
+  /-- (R1) -/
+  body : Holds W (sig 𝒢) c (a.body W)
+  changes : ∀ l ∈ a.head W, Changes c l
+  /-- (R2) -/
+  r2 : ∀ p ∈ a.participants W, Undertaken c p a.contract.text ∨ a.Undertakes W p a.contract.text
+  /-- (R3) -/
+  r3 : ∀ p ∈ a.created W, ¬ W.person p ∧ c p = ∅
+  /-- (R4) -/
+  r4 : ∀ p T, a.Undertakes W p T → ∀ K ∈ 𝒢, K.text = T →
+    (∀ T' ∈ K.supers, Undertaken c p T' ∨ a.Undertakes W p T') ∧
+    (p ∉ a.guards W → p ∉ a.created W → ¬ W.person p ∧ Undertaken c p a.contract.text)
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Volition}{structure}{Grassroots/Calculus/Semantics.lean}{251}{representation}{3}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+\textbf{Volitions and states.}  The pair $\langle A \vdash h \rangle$ is the \emph{volition} of an act with participants $A$ and head $h$.
+\end{LeanSentences}
+\begin{LeanDecl}
+@[ext] structure Volition (Ag : Type) where
+  parts : Set Ag
+  head : Set (GLit Ag)
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.IsVolition}{def}{Grassroots/Calculus/Semantics.lean}{262}{reading}{13}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+\textbf{Volitions and states.}  The pair $\langle A \vdash h \rangle$ is the \emph{volition} of an act with participants $A$ and head $h$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def IsVolition (W : World TS Ag) (𝒢 : Set (Contract TS)) (i : Volition Ag) : Prop :=
+  ∃ a : Act TS Ag, a.IsAct W 𝒢 ∧ a.volition W = i
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Volition.Over}{def}{Grassroots/Calculus/Semantics.lean}{267}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+It is a volition \emph{over} $P$ if $A \subseteq P$ and the atoms of $h$ have only agents of $P$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def Volition.Over (i : Volition Ag) (P : Set Ag) : Prop :=
+  i.parts ⊆ P ∧ ∀ l ∈ i.head, ∀ t ∈ l.atom.args, ∀ q, t.Occurs q → q ∈ P
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.State}{structure}{Grassroots/Calculus/Semantics.lean}{273}{representation}{11}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+The volitions of $W_p = \{i : (p, i) \in W\}$ are \emph{willed for} $p$.
+\end{LeanSentences}
+\begin{LeanDecl}
+@[ext] structure State (Ag : Type) where
+  conf : Config Ag
+  wills : Set (Ag × Volition Ag)
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.State.IsOver}{structure}{Grassroots/Calculus/Semantics.lean}{281}{reading}{11, 13}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+A configuration $c$ over $P$ with $W$ is a \emph{state} $(c, W)$ of $\mathcal{G}$ over $P$.
+Let $W$ be a finite set of pairs $(p, i)$ of a person $p \in P$ and a volition $i = \langle A \vdash h \rangle$ over $P$ with $p \in A$.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure State.IsOver (W : World TS Ag) (𝒢 : Set (Contract TS)) (P : Set Ag) (s : State Ag) :
+    Prop where
+  local_ : ∀ p, IsLocalState (sig 𝒢) (s.conf p)
+  outside : ∀ p, p ∉ P → s.conf p = ∅
+  finite : s.wills.Finite
+  wills : ∀ x ∈ s.wills, x.1 ∈ P ∧ W.person x.1 ∧ IsVolition W 𝒢 x.2 ∧ x.2.Over P ∧ x.1 ∈ x.2.parts
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.State.initial}{def}{Grassroots/Calculus/Semantics.lean}{290}{representation}{11}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+In the \emph{initial state} of $\mathcal{G}$ over $P$ each local state is empty and $W$ is empty.
+\end{LeanSentences}
+\begin{LeanDecl}
+def State.initial : State Ag := ⟨fun _ => ∅, ∅⟩
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Label}{inductive}{Grassroots/Calculus/Semantics.lean}{297}{representation}{104}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+The transition by Act \emph{takes} the act, and transitions that take different acts are different.
+\end{LeanSentences}
+\begin{LeanDecl}
+inductive Label (TS : TypeSystem) (Ag : Type)
+  | will (p : Ag) (i : Volition Ag)
+  | unwill (p : Ag) (i : Volition Ag)
+  | act (a : Act TS Ag)
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.MayBeTaken}{structure}{Grassroots/Calculus/Semantics.lean}{307}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+\textbf{Transitions.}  A \emph{transition} of $\mathcal{G}$ over $P$ is between two states of $\mathcal{G}$ over $P$, by one of three rules, with its label on the arrow:
+\[\textit{Will}\quad\frac{i = \langle A \vdash h \rangle \text{ a volition over } P \qquad p \in A \text{ a person} \qquad (p, i) \notin W}{(c, W) \xrightarrow{\;p + i\;} (c, W \cup \{(p, i)\})}\]
+\[\textit{Unwill}\quad\frac{(p, i) \in W}{(c, W) \xrightarrow{\;p - i\;} (c, W \setminus \{(p, i)\})}\]
+\[\textit{Act}\quad\frac{\begin{array}{c}g \text{ an act of } G \in \mathcal{G} \text{ with participants in } P, \text{ head } h, \text{ guards } Q \text{ and volition } i\\ g \text{ ready in } c \qquad (q, i) \in W \text{ for each } q \in Q\end{array}}{(c, W) \xrightarrow{\;g\;} (c \oplus h, \{(p, j) \in W : j \ne i\})}\]
+An act \emph{may be taken} in a state if the premises of Act hold of it.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure MayBeTaken (s : State Ag) (a : Act TS Ag) : Prop where
+  isAct : a.IsAct W 𝒢
+  parts : a.participants W ⊆ P
+  ready : Ready W 𝒢 s.conf a
+  willed : ∀ q ∈ a.guards W, (q, a.volition W) ∈ s.wills
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Step}{inductive}{Grassroots/Calculus/Semantics.lean}{317}{widening}{13, 104}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+\textbf{Transitions.}  A \emph{transition} of $\mathcal{G}$ over $P$ is between two states of $\mathcal{G}$ over $P$, by one of three rules, with its label on the arrow:
+\[\textit{Will}\quad\frac{i = \langle A \vdash h \rangle \text{ a volition over } P \qquad p \in A \text{ a person} \qquad (p, i) \notin W}{(c, W) \xrightarrow{\;p + i\;} (c, W \cup \{(p, i)\})}\]
+\[\textit{Unwill}\quad\frac{(p, i) \in W}{(c, W) \xrightarrow{\;p - i\;} (c, W \setminus \{(p, i)\})}\]
+\[\textit{Act}\quad\frac{\begin{array}{c}g \text{ an act of } G \in \mathcal{G} \text{ with participants in } P, \text{ head } h, \text{ guards } Q \text{ and volition } i\\ g \text{ ready in } c \qquad (q, i) \in W \text{ for each } q \in Q\end{array}}{(c, W) \xrightarrow{\;g\;} (c \oplus h, \{(p, j) \in W : j \ne i\})}\]
+An act \emph{may be taken} in a state if the premises of Act hold of it.
+\end{LeanSentences}
+\begin{LeanDecl}
+inductive Step : State Ag → Label TS Ag → State Ag → Prop
+  | will {c : Config Ag} {w : Set (Ag × Volition Ag)} {p : Ag} {i : Volition Ag} :
+      IsVolition W 𝒢 i → i.Over P → p ∈ i.parts → W.person p → (p, i) ∉ w →
+      Step ⟨c, w⟩ (.will p i) ⟨c, insert (p, i) w⟩
+  | unwill {c : Config Ag} {w : Set (Ag × Volition Ag)} {p : Ag} {i : Volition Ag} :
+      (p, i) ∈ w → Step ⟨c, w⟩ (.unwill p i) ⟨c, w \ {(p, i)}⟩
+  | act {s : State Ag} {a : Act TS Ag} : MayBeTaken W 𝒢 P s a →
+      Step s (.act a) ⟨produce s.conf (a.head W), {x ∈ s.wills | x.2 ≠ a.volition W}⟩
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Enabled}{def}{Grassroots/Calculus/Semantics.lean}{328}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+A volition is \emph{enabled} in a state if an act with that volition may be taken in it.
+\end{LeanSentences}
+\begin{LeanDecl}
+def Enabled (s : State Ag) (i : Volition Ag) : Prop :=
+  ∃ a : Act TS Ag, a.volition W = i ∧ MayBeTaken W 𝒢 P s a
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Run}{structure}{Grassroots/Calculus/Semantics.lean}{335}{representation, widening}{14, 15}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+\textbf{Runs.}  A finite or infinite sequence of transitions of $\mathcal{G}$ over $P$ from the initial state of $\mathcal{G}$ over $P$ is a \emph{run} of $\mathcal{G}$ over $P$.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure Run where
+  state : ℕ → State Ag
+  label : ℕ → Option (Label TS Ag)
+  init : state 0 = State.initial
+  step : ∀ n l, label n = some l → Step W 𝒢 P (state n) l (state (n + 1))
+  stop : ∀ n, label n = none → state (n + 1) = state n ∧ label (n + 1) = none
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Run.Correct}{def}{Grassroots/Calculus/Semantics.lean}{353}{representation}{14}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+A run is \emph{correct} if it has no suffix in every state of which some volition is enabled and in which no act with that volition is taken; the last state of a finite run is a suffix of it.
+\end{LeanSentences}
+\begin{LeanDecl}
+def Run.Correct (r : Run W 𝒢 P) : Prop :=
+  ¬ ∃ i n, (∀ m, n ≤ m → Enabled W 𝒢 P (r.state m) i) ∧
+    (∀ m, n ≤ m → ∀ a, r.Takes m a → a.volition W ≠ i)
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Contract.withSupers}{def}{Grassroots/Calculus/Semantics.lean}{365}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+A \emph{run} of a contract $G$ of $\mathcal{G}$ over $P$ is a run over $P$ of $G$ with its supercontracts.
+\end{LeanSentences}
+\begin{LeanDecl}
+def Contract.withSupers (𝒢 : Set (Contract TS)) (G : Contract TS) : Set (Contract TS) :=
+  {K | K ∈ 𝒢 ∧ (K = G ∨ K.text ∈ G.supers)}
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Setting}{structure}{Grassroots/Calculus/Semantics.lean}{371}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+Let $\mathcal{G}$ be as in Definition~\ref{def:syntax}, $\Pi$ a countably infinite set of agents, countably many of them \emph{persons} and countably many not, and $P \subset \Pi$ finite and nonempty.
+\LeanSource{Definition}{Syntax}{def:syntax}
+The canonical texts of the contracts of $\mathcal{G}$ are the values of the type \emph{contract}.
+\LeanSource{Definition}{Operational semantics}{def:semantics}
+If the predicate is functional, at most one of its ground atoms $\varphi(t_1, \ldots, t_k, v)$ is true of $p$ for each $t_1, \ldots, t_k$.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure Setting (W : World TS Ag) (𝒢 : Set (Contract TS)) : Prop where
+  wf : ContractSet.WellFormed 𝒢
+  /-- (S1) "The canonical texts of the contracts of `𝒢` are the values of the type contract." -/
+  contract_values : ∀ τ, TS.contract τ → ∀ t, W.hasType t τ ↔ ∃ G ∈ 𝒢, t = textTm G.text
+  /-- "If the predicate is functional, at most one of its ground atoms `φ(t₁, …, tₖ, v)` is true
+  of `p` for each `t₁, …, tₖ`." -/
+  comp_functional : ∀ p (a b : GAtom Ag), (sig 𝒢).computable a.pred → (sig 𝒢).functional a.pred →
+    a.pred = b.pred → W.compTrue p a → W.compTrue p b →
+    ∀ ts v w, a.args = ts ++ [v] → b.args = ts ++ [w] → v = w
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.TypeSystem}{structure}{Grassroots/Calculus/Syntax.lean}{18}{widening}{2}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+Terms, atoms and implications are typed, with the types of Typed GLP~\cite{shapiro2026types}.
+A variable of a type that includes an agent is an \emph{agent variable}, and a type with no recursion or parameters is an \emph{answer type}.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure TypeSystem where
+  Ty : Type
+  /-- A variable of such a type is a variable over agents. -/
+  overAgents : Ty → Prop
+  /-- "A variable of a type that includes an agent is an agent variable." -/
+  includesAgent : Ty → Prop
+  /-- "A type with no recursion or parameters is an answer type." -/
+  answer : Ty → Prop
+  /-- The type contract. -/
+  contract : Ty → Prop
+  /-- The type of agents. -/
+  agent : Ty
+  agent_over : overAgents agent
+  over_includes : ∀ τ, overAgents τ → includesAgent τ
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.HLit}{abbrev}{Grassroots/Calculus/Syntax.lean}{38}{representation}{3, 93}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+In a \emph{volition-guarded implication} $C$, or \emph{implication}, the \emph{head} $H$ is a finite nonempty set of agent literals and the \emph{body} $B$ a finite set of agent literals, with the anonymous variable only in $B$.
+\end{LeanSentences}
+\begin{LeanDecl}
+abbrev HLit := Lit Var (Tm Var)
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.BLit}{abbrev}{Grassroots/Calculus/Syntax.lean}{44}{representation}{3, 93}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+In a \emph{volition-guarded implication} $C$, or \emph{implication}, the \emph{head} $H$ is a finite nonempty set of agent literals and the \emph{body} $B$ a finite set of agent literals, with the anonymous variable only in $B$.
+Each occurrence of the anonymous variable is existentially quantified within its atom, and every other variable is universally quantified.
+\end{LeanSentences}
+\begin{LeanDecl}
+abbrev BLit := Lit Var (Tm (Option Var))
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Imp}{structure}{Grassroots/Calculus/Syntax.lean}{52}{representation}{2, 3}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+In a \emph{volition-guarded implication} $C$, or \emph{implication}, the \emph{head} $H$ is a finite nonempty set of agent literals and the \emph{body} $B$ a finite set of agent literals, with the anonymous variable only in $B$.
+The \emph{agents} of $C$ are the variables $x$ of its literals $x{:}s$ and $\neg x{:}s$, and its \emph{guards} are the set $Q$ of agents of $C$, which may be empty.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure Imp (TS : TypeSystem) where
+  head : List HLit
+  body : List BLit
+  guards : List Var
+  ty : Var → TS.Ty
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Sig}{structure}{Grassroots/Calculus/Syntax.lean}{62}{widening}{94}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+\textbf{Predicates and types.}  A predicate is declared \emph{primitive} or \emph{computable}, and a primitive predicate may be declared \emph{reflexive}, \emph{persistent} or \emph{functional}.
+A computable predicate may be declared \emph{functional}.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure Sig where
+  primitive : Pred → Prop
+  computable : Pred → Prop
+  reflexive : Pred → Prop
+  persistent : Pred → Prop
+  functional : Pred → Prop
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Imp.agents}{def}{Grassroots/Calculus/Syntax.lean}{77}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+The \emph{agents} of $C$ are the variables $x$ of its literals $x{:}s$ and $\neg x{:}s$, and its \emph{guards} are the set $Q$ of agents of $C$, which may be empty.
+\end{LeanSentences}
+\begin{LeanDecl}
+def agents : Set Var := {x | (∃ l ∈ C.head, l.agent = x) ∨ (∃ l ∈ C.body, l.agent = x)}
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Imp.vars}{def}{Grassroots/Calculus/Syntax.lean}{88}{reading}{94}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+Each occurrence of the anonymous variable is existentially quantified within its atom, and every other variable is universally quantified.
+\end{LeanSentences}
+\begin{LeanDecl}
+def vars : Set Var := C.headVars ∪ C.bodyVars ∪ {x | x ∈ C.guards}
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Imp.Creates}{def}{Grassroots/Calculus/Syntax.lean}{93}{reading}{5}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+If $Q$ is not empty, an agent of $C$ that is not a guard and does not occur in $B$ is \emph{created} by $C$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def Creates (x : Var) : Prop := C.guards ≠ [] ∧ x ∈ C.agents ∧ x ∉ C.guards ∧ x ∉ C.bodyVars
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Imp.PrimBodyAtom}{def}{Grassroots/Calculus/Syntax.lean}{98}{reading}{4}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+An agent atom of $H$ is a \emph{head atom}, and an agent atom of $B$ a \emph{body atom}.
+\end{LeanSentences}
+\begin{LeanDecl}
+def PrimBodyAtom (S : Sig) (x : Var) (l : BLit) : Prop :=
+  l ∈ C.body ∧ l.neg = false ∧ l.agent = x ∧ S.primitive l.atom.pred
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Imp.Form}{def}{Grassroots/Calculus/Syntax.lean}{106}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+In a \emph{volition-guarded implication} $C$, or \emph{implication}, the \emph{head} $H$ is a finite nonempty set of agent literals and the \emph{body} $B$ a finite set of agent literals, with the anonymous variable only in $B$.
+The \emph{agents} of $C$ are the variables $x$ of its literals $x{:}s$ and $\neg x{:}s$, and its \emph{guards} are the set $Q$ of agents of $C$, which may be empty.
+In an agent literal, $x$ is a variable over agents, and $x{:}s$ is an \emph{agent atom}.
+\end{LeanSentences}
+\begin{LeanDecl}
+def Form : Prop :=
+  C.head ≠ [] ∧ (∀ x ∈ C.guards, x ∈ C.agents) ∧ (∀ x ∈ C.agents, TS.overAgents (C.ty x))
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Imp.W1}{def}{Grassroots/Calculus/Syntax.lean}{114}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+\emph{Head.}  Each literal of $H$ is of a primitive predicate.
+No literal of $H$ is $x{:}\varphi(x)$ or $\neg x{:}\varphi(x)$ for a reflexive predicate $\varphi$, and no literal $\neg x{:}s$ of $H$ is of a persistent predicate.
+\end{LeanSentences}
+\begin{LeanDecl}
+def W1 (S : Sig) : Prop :=
+  (∀ l ∈ C.head, S.primitive l.atom.pred) ∧
+  (∀ l ∈ C.head, S.reflexive l.atom.pred → l.atom.args ≠ [Tm.leaf l.agent]) ∧
+  (∀ l ∈ C.head, l.neg = true → ¬ S.persistent l.atom.pred)
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Imp.W2}{def}{Grassroots/Calculus/Syntax.lean}{122}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+\emph{Deletion.}  $B$ has $x{:}s$ for each literal $\neg x{:}s$ of $H$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def W2 : Prop := ∀ l ∈ C.head, l.neg = true → ({ l with neg := false } : HLit).toBody ∈ C.body
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Imp.W3}{def}{Grassroots/Calculus/Syntax.lean}{128}{reading}{4}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+\emph{Functional.}  For each head atom $x{:}\varphi(t_1, \ldots, t_k, v)$ of a functional predicate $\varphi$, $H$ has no other atom of $\varphi$ at $x$, and $B$ has $\neg x{:}\varphi(t_1, \ldots, t_k, \_)$ if $C$ does not create $x$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def W3 (S : Sig) : Prop :=
+  ∀ l ∈ C.head, l.neg = false → S.functional l.atom.pred →
+    (∀ l' ∈ C.head, l'.neg = false → l'.agent = l.agent → l'.atom.pred = l.atom.pred → l' = l) ∧
+    ∃ ts v, l.atom.args = ts ++ [v] ∧
+      (¬ C.Creates l.agent →
+        (⟨true, l.agent, ⟨l.atom.pred, ts.map (Tm.map some) ++ [Tm.leaf none]⟩⟩ : BLit) ∈ C.body)
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Imp.W4}{def}{Grassroots/Calculus/Syntax.lean}{138}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+\emph{Computable atoms.}  No computable atom of $C$ has an anonymous variable.
+\end{LeanSentences}
+\begin{LeanDecl}
+def W4 (S : Sig) : Prop :=
+  ∀ l ∈ C.body, S.computable l.atom.pred → ∀ t ∈ l.atom.args, ¬ t.Occurs none
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Imp.W5}{def}{Grassroots/Calculus/Syntax.lean}{144}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+\emph{No guard.}  If $Q$ is empty, each agent of $C$ has a literal in $H$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def W5 : Prop := C.guards = [] → ∀ x ∈ C.agents, ∃ l ∈ C.head, l.agent = x
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Imp.W6}{def}{Grassroots/Calculus/Syntax.lean}{149}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+\emph{Guard.}  If $Q$ is not empty, each variable of $H$ is of an answer type.
+\end{LeanSentences}
+\begin{LeanDecl}
+def W6 : Prop := C.guards ≠ [] → ∀ x ∈ C.headVars, TS.answer (C.ty x)
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Imp.GivenBy}{inductive}{Grassroots/Calculus/Syntax.lean}{156}{reading}{4}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+\emph{Initiator.}  The variables \emph{given by} an agent $x$ are defined inductively.
+A variable is given by $x$ if it occurs in a primitive body atom of $x$ or, if $x \in Q$, in $H$.
+The last argument of a functional computable body atom of $x$ is also given by $x$ if each variable of the other arguments of that atom is given by $x$.
+\end{LeanSentences}
+\begin{LeanDecl}
+inductive GivenBy (S : Sig) (x : Var) : Var → Prop
+  | body {l : BLit} {t : Tm (Option Var)} {v : Var} : C.PrimBodyAtom S x l → t ∈ l.atom.args →
+      t.Occurs (some v) → GivenBy S x v
+  | head {v : Var} : x ∈ C.guards → v ∈ C.headVars → GivenBy S x v
+  | comp {l : BLit} {ts : List (Tm (Option Var))} {u : Tm (Option Var)} {v : Var} :
+      l ∈ C.body → l.neg = false → l.agent = x → S.computable l.atom.pred →
+      S.functional l.atom.pred → l.atom.args = ts ++ [u] →
+      (∀ t ∈ ts, ∀ w, t.Occurs (some w) → GivenBy S x w) → u.Occurs (some v) → GivenBy S x v
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Imp.Initiator}{def}{Grassroots/Calculus/Syntax.lean}{168}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+An agent $x$ of $C$ is an \emph{initiator} if each other universally quantified variable is given by $x$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def Initiator (S : Sig) (x : Var) : Prop := x ∈ C.agents ∧ ∀ v ∈ C.vars, v ≠ x → C.GivenBy S x v
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Imp.W7}{def}{Grassroots/Calculus/Syntax.lean}{173}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+$C$ has an initiator.
+If $Q$ is not empty, an initiator is in $Q$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def W7 (S : Sig) : Prop :=
+  (∃ x, C.Initiator S x) ∧ (C.guards ≠ [] → ∃ x ∈ C.guards, C.Initiator S x)
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Imp.W8}{def}{Grassroots/Calculus/Syntax.lean}{184}{reading}{4}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+\emph{Agent provenance.}  Each agent variable in a head atom is an agent of $C$ or occurs in a primitive body atom.
+\end{LeanSentences}
+\begin{LeanDecl}
+def W8 (S : Sig) : Prop :=
+  ∀ l ∈ C.head, l.neg = false → ∀ t ∈ l.atom.args, ∀ v, t.Occurs v → TS.includesAgent (C.ty v) →
+    v ∈ C.agents ∨ ∃ u, C.InPrimBodyAtomOf S u v
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Imp.Edge}{def}{Grassroots/Calculus/Syntax.lean}{192}{representation}{95}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+\emph{Volition.}  The \emph{graph} of $C$ has its agents as vertices, with an edge between $u$ and $v$ if $v$ occurs in a primitive body atom of $u$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def Edge (S : Sig) (u v : Var) : Prop :=
+  u ∈ C.agents ∧ v ∈ C.agents ∧ u ≠ v ∧ C.InPrimBodyAtomOf S u v
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Imp.W9}{def}{Grassroots/Calculus/Syntax.lean}{202}{representation}{95}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+It is connected, or each of its connected components has a guard or an agent that $C$ creates.
+\end{LeanSentences}
+\begin{LeanDecl}
+def W9 (S : Sig) : Prop :=
+  (∀ u ∈ C.agents, ∀ v ∈ C.agents, C.Connected S u v) ∨
+  (∀ u ∈ C.agents, ∃ w, C.Connected S u w ∧ (w ∈ C.guards ∨ C.Creates w))
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Imp.WellFormed}{structure}{Grassroots/Calculus/Syntax.lean}{209}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+\textbf{Well-formed implications.}  An implication $C = H \leftarrow B$ \textit{guarded by} $Q$ is \emph{well-formed} if:
+\end{LeanSentences}
+\begin{LeanDecl}
+structure WellFormed (S : Sig) : Prop where
+  form : C.Form
+  w1 : C.W1 S
+  w2 : C.W2
+  w3 : C.W3 S
+  w4 : C.W4 S
+  w5 : C.W5
+  w6 : C.W6
+  w7 : C.W7 S
+  w8 : C.W8 S
+  w9 : C.W9 S
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Imp.IntroductoryAt}{def}{Grassroots/Calculus/Syntax.lean}{228}{reading}{6}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+\textbf{Introduction.}  An implication with agents $x$ and $y$, both its guards, and with body $x{:}\mathit{person}, y{:}\mathit{person}$ is \emph{introductory} if its head has only atoms, with $y$ in each head atom of $x$ and $x$ in each head atom of $y$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def IntroductoryAt (x y : Var) : Prop :=
+  x ≠ y ∧ (∀ z, z ∈ C.agents ↔ z = x ∨ z = y) ∧ x ∈ C.guards ∧ y ∈ C.guards ∧
+  (∀ l, l ∈ C.body ↔ l = personLit x ∨ l = personLit y) ∧
+  (∀ l ∈ C.head, l.neg = false) ∧
+  (∀ l ∈ C.head, l.agent = x → ∃ t ∈ l.atom.args, t.Occurs y) ∧
+  (∀ l ∈ C.head, l.agent = y → ∃ t ∈ l.atom.args, t.Occurs x)
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Imp.Augments}{def}{Grassroots/Calculus/Syntax.lean}{241}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+An implication $C'$ \emph{augments} an implication $C$ if the head, the body and the guards of $C'$ include those of $C$ and, for each agent $x$ of $C$, $C'$ creates $x$ if and only if $C$ creates $x$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def Augments (C' C : Imp TS) : Prop :=
+  (∀ l ∈ C.head, l ∈ C'.head) ∧ (∀ l ∈ C.body, l ∈ C'.body) ∧ (∀ x ∈ C.guards, x ∈ C'.guards) ∧
+  ∀ x ∈ C.agents, C'.Creates x ↔ C.Creates x
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Decl}{structure}{Grassroots/Calculus/Syntax.lean}{261}{representation}{10}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+Each predicate that it declares, other than $\mathit{person}$, has an \emph{origin}, a contract that declares it.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure Decl where
+  pred : Pred
+  computable : Bool
+  reflexive : Bool
+  persistent : Bool
+  functional : Bool
+  origin : String
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.NamedImp}{structure}{Grassroots/Calculus/Syntax.lean}{274}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+Each of its implications has an \emph{origin}, a name of a contract and an implication that it augments.
+It has a name and each of its implications has a name, a name being a string.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure NamedImp (TS : TypeSystem) where
+  name : String
+  imp : Imp TS
+  originContract : String
+  originImp : Imp TS
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Contract}{structure}{Grassroots/Calculus/Syntax.lean}{286}{representation}{3, 7}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+\textbf{Contracts.}  A finite set of predicate declarations with a finite set of well-formed implications is a \emph{well-formed contract} $G$, a \emph{subcontract} of well-formed contracts $G_1, \ldots, G_k$, $k \ge 0$, if:
+Each contract of $\mathcal{G}$ has a string, its \emph{canonical text}, and no two have the same canonical text.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure Contract (TS : TypeSystem) where
+  name : String
+  text : String
+  decls : List Decl
+  imps : List (NamedImp TS)
+  supers : List String
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.sig}{def}{Grassroots/Calculus/Syntax.lean}{305}{reading}{94}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+A head atom of $\mathit{undertake}$, a persistent primitive predicate that no contract declares, is $x{:}\mathit{undertake}(t)$ with $t$ of the type contract and $x$ not a guard, in an implication with guards.
+\end{LeanSentences}
+\begin{LeanDecl}
+def sig (𝒢 : Set (Contract TS)) : Sig where
+  primitive φ := φ = Pred.person ∨ φ = Pred.undertake ∨
+    ∃ G ∈ 𝒢, ∃ d ∈ G.decls, d.pred = φ ∧ d.computable = false
+  computable φ := ∃ G ∈ 𝒢, ∃ d ∈ G.decls, d.pred = φ ∧ d.computable = true
+  reflexive φ := ∃ G ∈ 𝒢, ∃ d ∈ G.decls, d.pred = φ ∧ d.reflexive = true
+  persistent φ := φ = Pred.undertake ∨ ∃ G ∈ 𝒢, ∃ d ∈ G.decls, d.pred = φ ∧ d.persistent = true
+  functional φ := ∃ G ∈ 𝒢, ∃ d ∈ G.decls, d.pred = φ ∧ d.functional = true
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Contract.IsSuper}{def}{Grassroots/Calculus/Syntax.lean}{322}{representation}{7}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+The contracts that $G$ is a subcontract of are its \emph{supercontracts}, and its \emph{predicates} are those that it declares and those of its supercontracts.
+\end{LeanSentences}
+\begin{LeanDecl}
+def IsSuper (𝒢 : Set (Contract TS)) (K : Contract TS) : Prop := K ∈ 𝒢 ∧ K.text ∈ G.supers
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Contract.HasPred}{def}{Grassroots/Calculus/Syntax.lean}{326}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+The contracts that $G$ is a subcontract of are its \emph{supercontracts}, and its \emph{predicates} are those that it declares and those of its supercontracts.
+\end{LeanSentences}
+\begin{LeanDecl}
+def HasPred (𝒢 : Set (Contract TS)) (φ : Pred) : Prop :=
+  G.Declares φ ∨ ∃ K, G.IsSuper 𝒢 K ∧ K.Declares φ
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Contract.C1}{def}{Grassroots/Calculus/Syntax.lean}{335}{reading}{9}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+Its implications are of the predicates that it declares, of the predicates of $G_1, \ldots, G_k$ and of $\mathit{undertake}$.
+The head of each has only literals of predicates that it declares and of $\mathit{undertake}$, and the head literals of one implication of $G_1, \ldots, G_k$ that it augments, with its variables renamed.
+\end{LeanSentences}
+\begin{LeanDecl}
+def C1 (𝒢 : Set (Contract TS)) : Prop :=
+  (∀ n ∈ G.imps, (∀ l ∈ n.imp.head, G.HasPred 𝒢 l.atom.pred ∨ l.atom.pred = Pred.undertake) ∧
+    (∀ l ∈ n.imp.body, G.HasPred 𝒢 l.atom.pred ∨ l.atom.pred = Pred.undertake)) ∧
+  (∀ n ∈ G.imps,
+    (∀ l ∈ n.imp.head, G.Declares l.atom.pred ∨ l.atom.pred = Pred.undertake) ∨
+    ∃ K, G.IsSuper 𝒢 K ∧ ∃ m ∈ K.imps, ∃ ρ : Var → Var, Function.Injective ρ ∧
+      n.imp.Augments (m.imp.rename ρ n.imp.ty) ∧
+      ∀ l ∈ n.imp.head, G.Declares l.atom.pred ∨ l.atom.pred = Pred.undertake ∨
+        l ∈ (m.imp.rename ρ n.imp.ty).head)
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Contract.C2}{def}{Grassroots/Calculus/Syntax.lean}{349}{reading}{96}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+It declares $\mathit{person}$, a primitive predicate with no arguments, and $k = 0$; or it does not declare $\mathit{person}$, and $k \ge 1$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def C2 : Prop :=
+  (∀ d ∈ G.decls, d.pred = Pred.person →
+    d.computable = false ∧ d.reflexive = false ∧ d.functional = false) ∧
+  ((G.Declares Pred.person ∧ G.supers = []) ∨ (¬ G.Declares Pred.person ∧ G.supers ≠ []))
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Contract.C3}{def}{Grassroots/Calculus/Syntax.lean}{359}{reading}{10, 97}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+Each of its implications has an \emph{origin}, a name of a contract and an implication that it augments.
+An introductory implication is in its own origin and in the origin of no other implication.
+Each predicate that it declares, other than $\mathit{person}$, has an \emph{origin}, a contract that declares it.
+\end{LeanSentences}
+\begin{LeanDecl}
+def C3 (𝒢 : Set (Contract TS)) : Prop :=
+  (∀ n ∈ G.imps, n.imp.Augments n.originImp) ∧
+  (∀ n ∈ G.imps, n.imp.Introductory → n.originContract = G.name ∧ n.originImp = n.imp ∧
+    ∀ n' ∈ G.imps, n'.originImp = n.imp → n' = n) ∧
+  (∀ d ∈ G.decls, d.pred ≠ Pred.person → ∃ K ∈ 𝒢, K.text = d.origin ∧
+    ∃ name, K.Declares (Pred.decl K.text name) ∧ ∃ T, d.pred = Pred.decl T name)
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Contract.C4}{def}{Grassroots/Calculus/Syntax.lean}{371}{reading}{98}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+No head of its implications has an atom of $\mathit{person}$.
+A head atom of $\mathit{undertake}$, a persistent primitive predicate that no contract declares, is $x{:}\mathit{undertake}(t)$ with $t$ of the type contract and $x$ not a guard, in an implication with guards.
+\end{LeanSentences}
+\begin{LeanDecl}
+def C4 (𝒢 : Set (Contract TS)) : Prop :=
+  ∀ n ∈ G.imps, ∀ l ∈ n.imp.head, l.neg = false →
+    l.atom.pred ≠ Pred.person ∧
+    (l.atom.pred = Pred.undertake →
+      (∃ t, l.atom.args = [t] ∧
+        ((∃ K ∈ 𝒢, t = textTm K.text) ∨ ∃ v, t = Tm.leaf v ∧ TS.contract (n.imp.ty v))) ∧
+      l.agent ∉ n.imp.guards ∧ n.imp.guards ≠ [])
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Contract.DeclForm}{def}{Grassroots/Calculus/Syntax.lean}{386}{narrowing}{8, 94}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+Each predicate that a contract of $\mathcal{G}$ declares, other than $\mathit{person}$, is a pair of the canonical text of that contract and a name.
+\end{LeanSentences}
+\begin{LeanDecl}
+def DeclForm : Prop :=
+  (∀ d ∈ G.decls, (d.computable = true → d.reflexive = false ∧ d.persistent = false) ∧
+    (d.pred = Pred.person ∨ ∃ name, d.pred = Pred.decl G.text name)) ∧
+  ∀ d ∈ G.decls, ∀ d' ∈ G.decls, d.pred = d'.pred → d = d'
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Contract.WellFormed}{structure}{Grassroots/Calculus/Syntax.lean}{395}{representation}{7}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+\textbf{Contracts.}  A finite set of predicate declarations with a finite set of well-formed implications is a \emph{well-formed contract} $G$, a \emph{subcontract} of well-formed contracts $G_1, \ldots, G_k$, $k \ge 0$, if:
+\end{LeanSentences}
+\begin{LeanDecl}
+structure WellFormed (𝒢 : Set (Contract TS)) : Prop where
+  imps : ∀ n ∈ G.imps, n.imp.WellFormed (sig 𝒢)
+  decls : G.DeclForm
+  c1 : G.C1 𝒢
+  c2 : G.C2
+  c3 : G.C3 𝒢
+  c4 : G.C4 𝒢
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Contract.SyntacticallyGrassroots}{def}{Grassroots/Calculus/Syntax.lean}{406}{widening}{99}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+A well-formed contract is \emph{syntactically grassroots} if it or one of its supercontracts has an introductory implication.
+\end{LeanSentences}
+\begin{LeanDecl}
+def SyntacticallyGrassroots (𝒢 : Set (Contract TS)) : Prop :=
+  ∃ K ∈ 𝒢, (K = G ∨ K.text ∈ G.supers) ∧ ∃ n ∈ K.imps, n.imp.Introductory
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Contract.impliedUndertaking}{def}{Grassroots/Calculus/Syntax.lean}{419}{representation}{100}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+The \emph{implied undertaking} of a contract $G$ of $\mathcal{G}$, with canonical text $T$, is the implication $x{:}\mathit{undertake}(T) \leftarrow x{:}\mathit{person}, x{:}\mathit{undertake}(T_1), \ldots, x{:}\mathit{undertake}(T_k)$ \textit{guarded by} $x$.
+Here $T_1, \ldots, T_k$ are the canonical texts of the supercontracts of $G$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def impliedUndertaking : Imp TS where
+  head := [undLit undertaker G.text]
+  body := Imp.personLit undertaker :: G.supers.map fun T => (undLit undertaker T).toBody
+  guards := [undertaker]
+  ty := fun _ => TS.agent
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Contract.withUndertakings}{def}{Grassroots/Calculus/Syntax.lean}{433}{representation}{100}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+The \emph{implications of} $G$ \emph{in} $\mathcal{G}$ are its implied undertaking, with the name of $G$ and itself as its origin, and its implications, the head of each having also $x{:}\mathit{undertake}(T), x{:}\mathit{undertake}(T_1), \ldots, x{:}\mathit{undertake}(T_k)$ for each agent $x$ that it creates.
+\end{LeanSentences}
+\begin{LeanDecl}
+noncomputable def withUndertakings (C : Imp TS) : Imp TS where
+  head := C.head ++ C.createdList.flatMap (fun x => (G.text :: G.supers).map (undLit x))
+  body := C.body
+  guards := C.guards
+  ty := C.ty
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Contract.ImpIn}{def}{Grassroots/Calculus/Syntax.lean}{442}{representation}{100}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+The \emph{implications of} $G$ \emph{in} $\mathcal{G}$ are its implied undertaking, with the name of $G$ and itself as its origin, and its implications, the head of each having also $x{:}\mathit{undertake}(T), x{:}\mathit{undertake}(T_1), \ldots, x{:}\mathit{undertake}(T_k)$ for each agent $x$ that it creates.
+\end{LeanSentences}
+\begin{LeanDecl}
+def ImpIn (C : Imp TS) : Prop :=
+  C = G.impliedUndertaking ∨ ∃ n ∈ G.imps, C = G.withUndertakings n.imp
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.ContractSet.WellFormed}{structure}{Grassroots/Calculus/Syntax.lean}{454}{narrowing}{7, 8}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+\textbf{Sets of contracts.}  $\mathcal{G}$ is a set of well-formed contracts such that:
+Each contract of $\mathcal{G}$ has a string, its \emph{canonical text}, and no two have the same canonical text.
+$\mathcal{G}$ has each supercontract of each of its contracts.
+A subcontract of a subcontract of a contract is a subcontract of that contract.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure ContractSet.WellFormed (𝒢 : Set (Contract TS)) : Prop where
+  wf : ∀ G ∈ 𝒢, G.WellFormed 𝒢
+  /-- (S1) No two contracts have the same canonical text. -/
+  s1 : ∀ G ∈ 𝒢, ∀ K ∈ 𝒢, G.text = K.text → G = K
+  /-- (S2) `𝒢` has each supercontract of each of its contracts; "a subcontract of a subcontract
+  of a contract is a subcontract of that contract". -/
+  s2 : ∀ G ∈ 𝒢, ∀ T ∈ G.supers, ∃ K ∈ 𝒢, K.text = T ∧ ∀ T' ∈ K.supers, T' ∈ G.supers
+  /-- No contract is a supercontract of itself. -/
+  irrefl : ∀ G ∈ 𝒢, G.text ∉ G.supers
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Var}{abbrev}{Grassroots/Calculus/Terms.lean}{19}{representation}{93}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+\textbf{Terms, atoms and literals.}  Variables are written $x, y, z, \ldots$, and each occurrence of the \emph{anonymous variable} $\_$ is a different variable.
+\end{LeanSentences}
+\begin{LeanDecl}
+abbrev Var := String
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Const}{inductive}{Grassroots/Calculus/Terms.lean}{24}{representation}{38}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+A \emph{constant} is an integer, a rational number or a string.
+\end{LeanSentences}
+\begin{LeanDecl}
+inductive Const
+  | int (n : Int)
+  | rat (q : Rat)
+  | str (s : String)
+  | text (s : String)
+  deriving DecidableEq
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Tm}{inductive}{Grassroots/Calculus/Terms.lean}{40}{representation}{93}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+With $f$ a functor and $\varphi$ a predicate, of arity $k$:
+\begin{tabular}{@{}l@{\quad}r@{\ }c@{\ }l@{}}
+\emph{term} & $t$ & $::=$ & $x \mid \_ \mid \textit{constant} \mid f(t_1, \ldots, t_k)$\\
+\emph{atom} & $s$ & $::=$ & $\varphi(t_1, \ldots, t_k)$\\
+\emph{agent literal} & $\ell$ & $::=$ & $x{:}s \mid \neg x{:}s$\\
+\emph{implication} & $C$ & $::=$ & $H \leftarrow B$ \textit{guarded by} $Q$
+\end{tabular}
+\end{LeanSentences}
+\begin{LeanDecl}
+inductive Tm (α : Type) : Type
+  | leaf (a : α)
+  | const (c : Const)
+  | app (f : String) (args : List (Tm α))
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Pred}{inductive}{Grassroots/Calculus/Terms.lean}{229}{representation}{93}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+Each predicate that a contract of $\mathcal{G}$ declares, other than $\mathit{person}$, is a pair of the canonical text of that contract and a name.
+\end{LeanSentences}
+\begin{LeanDecl}
+inductive Pred
+  | person
+  | undertake
+  | decl (text name : String)
+  deriving DecidableEq
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Atom}{structure}{Grassroots/Calculus/Terms.lean}{238}{representation}{93}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+\begin{tabular}{@{}l@{\quad}r@{\ }c@{\ }l@{}}
+\emph{term} & $t$ & $::=$ & $x \mid \_ \mid \textit{constant} \mid f(t_1, \ldots, t_k)$\\
+\emph{atom} & $s$ & $::=$ & $\varphi(t_1, \ldots, t_k)$\\
+\emph{agent literal} & $\ell$ & $::=$ & $x{:}s \mid \neg x{:}s$\\
+\emph{implication} & $C$ & $::=$ & $H \leftarrow B$ \textit{guarded by} $Q$
+\end{tabular}
+\end{LeanSentences}
+\begin{LeanDecl}
+structure Atom (τ : Type) where
+  pred : Pred
+  args : List τ
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Lit}{structure}{Grassroots/Calculus/Terms.lean}{246}{representation}{93}
+\begin{LeanSentences}
+\LeanSource{Definition}{Syntax}{def:syntax}
+In an agent literal, $x$ is a variable over agents, and $x{:}s$ is an \emph{agent atom}.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure Lit (A τ : Type) where
+  neg : Bool
+  agent : A
+  atom : Atom τ
+\end{LeanDecl}

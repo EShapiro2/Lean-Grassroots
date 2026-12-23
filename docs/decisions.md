@@ -1,6 +1,6 @@
 # Lean Grassroots: the record
 
-Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 92, on 2026-12-23, for Udi's approval.
+Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 104, on 2026-12-23, for Udi's approval.
 
 ## Tools
 
@@ -132,3 +132,20 @@ Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1
 ## Digital Sphere, the examples
 
 92. The sphere of the examples has Identity, Acquaintance and Friendship of decision 86 as its contracts, the string "Digital Proxy" as the canonical text of Digital Proxy, the odd numbers as the proxy agents, the persons 0 and 2 as `P`, and `h(p) = p + 1`.  It is a sphere of `Sphere.Valid`, of a set of contracts with Digital Proxy; the contracts Digital `G` with the map `μ` (`Sphere.ValidOf`) have no example yet.  The sentence on the signers of Acquaint is proved of each act with two participants, persons of `P`, and no literal of `proxy` in its head.
+
+## Calculus, Section 3, what the comments name
+
+Decisions 93 to 104 are of definitions that Lean T1 and Lean T2 wrote before; the comments of the declarations name them, for the tables.
+
+93. The terms.  A variable is its name, a string.  The anonymous variable is the leaf `none` of a term of a body.  A functor is a string, and a term is given by its leaves.  A predicate is `person`, `undertake` or a pair of a canonical text and a name.  Ground atoms and ground literals are atoms and literals of agents and values.
+94. The signature (`Sig`) has five properties of predicates: primitive, computable, reflexive, functional and personal, with the arity.  `sig 𝒢` is the signature of a set of contracts.  The constraints on the declarations are in `DeclForm`.  The universally quantified variables of an implication are those of its head, body and guards.
+95. The graph of an implication.  An edge (`Edge`) is of two agents `u ≠ v`.  Two agents are connected by the reflexive and transitive closure of the symmetric relation of the edges.  A component has a guard if each agent of it is connected to a guard or to an agent that the implication creates.
+96. C2: `person` is declared primitive, not reflexive and not functional.  That it has no arguments is not stated in Lean.
+97. C3: each implication of a contract augments the implication of its origin, and an introductory implication has the contract's own name in its origin.
+98. C4: a term `t` of the type contract is the canonical text of a contract of `𝒢` or a variable of the type contract.
+99. `SyntacticallyGrassroots` does not include that the contract is well-formed; a statement that needs both assumes both.
+100. The implied undertaking has a variable named `x` of the type of the agents.  Its name and its origin are not in Lean; `ImpIn` is of the implications.
+101. The world (`World`) has the persons, the values of each type and the computable predicates.
+102. `Proper` is of the variables of the implication.
+103. An instance of an atom with the anonymous variable has a term at each occurrence of it.  A computable atom that is true is ground.
+104. `produce` is defined of any configuration and any head.  A transition is between any two states; that the states of a run are over `P` is `Run.isOver`.  A label has the act.

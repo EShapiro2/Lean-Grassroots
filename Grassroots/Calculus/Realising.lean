@@ -12,7 +12,7 @@ variable {TS : TypeSystem} {N : Type}
 
 /-! ## The vocabulary and its atoms -/
 
-/-- "The phrase `x has undertaken c`, of every vocabulary, has the atom `undertake(x, c)`." -/
+/-- "The phrase '`x` has undertaken `c`', of every vocabulary, has the atom `undertake(x, c)`." -/
 def undertakePhrase : Phrase := ⟨[none, some "has", some "undertaken", none]⟩
 
 /-- The vocabulary of a contract in the grassroots language, with the atom of each phrase.
@@ -50,7 +50,7 @@ structure Wf : Prop where
   /-- "The last place of a functional phrase is the last argument of its atom." -/
   functional : ∀ ph ∈ L.vocab.phrases, L.vocab.functional ph = true →
     ∃ ts, L.args ph = ts ++ [Tm.leaf (ph.places - 1)]
-  /-- "The phrase `x has undertaken c`, of every vocabulary, has the atom `undertake(x, c)`. …
+  /-- "The phrase '`x` has undertaken `c`', of every vocabulary, has the atom `undertake(x, c)`. …
   No vocabulary declares `undertake`." -/
   undertake : L.pred undertakePhrase = Pred.undertake ∧ L.args undertakePhrase = [Tm.leaf 1] ∧
     undertakePhrase ∉ L.vocab.phrases
@@ -142,13 +142,13 @@ def IsEffLit (l : HLit) : Prop := ∃ e : Effect, L.IsFact e.fact ∧ L.effLit e
 def IsCondLit (l : BLit) : Prop := ∃ k : Condition, L.IsFact k.fact ∧ L.condLit k = l
 
 open Classical in
-/-- "`E` has the fact of each `x:s ∈ H` and, for each `¬x:s ∈ H`, `no longer` followed by the
+/-- "`E` has the fact of each `x:s ∈ H` and, for each `¬x:s ∈ H`, 'no longer' followed by the
 fact of `x:s`." -/
 noncomputable def effOf (l : HLit) : Effect :=
   if h : L.IsEffLit l then Classical.choose h else ⟨false, ⟨⟨[]⟩, "", []⟩⟩
 
 open Classical in
-/-- "`K` has the fact of each `x:s ∈ B` and, for each `¬x:s ∈ B`, `not` followed by the fact of
+/-- "`K` has the fact of each `x:s ∈ B` and, for each `¬x:s ∈ B`, 'not' followed by the fact of
 `x:s`." -/
 noncomputable def condOf (l : BLit) : Condition :=
   if h : L.IsCondLit l then Classical.choose h else ⟨false, ⟨⟨[]⟩, "", []⟩⟩
@@ -199,7 +199,7 @@ theorem condLit_condOf {l : BLit} (h : L.IsCondLit l) : L.condLit (L.condOf l) =
 
 variable (L)
 
-/-- "The implication of the parametric act `N: P may jointly E, provided K.` is `H ← B` guarded
+/-- "The implication of the parametric act '`N`: `P` may jointly `E`, provided `K`.' is `H ← B` guarded
 by `P`, named `N`." -/
 def impOf (A : ActBody TS) : Imp TS where
   head := A.effects.map L.effLit
