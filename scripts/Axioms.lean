@@ -1,0 +1,12 @@
+import Grassroots
+open Grassroots.Calculus
+#print axioms consent
+#print axioms first_act
+#print axioms MayBeTaken.produce_isLocalState
+#print axioms Run.isOver
+#print axioms records
+#print axioms sides
+#print axioms extension
+#print axioms grassroots_item1
+#print axioms grassroots_item2
+#print axioms grassroots_item3
