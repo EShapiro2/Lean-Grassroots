@@ -410,12 +410,35 @@ def run(cfg, p, repos, outdir):
             if not is_row:
                 others.append(d)
                 continue
+            # a sentence of fewer than three words, as "Let G be in the set.", has no quotation:
+            # it is of the row of the sentence that follows it
+            for x in list(sents):
+                y = x - 1
+                while y >= 0 and paper.sentences[y]["nwords"] < 3 \
+                        and paper.sentences[y]["env"] == paper.sentences[x]["env"]:
+                    if y not in sents:
+                        sents.append(y)
+                    covered.add(y)
+                    y -= 1
+            sents.sort()
             if any(x not in KINDS for x in diff):
                 bad_diff.append((d, diff))
             if not sents:
                 no_sent.append(d)
             rows.append(dict(decl=d, sents=sents, diff=diff, decs=decs, arg=arg))
     skip = p.get("not_formalised", {})
+    # sentences of a formalised definition that are not in Lean, each with the reason
+    left = []
+    for x in p.get("sentences_not_formalised", []):
+        for piece, ws in quotations('"' + x["quote"] + '"'):
+            hits = paper.find(ws)
+            if not hits:
+                not_found.append((dict(file="scripts/tables.json", line=0, name="sentences_not_formalised"), piece))
+                continue
+            best = [h for h in hits if paper.sentences[paper.words[h][1]]["env"] is not None] or hits
+            ss = sorted({paper.words[best[0] + j][1] for j in range(len(ws))})
+            covered.update(ss)
+            left.append((ss, x["reason"]))
     uncovered = []
     for si, s in enumerate(paper.sentences):
         if s["env"] is None or si in covered:
@@ -431,7 +454,7 @@ def run(cfg, p, repos, outdir):
     L.append(f"% Made by scripts/tables.py of {cfg['lean_repo']}; do not edit.")
     L.append(f"% The paper: {p['repo']} at {full}.")
     L.append(f"% The formalisation: {cfg['lean_repo']} at {lean_commit}{' (with changes not committed)' if dirty else ''}.")
-    L.append("% The file that inputs this one defines \\LeanTable, \\LeanRow, LeanSentences, LeanDecl")
+    L.append("% The file that inputs this one defines \\LeanTable, \\LeanRow, \\LeanNotFormalised, LeanSentences, LeanDecl")
     L.append("% (a verbatim environment) and \\LeanArgument, and the macros of the paper.")
     L.append(f"\\LeanTable{{{p['name']}}}{{{p['repo']}}}{{{full}}}{{{cfg['lean_repo']}}}{{{lean_commit}}}")
     for r in rows:
@@ -454,6 +477,17 @@ def run(cfg, p, repos, outdir):
         L.append("\\end{LeanDecl}")
         if r["arg"]:
             L.append(f"\\LeanArgument{{{tex_escape(r['arg'])}}}")
+    for ss, reason in left:
+        L.append("")
+        L.append(f"\\LeanNotFormalised{{{tex_escape(reason)}}}")
+        L.append("\\begin{LeanSentences}")
+        for x in ss:
+            S = paper.sentences[x]
+            if S["env"] is not None:
+                e = paper.envs[S["env"]]
+                L.append(f"\\LeanSource{{{e['kind'].capitalize()}}}{{{e['title']}}}{{{e['label']}}}")
+            L.append(S["text"])
+        L.append("\\end{LeanSentences}")
     open(os.path.join(outdir, p["name"] + ".tex"), "w", encoding="utf-8").write("\n".join(L) + "\n")
     # the report
     R = [f"# The rows of {p['title']}", "",
@@ -469,6 +503,10 @@ def run(cfg, p, repos, outdir):
          f"- Rows with a difference of no kind: {len(bad_diff)}.", ""]
     if skip:
         R += ["## Not formalised", ""] + [f"- `{k}`: {v}" for k, v in skip.items()] + [""]
+    if left:
+        R += ["## Sentences not formalised", ""]
+        R += [f"- {paper.sentences[x]['file']}:{paper.sentences[x]['line']}: {paper.sentences[x]['text']}  "
+              f"({reason})" for ss, reason in left for x in ss] + [""]
     if not_found:
         R += ["## Quotations not in the paper", ""]
         R += [f"- `{d['file']}:{d['line']}` `{d['name']}`: \"{q}\"" for d, q in not_found] + [""]

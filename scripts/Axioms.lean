@@ -2,6 +2,7 @@ import Grassroots
 open Grassroots.Calculus
 #print axioms consent
 #print axioms first_act
+#print axioms Run.local_state
 #print axioms MayBeTaken.produce_isLocalState
 #print axioms Run.isOver
 #print axioms records

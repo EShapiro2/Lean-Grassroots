@@ -232,7 +232,10 @@ theorem Run.Finite.exists_length {r : Run W 𝒢 P} (h : r.Finite) :
   exact ⟨Nat.find h, Nat.find_spec h, fun m hm => Nat.find_min h hm⟩
 
 /-- Lemma (Extension).  "Every finite run of `𝒢` over `P` is a prefix of a correct run of `𝒢`
-over `P`." -/
+over `P`."
+Difference: representation, widening.  Decisions 14, 15.
+Implies: By decision 14 a finite run is a run with `r.Finite`.  `r.IsPrefix r'` is that `r'` has
+the states and the transitions of `r` first. -/
 theorem extension (r : Run W 𝒢 P) (hfin : r.Finite) :
     ∃ r' : Run W 𝒢 P, r.IsPrefix r' ∧ r'.Correct := by
   obtain ⟨L, hend, hL⟩ := hfin.exists_length

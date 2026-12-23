@@ -514,7 +514,13 @@ theorem introAct_facts {K : Contract TS} (hK : K ∈ 𝒢) {n : NamedImp TS} (hn
 /-- Theorem (Grassroots), item 2.  "Let `r` be a finite run of `𝒢` over `V`, and `p` and `q` two
 persons, neither of whose local states records the other.  …  For each syntactically grassroots
 contract `G` of `𝒢`, the run `r` is a prefix of a correct run of `𝒢` over `V` that takes an act
-guarded by `p` and `q`, of `G` or of a supercontract of `G`, when both have undertaken `G`." -/
+guarded by `p` and `q`, of `G` or of a supercontract of `G`, when both have undertaken `G`."
+Difference: widening, reading.  Decisions 15, 18, 106.
+Implies: A run of the paper is a run of Lean, by decisions 14 and 15.  `r.Finite` is that `r` is
+finite.  `hrec` is, by decision 18, that at the end of `r` neither of the local states of `p` and
+`q` records the other: a state `n` with `r.label n = none` is the last state of `r`.  The run `r'`
+is correct and has `r` as a prefix.  It takes in its transition `n` an act `a` guarded by `p` and
+`q`, of `G` or of a supercontract of `G`, in a state in which both have undertaken `G`. -/
 theorem grassroots_item2 {V : Set Ag} (r : Run W 𝒢 V) (hfin : r.Finite) {p q : Ag}
     (hp : p ∈ V) (hq : q ∈ V) (pp : W.person p) (pq : W.person q) (hpq : p ≠ q)
     (hrec : ∀ n, r.label n = none →

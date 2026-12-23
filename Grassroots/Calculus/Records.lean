@@ -149,7 +149,12 @@ theorem Act.records_produce {a : Act TS Ag} (ha : a.IsAct W 𝒢) {c : Config Ag
 
 /-- Lemma (Records).  "Let `r` be a finite run of `𝒢` over `V`, and `U ⊆ V` such that each act
 taken in `r` has all its participants in `U` or none.  Each local state of an agent of `U` at the
-end of `r` records only agents of `U`."  Here of the first `n` transitions of a run. -/
+end of `r` records only agents of `U`."  Here of the first `n` transitions of a run.
+Difference: widening.  Decisions 15, 17.
+Implies: By decision 17 the Lean statement is of the first `n` transitions of a run.  For a finite
+run `r` of the paper let `n` be the number of its transitions: `r.state n` is the state at the end
+of `r`, and `hU` is the condition on the acts taken in `r`.  `Records s q` is that the local state
+`s` records the agent `q`.  The Lean statement does not assume `U ⊆ V`. -/
 theorem records {V : Set Ag} (r : Run W 𝒢 V) (U : Set Ag) (n : ℕ)
     (hU : ∀ m, m < n → ∀ a, r.Takes m a →
       a.participants W ⊆ U ∨ ∀ p ∈ a.participants W, p ∉ U) :
@@ -204,7 +209,12 @@ theorem Imp.eq_of_connected_creates {C : Imp TS} {S : Sig} {u w : Var} (hw : C.C
 `P ∪ P'`.  Let each local state of an agent of `P` in `c` record only agents of `P`, and each
 local state of an agent of `P'` only agents of `P'`.  An act of a contract of `𝒢` with a
 participant in `P` and a participant in `P'` whose body holds in `c` has, in each of `P` and
-`P'`, a guard or only participants that it creates." -/
+`P'`, a guard or only participants that it creates."
+Difference: widening, reading.  Decision 109.
+Implies: `hdisj` is that `P` and `P'` are disjoint, `hP` and `hP'` the conditions on the local
+states of `c`, `a.IsAct W 𝒢` that `a` is an act of a contract of `𝒢`, and `Holds W (sig 𝒢) c
+(a.body W)` that its body holds in `c`.  An agent of `P` that the act creates is `p ∈ a.created
+W`.  By decision 109 the participants of the act are in `P ∪ P'`. -/
 theorem sides {P' : Set Ag} (hdisj : ∀ p, p ∈ P → p ∉ P') {c : Config Ag}
     (hP : ∀ p ∈ P, ∀ q, Records (c p) q → q ∈ P) (hP' : ∀ p ∈ P', ∀ q, Records (c p) q → q ∈ P')
     {a : Act TS Ag} (ha : a.IsAct W 𝒢) (hparts : a.participants W ⊆ P ∪ P')
@@ -292,7 +302,12 @@ theorem sides {P' : Set Ag} (hdisj : ∀ p, p ∈ P → p ∉ P') {c : Config Ag
 
 /-- Theorem (Grassroots), item 3.  "The first act with a participant in `P` and a participant in
 `P'` that a run of `𝒢` over `P ∪ P'` takes has a guard in `P` and a guard in `P'`, or creates
-each of its participants in one of them."  `P` and `P'` are disjoint. -/
+each of its participants in one of them."  `P` and `P'` are disjoint.
+Difference: widening.  Decision 15.
+Implies: A run of the paper is a run of Lean, by decisions 14 and 15.  `r.Takes n a` with `hin`,
+`hin'` and `hfirst` is that `a` is the first act with a participant in `P` and a participant in
+`P'` that the run takes.  The second and the third case are that the act creates each of its
+participants in `P`, or each of its participants in `P'`. -/
 theorem grassroots_item3 {P' : Set Ag} (hdisj : ∀ p, p ∈ P → p ∉ P') (r : Run W 𝒢 (P ∪ P'))
     {n : ℕ} {a : Act TS Ag} (h : r.Takes n a)
     (hin : ∃ p ∈ a.participants W, p ∈ P) (hin' : ∃ p ∈ a.participants W, p ∈ P')

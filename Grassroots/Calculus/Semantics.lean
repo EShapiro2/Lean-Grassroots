@@ -205,6 +205,8 @@ def Changes (c : Config Ag) (l : GLit Ag) : Prop :=
 removed for each `¬p:s ∈ h`."
 "If `b` holds in `c` and each literal of `h` changes `c`, then `c ⊕ h` is the configuration over
 `P` that `h` produces from `c`."
+"Let `h` and `b` be the head and the body of a ground instance with participants in `P`, and `c` a
+configuration over `P`."
 Difference: widening.  Decision 104. -/
 def produce (c : Config Ag) (h : List (GLit Ag)) : Config Ag :=
   fun p => {s | (s ∈ c p ∧ (⟨true, p, s⟩ : GLit Ag) ∉ h) ∨ (⟨false, p, s⟩ : GLit Ag) ∈ h}

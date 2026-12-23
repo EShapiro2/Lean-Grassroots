@@ -12,7 +12,8 @@ variable {TS : TypeSystem} {N : Type}
 
 /-! ## The vocabulary and its atoms -/
 
-/-- "The phrase '`x` has undertaken `c`', of every vocabulary, has the atom `undertake(x, c)`." -/
+/-- "The phrase '`x` has undertaken `c`', of every vocabulary, has the atom `undertake(x, c)`."
+Difference: representation.  Decision 47. -/
 def undertakePhrase : Phrase := ⟨[none, some "has", some "undertaken", none]⟩
 
 /-- The vocabulary of a contract in the grassroots language, with the atom of each phrase.
@@ -20,7 +21,8 @@ def undertakePhrase : Phrase := ⟨[none, some "has", some "undertaken", none]�
 places of the phrase as its variables."  The atom of a phrase is `φ(x, t₁, …, tₖ)`, written
 `x:φ(t₁, …, tₖ)`: `pred` is `φ`, `args` is `t₁, …, tₖ`, the leaf `0` is the first place `x`, and
 the leaf `i` is the place `i` of the phrase.  "A contract that is a subcontract of a contract `T′`
-may have the phrases of the vocabulary of `T′`": these are `superPhrases`. -/
+may have the phrases of the vocabulary of `T′`": these are `superPhrases`.
+Difference: representation, reading.  Decision 47. -/
 structure Lexicon where
   vocab : Vocabulary
   superPhrases : Phrase → Prop
@@ -57,7 +59,8 @@ structure Wf : Prop where
 
 /-- "The vocabulary declares the predicate of each of these atoms, computable if its phrase is
 declared computable and primitive otherwise, and reflexive, persistent or functional as its
-phrase is declared." -/
+phrase is declared."
+Difference: none. -/
 def decls : List Decl :=
   L.vocab.phrases.map fun ph =>
     ⟨L.pred ph, L.vocab.computable ph, L.vocab.reflexive ph, L.vocab.persistent ph,
@@ -76,7 +79,8 @@ namespace Lexicon
 variable (L : Lexicon)
 
 /-- "The agent atom of a fact is the atom of its phrase with the names of the fact in its
-places." -/
+places."
+Difference: none. -/
 def atomOf (emb : Var → N) (d : N) (f : Fact N) : Atom (Tm N) :=
   ⟨L.pred f.phrase, (L.args f.phrase).map (Tm.map (f.nameAt emb d))⟩
 
@@ -128,11 +132,13 @@ theorem atomOf_inj (hL : L.Wf) {emb : Var → N} {d : N} (toOpt : N → Option V
 variable (L)
 
 /-- The literal of an effect: "`H` has the agent atom of each fact of `E`, negated if the fact
-follows `no longer`." -/
+follows 'no longer'."
+Difference: none. -/
 def effLit (e : Effect) : HLit := ⟨e.noLonger, e.fact.agent, L.atomOf id "" e.fact⟩
 
 /-- The literal of a condition: "`B` has the agent atom of each fact of `K`, negated if the fact
-follows `not`."  "The anonymous variable is written `any`." -/
+follows 'not'."  "The anonymous variable is written `any`."
+Difference: none. -/
 def condLit (k : Condition) : BLit := ⟨k.neg, k.fact.agent, L.atomOf some none k.fact⟩
 
 /-- A head literal is of the agent atom of a fact. -/
@@ -143,13 +149,15 @@ def IsCondLit (l : BLit) : Prop := ∃ k : Condition, L.IsFact k.fact ∧ L.cond
 
 open Classical in
 /-- "`E` has the fact of each `x:s ∈ H` and, for each `¬x:s ∈ H`, 'no longer' followed by the
-fact of `x:s`." -/
+fact of `x:s`."
+Difference: representation.  Decision 107. -/
 noncomputable def effOf (l : HLit) : Effect :=
   if h : L.IsEffLit l then Classical.choose h else ⟨false, ⟨⟨[]⟩, "", []⟩⟩
 
 open Classical in
 /-- "`K` has the fact of each `x:s ∈ B` and, for each `¬x:s ∈ B`, 'not' followed by the fact of
-`x:s`." -/
+`x:s`."
+Difference: representation.  Decision 107. -/
 noncomputable def condOf (l : BLit) : Condition :=
   if h : L.IsCondLit l then Classical.choose h else ⟨false, ⟨⟨[]⟩, "", []⟩⟩
 
@@ -200,7 +208,8 @@ theorem condLit_condOf {l : BLit} (h : L.IsCondLit l) : L.condLit (L.condOf l) =
 variable (L)
 
 /-- "The implication of the parametric act '`N`: `P` may jointly `E`, provided `K`.' is `H ← B` guarded
-by `P`, named `N`." -/
+by `P`, named `N`."
+Difference: representation.  Decision 107. -/
 def impOf (A : ActBody TS) : Imp TS where
   head := A.effects.map L.effLit
   body := A.conditions.map L.condLit
@@ -208,7 +217,8 @@ def impOf (A : ActBody TS) : Imp TS where
   ty := A.ty
 
 /-- "Let `H ← B` guarded by `Q` be an implication named `N`.  The parametric act of the
-implication is `N: Q may jointly E, provided K.`" -/
+implication is `N: Q may jointly E, provided K.`"
+Difference: representation.  Decision 107. -/
 noncomputable def actOf (C : Imp TS) : ActBody TS where
   guards := C.guards
   effects := C.head.map L.effOf
@@ -219,7 +229,8 @@ noncomputable def actOf (C : Imp TS) : ActBody TS where
 def ActOver (A : ActBody TS) : Prop :=
   (∀ e ∈ A.effects, L.IsFact e.fact) ∧ ∀ k ∈ A.conditions, L.IsFact k.fact
 
-/-- "Each atom of" the implication "is the agent atom of a fact". -/
+/-- "Each atom of" the implication "is the agent atom of a fact".
+Difference: none. -/
 def ImpOver (C : Imp TS) : Prop := (∀ l ∈ C.head, L.IsEffLit l) ∧ ∀ l ∈ C.body, L.IsCondLit l
 
 variable {L}
@@ -262,7 +273,8 @@ declarations of the predicates of the vocabulary of `T` and with the implication
 the full text of `T` as its implications, each with the name of the contract and the implication
 of the act of its origin as its origin.  If `T` is a subcontract of `T′`, then `λ(T)` is a
 subcontract of `λ(T′)`."  Here `λ` is of the full text of `T`; "the contract `λ(T)` is taken with
-the canonical text of `T`", `text`. -/
+the canonical text of `T`", `text`.
+Difference: representation, reading.  Decisions 46, 48, 108. -/
 def lam (text : String) (F : FullText TS) : Contract TS where
   name := F.name
   text := text
@@ -273,7 +285,8 @@ def lam (text : String) (F : FullText TS) : Contract TS where
 /-- "For a well-formed contract `G` and a vocabulary in which each atom of `G` is the agent atom
 of a fact, `ε(G)` is the set of the parametric acts of its implications, each with the contract
 that its origin names and the parametric act of the implication of its origin as its origin.  If
-`G` is a subcontract of `G′`, then `ε(G)` is a subcontract of `ε(G′)`." -/
+`G` is a subcontract of `G′`, then `ε(G)` is a subcontract of `ε(G′)`."
+Difference: representation, reading.  Decisions 46, 48, 108. -/
 noncomputable def eps (G : Contract TS) : FullText TS where
   name := G.name
   acts := G.imps.map fun n => ⟨n.name, L.actOf n.imp, n.originContract, L.actOf n.originImp⟩
@@ -282,7 +295,8 @@ noncomputable def eps (G : Contract TS) : FullText TS where
 /-- The acts of the full text, and the acts of their origins, are of facts of the vocabulary. -/
 def FullOver (F : FullText TS) : Prop := ∀ a ∈ F.acts, L.ActOver a.act ∧ L.ActOver a.originAct
 
-/-- "A vocabulary in which each atom of `G` is the agent atom of a fact." -/
+/-- "A vocabulary in which each atom of `G` is the agent atom of a fact."
+Difference: none. -/
 def ContractOver (G : Contract TS) : Prop :=
   ∀ n ∈ G.imps, L.ImpOver n.imp ∧ L.ImpOver n.originImp
 
@@ -291,7 +305,12 @@ variable {L}
 /-! ## Proposition (A contract and its implications) -/
 
 /-- Proposition (A contract and its implications), first part.  "`ε(λ(T))` is the full text of
-`T` for every contract `T` in the grassroots language." -/
+`T` for every contract `T` in the grassroots language."
+Difference: reading.  Decisions 46, 48.
+Implies: By decision 48, `F` is the full text of `T`, and `L.lam text F` is `λ(T)` with the
+canonical text of `T`.  `L.FullOver F` holds of a full text: its acts, and the acts of their
+origins, are of facts of its vocabulary.  `L.Wf` is what Section 3.3 has of the atoms of a
+vocabulary.  By decision 46 the origin of an act is without the name of the act. -/
 theorem eps_lam (hL : L.Wf) (text : String) {F : FullText TS} (hF : L.FullOver F) :
     L.eps (L.lam text F) = F := by
   obtain ⟨name, acts, subOf⟩ := F
@@ -302,7 +321,11 @@ theorem eps_lam (hL : L.Wf) (text : String) {F : FullText TS} (hF : L.FullOver F
   rw [actOf_impOf hL h1, actOf_impOf hL h2]
 
 /-- Proposition (A contract and its implications), second part.  "`λ(ε(G)) = G` for every
-well-formed contract `G` that declares the predicates of the vocabulary and no other." -/
+well-formed contract `G` that declares the predicates of the vocabulary and no other."
+Difference: widening, reading.  Decision 49.
+Implies: `G.decls = L.decls` is that `G` declares the predicates of the vocabulary and no other,
+by decision 49.  `L.ContractOver G` is that each atom of `G` is the agent atom of a fact, which
+`ε(G)` assumes.  The Lean statement does not assume that `G` is well-formed. -/
 theorem lam_eps {G : Contract TS} (hG : L.ContractOver G) (hd : G.decls = L.decls) :
     L.lam G.text (L.eps G) = G := by
   obtain ⟨name, text, decls, imps, supers⟩ := G
@@ -316,7 +339,11 @@ theorem lam_eps {G : Contract TS} (hG : L.ContractOver G) (hd : G.decls = L.decl
 
 /-- Proposition (A contract and its implications), third part.  "Hence `T` and `T′` with the same
 vocabulary are equivalent if and only if `λ(T) = λ(T′)`."  "Two contracts in the grassroots
-language are equivalent if they have the same full text." -/
+language are equivalent if they have the same full text."
+Difference: reading.  Decisions 48, 108.
+Implies: By decision 48, `F` and `F'` are the full texts of `T` and `T′`, with the one vocabulary
+`L`, and `T` and `T′` are equivalent if `F = F'`.  By decision 108 the Lean statement takes `λ` of
+both with one canonical text. -/
 theorem equivalent_iff (hL : L.Wf) (text : String) {F F' : FullText TS} (hF : L.FullOver F)
     (hF' : L.FullOver F') : F = F' ↔ L.lam text F = L.lam text F' := by
   constructor

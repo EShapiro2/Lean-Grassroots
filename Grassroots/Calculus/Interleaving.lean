@@ -161,7 +161,8 @@ end
 /-- An interleaving of a run `r` over `P` and a run `r'` over `P'`: "a sequence from the initial
 state of `𝒢` over `P ∪ P'` whose transitions are those of `r` and of `r'`, each in its order".
 It is an interleaving of their sequences of transitions (`SeqInterleaving`), and it has each
-transition of `r` and of `r'`. -/
+transition of `r` and of `r'`.
+Difference: reading.  Decision 16. -/
 abbrev Interleaving (r : Run W 𝒢 P) (r' : Run W 𝒢 P') := SeqInterleaving r.label r'.label
 
 namespace Interleaving
@@ -406,7 +407,12 @@ theorem participants_one_side {r : Run W 𝒢 P} {r' : Run W 𝒢 P'} {k k' : �
 
 /-- Theorem (Grassroots), item 1.  "Every interleaving of a correct run of `𝒢` over `P` and a
 correct run of `𝒢` over `P'` is a correct run of `𝒢` over `P ∪ P'`."  `P` and `P'` are
-disjoint. -/
+disjoint.
+Difference: widening, reading.  Decisions 15, 16.
+Implies: A run of the paper is a run of Lean, by decisions 14 and 15.  `Interleaving r r'` is an
+interleaving of the two runs, by decision 16, and `I.run hS hdisj` is that interleaving as a run
+of `𝒢` over `P ∪ P'`.  `hS` is that `𝒢` is a well-formed set of contracts, and `hdisj` that `P`
+and `P'` are disjoint. -/
 theorem grassroots_item1 {r : Run W 𝒢 P} {r' : Run W 𝒢 P'} (I : Interleaving r r')
     (hr : r.Correct) (hr' : r'.Correct) : (I.run hS hdisj).Correct := by
   rintro ⟨i, n, hen, hno⟩

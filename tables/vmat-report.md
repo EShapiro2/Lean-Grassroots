@@ -1,6 +1,6 @@
 # The rows of Volition-Guarded Multiagent Atomic Transactions
 
-The paper: `EShapiro2/Grassroots-atomic-transactions` at `9a2957b17cc368a33ea11cd37ab687bf7ac1e851`.  The formalisation: `EShapiro2/Lean-Grassroots` at `c595ce3788cc90bd8b91b63dfe21896621e3bfe2` with changes not committed.
+The paper: `EShapiro2/Grassroots-atomic-transactions` at `9a2957b17cc368a33ea11cd37ab687bf7ac1e851`.  The formalisation: `EShapiro2/Lean-Grassroots` at `81b67d85499790e2ff477a6dc123c7adfc4fea9a` with changes not committed.
 
 - Rows: 0.
 - Definitions and theorems of the paper: 35, of them not formalised: 1.

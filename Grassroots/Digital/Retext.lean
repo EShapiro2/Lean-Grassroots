@@ -32,7 +32,10 @@ theorem Const.retext_id (c : Const) : c.retext id = c := by
 
 namespace Tm
 
-/-- A term with `f(T)` for each canonical text `T`, "also inside a compound term". -/
+/-- A term with `f(T)` for each canonical text `T`, "also inside a compound term".
+"The map `μ` carries `T` to `T′` in each term of the type contract of each atom, also inside a
+compound term."
+Difference: representation.  Decision 38. -/
 def retext (f : String → String) : Tm α → Tm α
   | leaf a => leaf a
   | const c => const (c.retext f)
@@ -127,7 +130,8 @@ theorem Pred.retext_cancel {f g : String → String} (h : ∀ s, g (f s) = s) (�
     (φ.retext f).retext g = φ := by
   cases φ <;> simp [Pred.retext, h]
 
-/-- "`μ` carries each atom of it to the atom of the pair of `T′` and that name." -/
+/-- "`μ` carries each atom of it to the atom of the pair of `T′` and that name."
+Difference: representation.  Decision 38. -/
 def Atom.retext (f : String → String) (a : Atom (Tm α)) : Atom (Tm α) :=
   ⟨a.pred.retext f, a.args.map (Tm.retext f)⟩
 
@@ -139,7 +143,8 @@ theorem Atom.retext_cancel {f g : String → String} (h : ∀ s, g (f s) = s) (a
     conv_rhs => rw [← List.map_id args]
     exact List.map_congr_left (fun t _ => Tm.retext_cancel h t)
 
-/-- "It is applied to … heads atom by atom." -/
+/-- "It is applied to … heads atom by atom."
+Difference: none. -/
 def Lit.retext {A : Type} (f : String → String) (l : Lit A (Tm α)) : Lit A (Tm α) :=
   ⟨l.neg, l.agent, l.atom.retext f⟩
 
@@ -228,7 +233,8 @@ def NamedImp.retext (f ν : String → String) (n : NamedImp TS) : NamedImp TS :
 contract.  "Digital `G` has the predicate declarations and the implications of `G`, and its
 supercontracts are Digital `G′` for each supercontract `G′` of `G`.  The origin of a predicate or
 of an implication of Digital `G` is its origin in `G`, with Digital `G′` for each contract
-`G′`." -/
+`G′`."
+Difference: representation.  Decisions 39, 41. -/
 def Contract.retext (f ν : String → String) (G : Contract TS) : Contract TS where
   name := ν G.name
   text := f G.text

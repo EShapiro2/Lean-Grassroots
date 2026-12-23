@@ -9,7 +9,8 @@ namespace Grassroots.Calculus
 variable {TS : TypeSystem} {Ag : Type} {W : World TS Ag} {𝒢 : Set (Contract TS)} {P : Set Ag}
 
 /-- "The agent of an atom `t₀:ψ(t₁, …, tₙ)` of `ψ` is its argument 0."  The agent `q` is
-argument `j` of the atom `A` at the agent `p`. -/
+argument `j` of the atom `A` at the agent `p`.
+Difference: representation.  Decision 50. -/
 def ArgIs (p : Ag) (A : GAtom Ag) : ℕ → Ag → Prop
   | 0, q => q = p
   | j + 1, q => A.args[j]? = some (Tm.leaf q)
@@ -20,7 +21,8 @@ def HeadArgIs (l : HLit) : ℕ → Var → Prop
   | j + 1, y => l.atom.args[j]? = some (Tm.leaf y)
 
 /-- "Let each implication of a contract of `𝒢` with a head atom `t₀:ψ(t₁, …, tₙ)` have an agent
-`y` as `t_j` and `y:person` in its body."  The implications are those of the contract in `𝒢`. -/
+`y` as `t_j` and `y:person` in its body."  The implications are those of the contract in `𝒢`.
+Difference: reading.  Decision 50. -/
 def PersonAt (𝒢 : Set (Contract TS)) (ψ : Pred) (j : ℕ) : Prop :=
   ∀ G ∈ 𝒢, ∀ C : Imp TS, G.ImpIn C → ∀ l ∈ C.head, l.neg = false → l.atom.pred = ψ →
     ∃ y, HeadArgIs l j y ∧ y ∈ C.agents ∧ Imp.personLit y ∈ C.body
@@ -54,7 +56,12 @@ theorem TrueAt.person {c : Config Ag} (hc : ∀ p, ∀ A ∈ c p, A.pred ≠ Pre
     cases hcomp
 
 /-- Observation (Persons).  "In each configuration of a run of `𝒢`, each agent that is argument
-`j` of an atom of `ψ` in a local state is a person." -/
+`j` of an atom of `ψ` in a local state is a person."
+Difference: widening, reading.  Decisions 15, 50.
+Implies: A run of the paper is a run of Lean, by decisions 14 and 15.  `PersonAt 𝒢 ψ j` is the
+condition on the implications, by decision 50.  `(r.state n).conf` is a configuration of the run,
+`A` an atom of `ψ` in the local state of `p`, and `ArgIs p A j q` is that `q` is argument `j` of
+`A`. -/
 theorem persons (r : Run W 𝒢 P) {ψ : Pred} {j : ℕ} (hψ : PersonAt 𝒢 ψ j) (n : ℕ) {p : Ag}
     {A : GAtom Ag} (hA : A ∈ (r.state n).conf p) (hpred : A.pred = ψ) {q : Ag}
     (hq : ArgIs p A j q) : W.person q := by

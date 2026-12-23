@@ -19,13 +19,15 @@ def Label.act? : Label TS Ag → Option (Act TS Ag)
   | .act a => some a
   | _ => none
 
-/-- "The acts that a run takes, in their order, are its speech acts." -/
+/-- "The acts that a run takes, in their order, are its speech acts."
+Difference: representation.  Decision 19. -/
 noncomputable def Run.speechActs (r : Run W 𝒢 P) : ℕ → Option (Act TS Ag) :=
   subseq Label.act? r.label
 
 /-- The acts of the projection on `G`: "the acts of `G` and of its supercontracts, the acts with a
 predicate of `G` in their heads, and the acts that create an agent", and "the acts by which an
-agent undertakes the terms of a contract of `𝒢`". -/
+agent undertakes the terms of a contract of `𝒢`".
+Difference: reading.  Decision 21. -/
 def InProjection (W : World TS Ag) (𝒢 : Set (Contract TS)) (G : Contract TS) (a : Act TS Ag) :
     Prop :=
   (a.contract = G ∨ G.IsSuper 𝒢 a.contract) ∨ (∃ l ∈ a.head W, G.HasPred 𝒢 l.atom.pred) ∨
@@ -37,23 +39,27 @@ noncomputable def projSel (W : World TS Ag) (𝒢 : Set (Contract TS)) (G : Cont
     (a : Act TS Ag) : Option (Act TS Ag) :=
   if InProjection W 𝒢 G a then some a else none
 
-/-- "The subsequence of a sequence of acts that has" these acts "is its projection on `G`." -/
+/-- "The subsequence of a sequence of acts that has" these acts "is its projection on `G`."
+Difference: representation.  Decision 19. -/
 noncomputable def projection (W : World TS Ag) (𝒢 : Set (Contract TS)) (G : Contract TS)
     (s : ℕ → Option (Act TS Ag)) : ℕ → Option (Act TS Ag) :=
   subseq (projSel W 𝒢 G) s
 
 /-- "The projection on `G` of the speech acts of a correct run of `𝒢` over `P ⊂ Π` is an activity
-under `G` over `P`." -/
+under `G` over `P`."
+Difference: widening.  Decision 15. -/
 def IsActivity (W : World TS Ag) (𝒢 : Set (Contract TS)) (G : Contract TS) (P : Set Ag)
     (s : ℕ → Option (Act TS Ag)) : Prop :=
   ∃ r : Run W 𝒢 P, r.Correct ∧ s = projection W 𝒢 G r.speechActs
 
-/-- "Its participants are the participants of its acts of `G`." -/
+/-- "Its participants are the participants of its acts of `G`."
+Difference: none. -/
 def Participant (W : World TS Ag) (G : Contract TS) (s : ℕ → Option (Act TS Ag)) (p : Ag) : Prop :=
   ∃ k a, s k = some a ∧ a.contract = G ∧ p ∈ a.participants W
 
 /-- "Two agents interact in it if it has an act of `G` or of a supercontract of `G` with both as
-participants, which each of them that is a person guards." -/
+participants, which each of them that is a person guards."
+Difference: reading.  Decision 21. -/
 def Interact (W : World TS Ag) (𝒢 : Set (Contract TS)) (G : Contract TS)
     (s : ℕ → Option (Act TS Ag)) (p q : Ag) : Prop :=
   ∃ k a, s k = some a ∧ (a.contract = G ∨ G.IsSuper 𝒢 a.contract) ∧
@@ -62,7 +68,8 @@ def Interact (W : World TS Ag) (𝒢 : Set (Contract TS)) (G : Contract TS)
 
 open Classical in
 /-- "The subsequence of the speech acts of a run of `𝒢` over `P` that have an agent `p` as a
-participant is the activity of `p` in the run." -/
+participant is the activity of `p` in the run."
+Difference: representation.  Decision 19. -/
 noncomputable def Run.activityOf (r : Run W 𝒢 P) (p : Ag) : ℕ → Option (Act TS Ag) :=
   subseq (fun a => if p ∈ a.participants W then some a else none) r.speechActs
 
@@ -74,7 +81,8 @@ An interleaving of two activities under the contract whose sets of potential par
 disjoint is an activity under the contract.  If the two activities are finite with participating
 persons `p` of one and `q` of the other, an interleaving of them is a prefix of an activity in
 which `p` and `q` interact."  The activity for a set of persons is over the set, and each of them
-is a participant of it. -/
+is a participant of it.
+Difference: reading.  Decisions 22, 23, 24. -/
 structure Contract.Grassroots (W : World TS Ag) (𝒢 : Set (Contract TS)) (G : Contract TS) :
     Prop where
   has : ∀ P : Set Ag, P.Finite → (∃ p ∈ P, ∃ q ∈ P, p ≠ q) → (∀ p ∈ P, W.person p) →
@@ -390,7 +398,11 @@ theorem activity_meet {G : Contract TS} (hG : G ∈ 𝒢) (hsg : G.Syntactically
 
 omit hdisj in
 /-- Corollary (Grassroots contracts).  "Each syntactically grassroots contract of `𝒢` is
-grassroots." -/
+grassroots."
+Difference: widening, reading.  Decisions 15, 22, 23, 24.
+Implies: `hS` is that `𝒢` is a well-formed set of contracts, as Definition (Operational semantics)
+has it.  `G.Grassroots W 𝒢` is the definition of a grassroots contract of Section 1, as decisions
+22 to 24 read it. -/
 theorem grassroots_contracts {G : Contract TS} (hG : G ∈ 𝒢)
     (hsg : G.SyntacticallyGrassroots 𝒢) : G.Grassroots W 𝒢 where
   has := fun _ hfin _ hpers => exists_activity hS hG hfin hpers

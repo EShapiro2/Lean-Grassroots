@@ -34,7 +34,13 @@
       ],
       "not_formalised": {
         "def:minors": "Section 4, Definition (Control): not in the plan"
-      }
+      },
+      "sentences_not_formalised": [
+        {
+          "quote": "The transaction of `g` has its contract and its ground instance, and its signers sign it, each with its private key.",
+          "reason": "The transaction of an act, with its signatures, and the keys are not in Lean (decision 37)."
+        }
+      ]
     },
     {
       "name": "vmat",

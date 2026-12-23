@@ -1,6 +1,6 @@
 # Lean Grassroots: the record
 
-Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 104, on 2026-12-23, for Udi's approval.
+Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 109, on 2026-12-23, for Udi's approval.
 
 ## Tools
 
@@ -149,3 +149,8 @@ Decisions 93 to 104 are of definitions that Lean T1 and Lean T2 wrote before; th
 102. `Proper` is of the variables of the implication.
 103. An instance of an atom with the anonymous variable has a term at each occurrence of it.  A computable atom that is true is ground.
 104. `produce` is defined of any configuration and any head.  A transition is between any two states; that the states of a run are over `P` is `Run.isOver`.  A label has the act.
+105. Observation (Local state): the Lean statement is of two transitions `n < n′` of a run with no transition between them that takes an act with the participant `p`.  It does not assume that the two transitions take acts with the participant `p`.
+106. Theorem (Grassroots), item 2: "`p` and `q` two persons" are two persons of `V` that differ.
+107. The implication of an act and the act of an implication are without the name; `λ` and `ε` carry the name.  The fact of a literal (`effOf`, `condOf`) is a fact whose literal it is, chosen; a literal of no fact has a default.
+108. `λ(T)` is the contract with these declarations and implications; that it is well-formed is not stated in Lean.  Its supercontracts are the contracts that `T` is a subcontract of, and those of `ε(G)` are the supercontracts of `G`.  In the third part of Proposition (A contract and its implications), `λ` is taken of the two full texts with one canonical text.
+109. Lemma (A guard on each side): the act has its participants in `P ∪ P′`, as an act that may be taken in a state over `P ∪ P′` has.  That `c` is over `P ∪ P′` is not assumed.

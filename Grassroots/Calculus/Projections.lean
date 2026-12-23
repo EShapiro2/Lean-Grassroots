@@ -909,7 +909,14 @@ end
 participants in `P`.  If two contracts of `𝒢` each have an act that has a volition `i` and no
 guard, let the ground instances of such acts of the one be those of the other."  "The sequence
 `s` is the sequence of the speech acts of a correct run of `𝒢` over `P` if and only if its
-projection on each contract of `𝒢` is an activity under that contract over `P`." -/
+projection on each contract of `𝒢` is an activity under that contract over `P`."
+Difference: widening, narrowing, reading.  Decisions 15, 53.
+Implies: By decision 53, `Closed s` is that `s` has no element after its end, `hacts` that each
+act of `s` is an act of a contract of `𝒢` with its participants in `P`, and `H` the condition on
+the acts with no guard.  `r.speechActs = s` is that `s` is the sequence of the speech acts of the
+run `r`.  `IsActivity W 𝒢 G P (projection W 𝒢 G s)` is that the projection of `s` on `G` is an
+activity under `G` over `P`.  The Lean statement assumes `Setting W 𝒢`: the canonical texts of the
+contracts of `𝒢` are the values of the type contract. -/
 theorem runs_and_activities (hS : Setting W 𝒢) {s : ℕ → Option (Act TS Ag)} (hcl : Closed s)
     (hacts : ∀ k a, s k = some a → a.IsAct W 𝒢 ∧ a.participants W ⊆ P)
     (H : ∀ a b : Act TS Ag, a.IsAct W 𝒢 → b.IsAct W 𝒢 → a.volition W = b.volition W →

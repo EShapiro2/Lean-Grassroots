@@ -74,12 +74,42 @@ theorem conf_empty {p : Ag} {n : ℕ}
       rw [(r.step n l hl).conf_eq (fun b hb => h n (Nat.lt_succ_self n) b (by subst hb; exact hl))]
       exact ih'
 
+/-- Observation (Local state).  "Let `p ∈ P`, and let `t` and `t'` be the transitions of a run
+that take two consecutive acts of the activity of `p` in it."  "The local state of `p` after `t`
+is its local state before `t'`."  Here `t` is transition `n` and `t'` is transition `n'`, and no
+transition between them takes an act with the participant `p`.
+Difference: widening.  Decisions 15, 105.
+Implies: A run of the paper is a run of Lean, by decisions 14 and 15.  Let `t` be transition `n`
+and `t'` transition `n'` of the run.  The two acts are consecutive in the activity of `p`, so
+`n < n'` and no transition between the two takes an act with the participant `p`.  The state
+after `t` is `r.state (n + 1)` and the state before `t'` is `r.state n'`. -/
+theorem local_state {p : Ag} {n n' : ℕ} (hn : n < n')
+    (h : ∀ m, n < m → m < n' → ∀ b, r.Takes m b → p ∉ b.participants W) :
+    (r.state n').conf p = (r.state (n + 1)).conf p := by
+  induction n' with
+  | zero => omega
+  | succ k ih =>
+    rcases Nat.lt_succ_iff_lt_or_eq.mp hn with hk | hk
+    · have ih' := ih hk (fun m h1 h2 => h m h1 (Nat.lt_succ_of_lt h2))
+      cases hl : r.label k with
+      | none => rw [(r.stop k hl).1]; exact ih'
+      | some l =>
+        rw [(r.step k l hl).conf_eq
+          (fun b hb => h k hk (Nat.lt_succ_self k) b (by subst hb; exact hl))]
+        exact ih'
+    · subst hk; rfl
+
 end Run
 
 /-! ## Observation (Consent) -/
 
 /-- Observation (Consent).  "Let a run of `𝒢` over `P` take an act with a participant `p`.  If
-`p` is a person, it guards the act or has undertaken its contract when the act is taken." -/
+`p` is a person, it guards the act or has undertaken its contract when the act is taken."
+Difference: widening.  Decision 15.
+Implies: A run of the paper is a run of Lean, by decisions 14 and 15.  `r.Takes n a` is that
+transition `n` of the run takes the act `a`.  The act is taken in the state `r.state n`, and
+`Undertaken (r.state n).conf p a.contract.text` is that `p` has undertaken the contract of the act
+in the configuration of that state. -/
 theorem consent (r : Run W 𝒢 P) {n : ℕ} {a : Act TS Ag} (h : r.Takes n a) {p : Ag}
     (hp : p ∈ a.participants W) (pers : W.person p) :
     p ∈ a.guards W ∨ Undertaken (r.state n).conf p a.contract.text := by
@@ -96,7 +126,11 @@ theorem consent (r : Run W 𝒢 P) {n : ℕ} {a : Act TS Ag} (h : r.Takes n a) {
 /-! ## Observation (First act) -/
 
 /-- Observation (First act).  "The first act of the run with the participant `p` is guarded by
-`p` if `p` is a person, and creates `p` otherwise." -/
+`p` if `p` is a person, and creates `p` otherwise."
+Difference: widening.  Decision 15.
+Implies: A run of the paper is a run of Lean, by decisions 14 and 15.  `r.Takes n a` with `hfirst`
+is that `a` is the first act of the run with the participant `p`: no earlier transition takes an
+act with the participant `p`. -/
 theorem first_act (r : Run W 𝒢 P) {n : ℕ} {a : Act TS Ag} (h : r.Takes n a) {p : Ag}
     (hp : p ∈ a.participants W)
     (hfirst : ∀ m, m < n → ∀ b, r.Takes m b → p ∉ b.participants W) :
@@ -213,7 +247,13 @@ theorem MayBeTaken.produce_functional_aux {s : State Ag} {a : Act TS Ag}
 /-- Lemma (Functional predicates).  "Let an act be taken in a state with configuration `c`, and
 let its head produce `c'` from `c`.  Let `φ` be a functional primitive predicate.  Each local
 state of `c'` has at most one atom `φ(t₁, …, tₖ, v)` for each `t₁, …, tₖ`."  Here `c'` has
-local states: each is finite, of primitive atoms, and such. -/
+local states: each is finite, of primitive atoms, and such.
+Difference: widening.  Decision 15.
+Implies: `MayBeTaken W 𝒢 P s a` is that the act may be taken in the state `s`, whose configuration
+`s.conf` is `c`, and `produce s.conf (a.head W)` is `c'`.  The local state of `p` in `c` is a
+local state (`hl`), as each local state of a state of `𝒢` is.  A local state of Lean
+(`IsLocalState`) has at most one atom of each functional predicate for each `t₁, …, tₖ`.  The Lean
+statement has also that the local state of `c'` is finite and of primitive atoms. -/
 theorem MayBeTaken.produce_isLocalState {s : State Ag} {a : Act TS Ag}
     (h : MayBeTaken W 𝒢 P s a) {p : Ag} (hl : IsLocalState (sig 𝒢) (s.conf p)) :
     IsLocalState (sig 𝒢) (produce s.conf (a.head W) p) := by

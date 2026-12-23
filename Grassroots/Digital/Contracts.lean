@@ -31,10 +31,12 @@ structure Sphere (TS : TypeSystem) (Ag : Type) where
 namespace Sphere
 variable (X : Sphere TS Ag)
 
-/-- "`x` has `m` as a digital proxy `= proxy(x, m)`." -/
+/-- "`x` has `m` as a digital proxy `= proxy(x, m)`."
+Difference: representation.  Decision 27. -/
 def proxyPred : Pred := Pred.decl X.proxyText "proxy"
 
-/-- "`m` is the digital proxy of `x` `= proxy_of(m, x)`." -/
+/-- "`m` is the digital proxy of `x` `= proxy_of(m, x)`."
+Difference: representation.  Decision 27. -/
 def proxyOfPred : Pred := Pred.decl X.proxyText "proxy_of"
 
 /-- A predicate that Digital Proxy declares. -/
@@ -44,7 +46,8 @@ def IsProxyPred (φ : Pred) : Prop := φ = X.proxyPred ∨ φ = X.proxyOfPred
 def proxyVar : Var := "m"
 
 /-- "The one implication of Appoint, Digital Proxy:1, which creates `m`:
-`x:proxy(m), m:proxy_of(x) ← x:person guarded by x`." -/
+`x:proxy(m), m:proxy_of(x) ← x:person guarded by x`."
+Difference: representation.  Decision 27. -/
 def appointImp : Imp TS where
   head := [⟨false, Contract.undertaker, ⟨X.proxyPred, [Tm.leaf proxyVar]⟩⟩,
     ⟨false, proxyVar, ⟨X.proxyOfPred, [Tm.leaf Contract.undertaker]⟩⟩]
@@ -53,7 +56,8 @@ def appointImp : Imp TS where
   ty := fun _ => TS.agent
 
 /-- "Digital Proxy declares the primitive predicates `proxy` and `proxy_of`, the second
-functional.  Its supercontract is Digital Identity, and it has the one implication of Appoint." -/
+functional … Its supercontract is Digital Identity, and it has the one implication of Appoint."
+Difference: none. -/
 def proxyContract : Contract TS where
   name := "Digital Proxy"
   text := X.proxyText
@@ -62,14 +66,16 @@ def proxyContract : Contract TS where
   imps := [⟨"Appoint", X.appointImp, "Digital Proxy", X.appointImp⟩]
   supers := [X.ident.text]
 
-/-- "`𝒢^D` is the set of Digital Proxy and the contracts Digital `G` for `G ∈ 𝒢`." -/
+/-- "`𝒢^D` is the set of Digital Proxy and the contracts Digital `G` for `G ∈ 𝒢`."
+Difference: representation.  Decision 25. -/
 def digital (𝒢 : Set (Contract TS)) : Set (Contract TS) := insert X.proxyContract 𝒢
 
 /-- The implication of Appoint in `𝒢^D`: its head has also `m:undertake(T_P)` and
 `m:undertake(T)`, for the agent `m` that it creates. -/
 noncomputable def appointIn : Imp TS := X.proxyContract.withUndertakings X.appointImp
 
-/-- What Section 3 assumes. -/
+/-- What Section 3 assumes.
+Difference: reading.  Decision 26. -/
 structure Valid (W : World TS Ag) (𝒢 : Set (Contract TS)) : Prop where
   /-- "Let `𝒢` be a set of contracts of the abstract sphere, as in Definition Syntax of the
   Calculus." -/

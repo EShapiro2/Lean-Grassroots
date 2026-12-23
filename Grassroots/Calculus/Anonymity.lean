@@ -203,7 +203,8 @@ end ActFacts
 
 /-- "Let `σ` be a permutation of `Π` that maps the persons onto the persons and under which the
 computable predicates of the contracts of `𝒢` are invariant."  A term is a well-typed value of a
-type if and only if it is one under `σ`. -/
+type if and only if it is one under `σ`.
+Difference: reading.  Decision 51. -/
 structure World.Invariant (W : World TS Ag) (𝒢 : Set (Contract TS)) (σ : Equiv.Perm Ag) :
     Prop where
   person : ∀ p, W.person (σ p) ↔ W.person p
@@ -528,14 +529,25 @@ theorem Run.castP_correct {P' : Set Ag} (h : P = P') (r : Run W 𝒢 P) (hc : r.
 
 /-- Proposition (No privileged agent).  "The permutation `σ` carries the runs of `𝒢` over `P` to
 the runs of `𝒢` over `σ(P)`, and the correct runs to the correct runs."  Each run of `𝒢` over
-`P` is carried to a run of `𝒢` over `σ(P)`. -/
+`P` is carried to a run of `𝒢` over `σ(P)`.
+Difference: widening, reading.  Decisions 15, 51.
+Implies: A run of the paper is a run of Lean, by decisions 14 and 15.  `hσ` is the condition on
+`σ`, by decision 51.  The run `r'` has the states and the labels of `r` under `σ`; it is a run of
+`𝒢` over `σ(P)`, and it is correct if `r` is. -/
 theorem no_privileged_agent (r : Run W 𝒢 P) :
     ∃ r' : Run W 𝒢 (σ '' P), (∀ n, r'.state n = (r.state n).perm σ) ∧
       (∀ n, r'.label n = (r.label n).map (Label.perm σ)) ∧ (r.Correct → r'.Correct) :=
   ⟨r.perm σ hS hσ, fun _ => rfl, fun _ => rfl, r.perm_correct σ hS hσ⟩
 
 /-- Proposition (No privileged agent): each run of `𝒢` over `σ(P)` is a run of `𝒢` over `P`
-under `σ`, and it is correct only if that run is. -/
+under `σ`, and it is correct only if that run is.
+"The permutation `σ` carries the runs of `𝒢` over `P` to the runs of `𝒢` over `σ(P)`, and the
+correct runs to the correct runs."
+Difference: widening, reading.  Decisions 15, 51.
+Implies: The second part of decision 51: each run `r'` of `𝒢` over `σ(P)` has the states and the
+labels of a run `r` of `𝒢` over `P` under `σ`, and `r` is correct if `r'` is.  With
+`no_privileged_agent`, `σ` carries the runs of `𝒢` over `P` onto the runs of `𝒢` over `σ(P)`, and
+the correct runs onto the correct runs. -/
 theorem no_privileged_agent_onto (r' : Run W 𝒢 (σ '' P)) :
     ∃ r : Run W 𝒢 P, (∀ n, r'.state n = (r.state n).perm σ) ∧
       (∀ n, r'.label n = (r.label n).map (Label.perm σ)) ∧ (r'.Correct → r.Correct) := by

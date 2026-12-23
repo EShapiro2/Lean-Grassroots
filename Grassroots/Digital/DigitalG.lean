@@ -21,7 +21,9 @@ variable {TS : TypeSystem} {Ag : Type}
 /-- "For each `G ∈ 𝒢`, Digital `G` has the predicate declarations and the implications of `G`,
 and its supercontracts are Digital `G′` for each supercontract `G′` of `G`.  The origin of a
 predicate or of an implication of Digital `G` is its origin in `G`, with Digital `G′` for each
-contract `G′`."  Its canonical text is the `T` that `μ` carries to the canonical text of `G`. -/
+contract `G′`."  Its canonical text is the `T` that `μ` carries to the canonical text of `G`.
+"Let `T` be the canonical text of Digital `G` and `T′` the canonical text of `G`, for `G ∈ 𝒢`."
+Difference: representation.  Decisions 39, 40, 41. -/
 def digitalOf (μ ν : String ≃ String) (G : Contract TS) : Contract TS := G.retext μ.symm ν.symm
 
 /-- The contracts Digital `G` for `G ∈ 𝒢`. -/
@@ -31,7 +33,8 @@ def digitalSet (μ ν : String ≃ String) (𝒢 : Set (Contract TS)) : Set (Con
 /-- "In `𝒢^D` the values of the type contract are the canonical texts of the contracts Digital
 `G`, for `G ∈ 𝒢`. …  We consider computable predicates such that a computable atom `s` is true of
 an agent if and only if `μ(s)` is."  The world of `𝒢^D`: a term `t` is a well-typed value in it if
-`μ(t)` is one in `W`, and a computable atom `s` is true of an agent in it if `μ(s)` is in `W`. -/
+`μ(t)` is one in `W`, and a computable atom `s` is true of an agent in it if `μ(s)` is in `W`.
+Difference: reading.  Decision 42. -/
 def digitalWorld (W : World TS Ag) (μ : String ≃ String) : World TS Ag := W.pull μ
 
 theorem retext_digitalSet (μ ν : String ≃ String) (𝒢 : Set (Contract TS)) :
@@ -42,7 +45,8 @@ namespace Sphere
 variable (X : Sphere TS Ag)
 
 /-- What Section 3 assumes, of a set `𝒢` of contracts of the abstract sphere.  Identity of
-`Sphere` is here Digital Identity. -/
+`Sphere` is here Digital Identity.
+Difference: reading.  Decision 43. -/
 structure ValidOf (W : World TS Ag) (𝒢 : Set (Contract TS)) (μ ν : String ≃ String) : Prop where
   /-- "Let `𝒢` be a set of contracts of the abstract sphere, as in Definition Syntax of the
   Calculus." -/
@@ -84,7 +88,12 @@ theorem ValidOf.valid (hX : X.ValidOf W 𝒢 μ ν) :
 
 /-- Lemma (Projection) (1), of the contracts Digital `G`.  "A person `p` of `P` is represented in
 `c` if and only if `undertake(T) ∈ c̃_p`, and `c̃_p` is empty otherwise", `T` the canonical text of
-Digital Identity. -/
+Digital Identity.
+Difference: reading.  Decisions 36, 43.
+Implies: `hX` is what Section 3 assumes, by decision 43.  `r` is a run of `𝒢^D` over `P^h`, by
+decision 36, and `(r.state n).conf` is a configuration `c` of it.  `X.read (digitalWorld W μ) c`
+is the reading `c̃`, and `X.ident.text` is the canonical text of Digital Identity.  The second
+part is that `c̃_p` is empty if `p` is not represented in `c`. -/
 theorem projection_represented_mu (hX : X.ValidOf W 𝒢 μ ν)
     (r : X.DRun (digitalWorld W μ) (digitalSet μ ν 𝒢)) (n : ℕ) {p : Ag} (hp : p ∈ X.P)
     (pers : W.person p) :
@@ -95,7 +104,15 @@ theorem projection_represented_mu (hX : X.ValidOf W 𝒢 μ ν)
 
 /-- Lemma (Projection) (2), of the contracts Digital `G`.  "The act `g` is ready in `c` if and
 only if D1 holds of it in `c` and `ḡ` is ready in `α(c)`, and then `α(c ⊙ g) = α(c) ⊕ h̄`."
-Here `α(c)` is `μ` of the reading of `c`, and `ḡ` is an act of `𝒢`. -/
+Here `α(c)` is `μ` of the reading of `c`, and `ḡ` is an act of `𝒢`.
+"Let `c` be a configuration of a run of `𝒢^D` over `P^h`, `T` the canonical text of Digital
+Identity, `g` an act of `𝒢^D` over `P^h`, and `ḡ` the act that corresponds to it, with head `h̄`."
+Difference: reading.  Decisions 30, 33, 36, 43.
+Implies: `hX` is what Section 3 assumes, by decision 43.  `(r.state n).conf` is a configuration
+`c` of the run `r` of `𝒢^D` over `P^h`, and `hg` is that `g` is an act of `𝒢^D` over `P^h`. 
+`X.DReady … c g` is that `g` is ready in `c`, and `X.D1 … c g` that D1 holds of it in `c`. 
+`retextConf μ (X.read … c)` is `α(c)`, and `(X.bar g).retext μ ν` is `ḡ`, an act of `𝒢`; `Ready W
+𝒢` is ready of the Calculus.  `X.dproduce … c g` is `c ⊙ g`, and `produce` is `⊕`. -/
 theorem projection_ready_mu (hX : X.ValidOf W 𝒢 μ ν)
     (r : X.DRun (digitalWorld W μ) (digitalSet μ ν 𝒢)) (n : ℕ) {g : Act TS Ag}
     (hg : X.DAct (digitalWorld W μ) (digitalSet μ ν 𝒢) g) :
@@ -121,7 +138,12 @@ theorem projection_ready_mu (hX : X.ValidOf W 𝒢 μ ν)
 /-- Theorem (Digital realisation), of the contracts Digital `G`.  "The projection of a run of
 `𝒢^D` over `P^h` is a run of `𝒢` over `P`, and the projection of a correct run is correct."
 The projection has the states `(α(c), μ(W))`, with `α(c) = μ(c̃)`, "each act taken as the act that
-corresponds to it", an act of `𝒢`. -/
+corresponds to it", an act of `𝒢`.
+Difference: reading.  Decisions 34, 36, 43.
+Implies: `hX` is what Section 3 assumes, by decision 43, and `r` is a run of `𝒢^D` over `P^h`, by
+decision 36.  `r'` is a run of `𝒢` over `P`.  Its states are the states `(α(c), μ(W))` of the
+states `(c, W)` of `r`, and its labels are those of `r` with each act taken as the act that
+corresponds to it.  So `r'` is the projection of `r`, and it is correct if `r` is. -/
 theorem digital_realisation_mu (hX : X.ValidOf W 𝒢 μ ν)
     (r : X.DRun (digitalWorld W μ) (digitalSet μ ν 𝒢)) :
     ∃ r' : Run W 𝒢 X.P,

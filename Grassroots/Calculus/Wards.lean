@@ -22,7 +22,8 @@ def hAtom (φ : Pred) (x y : Var) : HLit := ⟨false, x, ⟨φ, [Tm.leaf y]⟩�
 def bAtom (φ : Pred) (x y : Var) : BLit := ⟨false, x, ⟨φ, [Tm.leaf (some y)]⟩⟩
 
 /-- "Acquaint of Acquaintance:1 is the implication
-`Alice:knows(Bob), Bob:knows(Alice) ← Alice:person, Bob:person` guarded by `Alice, Bob`." -/
+`Alice:knows(Bob), Bob:knows(Alice) ← Alice:person, Bob:person` guarded by `Alice, Bob`."
+Difference: representation.  Decision 55. -/
 def acquaint (kn : Pred) : Imp TS where
   head := [hAtom kn "Alice" "Bob", hAtom kn "Bob" "Alice"]
   body := [Imp.personLit "Alice", Imp.personLit "Bob"]
@@ -31,7 +32,8 @@ def acquaint (kn : Pred) : Imp TS where
 
 /-- "Ward acquaint of Guardians:3 is the implication
 `Wendy:knows(Bob), Bob:knows(Wendy) ← Wendy:has_guardian(Alice), Alice:person, Bob:person`
-guarded by `Alice, Bob`." -/
+guarded by `Alice, Bob`."
+Difference: representation.  Decision 55. -/
 def wardAcquaint (kn hg : Pred) : Imp TS where
   head := [hAtom kn "Wendy" "Bob", hAtom kn "Bob" "Wendy"]
   body := [bAtom hg "Wendy" "Alice", Imp.personLit "Alice", Imp.personLit "Bob"]
@@ -40,7 +42,8 @@ def wardAcquaint (kn hg : Pred) : Imp TS where
 
 /-- "Wards acquaint of Guardians:4 is the implication
 `Wendy:knows(Will), Will:knows(Wendy) ← Wendy:has_guardian(Alice), Will:has_guardian(Bob),
-Alice:person, Bob:person, Alice:knows(Bob), Bob:knows(Alice)` guarded by `Alice, Bob`." -/
+Alice:person, Bob:person, Alice:knows(Bob), Bob:knows(Alice)` guarded by `Alice, Bob`."
+Difference: representation.  Decision 55. -/
 def wardsAcquaint (kn hg : Pred) : Imp TS where
   head := [hAtom kn "Wendy" "Will", hAtom kn "Will" "Wendy"]
   body := [bAtom hg "Wendy" "Alice", bAtom hg "Will" "Bob", Imp.personLit "Alice",
@@ -681,7 +684,8 @@ end Keys
 
 /-- "A ward with a guardian that is a person at the end of its activity": `p` is not a person,
 and after the last act of the activity under `G` of the run, the local state of `p` has
-`has_guardian(g)`, with `g` a person. -/
+`has_guardian(g)`, with `g` a person.
+Difference: reading.  Decision 56. -/
 def WardAtEnd (r : Run W 𝒢 P) (G : Contract TS) (hg : Pred) (p : Ag) : Prop :=
   ¬ W.person p ∧ ∃ g, W.person g ∧ ∃ n, (∀ m, n ≤ m → ¬ Kept (actSel W 𝒢 G) r.label m) ∧
     (⟨hg, [Tm.leaf g]⟩ : GAtom Ag) ∈ (r.state n).conf p
@@ -865,7 +869,16 @@ over disjoint sets of agents.  Let `p` be a participant of one and `q` of the ot
 person or a ward with a guardian that is a person at the end of its activity."  "An interleaving
 of the two activities is a prefix of an activity in which `p` and `q` interact."  Guardians is a
 contract `G` of `𝒢` with the implications Ward acquaint and Wards acquaint, and `G` or a
-supercontract of `G` has Acquaint. -/
+supercontract of `G` has Acquaint.
+Difference: widening, narrowing, reading.  Decisions 15, 55, 56.
+Implies: By decision 55, `G` is Guardians, with Ward acquaint (`nw`) and Wards acquaint (`nww`),
+and `K` is `G` or a supercontract of `G` with Acquaint (`na`).  The two activities are the
+projections on `G` of the speech acts of the correct runs `r` over `P` and `r'` over `P'`, and are
+finite (`hfin`, `hfin'`).  `hpw` and `hqw` are that each of `p` and `q` is a person or a ward with
+a guardian that is a person at the end of its activity, by decision 56.  `J` is an interleaving of
+the two activities, and `u` is an activity under `G` over `P ∪ P'` with `J.seq` as a prefix, in
+which `p` and `q` interact.  The Lean statement assumes `Setting W 𝒢`: the canonical texts of the
+contracts of `𝒢` are the values of the type contract. -/
 theorem wards {G : Contract TS} (hG : G ∈ 𝒢) {kn hg : Pred} {K : Contract TS} (hK : K ∈ 𝒢)
     (hKG : K = G ∨ K.text ∈ G.supers) {na : NamedImp TS} (hna : na ∈ K.imps)
     (hnae : na.imp = acquaint TS kn) {nw : NamedImp TS} (hnw : nw ∈ G.imps)

@@ -29,7 +29,7 @@ Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `edf61ff5` (2026-1
 | Section 5, interleaving | `Interleaving`, `Interleaving.run` | defined |
 | Section 1, a grassroots contract | `Contract.Grassroots` | defined |
 | Definition (Activity) | `Run.speechActs`, `projection`, `IsActivity`, `Participant`, `Interact`, `Run.activityOf` | defined |
-| Observation (Local state) | `Step.conf_eq` | proved, as a fact of one transition |
+| Observation (Local state) | `Run.local_state` | proved |
 | Proposition (Runs and activities) | `Projections.lean`: `PartEq`, `confSeq`, `mRun`; `runs_and_activities` | proved |
 | Lemma (Extension) | `extension` | proved |
 | Lemma (Records) | `records` | proved |
@@ -134,4 +134,4 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 
 `python3 scripts/tables.py` makes the rows of the formalisation, for the paper on its validity (`EShapiro2/Lean-Grassrooots-Paper`, Section 2.3).  A row has a declaration of Lean, the sentences of the paper that it formalises, the difference between the two (none, representation, widening, narrowing or reading) and the number of the decision.  A declaration is a row if its comment has the line `Difference: <kind>.`; the comment has a quotation of each of its sentences, `Decision <n>.`, and for a theorem `Implies: <the argument that the Lean theorem implies the theorem of the paper>`.
 
-The program reads `scripts/tables.json`, which names each paper, its commit and its Lean folder, and the clone of each paper beside this repo (or `--repo NAME=PATH`).  It finds each quotation in the source of the paper at that commit, by its words outside mathematics, and prints the sentences from that source.  It fails if a quotation is not in the paper, if a sentence of a formalised definition or theorem is in no row, if a row has no sentence, and if a difference is of no kind.  It writes `tables/<paper>.tex`, with the two commits, and `tables/<paper>-report.md`, with what failed.
+The program reads `scripts/tables.json`, which names each paper, its commit and its Lean folder, and the clone of each paper beside this repo (or `--repo NAME=PATH`).  It finds each quotation in the source of the paper at that commit, by its words outside mathematics, and prints the sentences from that source.  It fails if a quotation is not in the paper, if a sentence of a formalised definition or theorem is in no row, if a row has no sentence, and if a difference is of no kind.  It writes `tables/<paper>.tex`, with the two commits, and `tables/<paper>-report.md`, with what failed.  A sentence of fewer than three words is of the row of the sentence that follows it.  `sentences_not_formalised` of `scripts/tables.json` has each sentence of a formalised definition that is not in Lean, with the reason.

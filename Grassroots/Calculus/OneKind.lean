@@ -8,7 +8,8 @@ namespace Grassroots.Calculus
 
 variable {TS : TypeSystem} {Ag : Type} {W : World TS Ag} {𝒢 : Set (Contract TS)} {P : Set Ag}
 
-/-- "Let no implication of a contract of `𝒢` create an agent." -/
+/-- "Let no implication of a contract of `𝒢` create an agent."
+Difference: reading.  Decision 52. -/
 def NoCreation (𝒢 : Set (Contract TS)) : Prop :=
   ∀ G ∈ 𝒢, ∀ n ∈ G.imps, ∀ x, ¬ n.imp.Creates x
 
@@ -26,7 +27,11 @@ theorem NoCreation.created (h : NoCreation 𝒢) {a : Act TS Ag} (ha : a.IsAct W
 
 open Classical in
 /-- Observation (Participants are persons).  "Each participant of an activity under a contract of
-`𝒢` is a person." -/
+`𝒢` is a person."
+Difference: widening, reading.  Decisions 15, 52.
+Implies: `NoCreation 𝒢` is the condition, by decision 52.  `IsActivity W 𝒢 G P s` is that `s` is
+an activity under `G` over `P`, and `Participant W G s p` that `p` is a participant of it.  `hS`
+is that `𝒢` is a well-formed set of contracts. -/
 theorem participants_persons (hnc : NoCreation 𝒢) {G : Contract TS} {s : ℕ → Option (Act TS Ag)}
     (hs : IsActivity W 𝒢 G P s) {p : Ag} (hp : Participant W G s p) : W.person p := by
   obtain ⟨r, -, hs⟩ := hs

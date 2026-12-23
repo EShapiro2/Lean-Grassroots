@@ -119,7 +119,8 @@ end ActFacts
 /-! ## Configurations, volitions and states -/
 
 /-- A configuration with `f(T)` for each canonical text `T`: "It is applied to local states …
-atom by atom." -/
+atom by atom."
+Difference: none. -/
 def retextConf (f : String → String) (c : Config Ag) : Config Ag := fun p => Atom.retext f '' c p
 
 /-- A volition with `f(T)` for each canonical text `T`. -/

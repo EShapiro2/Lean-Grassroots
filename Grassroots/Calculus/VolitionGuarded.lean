@@ -18,7 +18,8 @@ variable {TS : TypeSystem} {Ag : Type} {W : World TS Ag} {𝒢 : Set (Contract T
 
 /-- "An act with participants `A` and guards `Q` that is ready in a configuration `d` over `A`
 induces the volition-guarded transaction `d → d'` guarded by `Q`, with `d'` the configuration that
-its head produces from `d`." -/
+its head produces from `d`."
+Difference: representation.  Decision 73. -/
 structure InducesT (W : World TS Ag) (𝒢 : Set (Contract TS)) (a : Act TS Ag)
     (g : VGTrans Ag (LocalState Ag)) : Prop where
   isAct : a.IsAct W 𝒢
@@ -29,18 +30,21 @@ structure InducesT (W : World TS Ag) (𝒢 : Set (Contract TS)) (a : Act TS Ag)
   guard : g.guard = a.guards W
 
 /-- "Let `R` be the set of the volition-guarded transactions that the acts of the contracts of `𝒢`
-induce." -/
+induce."
+Difference: representation.  Decision 73. -/
 def vgSpec (W : World TS Ag) (𝒢 : Set (Contract TS)) : VSpec Ag (LocalState Ag) where
   vg := {g | ∃ a, InducesT W 𝒢 a g}
   ite := ∅
 
-/-- "And `∼` the equivalence of the transactions that acts with the same volition induce." -/
+/-- "And `∼` the equivalence of the transactions that acts with the same volition induce."
+Difference: reading.  Decision 75. -/
 def sameVol (W : World TS Ag) (𝒢 : Set (Contract TS)) (t t' : MTrans Ag (LocalState Ag)) : Prop :=
   ∃ a a' g g', InducesT W 𝒢 a g ∧ InducesT W 𝒢 a' g' ∧ g.trans = t ∧ g'.trans = t' ∧
     a.volition W = a'.volition W
 
 /-- "For `P ⊂ Π`, let `S(P)` be the set of the local states whose atoms have only agents of
-`P`." -/
+`P`."
+Difference: reading.  Decision 74. -/
 def localStates (𝒢 : Set (Contract TS)) : LocalStates Ag (LocalState Ag) where
   S := fun P => {s | IsLocalState (sig 𝒢) s ∧ ∀ q, Records s q → q ∈ P}
   init := fun _ => ⟨⟨Set.finite_empty, fun _ h => h.elim, fun _ h => h.elim⟩,
@@ -237,14 +241,16 @@ theorem vgPSpec : VPSpec (localStates 𝒢) (vgSpec W 𝒢) (sameVol W 𝒢) := 
 
 end Setting
 
-/-- "Let `𝓕` be the volitional transactions-based protocol over `R`, `S` and `∼`." -/
+/-- "Let `𝓕` be the volitional transactions-based protocol over `R`, `S` and `∼`."
+Difference: representation.  Decision 73. -/
 noncomputable def vgProtocol (hS : Setting W 𝒢) : Protocol Ag (AState Ag (LocalState Ag)) :=
   vProtocol (localStates 𝒢) (vgSpec W 𝒢) (sameVol W 𝒢) (vgPSpec hS)
 
 /-! ## The agent configurations of a run -/
 
 /-- "If the acts with a volition induce any transactions, these constitute the class of the
-volition." -/
+volition."
+Difference: reading.  Decision 75. -/
 def clsOfVol (W : World TS Ag) (𝒢 : Set (Contract TS)) (i : Volition Ag) :
     Set (MTrans Ag (LocalState Ag)) :=
   {t | ∃ a g, InducesT W 𝒢 a g ∧ g.trans = t ∧ a.volition W = i}
@@ -275,19 +281,22 @@ theorem clsOfVol_inj {i i' : Volition Ag} {t : MTrans Ag (LocalState Ag)}
   rw [← h1, volOf_of_mem ht]
 
 /-- "A class is over `P` if it has a transaction with participants in `P` and local states in
-`S(P)`." -/
+`S(P)`."
+Difference: reading.  Decision 75. -/
 def OverP (W : World TS Ag) (𝒢 : Set (Contract TS)) (P : Set Ag) (i : Volition Ag) : Prop :=
   ∃ t, t ∈ clsOfVol W 𝒢 i ∧ t ∈ ((vgSpec W 𝒢).restrictTo (localStates 𝒢) P).TR
 
 /-- "The agent configuration of a state of `𝒢` over `P` has the local state of each agent as its
 machine state, and the classes over `P` of the volitions willed for it as its volitional
-state." -/
+state."
+Difference: representation.  Decision 73. -/
 def acfg (W : World TS Ag) (𝒢 : Set (Contract TS)) (P : Set Ag) (s : State Ag) :
     AConfig Ag (LocalState Ag) :=
   fun p => ({K | ∃ i, (p, i) ∈ s.wills ∧ OverP W 𝒢 P i ∧ K = clsOfVol W 𝒢 i}, s.conf p)
 
 /-- "The agent configurations of a run of `𝒢` over `P` are those of its states, in their order,
-with consecutive equal ones taken once." -/
+with consecutive equal ones taken once."
+Difference: reading.  Decision 76. -/
 noncomputable def Run.agentConfigs (r : Run W 𝒢 P) : ℕ → Option (AConfig Ag (LocalState Ag)) :=
   once (fun n => acfg W 𝒢 P (r.state n))
 
@@ -544,7 +553,12 @@ theorem enabled_of_classEnabled {s : State Ag} {i : Volition Ag}
   · exact (not_mem_ite hj).elim
 
 /-- Proposition (Volition-guarded transactions), the first part: "The agent configurations of each
-run of `𝒢` over `P` are a safe run of `𝓕(P)`." -/
+run of `𝒢` over `P` are a safe run of `𝓕(P)`."
+Difference: widening, narrowing.  Decisions 15, 77.
+Implies: A run of the paper is a run of Lean, by decisions 14 and 15.  `(vgProtocol hS).sys P` is
+`𝓕(P)`, and `r.agentConfigs` is the sequence of the agent configurations of `r`, by decision 76. 
+`IsRun` and `Safe` are a run and a safe run of a transition system, of the VMAT paper.  By
+decision 77 the Lean statement assumes `Setting W 𝒢`. -/
 theorem volition_guarded_safe (r : Run W 𝒢 P) :
     ((vgProtocol hS).sys P).IsRun r.agentConfigs ∧ ((vgProtocol hS).sys P).Safe r.agentConfigs := by
   have hstepT : ∀ n, acfg W 𝒢 P (r.state (n + 1)) ≠ acfg W 𝒢 P (r.state n) →
@@ -582,7 +596,12 @@ theorem volition_guarded_safe (r : Run W 𝒢 P) :
     exact hstepT n (by rw [hnm]; exact hne)
 
 /-- Proposition (Volition-guarded transactions), the second part: "and those of each correct run
-of `𝒢` over `P` are a correct run of `𝓕(P)`." -/
+of `𝒢` over `P` are a correct run of `𝓕(P)`."
+Difference: widening, narrowing.  Decisions 15, 77.
+Implies: A run of the paper is a run of Lean, by decisions 14 and 15.  `(vgProtocol hS).sys P` is
+`𝓕(P)`, and `r.agentConfigs` is the sequence of the agent configurations of `r`, by decision 76. 
+`IsRun` and `Correct` are a run and a correct run of a transition system, of the VMAT paper.  By
+decision 77 the Lean statement assumes `Setting W 𝒢`. -/
 theorem volition_guarded_correct (r : Run W 𝒢 P) (hc : r.Correct) :
     ((vgProtocol hS).sys P).IsRun r.agentConfigs ∧
       ((vgProtocol hS).sys P).Correct r.agentConfigs := by

@@ -63,28 +63,34 @@ def proxyAtom (m : Ag) : GAtom Ag := ⟨X.proxyPred, [Tm.leaf m]⟩
 /-- The atom `proxy_of(p)`. -/
 def proxyOfAtom (p : Ag) : GAtom Ag := ⟨X.proxyOfPred, [Tm.leaf p]⟩
 
-/-- "A person `p` of `P` is represented in `c` if `proxy(h(p)) ∈ c_p`." -/
+/-- "A person `p` of `P` is represented in `c` if `proxy(h(p)) ∈ c_p`."
+Difference: none. -/
 def Represented (c : Config Ag) (p : Ag) : Prop := X.proxyAtom (X.h p) ∈ c p
 
 open Classical in
 /-- "The reading of `c` is the configuration `c̃` over `P` with
 `c̃_p = c_{h(p)} \ {proxy_of(p), undertake(T_P)}` for each person `p`, with `T_P` the canonical
 text of Digital Proxy, and `c̃_p = c_p` for each other `p`."  The projection `α(c)` of `c`
-is `μ` of the reading of `c`, `retextConf μ` of it (`DigitalG.lean`). -/
+is `μ` of the reading of `c`, `retextConf μ` of it (`DigitalG.lean`).
+"Let `c` be a configuration over `P^h`."  "The projection `α(c)` of `c` is the configuration
+`μ(c̃)` over `P`."
+Difference: representation.  Decision 28. -/
 noncomputable def read (c : Config Ag) : Config Ag := fun p =>
   if p ∈ X.P then
     if W.person p then c (X.h p) \ {X.proxyOfAtom p, undertakeAtom X.proxyText} else c p
   else ∅
 
 open Classical in
-/-- "The place of an agent `p` of `P` is `h(p)` if `p` is a person, and `p` otherwise." -/
+/-- "The place of an agent `p` of `P` is `h(p)` if `p` is a person, and `p` otherwise."
+Difference: none. -/
 noncomputable def place (p : Ag) : Ag := if W.person p then X.h p else p
 
 /-! ## Definition (Digital acts) -/
 
 /-- "An act `g` of a contract of the digital sphere appoints a person `p` of `P` if it creates
 `h(p)` and its head has `p:proxy(h(p))` and `h(p):proxy_of(p)`, and also `h(p):undertake(T)`, for
-the canonical text `T` of Digital Identity." -/
+the canonical text `T` of Digital Identity."
+Difference: none. -/
 structure Appoints (a : Act TS Ag) (p : Ag) : Prop where
   mem : p ∈ X.P
   person : W.person p
@@ -99,7 +105,8 @@ noncomputable def back (a : Act TS Ag) (q : Ag) : Ag :=
   if h : ∃ p, X.Appoints W a p ∧ X.h p = q then Classical.choose h else q
 
 /-- "The reading `g̃` of `g` is `g` without its literals of `proxy` and `proxy_of`, and with `p`
-in place of `h(p)` in each other literal, for each `p` that it appoints": its head. -/
+in place of `h(p)` in each other literal, for each `p` that it appoints": its head.
+Difference: representation.  Decision 29. -/
 def readHead (a : Act TS Ag) : Set (GLit Ag) :=
   {l' | ∃ l ∈ a.head W, ¬ X.IsProxyPred l.atom.pred ∧ l' = mapLit (X.back W a) l}
 
@@ -108,12 +115,17 @@ def readBody (a : Act TS Ag) : Set (PLit Ag) :=
   {l' | ∃ l ∈ a.body W, ¬ X.IsProxyPred l.atom.pred ∧ l' = mapPLit (X.back W a) l}
 
 /-- (D1) "Each person among its participants is represented in `c` or appointed by `g`, and no
-person that `g` appoints is represented in `c`." -/
+person that `g` appoints is represented in `c`."
+Difference: none. -/
 def D1 (c : Config Ag) (a : Act TS Ag) : Prop :=
   (∀ q ∈ a.participants W, W.person q → X.Represented c q ∨ X.Appoints W a q) ∧
   ∀ q, X.Appoints W a q → ¬ X.Represented c q
 
-/-- "The act `g` is ready in a configuration `c` over `P^h`." -/
+/-- "The act `g` is ready in a configuration `c` over `P^h`."
+"Let the participants of `g` be agents of `P` and the agents `h(p)` of the persons `p` that it
+appoints."  "R1 to R4 hold of `g̃` in `c̃`, with the contract and the implication of `g`, and R3
+of the agents of `P` that `g` creates."
+Difference: reading.  Decisions 30, 31. -/
 structure DReady (c : Config Ag) (a : Act TS Ag) : Prop where
   /-- "Let the participants of `g` be agents of `P` and the agents `h(p)` of the persons `p`
   that it appoints." -/
@@ -127,7 +139,8 @@ structure DReady (c : Config Ag) (a : Act TS Ag) : Prop where
 
 /-- "Then `c ⊙ g` is `c` with two changes.  For each `p` that `g` appoints, `proxy(h(p))` is
 added to `c_p` and `proxy_of(p)` to `c_{h(p)}`.  For each `p:s` of the head of `g̃`, `s` is added
-to the local state of the place of `p`, and for each `¬p:s` it is removed from it." -/
+to the local state of the place of `p`, and for each `¬p:s` it is removed from it."
+Difference: none. -/
 def dproduce (c : Config Ag) (a : Act TS Ag) : Config Ag := fun q =>
   {s | (s ∈ c q ∧ ¬ ∃ l ∈ X.readHead W a, l.neg = true ∧ X.place W l.agent = q ∧ l.atom = s) ∨
     (∃ l ∈ X.readHead W a, l.neg = false ∧ X.place W l.agent = q ∧ l.atom = s) ∨
@@ -135,14 +148,16 @@ def dproduce (c : Config Ag) (a : Act TS Ag) : Config Ag := fun q =>
       ((q = p ∧ s = X.proxyAtom (X.h p)) ∨ (q = X.h p ∧ s = X.proxyOfAtom p))}
 
 /-- "The signers of `g` are the places of its participants in `P` and the persons that it
-appoints." -/
+appoints."
+Difference: none. -/
 def signers (a : Act TS Ag) : Set Ag :=
   {q | (∃ p ∈ a.participants W, p ∈ X.P ∧ q = X.place W p) ∨ X.Appoints W a q}
 
 /-! ## The acts of `𝒢^D` over `P^h` -/
 
 /-- "The Appoint of a person `p` of `P` is the act of Appoint with `p` for `x` and `h(p)` for
-`m`." -/
+`m`."
+Difference: reading.  Decision 32. -/
 structure IsAppointOf (a : Act TS Ag) (p : Ag) : Prop where
   contract : a.contract = X.proxyContract
   imp : a.imp = X.appointIn
@@ -156,7 +171,8 @@ def IsIdentityUndertaking (a : Act TS Ag) : Prop :=
 
 /-- "The acts of `𝒢^D` over `P^h` are the Appoint of each person of `P`, and the acts of the
 contracts Digital `G` whose volition is over `P`, other than the implied undertakings of Digital
-Identity." -/
+Identity."
+Difference: none. -/
 def DAct (a : Act TS Ag) : Prop :=
   (∃ p ∈ X.P, W.person p ∧ X.IsAppointOf W a p) ∨
   (a.IsAct W 𝒢 ∧ (a.volition W).Over X.P ∧ ¬ X.IsIdentityUndertaking a)
@@ -165,7 +181,8 @@ open Classical in
 /-- The act that corresponds to an act of `𝒢^D` over `P^h`.  "An act of Digital `G` whose
 volition is over `P` and the act of `G` whose ground instance has the atoms that `μ` carries its
 atoms to correspond.  The Appoint of `p` and the implied undertaking of Identity with `p` for `x`
-correspond." -/
+correspond."
+Difference: reading.  Decision 33. -/
 noncomputable def bar (a : Act TS Ag) : Act TS Ag :=
   if a.contract = X.proxyContract then ⟨X.ident, X.ident.impliedUndertaking, a.val⟩ else a
 
@@ -181,7 +198,8 @@ def undVol (p : Ag) : Volition Ag := ⟨{p}, {⟨false, p, undertakeAtom X.ident
 open Classical in
 /-- "For a volition `i = ⟨A ⊢ η⟩` other than the volition of the Appoint of a person,
 `μ(i) = ⟨A ⊢ μ(η)⟩`.  The map `μ` carries the volition of the Appoint of `p` … to the volition
-of the implied undertaking of Identity that corresponds to it." -/
+of the implied undertaking of Identity that corresponds to it."
+Difference: reading.  Decision 34. -/
 noncomputable def mu (i : Volition Ag) : Volition Ag :=
   if h : ∃ p, p ∈ X.P ∧ W.person p ∧ i = X.appointVol p then X.undVol (Classical.choose h) else i
 
@@ -198,7 +216,8 @@ structure DMayBeTaken (s : State Ag) (a : Act TS Ag) : Prop where
 Act is of the acts of `𝒢^D` over `P^h`; in it, ready is as in Definition (Digital acts), and
 `c ⊙ g` is in place of `c ⊕ h`.  Will is of the volition `i` of an act of `𝒢^D` over `P^h`. …
 So Will of `i` for a person `p` in a state `(c, W)` has a further premise: `p` is represented in
-`c`, or an act of `𝒢^D` over `P^h` with the volition `i` appoints `p`." -/
+`c`, or an act of `𝒢^D` over `P^h` with the volition `i` appoints `p`."
+Difference: reading.  Decision 35. -/
 inductive DStep : State Ag → Label TS Ag → State Ag → Prop
   | will {c : Config Ag} {w : Set (Ag × Volition Ag)} {p : Ag} {i : Volition Ag} :
       (∃ a, X.DAct W 𝒢 a ∧ a.volition W = i) → p ∈ i.parts → W.person p → (p, i) ∉ w →
@@ -214,7 +233,8 @@ def DEnabled (s : State Ag) (i : Volition Ag) : Prop :=
   ∃ a : Act TS Ag, a.volition W = i ∧ X.DMayBeTaken W 𝒢 s a
 
 /-- A run of `𝒢^D` over `P^h`: "In the initial state over `P^h` each local state is empty and
-`W` is empty."  A finite run repeats its last state, as a run of the Calculus. -/
+`W` is empty."  A finite run repeats its last state, as a run of the Calculus.
+Difference: representation.  Decision 36. -/
 structure DRun where
   state : ℕ → State Ag
   label : ℕ → Option (Label TS Ag)
@@ -232,11 +252,13 @@ def DRun.Correct (r : X.DRun W 𝒢) : Prop :=
 variable (X W)
 
 /-- "The projection of such a run is the sequence of the states `(α(c), μ(W))` of its states
-`(c, W)`": the projection of a state. -/
+`(c, W)`": the projection of a state.
+Difference: none. -/
 noncomputable def projState (s : State Ag) : State Ag :=
   ⟨X.read W s.conf, (fun x : Ag × Volition Ag => (x.1, X.mu W x.2)) '' s.wills⟩
 
-/-- "Each act taken as the act that corresponds to it": the projection of a label. -/
+/-- "Each act taken as the act that corresponds to it": the projection of a label.
+Difference: none. -/
 noncomputable def projLabel : Label TS Ag → Label TS Ag
   | .will p i => .will p (X.mu W i)
   | .unwill p i => .unwill p (X.mu W i)
