@@ -24,7 +24,8 @@ def ConfigOver {S : Type} [Inhabited S] (Q : Set Ag) (St : Set S) (c : Ag → S)
   (∀ p, p ∈ Q → c p ∈ St) ∧ ∀ p, p ∉ Q → c p = default
 
 /-- "A machine transaction over participants `Q` is a pair `d → d' ∈ (S^Q)²` such that `d ≠ d'`."
-"When referring to a particular set of agents `P ⊂ Π` we assume `P` to be nonempty and finite." -/
+"When referring to a particular set of agents `P ⊂ Π` we assume `P` to be nonempty and finite."
+Difference: representation, reading.  Decisions 57, 58. -/
 @[ext] structure MTrans (Ag S : Type) [Inhabited S] where
   parts : Set Ag
   src : Ag → S
@@ -39,20 +40,25 @@ def ConfigOver {S : Type} [Inhabited S] (Q : Set Ag) (St : Set S) (c : Ag → S)
 def MTrans.Over (t : MTrans Ag S) (St : Set S) : Prop :=
   ∀ p, p ∈ t.parts → t.src p ∈ St ∧ t.tgt p ∈ St
 
-/-- "It is unary if `|Q| = 1`." -/
+/-- "It is unary if `|Q| = 1`."
+Difference: none. -/
 def MTrans.Unary (t : MTrans Ag S) : Prop := ∃ p, t.parts = {p}
 
-/-- "A volition-guarded multiagent atomic transaction over `t` is a pair `(t, Q')` where
-`Q' ⊆ Q` is its guard." -/
+/-- "A volition-guarded multiagent atomic transaction over `t` … is a pair `(t, Q')` where
+`Q' ⊆ Q` is its guard."
+Difference: none. -/
 @[ext] structure VGTrans (Ag S : Type) [Inhabited S] where
   trans : MTrans Ag S
   guard : Set Ag
   guard_sub : guard ⊆ trans.parts
 
-/-- "It is unguarded if `Q' = ∅` and guarded otherwise." -/
+/-- "It is unguarded if `Q' = ∅` and guarded otherwise."
+Difference: none. -/
 def VGTrans.Unguarded (g : VGTrans Ag S) : Prop := g.guard = ∅
 
-/-- The equivalence class `[t]`. -/
+/-- The equivalence class `[t]`.
+"We write `[t]` for the equivalence class of `t` under `∼`."
+Difference: none. -/
 def cls (r : MTrans Ag S → MTrans Ag S → Prop) (t : MTrans Ag S) : Set (MTrans Ag S) :=
   {t' | r t t'}
 
@@ -60,12 +66,14 @@ def cls (r : MTrans Ag S → MTrans Ag S → Prop) (t : MTrans Ag S) : Set (MTra
 def classes (r : MTrans Ag S → MTrans Ag S → Prop) (M : Set (MTrans Ag S)) :
     Set (Set (MTrans Ag S)) := {K | ∃ t, t ∈ M ∧ K = cls r t}
 
-/-- "`(M/∼)_p` denotes the classes in `M/∼` in which `p` is a participant." -/
+/-- "`(M/∼)_p` denotes the classes in `M/∼` in which `p` is a participant."
+Difference: none. -/
 def classesOf (r : MTrans Ag S → MTrans Ag S → Prop) (M : Set (MTrans Ag S)) (p : Ag) :
     Set (Set (MTrans Ag S)) := {K | ∃ t, t ∈ M ∧ p ∈ t.parts ∧ K = cls r t}
 
 /-- "A transaction equivalence is an equivalence relation `∼` on `M` such that `t ∼ t'` implies
-`t` and `t'` have the same participants, and `M/∼` is countable." -/
+`t` and `t'` have the same participants, and `M/∼` is countable."
+Difference: representation.  Decision 58. -/
 structure TransEquiv (M : Set (MTrans Ag S)) (r : MTrans Ag S → MTrans Ag S → Prop) : Prop where
   mem : ∀ t t', r t t' → t ∈ M ∧ t' ∈ M
   refl : ∀ t, t ∈ M → r t t
@@ -87,7 +95,8 @@ theorem TransEquiv.rel_of_cls_eq {M : Set (MTrans Ag S)} {r : MTrans Ag S → MT
   exact this
 
 /-- "An agent state is a pair `(V, m) ∈ 𝒜 = 2^{M/∼} × S` where `V` is its volitional state and
-`m ∈ S` its machine state.  The initial agent state is `(∅, s₀)`." -/
+`m ∈ S` its machine state.  The initial agent state is `(∅, s₀)`."
+Difference: representation.  Decision 57. -/
 abbrev AState (Ag S : Type) [Inhabited S] : Type := Set (Set (MTrans Ag S)) × S
 
 /-- The agents with their agent states. -/
@@ -99,14 +108,16 @@ theorem default_astate : (default : AState Ag S) = (∅, default) := rfl
 def mach (c : AConfig Ag S) : Ag → S := fun p => (c p).2
 
 /-- "An agent configuration `c` over `P`, `S`, `M`, and `∼` is a member `c ∈ 𝒜^P` in which
-`c^v_p ⊆ (M/∼)_p` for every `p ∈ P`." -/
+`c^v_p ⊆ (M/∼)_p` for every `p ∈ P`."
+Difference: none. -/
 structure IsAgentConfig (P : Set Ag) (St : Set S) (M : Set (MTrans Ag S))
     (r : MTrans Ag S → MTrans Ag S → Prop) (c : AConfig Ag S) : Prop where
   outside : ∀ p, p ∉ P → c p = default
   vol : ∀ p, p ∈ P → (c p).1 ⊆ classesOf r M p
   mach : ∀ p, p ∈ P → (c p).2 ∈ St
 
-/-- "`p` wills a class `[t]` in `c` if `[t] ∈ c^v_p`." -/
+/-- "`p` wills a class `[t]` in `c` if `[t] ∈ c^v_p`."
+Difference: none. -/
 def Wills (r : MTrans Ag S → MTrans Ag S → Prop) (c : AConfig Ag S) (p : Ag) (t : MTrans Ag S) :
     Prop := cls r t ∈ (c p).1
 
@@ -115,7 +126,8 @@ variable (P : Set Ag) (St : Set S) (M : Set (MTrans Ag S)) (r : MTrans Ag S → 
 
 /-- Definition (Volitional Transaction), 1: "A volition change of agent `p ∈ P` is a pair
 `c → c'` of agent configurations over `P`, `S`, `M`, and `∼` such that … `c^v_p ≠ c'^v_p`,
-`c^m_p = c'^m_p`, and `c_r = c'_r` for every `r ∈ P ∖ {p}`." -/
+`c^m_p = c'^m_p`, and `c_r = c'_r` for every `r ∈ P ∖ {p}`."
+Difference: none. -/
 structure VolitionChange (p : Ag) (c c' : AConfig Ag S) : Prop where
   src : IsAgentConfig P St M r c
   tgt : IsAgentConfig P St M r c'
@@ -128,7 +140,8 @@ structure VolitionChange (p : Ag) (c c' : AConfig Ag S) : Prop where
 volition-guarded transaction `(t, Q')`, for some `t = (d → d') ∈ M` over `Q' ⊆ Q ⊆ P`, is a pair
 `c → c'` of agent configurations over `P`, `S`, `M`, and `∼` such that `[t] ∈ c^v_q` for every
 `q ∈ Q'`; `c^m_p = d_p` and `c'^m_p = d'_p` for every `p ∈ Q`; `c^m_p = c'^m_p` for every
-`p ∈ P ∖ Q`; and `c'^v_p = c^v_p ∖ {[t]}` for every `p ∈ P`." -/
+`p ∈ P ∖ Q`; and `c'^v_p = c^v_p ∖ {[t]}` for every `p ∈ P`."
+Difference: none. -/
 structure VolMachTrans (g : VGTrans Ag S) (c c' : AConfig Ag S) : Prop where
   src : IsAgentConfig P St M r c
   tgt : IsAgentConfig P St M r c'
@@ -141,14 +154,18 @@ structure VolMachTrans (g : VGTrans Ag S) (c c' : AConfig Ag S) : Prop where
   vol : ∀ p, p ∈ P → (c' p).1 = (c p).1 \ {cls r g.trans}
 
 /-- Definition (Volitional Transaction), 3: "A volitional transaction is a volition change or a
-volitional machine transaction." -/
+volitional machine transaction."
+"Given agents `P`, states `S`, machine transactions `M` over `P` and `S`, and equivalence `∼` on
+`M`:"
+Difference: none. -/
 def VolTrans (c c' : AConfig Ag S) : Prop :=
   (∃ p, VolitionChange P St M r p c c') ∨ ∃ g, VolMachTrans P St M r g c c'
 
 end Volitional
 
 /-- "A volition-guarded if-then-else transaction over a single participant `p ∈ Π` is a triple
-`s → s' ; s''` guarded by `p`, with `s, s', s'' ∈ S`, `s ≠ s'` and `s ≠ s''`." -/
+`s → s' ; s''` guarded by `p`, with `s, s', s'' ∈ S`, `s ≠ s'` and `s ≠ s''`."
+Difference: none. -/
 @[ext] structure ITE (Ag S : Type) where
   p : Ag
   s : S
@@ -175,14 +192,17 @@ noncomputable def unary (p : Ag) (s s' : S) (h : s ≠ s') : MTrans Ag S where
 @[simp] theorem unary_tgt (p : Ag) (s s' : S) (h : s ≠ s') : (unary p s s' h).tgt p = s' := by
   simp [unary]
 
-/-- "The unary machine transaction `s → s'` is its then-branch." -/
+/-- "The unary machine transaction `s → s'` is its then-branch."
+Difference: none. -/
 noncomputable def ITE.thenB (i : ITE Ag S) : MTrans Ag S := unary i.p i.s i.s' i.ne'
 
-/-- "And `s → s''` its else-branch." -/
+/-- "And `s → s''` its else-branch."
+Difference: none. -/
 noncomputable def ITE.elseB (i : ITE Ag S) : MTrans Ag S := unary i.p i.s i.s'' i.ne''
 
 /-- "The then-branch, taken when `p` wills it, is the unary volition-guarded transaction
-`(s → s', {p})`." -/
+`(s → s', {p})`."
+Difference: none. -/
 noncomputable def ITE.thenG (i : ITE Ag S) : VGTrans Ag S :=
   ⟨i.thenB, {i.p}, by simp [ITE.thenB]⟩
 
@@ -190,7 +210,8 @@ noncomputable def ITE.thenG (i : ITE Ag S) : VGTrans Ag S :=
 if-then-else transaction `s → s' ; s''` guarded by `p ∈ P`, with `s → s' ∈ M`, is a pair `c → c'`
 of agent configurations over `P`, `S`, `M`, and `∼` such that `[s → s'] ∉ c^v_p`; `c^m_p = s` and
 `c'^m_p = s''`; `c^m_q = c'^m_q` for every `q ∈ P ∖ {p}`; and `c'^v_q = c^v_q` for every
-`q ∈ P`." -/
+`q ∈ P`."
+Difference: none. -/
 structure ElseTrans (P : Set Ag) (St : Set S) (M : Set (MTrans Ag S))
     (r : MTrans Ag S → MTrans Ag S → Prop) (i : ITE Ag S) (c c' : AConfig Ag S) : Prop where
   src : IsAgentConfig P St M r c

@@ -1,7 +1,1448 @@
 % The rows of the Lean formalisation of Volition-Guarded Multiagent Atomic Transactions.
 % Made by scripts/tables.py of EShapiro2/Lean-Grassroots; do not edit.
 % The paper: EShapiro2/Grassroots-atomic-transactions at 9a2957b17cc368a33ea11cd37ab687bf7ac1e851.
-% The formalisation: EShapiro2/Lean-Grassroots at 81b67d85499790e2ff477a6dc123c7adfc4fea9a (with changes not committed).
+% The formalisation: EShapiro2/Lean-Grassroots at 540525f45268682f37cb2c21b12b2f77d1342272 (with changes not committed).
 % The file that inputs this one defines \LeanTable, \LeanRow, \LeanNotFormalised, LeanSentences, LeanDecl
 % (a verbatim environment) and \LeanArgument, and the macros of the paper.
-\LeanTable{vmat}{EShapiro2/Grassroots-atomic-transactions}{9a2957b17cc368a33ea11cd37ab687bf7ac1e851}{EShapiro2/Lean-Grassroots}{81b67d85499790e2ff477a6dc123c7adfc4fea9a}
+\LeanTable{vmat}{EShapiro2/Grassroots-atomic-transactions}{9a2957b17cc368a33ea11cd37ab687bf7ac1e851}{EShapiro2/Lean-Grassroots}{540525f45268682f37cb2c21b12b2f77d1342272}
+
+\LeanRow{Grassroots.VMAT.IsMultiagent}{structure}{Grassroots/VMAT/Closure.lean}{19}{representation}{57}
+\begin{LeanSentences}
+\LeanSource{Definition}{Multiagent Transition System}{definition:dts-cd}
+Given agents $P \subset \Pi$ and an arbitrary set $S$ of \temph{states} with a designated \temph{initial state} $s_0\in S$, 
+a \temph{multiagent transition system} over $P$ and $S$ is a transition system $TS= (C,c_0,T,{\sim})$ with \temph{configurations} $C:= S^P$, \temph{initial configuration}  $c_0:= \{s_0\}^P$, \temph{transitions} $T\subseteq C^2$ a set of transactions over $P$ and $S$, and $\sim$ a partial equivalence on $T$.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure IsMultiagent (TS : TransSys (Ag → S)) (P : Set Ag) (St : Set S) : Prop where
+  states : TS.states = {c | ConfigOver P St c}
+  init : TS.init = fun _ => default
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.Stationary}{def}{Grassroots/VMAT/Closure.lean}{25}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Transaction Closure}{definition:closure}
+For any transition or transaction $t = c\to c'$, we write $t_q := c_q\to c'_q$ and say $p$ is \temph{stationary} in $t$ if $c_p = c'_p$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def Stationary (x : (Ag → S) × (Ag → S)) (p : Ag) : Prop := x.1 p = x.2 p
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.closure}{def}{Grassroots/VMAT/Closure.lean}{32}{representation}{61}
+\begin{LeanSentences}
+\LeanSource{Definition}{Transaction Closure}{definition:closure}
+Let $P\subset \Pi$, $S$ a set of machine states, and $C:=S^P$.
+For a machine transaction $t=(c\rightarrow c')$ over $S$ with participants $Q$, the \temph{$P$-closure of $t$}, $t{\uparrow}P$, is the set of transitions over $P$ and $S$ defined by:
+$$
+t{\uparrow}P := \begin{cases} \{ t' \in C^2  :
+\forall q\in Q.(t_q = t'_q) \wedge \forall p\in P\setminus Q.(p\text{ is stationary in }t')\} & \text{if } Q\subseteq P \\
+\emptyset & \text{otherwise}
+\end{cases}
+$$
+If $M$ is a set of machine transactions, each $t\in M$ over some $Q$ and $S$, then the \temph{$P$-closure of $M$}, $M{\uparrow}P$, is the set of transitions over $P$ and $S$ defined by:
+$$
+M{\uparrow}P := \bigcup_{t\in M} t{\uparrow}P
+$$
+Given a relation ${\sim}$ on $M$, its \temph{$P$-closure} ${\sim}{\uparrow}P$ is the relation on $M{\uparrow}P$ with $\hat t \mathrel{({\sim}{\uparrow}P)} \hat t'$ iff $\hat t \in t{\uparrow}P$ and $\hat t' \in t'{\uparrow}P$ for some $t \sim t'$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def closure (St : Set S) (t : MTrans Ag S) (P : Set Ag) : Set ((Ag → S) × (Ag → S)) :=
+  {x | t.parts ⊆ P ∧ ConfigOver P St x.1 ∧ ConfigOver P St x.2 ∧
+    (∀ q, q ∈ t.parts → x.1 q = t.src q ∧ x.2 q = t.tgt q) ∧
+    ∀ p, p ∈ P → p ∉ t.parts → Stationary x p}
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.closureSet}{def}{Grassroots/VMAT/Closure.lean}{39}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Transaction Closure}{definition:closure}
+For a machine transaction $t=(c\rightarrow c')$ over $S$ with participants $Q$, the \temph{$P$-closure of $t$}, $t{\uparrow}P$, is the set of transitions over $P$ and $S$ defined by:
+$$
+t{\uparrow}P := \begin{cases} \{ t' \in C^2  :
+\forall q\in Q.(t_q = t'_q) \wedge \forall p\in P\setminus Q.(p\text{ is stationary in }t')\} & \text{if } Q\subseteq P \\
+\emptyset & \text{otherwise}
+\end{cases}
+$$
+If $M$ is a set of machine transactions, each $t\in M$ over some $Q$ and $S$, then the \temph{$P$-closure of $M$}, $M{\uparrow}P$, is the set of transitions over $P$ and $S$ defined by:
+$$
+M{\uparrow}P := \bigcup_{t\in M} t{\uparrow}P
+$$
+Given a relation ${\sim}$ on $M$, its \temph{$P$-closure} ${\sim}{\uparrow}P$ is the relation on $M{\uparrow}P$ with $\hat t \mathrel{({\sim}{\uparrow}P)} \hat t'$ iff $\hat t \in t{\uparrow}P$ and $\hat t' \in t'{\uparrow}P$ for some $t \sim t'$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def closureSet (St : Set S) (M : Set (MTrans Ag S)) (P : Set Ag) : Set ((Ag → S) × (Ag → S)) :=
+  {x | ∃ t, t ∈ M ∧ x ∈ closure St t P}
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.relClosure}{def}{Grassroots/VMAT/Closure.lean}{45}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Transaction Closure}{definition:closure}
+For a machine transaction $t=(c\rightarrow c')$ over $S$ with participants $Q$, the \temph{$P$-closure of $t$}, $t{\uparrow}P$, is the set of transitions over $P$ and $S$ defined by:
+$$
+t{\uparrow}P := \begin{cases} \{ t' \in C^2  :
+\forall q\in Q.(t_q = t'_q) \wedge \forall p\in P\setminus Q.(p\text{ is stationary in }t')\} & \text{if } Q\subseteq P \\
+\emptyset & \text{otherwise}
+\end{cases}
+$$
+If $M$ is a set of machine transactions, each $t\in M$ over some $Q$ and $S$, then the \temph{$P$-closure of $M$}, $M{\uparrow}P$, is the set of transitions over $P$ and $S$ defined by:
+$$
+M{\uparrow}P := \bigcup_{t\in M} t{\uparrow}P
+$$
+Given a relation ${\sim}$ on $M$, its \temph{$P$-closure} ${\sim}{\uparrow}P$ is the relation on $M{\uparrow}P$ with $\hat t \mathrel{({\sim}{\uparrow}P)} \hat t'$ iff $\hat t \in t{\uparrow}P$ and $\hat t' \in t'{\uparrow}P$ for some $t \sim t'$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def relClosure (St : Set S) (r : MTrans Ag S → MTrans Ag S → Prop) (P : Set Ag)
+    (x y : (Ag → S) × (Ag → S)) : Prop :=
+  ∃ t t', r t t' ∧ x ∈ closure St t P ∧ y ∈ closure St t' P
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.UnaryTransition}{def}{Grassroots/VMAT/Closure.lean}{51}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Transaction Closure}{definition:closure}
+A transition over $P$ is \temph{unary} if it lies in the $P$-closure of a unary transaction.
+\end{LeanSentences}
+\begin{LeanDecl}
+def UnaryTransition (St : Set S) (P : Set Ag) (x : (Ag → S) × (Ag → S)) : Prop :=
+  ∃ t : MTrans Ag S, t.Unary ∧ x ∈ closure St t P
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.closureSet\_union}{theorem}{Grassroots/VMAT/Closure.lean}{67}{representation}{61}
+\begin{LeanSentences}
+\LeanSource{Lemma}{Compositionality of Closure}{lemma:closure-compositional}
+For sets of machine transactions $R, R'$ over $S$ and any $P\subset \Pi$: $(R\cup R'){\uparrow}P = R{\uparrow}P \cup R'{\uparrow}P$, and $R\subseteq R'$ implies $R{\uparrow}P \subseteq R'{\uparrow}P$.
+\end{LeanSentences}
+\begin{LeanDecl}
+theorem closureSet_union (St : Set S) (R R' : Set (MTrans Ag S)) (P : Set Ag) :
+    closureSet St (R ∪ R') P = closureSet St R P ∪ closureSet St R' P
+\end{LeanDecl}
+\LeanArgument{`closureSet St R P` is `R↑P`, over the machine states `St`, by decision 61.}
+
+\LeanRow{Grassroots.VMAT.closureSet\_mono}{theorem}{Grassroots/VMAT/Closure.lean}{82}{representation}{61}
+\begin{LeanSentences}
+\LeanSource{Lemma}{Compositionality of Closure}{lemma:closure-compositional}
+For sets of machine transactions $R, R'$ over $S$ and any $P\subset \Pi$: $(R\cup R'){\uparrow}P = R{\uparrow}P \cup R'{\uparrow}P$, and $R\subseteq R'$ implies $R{\uparrow}P \subseteq R'{\uparrow}P$.
+\end{LeanSentences}
+\begin{LeanDecl}
+theorem closureSet_mono (St : Set S) {R R' : Set (MTrans Ag S)} (h : R ⊆ R') (P : Set Ag) :
+    closureSet St R P ⊆ closureSet St R' P
+\end{LeanDecl}
+\LeanArgument{`closureSet St R P` is `R↑P`, over the machine states `St`, by decision 61.}
+
+\LeanRow{Grassroots.VMAT.tbSys}{def}{Grassroots/VMAT/Closure.lean}{132}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Transactions-Based Multiagent Transition System}{definition:tbdts}
+Given agents $P \subset \Pi$,  states $S$ with initial state $s_0\in S$, 
+and a set of transactions $R$, each $t\in R$ over some $Q\subseteq P$ and  $S$, the \temph{transactions-based multiagent transition system} over $P$, $S$, and $R$ is the multiagent transition system $TS= (S^P,\{s_0\}^P,R{\uparrow}P,\emptyset)$, with $\sim$ the empty partial equivalence, so that no transition belongs to a class and no liveness obligation is imposed.
+\end{LeanSentences}
+\begin{LeanDecl}
+def tbSys (St : Set S) (h0 : default ∈ St) (R : Set (MTrans Ag S)) (P : Set Ag) :
+    TransSys (Ag → S) where
+  states := {c | ConfigOver P St c}
+  init := fun _ => default
+  init_mem := ⟨fun _ _ => h0, fun _ _ => rfl⟩
+  T := closureSet St R P
+  T_states := by
+    rintro x ⟨t, -, hx⟩
+    exact ⟨hx.2.1, hx.2.2.1⟩
+  T_ne := by
+    rintro x ⟨t, -, hx⟩
+    exact closure_ne hx
+  rel := fun _ _ => False
+  rel_T := fun _ _ h => h.elim
+  symm := fun _ _ h => h
+  trans := fun _ _ _ h _ => h
+  countable := by
+    refine Set.countable_empty.mono ?_
+    rintro K ⟨t, hf, -⟩
+    exact hf.elim
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.GC.lot}{abbrev}{Grassroots/VMAT/Coins.lean}{29}{representation}{82}
+\begin{LeanSentences}
+\LeanSource{Definition}{Coins, Lots}{definition:coins}
+A \temph{$p$-coin}, denoted \textcent$_p$, is a unit of debt issued by $p\in\Pi$.
+We let $\calB(P) = \{\text{\textcent}_p : p\in P\}$ denote the coins of agents $P\subset\Pi$.
+Each agent $p$ maintains as its local state a multiset $c_p$ of members of $\calB(P)$, initially $\emptyset$; we write $\cup$ and $\setminus$ for multiset union and difference.
+A \temph{lot} \textcent$^k_u$ is a multiset of $k\ge 1$ $u$-coins.
+\end{LeanSentences}
+\begin{LeanDecl}
+abbrev lot (k : ℕ) (u : Ag) : Multiset Ag := Multiset.replicate k u
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.GC.IsMint}{structure}{Grassroots/VMAT/Coins.lean}{33}{representation}{82}
+\begin{LeanSentences}
+\textbf{Mint}, over $\{p\}$: $c'_p := c_p \cup \text{\textcent}^k_p$, $k\ge 1$.
+Guarded by $p$.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure IsMint (p : Ag) (k : ℕ) (t : MTrans Ag (Multiset Ag)) : Prop where
+  pos : 1 ≤ k
+  parts : t.parts = {p}
+  post : t.tgt p = t.src p + lot k p
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.GC.IsSwap}{structure}{Grassroots/VMAT/Coins.lean}{41}{representation}{82}
+\begin{LeanSentences}
+\textbf{Mint}, over $\{p\}$: $c'_p := c_p \cup \text{\textcent}^k_p$, $k\ge 1$.
+Guarded by $p$.
+\textbf{Swap}, over $\{p,q\}$: $c'_p := (c_p\cup y)\setminus x$, $c'_q := (c_q\cup x)\setminus y$, provided $x\subseteq c_p$ and $y\subseteq c_q$ are lots.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure IsSwap (p q : Ag) (k : ℕ) (u : Ag) (k' : ℕ) (v : Ag) (t : MTrans Ag (Multiset Ag)) :
+    Prop where
+  ne : p ≠ q
+  parts : t.parts = {p, q}
+  pos : 1 ≤ k
+  pos' : 1 ≤ k'
+  hasp : lot k u ≤ t.src p
+  hasq : lot k' v ≤ t.src q
+  postp : t.tgt p = t.src p + lot k' v - lot k u
+  postq : t.tgt q = t.src q + lot k u - lot k' v
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.GC.IsPay}{structure}{Grassroots/VMAT/Coins.lean}{54}{representation}{82}
+\begin{LeanSentences}
+Guarded by $\{p,q\}$.
+\textbf{Pay}, over $\{p,q\}$: $c'_p := c_p\setminus \text{\textcent}^k_q$, $c'_q := c_q\cup \text{\textcent}^k_q$, provided $\text{\textcent}^k_q\subseteq c_p$.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure IsPay (p q : Ag) (k : ℕ) (t : MTrans Ag (Multiset Ag)) : Prop where
+  ne : p ≠ q
+  parts : t.parts = {p, q}
+  pos : 1 ≤ k
+  has : lot k q ≤ t.src p
+  postp : t.tgt p = t.src p - lot k q
+  postq : t.tgt q = t.src q + lot k q
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.GC.IsRedeem}{structure}{Grassroots/VMAT/Coins.lean}{65}{representation}{82}
+\begin{LeanSentences}
+Guarded by $p$.
+\textbf{Redeem}, over $\{p,q\}$: $c'_p := (c_p\cup \{\text{\textcent}_u\})\setminus \{\text{\textcent}_q\}$, $c'_q := (c_q\cup \{\text{\textcent}_q\})\setminus \{\text{\textcent}_u\}$, provided $\text{\textcent}_q\in c_p$ and $\text{\textcent}_u\in c_q$, a coin of any issuer $u$.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure IsRedeem (p q u : Ag) (t : MTrans Ag (Multiset Ag)) : Prop where
+  ne : p ≠ q
+  parts : t.parts = {p, q}
+  hasp : q ∈ t.src p
+  hasq : u ∈ t.src q
+  postp : t.tgt p = t.src p + {u} - {q}
+  postq : t.tgt q = t.src q + {q} - {u}
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.GC.guardOf}{def}{Grassroots/VMAT/Coins.lean}{93}{none}{83}
+\begin{LeanSentences}
+Guarded by $p$.
+\end{tcolorbox}
+\noindent Minting is guarded by the minter.
+A swap is guarded by both parties.
+Paying and redeeming are guarded by the initiator: each is an obligation of the counterparty under its coins, so its volition is not required.
+\end{LeanSentences}
+\begin{LeanDecl}
+def guardOf : Kind Ag → Set Ag
+  | .mint p _ => {p}
+  | .swap p q _ _ _ _ => {p, q}
+  | .pay p _ _ => {p}
+  | .redeem p _ _ => {p}
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.GC.spec}{def}{Grassroots/VMAT/Coins.lean}{145}{none}{}
+\begin{LeanSentences}
+The grassroots coins volition-guarded transactions are the following, for $p\ne q\in\Pi$; the state of a participant not named is unchanged:
+\begin{tcolorbox}[colback=gray!5!white,colframe=black!75!black,top=2pt,bottom=2pt]
+\end{LeanSentences}
+\begin{LeanDecl}
+def spec (Ag : Type) [DecidableEq Ag] : VSpec Ag (Multiset Ag) where
+  vg := {g | ∃ κ, IsKind κ g.trans ∧ g.guard = guardOf κ}
+  ite := ∅
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.GC.localStates}{def}{Grassroots/VMAT/Coins.lean}{151}{representation}{82}
+\begin{LeanSentences}
+\LeanSource{Definition}{Grassroots Coins}{definition:gc}
+The \temph{grassroots coins} protocol $\mathit{GC}$ is the protocol over the volition-guarded transactions above with local-states function mapping each $P\subset\Pi$ to the multisets of members of $\calB(P)$, and equivalence $\sim$ the least equivalence on their machine transactions that identifies Mint transactions by the same agent of the same lot, Swap transactions between the same pair exchanging the same lots, Pay transactions from the same payer to the same payee of the same number of coins, and Redeem transactions by the same bearer from the same issuer taking a coin of the same issuer, per Definition~\ref{definition:protocol-transactions}.
+\end{LeanSentences}
+\begin{LeanDecl}
+def localStates (Ag : Type) : LocalStates Ag (Multiset Ag) where
+  S := fun P => {s | ∀ e, e ∈ s → e ∈ P}
+  init := fun _ e he => absurd he (Multiset.notMem_zero e)
+  mono := fun _ _ h _ hs e he => h (hs e he)
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.GC.rel}{def}{Grassroots/VMAT/Coins.lean}{162}{reading}{83}
+\begin{LeanSentences}
+\LeanSource{Definition}{Grassroots Coins}{definition:gc}
+The \temph{grassroots coins} protocol $\mathit{GC}$ is the protocol over the volition-guarded transactions above with local-states function mapping each $P\subset\Pi$ to the multisets of members of $\calB(P)$, and equivalence $\sim$ the least equivalence on their machine transactions that identifies Mint transactions by the same agent of the same lot, Swap transactions between the same pair exchanging the same lots, Pay transactions from the same payer to the same payee of the same number of coins, and Redeem transactions by the same bearer from the same issuer taking a coin of the same issuer, per Definition~\ref{definition:protocol-transactions}.
+\end{LeanSentences}
+\begin{LeanDecl}
+def rel : MTrans Ag (Multiset Ag) → MTrans Ag (Multiset Ag) → Prop :=
+  labelRel (fun κ : Kind Ag => {t | IsKind κ t})
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.GC.GCp}{abbrev}{Grassroots/VMAT/Coins.lean}{187}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Grassroots Coins}{definition:gc}
+The \temph{grassroots coins} protocol $\mathit{GC}$ is the protocol over the volition-guarded transactions above with local-states function mapping each $P\subset\Pi$ to the multisets of members of $\calB(P)$, and equivalence $\sim$ the least equivalence on their machine transactions that identifies Mint transactions by the same agent of the same lot, Swap transactions between the same pair exchanging the same lots, Pay transactions from the same payer to the same payee of the same number of coins, and Redeem transactions by the same bearer from the same issuer taking a coin of the same issuer, per Definition~\ref{definition:protocol-transactions}.
+\end{LeanSentences}
+\begin{LeanDecl}
+abbrev GCp (Ag : Type) [DecidableEq Ag] [Countable Ag] : Protocol Ag (AState Ag (Multiset Ag)) :=
+  vProtocol (localStates Ag) (spec Ag) rel vpSpec
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.GC.minted}{def}{Grassroots/VMAT/Coins.lean}{370}{reading}{84}
+\begin{LeanSentences}
+\LeanSource{Lemma}{Conservation of Money}{lemma:conservation}
+In any safe run $r$ of $\mathit{GC}$ and any configuration $c\in r$, the number of $p$-coins held by all agents in $c$ is the number of $p$-coins $p$ has minted in the prefix of $r$ ending in $c$.
+\end{LeanSentences}
+\begin{LeanDecl}
+noncomputable def minted (P : Set Ag) (p : Ag) (u : ℕ → Option (AConfig Ag (Multiset Ag))) :
+    ℕ → ℕ
+  | 0 => 0
+  | n + 1 => minted P p u n +
+      match u n, u (n + 1) with
+      | some c, some c' => mintedAt P p c c'
+      | _, _ => 0
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.GC.conservation}{theorem}{Grassroots/VMAT/Coins.lean}{414}{reading}{84}
+\begin{LeanSentences}
+\LeanSource{Lemma}{Conservation of Money}{lemma:conservation}
+In any safe run $r$ of $\mathit{GC}$ and any configuration $c\in r$, the number of $p$-coins held by all agents in $c$ is the number of $p$-coins $p$ has minted in the prefix of $r$ ending in $c$.
+\end{LeanSentences}
+\begin{LeanDecl}
+theorem conservation {P : Set Ag} (hP : P.Finite) {u : ℕ → Option (AConfig Ag (Multiset Ag))}
+    (hrun : ((GCp Ag).sys P).IsRun u) (hsafe : ((GCp Ag).sys P).Safe u) (p : Ag) :
+    ∀ n c, u n = some c → ∑ x ∈ hP.toFinset, count p (c x).2 = minted P p u n
+\end{LeanDecl}
+\LeanArgument{`u` is a safe run of `GC(P)`, with `P` finite, and `c` is its configuration `n`.  The sum
+is the number of `p`-coins that the agents of `P` hold in `c`.  `minted P p u n` is the number of
+`p`-coins that `p` has minted in the prefix of `u` ending in `c`, by decision 84.}
+
+\LeanRow{Grassroots.VMAT.GC.volitionallyGrassroots}{theorem}{Grassroots/VMAT/Coins.lean}{848}{reading}{78}
+\begin{LeanSentences}
+\LeanSource{Corollary}{}{corollary:GC}
+Grassroots coins are volitionally grassroots.
+\end{LeanSentences}
+\begin{LeanDecl}
+theorem volitionallyGrassroots : VolitionallyGrassroots (vpSpec (Ag := Ag))
+\end{LeanDecl}
+\LeanArgument{`vpSpec` is what Definition (Volitional Transactions-Based Protocol) assumes, of
+grassroots coins, and `VolitionallyGrassroots vpSpec` is Definition (Volitionally Grassroots) of
+the protocol `GC`.  The agents are countably many, by decision 78.}
+
+\LeanRow{Grassroots.VMAT.LocalStates}{structure}{Grassroots/VMAT/Protocols.lean}{17}{none}{}
+\begin{LeanSentences}
+A \emph{local-states function} maps every set of agents $P \subset \Pi$ to an arbitrary set of local machine states $S(P)\subset \calS$ that includes $s_0$ and satisfies $P\subset P' \subset \Pi \implies S(P) \subset S(P')$.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure LocalStates (Ag S : Type) [Inhabited S] where
+  S : Set Ag → Set S
+  init : ∀ P, default ∈ S P
+  mono : ∀ P P', P ⊆ P' → S P ⊆ S P'
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.Protocol}{structure}{Grassroots/VMAT/Protocols.lean}{27}{representation}{64}
+\begin{LeanSentences}
+\LeanSource{Definition}{Protocol}{definition:family}
+A \temph{protocol} $\calF$ over a local-states function $S$ is a family of multiagent transition systems that has exactly one transition system $\calF(P) = (C(P),c_0(P),T(P),{\sim(P)})$ for every $P \subset \Pi$, with \temph{agent states} $\calA(P)$, configurations $C(P) := \calA(P)^P$, initial configuration $c_0(P)\in C(P)$, and partial equivalence $\sim(P)$ on $T(P)$ determined by the protocol, such that $P\subseteq P' \subset \Pi$ implies $\calA(P)\subseteq \calA(P')$ and $c_0(P)_p = c_0(P')_p$ for every $p\in P$.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure Protocol (Ag A : Type) [Inhabited A] where
+  sys : Set Ag → TransSys (Ag → A)
+  agentStates : Set Ag → Set A
+  multi : ∀ P, IsMultiagent (sys P) P (agentStates P)
+  mono : ∀ P P', P ⊆ P' → agentStates P ⊆ agentStates P'
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.IsInterleavingBy}{structure}{Grassroots/VMAT/Protocols.lean}{43}{reading}{65}
+\begin{LeanSentences}
+\LeanSource{Definition}{Interleaving}{definition:interleaving}
+$(e_k)_p = (c_{i_k})_p$ for every $p \in P$,
+$(e_k)_q = (d_{j_k})_q$ for every $q \in P'$,
+if $e_{k+1}$ exists, then exactly one of:
+  (\ia) $i_{k+1} = i_k + 1$ and $j_{k+1} = j_k$ (a $P$-step), or
+  (\ib) $i_{k+1} = i_k$ and $j_{k+1} = j_k + 1$ (a $P'$-step).
+Moreover, if $r$ is finite of length $n$ then $i_k = n$ for some $k$, and if $r$ is infinite then for every $m \ge 0$ there is a $k$ with $i_k = m$; likewise for $r'$ and $(j_k)$.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure IsInterleavingBy (P P' : Set Ag) (r r' e : ℕ → Option (Ag → A)) (i j : ℕ → ℕ) :
+    Prop where
+  closed : Closed e
+  i0 : i 0 = 0
+  j0 : j 0 = 0
+  /-- 1 and 2: "`(e_k)_p = (c_{i_k})_p` for every `p ∈ P`", "`(e_k)_q = (d_{j_k})_q` for every
+  `q ∈ P'`"; `e_k` is a configuration of `C(P ∪ P')`. -/
+  agree : ∀ k ek, e k = some ek → ∃ c d, r (i k) = some c ∧ r' (j k) = some d ∧
+    (∀ p, p ∈ P → ek p = c p) ∧ (∀ q, q ∈ P' → ek q = d q) ∧
+    ∀ x, x ∉ P → x ∉ P' → ek x = default
+  /-- 3: "if `e_{k+1}` exists, then exactly one of: … (a `P`-step), or … (a `P'`-step)". -/
+  step : ∀ k, e (k + 1) ≠ none →
+    (i (k + 1) = i k + 1 ∧ j (k + 1) = j k) ∨ (i (k + 1) = i k ∧ j (k + 1) = j k + 1)
+  /-- "If `r` is finite of length `n` then `i_k = n` for some `k`, and if `r` is infinite then for
+  every `m ≥ 0` there is a `k` with `i_k = m`." -/
+  all : ∀ m, r m ≠ none → ∃ k, e k ≠ none ∧ i k = m
+  all' : ∀ m, r' m ≠ none → ∃ k, e k ≠ none ∧ j k = m
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.IsInterleaving}{def}{Grassroots/VMAT/Protocols.lean}{66}{reading}{65}
+\begin{LeanSentences}
+\LeanSource{Definition}{Interleaving}{definition:interleaving}
+Let $P, P' \subset \Pi$ be disjoint nonempty sets of agents, $r = c_0, c_1, \ldots$ a run of $\calF(P)$, and $r' = d_0, d_1, \ldots$ a run of $\calF(P')$.
+An \temph{interleaving} of $r$ and $r'$ is a sequence $e_0, e_1, \ldots$ of configurations in $C(P \cup P')$ for which there exist non-decreasing sequences of indices $(i_k)_{k \geq 0}$ and $(j_k)_{k \geq 0}$ with $i_0 = j_0 = 0$ such that for every $k \geq 0$:
+\end{LeanSentences}
+\begin{LeanDecl}
+def IsInterleaving (P P' : Set Ag) (r r' e : ℕ → Option (Ag → A)) : Prop :=
+  ∃ i j, IsInterleavingBy P P' r r' e i j
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.restrict}{def}{Grassroots/VMAT/Protocols.lean}{75}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Interaction, Interactive Run, First Interaction}{definition:first-interaction}
+Let $Q\subset\Pi$.
+For a configuration $c$ over $Q$ and $R\subseteq Q$, write $c|_R$ for the restriction of $c$ to $R$.
+\end{LeanSentences}
+\begin{LeanDecl}
+noncomputable def restrict (R : Set Ag) (c : Ag → A) : Ag → A :=
+  fun p => if p ∈ R then c p else default
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.Protocol.Interaction}{def}{Grassroots/VMAT/Protocols.lean}{85}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Interaction, Interactive Run, First Interaction}{definition:first-interaction}
+A transition $e\to e'$ of $\calF(Q)$ is an \temph{interaction between} $x\ne y\in Q$ if $e|_{\{x\}} \ne e'|_{\{x\}}$ and $e|_{\{y\}} \ne e'|_{\{y\}}$, and $e|_{\{x\}} \to e'|_{\{x\}}$ is not a transition of $\calF(\{x\})$ or $e|_{\{y\}} \to e'|_{\{y\}}$ is not a transition of $\calF(\{y\})$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def Interaction (Q : Set Ag) (x y : Ag) (t : (Ag → A) × (Ag → A)) : Prop :=
+  t ∈ (F.sys Q).T ∧ x ∈ Q ∧ y ∈ Q ∧ x ≠ y ∧ t.1 x ≠ t.2 x ∧ t.1 y ≠ t.2 y ∧
+    ((restrict {x} t.1, restrict {x} t.2) ∉ (F.sys {x}).T ∨
+      (restrict {y} t.1, restrict {y} t.2) ∉ (F.sys {y}).T)
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.Protocol.InteractionBetween}{def}{Grassroots/VMAT/Protocols.lean}{93}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Interaction, Interactive Run, First Interaction}{definition:first-interaction}
+It is an \temph{interaction between} disjoint nonempty $P, P'\subseteq Q$ if it is an interaction between some $x\in P$ and some $y\in P'$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def InteractionBetween (Q P P' : Set Ag) (t : (Ag → A) × (Ag → A)) : Prop :=
+  ∃ x, x ∈ P ∧ ∃ y, y ∈ P' ∧ F.Interaction Q x y t
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.Protocol.Interactive}{def}{Grassroots/VMAT/Protocols.lean}{103}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Interaction, Interactive Run, First Interaction}{definition:first-interaction}
+A run $\hat r$ of $\calF(Q)$ is \temph{interactive between $P$ and $P'$} if some transition of $\hat r$ is an interaction between them; the \temph{first interaction} of $P$ and $P'$ in $\hat r$ is the first such transition.
+\end{LeanSentences}
+\begin{LeanDecl}
+def Interactive (Q P P' : Set Ag) (u : ℕ → Option (Ag → A)) : Prop :=
+  ∃ n, F.InteractsAt Q P P' u n
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.Protocol.FirstInteraction}{def}{Grassroots/VMAT/Protocols.lean}{108}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Interaction, Interactive Run, First Interaction}{definition:first-interaction}
+A run $\hat r$ of $\calF(Q)$ is \temph{interactive between $P$ and $P'$} if some transition of $\hat r$ is an interaction between them; the \temph{first interaction} of $P$ and $P'$ in $\hat r$ is the first such transition.
+\end{LeanSentences}
+\begin{LeanDecl}
+def FirstInteraction (Q P P' : Set Ag) (u : ℕ → Option (Ag → A)) (n : ℕ) : Prop :=
+  F.InteractsAt Q P P' u n ∧ ∀ m, m < n → ¬ F.InteractsAt Q P P' u m
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.Protocol.Oblivious}{def}{Grassroots/VMAT/Protocols.lean}{116}{none}{64}
+\begin{LeanSentences}
+\LeanSource{Definition}{Oblivious, Interactive, Grassroots}{definition:grassroots}
+A  protocol $\calF$ is:
+\temph{oblivious} if for every disjoint nonempty $P, P' \subset \Pi$,
+    every interleaving of a correct run of $\calF(P)$ and a correct run of $\calF(P')$ is a correct run of $\calF(P\cup P')$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def Oblivious : Prop :=
+  ∀ P P' : Set Ag, P.Finite → P'.Finite → P.Nonempty → P'.Nonempty → Disjoint P P' →
+    ∀ r r' e, (F.sys P).IsRun r → (F.sys P).Correct r → (F.sys P').IsRun r' →
+      (F.sys P').Correct r' → IsInterleaving P P' r r' e →
+      (F.sys (P ∪ P')).IsRun e ∧ (F.sys (P ∪ P')).Correct e
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.Protocol.IsInteractive}{def}{Grassroots/VMAT/Protocols.lean}{126}{none}{64}
+\begin{LeanSentences}
+\LeanSource{Definition}{Oblivious, Interactive, Grassroots}{definition:grassroots}
+\temph{interactive} if for every $Q\subset\Pi$ and disjoint nonempty $P, P' \subseteq Q$, every prefix of a correct run of $\calF(Q)$ containing no interaction between $P$ and $P'$ is a prefix of a correct run of $\calF(Q)$ that contains one.
+\end{LeanSentences}
+\begin{LeanDecl}
+def IsInteractive : Prop :=
+  ∀ Q P P' : Set Ag, Q.Finite → P ⊆ Q → P' ⊆ Q → P.Nonempty → P'.Nonempty → Disjoint P P' →
+    ∀ u r, (F.sys Q).IsRun r → (F.sys Q).Correct r → SeqPrefix u r → ¬ F.Interactive Q P P' u →
+      ∃ r₂, (F.sys Q).IsRun r₂ ∧ (F.sys Q).Correct r₂ ∧ SeqPrefix u r₂ ∧ F.Interactive Q P P' r₂
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.Protocol.IsGrassroots}{def}{Grassroots/VMAT/Protocols.lean}{133}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Oblivious, Interactive, Grassroots}{definition:grassroots}
+\temph{grassroots} if it is oblivious and interactive.
+\end{LeanSentences}
+\begin{LeanDecl}
+def IsGrassroots : Prop := F.Oblivious ∧ F.IsInteractive
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.Protocol.Edge}{def}{Grassroots/VMAT/Protocols.lean}{141}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Interaction Graph, Instance, Coalescence}{definition:coalescence}
+Let $\calF$ be a protocol, $Q\subset\Pi$, and $r$ a prefix of a run of $\calF(Q)$.
+The \temph{interaction graph} of $r$ has vertices $Q$ and an edge between $a\ne b\in Q$ whenever some transition of $r$ is an interaction between $a$ and $b$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def Edge (Q : Set Ag) (u : ℕ → Option (Ag → A)) (a b : Ag) : Prop :=
+  ∃ n s s', u n = some s ∧ u (n + 1) = some s' ∧ F.Interaction Q a b (s, s')
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.Protocol.IsInstance}{def}{Grassroots/VMAT/Protocols.lean}{151}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Interaction Graph, Instance, Coalescence}{definition:coalescence}
+A nonempty $P\subseteq Q$ is an \temph{instance} in $r$ if it is a connected component of the interaction graph of $r$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def IsInstance (Q : Set Ag) (u : ℕ → Option (Ag → A)) (P : Set Ag) : Prop :=
+  P.Nonempty ∧ P ⊆ Q ∧ ∀ a, a ∈ P → ∀ b, b ∈ P ↔ b ∈ Q ∧ F.Connected Q u a b
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.Protocol.Coalesce}{def}{Grassroots/VMAT/Protocols.lean}{157}{reading}{66}
+\begin{LeanSentences}
+\LeanSource{Definition}{Interaction Graph, Instance, Coalescence}{definition:coalescence}
+Disjoint nonempty $P, P'\subseteq Q$ \temph{coalesce} in a run $\hat r$ of $\calF(Q)$ if they are instances in some prefix of $\hat r$ and lie in one component of the interaction graph of a longer prefix of $\hat r$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def Coalesce (Q : Set Ag) (r : ℕ → Option (Ag → A)) (P P' : Set Ag) : Prop :=
+  ∃ u u', SeqPrefix u u' ∧ SeqPrefix u' r ∧ F.IsInstance Q u P ∧ F.IsInstance Q u P' ∧
+    ∀ a, a ∈ P → ∀ b, b ∈ P' → F.Connected Q u' a b
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.Protocol.coalescence}{theorem}{Grassroots/VMAT/Protocols.lean}{229}{reading}{64, 66}
+\begin{LeanSentences}
+\LeanSource{Proposition}{Coalescence}{proposition:coalescence}
+Let $\calF$ be a grassroots protocol, $Q\subset\Pi$, and $P, P'\subseteq Q$ disjoint instances in a prefix $r$ of a correct run of $\calF(Q)$.
+Then $r$ is a prefix of a correct run of $\calF(Q)$ in which $P$ and $P'$ coalesce.
+\end{LeanSentences}
+\begin{LeanDecl}
+theorem coalescence (hG : F.IsGrassroots) {Q P P' : Set Ag} (hQ : Q.Finite)
+    (hdisj : Disjoint P P') {u r : ℕ → Option (Ag → A)} (hr : (F.sys Q).IsRun r)
+    (hc : (F.sys Q).Correct r) (hu : SeqPrefix u r) (hI : F.IsInstance Q u P)
+    (hI' : F.IsInstance Q u P') :
+    ∃ r₂, (F.sys Q).IsRun r₂ ∧ (F.sys Q).Correct r₂ ∧ SeqPrefix u r₂ ∧ F.Coalesce Q r₂ P P'
+\end{LeanDecl}
+\LeanArgument{`hG` is that `𝓕` is grassroots, and `hQ` that `Q` is finite, as the paper assumes of a
+set of agents.  `u` is a prefix of the correct run `r` of `𝓕(Q)`, and `P` and `P'` are disjoint
+instances in `u`.  `r₂` is a correct run of `𝓕(Q)` with `u` as a prefix, in which `P` and `P'`
+coalesce, by decision 66.}
+
+\LeanRow{Grassroots.VMAT.SG.IsBefriend}{structure}{Grassroots/VMAT/SocialGraph.lean}{23}{representation}{80}
+\begin{LeanSentences}
+\textbf{Befriend}: $c'_p := c_p \cup \{q\}$, $c'_q := c_q \cup \{p\}$, provided $q \notin c_p$ and $p \notin c_q$.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure IsBefriend (p q : Ag) (t : MTrans Ag (Set Ag)) : Prop where
+  ne : p ≠ q
+  parts : t.parts = {p, q}
+  pre : q ∉ t.src p ∧ p ∉ t.src q
+  post : t.tgt p = t.src p ∪ {q} ∧ t.tgt q = t.src q ∪ {p}
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.SG.IsUnfriend}{structure}{Grassroots/VMAT/SocialGraph.lean}{31}{representation}{80}
+\begin{LeanSentences}
+Guarded by $\{p, q\}$.
+\textbf{Unfriend}: $c'_p := c_p \setminus \{q\}$, $c'_q := c_q \setminus \{p\}$, provided $q \in c_p$ and $p \in c_q$.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure IsUnfriend (p q : Ag) (t : MTrans Ag (Set Ag)) : Prop where
+  ne : p ≠ q
+  parts : t.parts = {p, q}
+  pre : q ∈ t.src p ∧ p ∈ t.src q
+  post : t.tgt p = t.src p \ {q} ∧ t.tgt q = t.src q \ {p}
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.SG.spec}{def}{Grassroots/VMAT/SocialGraph.lean}{47}{none}{80}
+\begin{LeanSentences}
+Guarded by $p$ or $q$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def spec (Ag : Type) : VSpec Ag (Set Ag) where
+  vg := {g | ∃ p q, (IsBefriend p q g.trans ∧ g.guard = {p, q}) ∨
+    (IsUnfriend p q g.trans ∧ g.guard = {p})}
+  ite := ∅
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.SG.localStates}{def}{Grassroots/VMAT/SocialGraph.lean}{54}{representation}{80}
+\begin{LeanSentences}
+\LeanSource{Definition}{Grassroots Social Graph}{definition:SocialGraph}
+The \temph{grassroots social graph} $SG$ is the protocol over the befriend and unfriend volition-guarded transactions of the Introduction, with local-states function $S(P) := 2^P$ and equivalence $\sim$ that identifies all befriend transactions of the same pair $\{p,q\}$ with each other and all unfriend transactions of the same pair with each other, per Definition~\ref{definition:protocol-transactions}.
+\end{LeanSentences}
+\begin{LeanDecl}
+def localStates (Ag : Type) : LocalStates Ag (Set Ag) where
+  S := fun P => {s | s ⊆ P}
+  init := fun P => Set.empty_subset P
+  mono := fun _ _ h _ hs => Set.Subset.trans hs h
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.SG.rel}{def}{Grassroots/VMAT/SocialGraph.lean}{67}{reading}{79}
+\begin{LeanSentences}
+\LeanSource{Definition}{Grassroots Social Graph}{definition:SocialGraph}
+The \temph{grassroots social graph} $SG$ is the protocol over the befriend and unfriend volition-guarded transactions of the Introduction, with local-states function $S(P) := 2^P$ and equivalence $\sim$ that identifies all befriend transactions of the same pair $\{p,q\}$ with each other and all unfriend transactions of the same pair with each other, per Definition~\ref{definition:protocol-transactions}.
+\end{LeanSentences}
+\begin{LeanDecl}
+def rel : MTrans Ag (Set Ag) → MTrans Ag (Set Ag) → Prop := labelRel lab
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.SG.SGp}{abbrev}{Grassroots/VMAT/SocialGraph.lean}{102}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Grassroots Social Graph}{definition:SocialGraph}
+The \temph{grassroots social graph} $SG$ is the protocol over the befriend and unfriend volition-guarded transactions of the Introduction, with local-states function $S(P) := 2^P$ and equivalence $\sim$ that identifies all befriend transactions of the same pair $\{p,q\}$ with each other and all unfriend transactions of the same pair with each other, per Definition~\ref{definition:protocol-transactions}.
+\end{LeanSentences}
+\begin{LeanDecl}
+abbrev SGp (Ag : Type) [Countable Ag] : Protocol Ag (AState Ag (Set Ag)) :=
+  vProtocol (localStates Ag) (spec Ag) rel vpSpec
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.SG.mutuality}{theorem}{Grassroots/VMAT/SocialGraph.lean}{241}{widening}{81}
+\begin{LeanSentences}
+\LeanSource{Lemma}{Mutuality}{lemma:friendship-safety}
+Given a safe run $r$ of $SG$, a configuration $c\in r$, and agents $p, q\in P$,
+$q \in c_p \iff p \in c_q$.
+\end{LeanSentences}
+\begin{LeanDecl}
+theorem mutuality {P : Set Ag} {u : ℕ → Option (AConfig Ag (Set Ag))}
+    (hrun : ((SGp Ag).sys P).IsRun u) (hsafe : ((SGp Ag).sys P).Safe u) {k : ℕ}
+    {c : AConfig Ag (Set Ag)} (hc : u k = some c) {p q : Ag} (_ : p ∈ P) (_ : q ∈ P) :
+    q ∈ (c p).2 ↔ p ∈ (c q).2
+\end{LeanDecl}
+\LeanArgument{`u` is a safe run of `SG(P)`, `c` its configuration `k`, and `(c p).2` is the machine
+state `c\_p` of `p` in `c`.  By decision 81 the Lean statement is of each two agents of `P`.}
+
+\LeanRow{Grassroots.VMAT.SG.volitionallyGrassroots}{theorem}{Grassroots/VMAT/SocialGraph.lean}{470}{reading}{78}
+\begin{LeanSentences}
+\LeanSource{Corollary}{}{corollary:GSN}
+The grassroots social graph $SG$ is volitionally grassroots.
+\end{LeanSentences}
+\begin{LeanDecl}
+theorem volitionallyGrassroots : VolitionallyGrassroots (vpSpec (Ag := Ag))
+\end{LeanDecl}
+\LeanArgument{`vpSpec` is what Definition (Volitional Transactions-Based Protocol) assumes, of the
+grassroots social graph, and `VolitionallyGrassroots vpSpec` is Definition (Volitionally
+Grassroots) of its protocol `SG`.  The agents are countably many, by decision 78.}
+
+\LeanRow{Grassroots.VMAT.MTrans}{structure}{Grassroots/VMAT/Transactions.lean}{29}{representation, reading}{57, 58}
+\begin{LeanSentences}
+We assume a countably infinite set of \emph{agents} $\Pi$, but consider only finite subsets of it, so when referring to a particular set of agents $P \subset \Pi$ we assume $P$ to be nonempty and finite.
+\LeanSource{Definition}{Machine State, Configuration, Transaction, Volition-Guarded Multiagent Atomic Transaction}{definition:mt}
+Given an arbitrary set $S$ of \temph{machine states}, with a designated \temph{initial state} $s_0 \in S$, and agents $Q \subset \Pi$, a \temph{machine configuration} over $Q$ is a member of $S^Q$, and a \temph{machine transaction} over \temph{participants} $Q$ is a pair $d\rightarrow d' \in (S^Q)^2$ such that $d\ne d'$; it is \temph{unary} if $|Q|=1$.
+\end{LeanSentences}
+\begin{LeanDecl}
+@[ext] structure MTrans (Ag S : Type) [Inhabited S] where
+  parts : Set Ag
+  src : Ag → S
+  tgt : Ag → S
+  finite : parts.Finite
+  nonempty : parts.Nonempty
+  src_out : ∀ p, p ∉ parts → src p = default
+  tgt_out : ∀ p, p ∉ parts → tgt p = default
+  ne : src ≠ tgt
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.MTrans.Unary}{def}{Grassroots/VMAT/Transactions.lean}{45}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Machine State, Configuration, Transaction, Volition-Guarded Multiagent Atomic Transaction}{definition:mt}
+Given an arbitrary set $S$ of \temph{machine states}, with a designated \temph{initial state} $s_0 \in S$, and agents $Q \subset \Pi$, a \temph{machine configuration} over $Q$ is a member of $S^Q$, and a \temph{machine transaction} over \temph{participants} $Q$ is a pair $d\rightarrow d' \in (S^Q)^2$ such that $d\ne d'$; it is \temph{unary} if $|Q|=1$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def MTrans.Unary (t : MTrans Ag S) : Prop := ∃ p, t.parts = {p}
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.VGTrans}{structure}{Grassroots/VMAT/Transactions.lean}{50}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Machine State, Configuration, Transaction, Volition-Guarded Multiagent Atomic Transaction}{definition:mt}
+Given such a machine transaction $t$, a \temph{volition-guarded multiagent atomic transaction} over $t$---henceforth, \temph{volition-guarded transaction}---is a pair $(t,Q')$ where $Q'\subseteq Q$ is its \temph{guard} and the members of $Q'$ are its \temph{guards}; it is \temph{unguarded} if $Q'=\emptyset$ and \temph{guarded} otherwise.
+\end{LeanSentences}
+\begin{LeanDecl}
+@[ext] structure VGTrans (Ag S : Type) [Inhabited S] where
+  trans : MTrans Ag S
+  guard : Set Ag
+  guard_sub : guard ⊆ trans.parts
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.VGTrans.Unguarded}{def}{Grassroots/VMAT/Transactions.lean}{57}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Machine State, Configuration, Transaction, Volition-Guarded Multiagent Atomic Transaction}{definition:mt}
+Given such a machine transaction $t$, a \temph{volition-guarded multiagent atomic transaction} over $t$---henceforth, \temph{volition-guarded transaction}---is a pair $(t,Q')$ where $Q'\subseteq Q$ is its \temph{guard} and the members of $Q'$ are its \temph{guards}; it is \temph{unguarded} if $Q'=\emptyset$ and \temph{guarded} otherwise.
+\end{LeanSentences}
+\begin{LeanDecl}
+def VGTrans.Unguarded (g : VGTrans Ag S) : Prop := g.guard = ∅
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.cls}{def}{Grassroots/VMAT/Transactions.lean}{62}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Transaction Equivalence}{definition:equivalence}
+We write $[t]$ for the equivalence class of $t$ under $\sim$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def cls (r : MTrans Ag S → MTrans Ag S → Prop) (t : MTrans Ag S) : Set (MTrans Ag S) :=
+  {t' | r t t'}
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.classesOf}{def}{Grassroots/VMAT/Transactions.lean}{71}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Agent State and Configuration}{definition:agent-state}
+An \temph{agent configuration} $c$ over $P$, $S$, $M$, and $\sim$ is a member $c\in \calA^P$ in which $c^v_p \subseteq (M/{\sim})_p$ for every $p\in P$, where $(M/{\sim})_p$ denotes the classes in $M/{\sim}$ in which $p$ is a participant; we write $c^v_p$ for the volitional state and $c^m_p$ for the machine state of agent $p$ in $c$, and say that $p$ \temph{wills} a class $[t]$ in $c$ if $[t]\in c^v_p$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def classesOf (r : MTrans Ag S → MTrans Ag S → Prop) (M : Set (MTrans Ag S)) (p : Ag) :
+    Set (Set (MTrans Ag S)) := {K | ∃ t, t ∈ M ∧ p ∈ t.parts ∧ K = cls r t}
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.TransEquiv}{structure}{Grassroots/VMAT/Transactions.lean}{77}{representation}{58}
+\begin{LeanSentences}
+\LeanSource{Definition}{Transaction Equivalence}{definition:equivalence}
+Given a set of machine transactions $M$, a \temph{transaction equivalence} is an equivalence relation $\sim$ on $M$ such that $t \sim t'$ implies $t$ and $t'$ have the same participants, and $M/{\sim}$ is countable.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure TransEquiv (M : Set (MTrans Ag S)) (r : MTrans Ag S → MTrans Ag S → Prop) : Prop where
+  mem : ∀ t t', r t t' → t ∈ M ∧ t' ∈ M
+  refl : ∀ t, t ∈ M → r t t
+  symm : ∀ t t', r t t' → r t' t
+  trans : ∀ t t' t'', r t t' → r t' t'' → r t t''
+  parts : ∀ t t', r t t' → t.parts = t'.parts
+  countable : (classes r M).Countable
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.AState}{abbrev}{Grassroots/VMAT/Transactions.lean}{100}{representation}{57}
+\begin{LeanSentences}
+\LeanSource{Definition}{Agent State and Configuration}{definition:agent-state}
+Given agents $P$, states $S$ with initial state $s_0$, a set of machine transactions $M$ each over its own participants $Q\subseteq P$ and $S$, and equivalence $\sim$ on $M$, an \temph{agent state} is a pair $(V,m)\in \calA = (2^{M/\sim} \times S)$ where  $V$ is its \temph{volitional state} and $m \in S$ its  \temph{machine state}.
+The \temph{initial agent state} is $(\emptyset,s_0)$.
+\end{LeanSentences}
+\begin{LeanDecl}
+abbrev AState (Ag S : Type) [Inhabited S] : Type := Set (Set (MTrans Ag S)) × S
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.IsAgentConfig}{structure}{Grassroots/VMAT/Transactions.lean}{113}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Agent State and Configuration}{definition:agent-state}
+An \temph{agent configuration} $c$ over $P$, $S$, $M$, and $\sim$ is a member $c\in \calA^P$ in which $c^v_p \subseteq (M/{\sim})_p$ for every $p\in P$, where $(M/{\sim})_p$ denotes the classes in $M/{\sim}$ in which $p$ is a participant; we write $c^v_p$ for the volitional state and $c^m_p$ for the machine state of agent $p$ in $c$, and say that $p$ \temph{wills} a class $[t]$ in $c$ if $[t]\in c^v_p$.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure IsAgentConfig (P : Set Ag) (St : Set S) (M : Set (MTrans Ag S))
+    (r : MTrans Ag S → MTrans Ag S → Prop) (c : AConfig Ag S) : Prop where
+  outside : ∀ p, p ∉ P → c p = default
+  vol : ∀ p, p ∈ P → (c p).1 ⊆ classesOf r M p
+  mach : ∀ p, p ∈ P → (c p).2 ∈ St
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.Wills}{def}{Grassroots/VMAT/Transactions.lean}{121}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Agent State and Configuration}{definition:agent-state}
+An \temph{agent configuration} $c$ over $P$, $S$, $M$, and $\sim$ is a member $c\in \calA^P$ in which $c^v_p \subseteq (M/{\sim})_p$ for every $p\in P$, where $(M/{\sim})_p$ denotes the classes in $M/{\sim}$ in which $p$ is a participant; we write $c^v_p$ for the volitional state and $c^m_p$ for the machine state of agent $p$ in $c$, and say that $p$ \temph{wills} a class $[t]$ in $c$ if $[t]\in c^v_p$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def Wills (r : MTrans Ag S → MTrans Ag S → Prop) (c : AConfig Ag S) (p : Ag) (t : MTrans Ag S) :
+    Prop := cls r t ∈ (c p).1
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.VolitionChange}{structure}{Grassroots/VMAT/Transactions.lean}{131}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Volitional Transaction}{definition:vmat}
+A \temph{volition change of agent $p\in P$} is a pair $c\rightarrow c'$ of agent configurations over $P$, $S$, $M$, and $\sim$ such that $c^v_p, c'{^v_p} \subseteq (M/{\sim})_p$ and $c^v_p \ne c'{^v_p}$, $c^m_p = c'{^m_p}$, and $c_r = c'_r$ for every $r\in P\setminus\{p\}$.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure VolitionChange (p : Ag) (c c' : AConfig Ag S) : Prop where
+  src : IsAgentConfig P St M r c
+  tgt : IsAgentConfig P St M r c'
+  mem : p ∈ P
+  vol : (c p).1 ≠ (c' p).1
+  mach : (c p).2 = (c' p).2
+  others : ∀ q, q ≠ p → c q = c' q
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.VolMachTrans}{structure}{Grassroots/VMAT/Transactions.lean}{145}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Volitional Transaction}{definition:vmat}
+A \temph{volitional machine transaction} induced by a volition-guarded transaction $(t,Q')$, for some $t= (d\rightarrow d')\in M$ over $Q'\subseteq Q\subseteq P$, is a pair $c\rightarrow c'$ of agent configurations over $P$, $S$, $M$, and $\sim$ such that $[t]\in c^v_q$ for every $q\in Q'$; $c^m_p = d_p$ and $c'{^m_p} = d'_p$ for every $p\in Q$; $c^m_p = c'{^m_p}$ for every $p\in P\setminus Q$; and $c'{^v_p} = c^v_p \setminus \{[t]\}$ for every $p\in P$.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure VolMachTrans (g : VGTrans Ag S) (c c' : AConfig Ag S) : Prop where
+  src : IsAgentConfig P St M r c
+  tgt : IsAgentConfig P St M r c'
+  mem : g.trans ∈ M
+  parts : g.trans.parts ⊆ P
+  willed : ∀ q, q ∈ g.guard → cls r g.trans ∈ (c q).1
+  pre : ∀ p, p ∈ g.trans.parts → (c p).2 = g.trans.src p
+  post : ∀ p, p ∈ g.trans.parts → (c' p).2 = g.trans.tgt p
+  others : ∀ p, p ∈ P → p ∉ g.trans.parts → (c p).2 = (c' p).2
+  vol : ∀ p, p ∈ P → (c' p).1 = (c p).1 \ {cls r g.trans}
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.VolTrans}{def}{Grassroots/VMAT/Transactions.lean}{161}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Volitional Transaction}{definition:vmat}
+Given agents $P$, states $S$, machine transactions $M$ over $P$ and $S$, and equivalence $\sim$ on $M$:
+A \temph{volitional transaction} is a volition change or a volitional machine transaction.
+\end{LeanSentences}
+\begin{LeanDecl}
+def VolTrans (c c' : AConfig Ag S) : Prop :=
+  (∃ p, VolitionChange P St M r p c c') ∨ ∃ g, VolMachTrans P St M r g c c'
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.ITE}{structure}{Grassroots/VMAT/Transactions.lean}{169}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Volition-Guarded If-Then-Else Transaction, Then-Branch, Else-Branch}{definition:ite}
+Given machine states $S$, a \temph{volition-guarded if-then-else transaction} over a single participant $p\in\Pi$ is a triple $s\rightarrow s'\,;\,s''$ \temph{guarded by} $p$, with $s,s',s''\in S$, $s\ne s'$ and $s\ne s''$; the unary machine transaction $s\rightarrow s'$ is its \temph{then-branch} and $s\rightarrow s''$ its \temph{else-branch}.
+\end{LeanSentences}
+\begin{LeanDecl}
+@[ext] structure ITE (Ag S : Type) where
+  p : Ag
+  s : S
+  s' : S
+  s'' : S
+  ne' : s ≠ s'
+  ne'' : s ≠ s''
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.ITE.thenB}{def}{Grassroots/VMAT/Transactions.lean}{197}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Volition-Guarded If-Then-Else Transaction, Then-Branch, Else-Branch}{definition:ite}
+Given machine states $S$, a \temph{volition-guarded if-then-else transaction} over a single participant $p\in\Pi$ is a triple $s\rightarrow s'\,;\,s''$ \temph{guarded by} $p$, with $s,s',s''\in S$, $s\ne s'$ and $s\ne s''$; the unary machine transaction $s\rightarrow s'$ is its \temph{then-branch} and $s\rightarrow s''$ its \temph{else-branch}.
+\end{LeanSentences}
+\begin{LeanDecl}
+noncomputable def ITE.thenB (i : ITE Ag S) : MTrans Ag S := unary i.p i.s i.s' i.ne'
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.ITE.elseB}{def}{Grassroots/VMAT/Transactions.lean}{201}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Volition-Guarded If-Then-Else Transaction, Then-Branch, Else-Branch}{definition:ite}
+Given machine states $S$, a \temph{volition-guarded if-then-else transaction} over a single participant $p\in\Pi$ is a triple $s\rightarrow s'\,;\,s''$ \temph{guarded by} $p$, with $s,s',s''\in S$, $s\ne s'$ and $s\ne s''$; the unary machine transaction $s\rightarrow s'$ is its \temph{then-branch} and $s\rightarrow s''$ its \temph{else-branch}.
+\end{LeanSentences}
+\begin{LeanDecl}
+noncomputable def ITE.elseB (i : ITE Ag S) : MTrans Ag S := unary i.p i.s i.s'' i.ne''
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.ITE.thenG}{def}{Grassroots/VMAT/Transactions.lean}{206}{none}{}
+\begin{LeanSentences}
+The then-branch, taken when $p$ wills it, is the unary volition-guarded transaction $(s\rightarrow s',\{p\})$ and induces volitional machine transactions per Definition~\ref{definition:vmat}; a unary volition-guarded transaction is thus the special case with no else-branch.
+\end{LeanSentences}
+\begin{LeanDecl}
+noncomputable def ITE.thenG (i : ITE Ag S) : VGTrans Ag S :=
+  ⟨i.thenB, {i.p}, by simp [ITE.thenB]⟩
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.ElseTrans}{structure}{Grassroots/VMAT/Transactions.lean}{215}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Else Transaction}{definition:else}
+Given agents $P$, states $S$, machine transactions $M$ over $P$ and $S$, and equivalence $\sim$ on $M$, an \temph{else transaction} induced by a volition-guarded if-then-else transaction $s\rightarrow s'\,;\,s''$ guarded by $p\in P$, with $s\rightarrow s'\in M$, is a pair $c\rightarrow c'$ of agent configurations over $P$, $S$, $M$, and $\sim$ such that $[s\rightarrow s']\notin c^v_p$; $c^m_p = s$ and $c'{^m_p} = s''$; $c^m_q = c'{^m_q}$ for every $q\in P\setminus\{p\}$; and $c'{^v_q} = c^v_q$ for every $q\in P$.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure ElseTrans (P : Set Ag) (St : Set S) (M : Set (MTrans Ag S))
+    (r : MTrans Ag S → MTrans Ag S → Prop) (i : ITE Ag S) (c c' : AConfig Ag S) : Prop where
+  src : IsAgentConfig P St M r c
+  tgt : IsAgentConfig P St M r c'
+  mem : i.p ∈ P
+  thenMem : i.thenB ∈ M
+  notWilled : cls r i.thenB ∉ (c i.p).1
+  pre : (c i.p).2 = i.s
+  post : (c' i.p).2 = i.s''
+  others : ∀ q, q ∈ P → q ≠ i.p → (c q).2 = (c' q).2
+  vol : ∀ q, q ∈ P → (c' q).1 = (c q).1
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.OverLS}{def}{Grassroots/VMAT/TransactionsBased.lean}{20}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Transactions Over a Local-State Function}{definition:tblsf}
+Let $S$ be a local-states function.
+A set of transactions $R$ is \temph{over $S$} if every transaction $t\in R$
+is a multiagent transition over $Q$ and $S(P')$ for some $Q \subseteq P'\subset \Pi$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def OverLS (SF : LocalStates Ag S) (R : Set (MTrans Ag S)) : Prop :=
+  ∀ t, t ∈ R → ∃ P', P'.Finite ∧ t.parts ⊆ P' ∧ t.Over (SF.S P')
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.restrictTo}{def}{Grassroots/VMAT/TransactionsBased.lean}{26}{reading}{67}
+\begin{LeanSentences}
+\LeanSource{Definition}{Transactions Over a Local-State Function}{definition:tblsf}
+Given such a set $R$ and $P\subset \Pi$,
+$
+R(P) := \{ t\in R : t \text{ is over } Q \text{ and } S(P'), Q \subseteq P'\subseteq P\}
+$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def restrictTo (SF : LocalStates Ag S) (R : Set (MTrans Ag S)) (P : Set Ag) : Set (MTrans Ag S) :=
+  {t | t ∈ R ∧ ∃ P', t.parts ⊆ P' ∧ P' ⊆ P ∧ t.Over (SF.S P')}
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.Contained}{def}{Grassroots/VMAT/TransactionsBased.lean}{43}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Contained}{definition:contained}
+A set of transactions $R$ over a local-states function $S$ is \temph{contained} if for every $P\subset\Pi$, every $t = c\rightarrow c'$ in $R$ with participants $Q\subseteq P$ and $c\in S(P)^Q$ is in $R(P)$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def Contained (SF : LocalStates Ag S) (R : Set (MTrans Ag S)) : Prop :=
+  ∀ P t, t ∈ R → t.parts ⊆ P → (∀ p, p ∈ t.parts → t.src p ∈ SF.S P) → t ∈ restrictTo SF R P
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.relOn}{def}{Grassroots/VMAT/TransactionsBased.lean}{48}{reading}{67}
+\begin{LeanSentences}
+\LeanSource{Definition}{Transactions-Based Protocol}{definition:mats-protocol}
+The \temph{transactions-based protocol over $R$, $S$, and $\sim$} assigns to each $P\subset \Pi$ the multiagent transition system $\calF(P) := (S(P)^P,\{s_0\}^P,R(P){\uparrow}P,{\sim}{\uparrow}P)$, where $R(P){\uparrow}P$ and ${\sim}{\uparrow}P$ are the $P$-closures (Definition~\ref{definition:closure}) of $R(P)$ and of $\sim$ restricted to $R(P)$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def relOn (r : MTrans Ag S → MTrans Ag S → Prop) (M : Set (MTrans Ag S)) (t t' : MTrans Ag S) :
+    Prop := r t t' ∧ t ∈ M ∧ t' ∈ M
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.TBSpec}{structure}{Grassroots/VMAT/TransactionsBased.lean}{69}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Transactions-Based Protocol}{definition:mats-protocol}
+Let $S$ be a local-states function and $R$ a set of machine transactions over $S$, in which distinct transactions have disjoint $P$-closures for every $P\subset\Pi$, with transaction equivalence $\sim$ (Definition~\ref{definition:equivalence}).
+\end{LeanSentences}
+\begin{LeanDecl}
+structure TBSpec (SF : LocalStates Ag S) (R : Set (MTrans Ag S))
+    (r : MTrans Ag S → MTrans Ag S → Prop) : Prop where
+  over : OverLS SF R
+  equiv : TransEquiv R r
+  disj : ∀ P t, t ∈ R → ∀ t', t' ∈ R → ∀ x, x ∈ closure (SF.S P) t P →
+    x ∈ closure (SF.S P) t' P → t = t'
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.tbProtocol}{def}{Grassroots/VMAT/TransactionsBased.lean}{81}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Transactions-Based Protocol}{definition:mats-protocol}
+The \temph{transactions-based protocol over $R$, $S$, and $\sim$} assigns to each $P\subset \Pi$ the multiagent transition system $\calF(P) := (S(P)^P,\{s_0\}^P,R(P){\uparrow}P,{\sim}{\uparrow}P)$, where $R(P){\uparrow}P$ and ${\sim}{\uparrow}P$ are the $P$-closures (Definition~\ref{definition:closure}) of $R(P)$ and of $\sim$ restricted to $R(P)$.
+In particular $\calA(P) = S(P)$, monotone as Definition~\ref{definition:family} requires, $C(P) = S(P)^P$, and $c_0(P) = \{s_0\}^P$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def tbProtocol (SF : LocalStates Ag S) (R : Set (MTrans Ag S))
+    (r : MTrans Ag S → MTrans Ag S → Prop) (h : TBSpec SF R r) : Protocol Ag S where
+  sys := fun P => closureSys (SF.S P) (SF.init P) (restrictTo SF R P)
+    (relOn r (restrictTo SF R P)) (h.equiv.relOn (fun _ ht => ht.1)) P
+    (fun t ht t' ht' => h.disj P t ht.1 t' ht'.1)
+  agentStates := SF.S
+  multi := fun _ => ⟨rfl, rfl⟩
+  mono := SF.mono
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.tb\_oblivious}{theorem}{Grassroots/VMAT/TransactionsBased.lean}{176}{reading}{68}
+\begin{LeanSentences}
+\LeanSource{Proposition}{}{proposition:oblivious}
+A transactions-based protocol over a contained set of transactions is oblivious provided that for every disjoint nonempty $P, P' \subset \Pi$,  no equivalence class whose transactions have participants spanning both $P$ and $P'$ is ever enabled in any interleaving of correct runs of $\calF(P)$ and $\calF(P')$.
+\end{LeanSentences}
+\begin{LeanDecl}
+theorem tb_oblivious {SF : LocalStates Ag S} {R : Set (MTrans Ag S)}
+    {r : MTrans Ag S → MTrans Ag S → Prop} (h : TBSpec SF R r) (hcont : Contained SF R)
+    (hspan : ∀ P P' : Set Ag, P.Finite → P'.Finite → P.Nonempty → P'.Nonempty → Disjoint P P' →
+      ∀ r₁ r₂ e, ((tbProtocol SF R r h).sys P).IsRun r₁ → ((tbProtocol SF R r h).sys P).Correct r₁ →
+        ((tbProtocol SF R r h).sys P').IsRun r₂ → ((tbProtocol SF R r h).sys P').Correct r₂ →
+        IsInterleaving P P' r₁ r₂ e →
+        ∀ t, t ∈ restrictTo SF R (P ∪ P') → (t.parts ∩ P).Nonempty → (t.parts ∩ P').Nonempty →
+          ∀ k ek, e k = some ek → ¬ ∃ t' s', r t t' ∧ t' ∈ restrictTo SF R (P ∪ P') ∧
+            (ek, s') ∈ closure (SF.S (P ∪ P')) t' (P ∪ P')) :
+    (tbProtocol SF R r h).Oblivious
+\end{LeanDecl}
+\LeanArgument{`h` is what Definition (Transactions-Based Protocol) assumes, and `hcont` that `R` is
+contained.  `hspan` is the condition, by decision 68: for a transaction `t` of `R(P ∪ P')` with a
+participant in `P` and a participant in `P'`, the class of `t` is enabled in no configuration of
+an interleaving of a correct run of `𝓕(P)` and a correct run of `𝓕(P')`.}
+
+\LeanRow{Grassroots.VMAT.TransSys}{structure}{Grassroots/VMAT/TransitionSystems.lean}{27}{representation}{60}
+\begin{LeanSentences}
+\LeanSource{Definition}{Transition System, Computation, Run, Safe, Live, Correct}{definition:ts}
+\label{definition:liveness}
+A \temph{transition system} is a tuple $TS=(S,s_0,T,{\sim})$, where:
+$S$ is an arbitrary non-empty set, referred to as the set of \temph{states}.
+Some $s_0\in S$ is the designated \temph{initial state}.
+$T\subseteq S^2$ is a set of \temph{correct transitions over} $S$, where each transition $t\in T$ is a pair $(s,s')$ of non-identical states $s\ne s'\in S$, also written as $t=s\rightarrow s'$.
+$\sim$ is a \temph{partial equivalence relation} on $T$: a symmetric and transitive relation on $T$, not necessarily reflexive.
+Its domain $\{t\in T : t\sim t\}$ is partitioned into countably many \temph{liveness classes} $T/{\sim}$; a transition outside the domain belongs to no class.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure TransSys (σ : Type) where
+  states : Set σ
+  init : σ
+  init_mem : init ∈ states
+  T : Set (σ × σ)
+  T_states : ∀ t, t ∈ T → t.1 ∈ states ∧ t.2 ∈ states
+  T_ne : ∀ t, t ∈ T → t.1 ≠ t.2
+  rel : σ × σ → σ × σ → Prop
+  rel_T : ∀ t t', rel t t' → t ∈ T ∧ t' ∈ T
+  symm : ∀ t t', rel t t' → rel t' t
+  trans : ∀ t t' t'', rel t t' → rel t' t'' → rel t t''
+  countable : {K : Set (σ × σ) | ∃ t, rel t t ∧ K = {t' | rel t t'}}.Countable
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.TransSys.IsComputation}{structure}{Grassroots/VMAT/TransitionSystems.lean}{45}{representation}{59}
+\begin{LeanSentences}
+\LeanSource{Definition}{Transition System, Computation, Run, Safe, Live, Correct}{definition:ts}
+A \temph{computation} of $TS$ is a (nonempty, potentially infinite) sequence of states $r= s_1,s_2,\cdots$; it is a \temph{run} of $TS$ if $s_1=s_0$.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure IsComputation (r : ℕ → Option σ) : Prop where
+  closed : Closed r
+  nonempty : r 0 ≠ none
+  mem : ∀ n s, r n = some s → s ∈ TS.states
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.TransSys.Prefix}{abbrev}{Grassroots/VMAT/TransitionSystems.lean}{53}{representation}{66}
+\begin{LeanSentences}
+\LeanSource{Definition}{Transition System, Computation, Run, Safe, Live, Correct}{definition:ts}
+A \temph{prefix} of a computation is a finite initial segment of it.
+\end{LeanSentences}
+\begin{LeanDecl}
+abbrev Prefix (t u : ℕ → Option σ) : Prop := SeqPrefix t u
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.TransSys.IsRun}{def}{Grassroots/VMAT/TransitionSystems.lean}{57}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Transition System, Computation, Run, Safe, Live, Correct}{definition:ts}
+A \temph{computation} of $TS$ is a (nonempty, potentially infinite) sequence of states $r= s_1,s_2,\cdots$; it is a \temph{run} of $TS$ if $s_1=s_0$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def IsRun (r : ℕ → Option σ) : Prop := TS.IsComputation r ∧ r 0 = some TS.init
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.TransSys.Safe}{def}{Grassroots/VMAT/TransitionSystems.lean}{61}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Transition System, Computation, Run, Safe, Live, Correct}{definition:ts}
+A computation $r= s_1,s_2,\ldots$ is \temph{safe}, also written $r\subseteq T$, if $s_i\rightarrow s_{i+1}\in T$ for every two consecutive states; and $s\xrightarrow{*}s'\subseteq T$ denotes the existence of a safe computation from $s$ to $s'$ (empty if $s=s'$).
+\end{LeanSentences}
+\begin{LeanDecl}
+def Safe (r : ℕ → Option σ) : Prop :=
+  ∀ n s s', r n = some s → r (n + 1) = some s' → (s, s') ∈ TS.T
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.TransSys.Reach}{def}{Grassroots/VMAT/TransitionSystems.lean}{67}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Transition System, Computation, Run, Safe, Live, Correct}{definition:ts}
+A computation $r= s_1,s_2,\ldots$ is \temph{safe}, also written $r\subseteq T$, if $s_i\rightarrow s_{i+1}\in T$ for every two consecutive states; and $s\xrightarrow{*}s'\subseteq T$ denotes the existence of a safe computation from $s$ to $s'$ (empty if $s=s'$).
+\end{LeanSentences}
+\begin{LeanDecl}
+def Reach : σ → σ → Prop := Relation.ReflTransGen (fun s s' => (s, s') ∈ TS.T)
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.TransSys.ClassEnabled}{def}{Grassroots/VMAT/TransitionSystems.lean}{71}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Transition System, Computation, Run, Safe, Live, Correct}{definition:ts}
+A class $[t]\in T/{\sim}$ is \temph{enabled} in a state $s$ if $s\rightarrow s'\in[t]$ for some $s'\in S$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def ClassEnabled (t : σ × σ) (s : σ) : Prop := ∃ s', TS.rel t (s, s')
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.TransSys.Live}{def}{Grassroots/VMAT/TransitionSystems.lean}{76}{representation}{59}
+\begin{LeanSentences}
+\LeanSource{Definition}{Transition System, Computation, Run, Safe, Live, Correct}{definition:ts}
+A run $r$ is \temph{live} if no class $[t]\in T/{\sim}$ is enabled in every state of some suffix of $r$ with no member of $[t]$ occurring in the suffix.
+\end{LeanSentences}
+\begin{LeanDecl}
+def Live (r : ℕ → Option σ) : Prop :=
+  ¬ ∃ t, TS.rel t t ∧ ∃ n, r n ≠ none ∧ (∀ m s, n ≤ m → r m = some s → TS.ClassEnabled t s) ∧
+    ∀ m s s', n ≤ m → r m = some s → r (m + 1) = some s' → ¬ TS.rel t (s, s')
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.TransSys.Correct}{def}{Grassroots/VMAT/TransitionSystems.lean}{82}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Transition System, Computation, Run, Safe, Live, Correct}{definition:ts}
+A run is \temph{correct} if it is safe and live.
+\end{LeanSentences}
+\begin{LeanDecl}
+def Correct (r : ℕ → Option σ) : Prop := TS.Safe r ∧ TS.Live r
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.TransSys.extension}{theorem}{Grassroots/VMAT/TransitionSystems.lean}{140}{representation}{59, 60, 66}
+\begin{LeanSentences}
+\LeanSource{Lemma}{Extension}{lemma:extension}
+Every finite safe run of a transition system is a prefix of a correct run of it.
+\end{LeanSentences}
+\begin{LeanDecl}
+theorem extension {r : ℕ → Option σ} (hrun : TS.IsRun r) (hsafe : TS.Safe r)
+    (hfin : SeqFinite r) :
+    ∃ r', TS.IsRun r' ∧ TS.Correct r' ∧ SeqPrefix r r'
+\end{LeanDecl}
+\LeanArgument{`TS.IsRun r` and `TS.Safe r` are that `r` is a safe run of the transition system, and
+`SeqFinite r` that it is finite.  `SeqPrefix r r'` is that `r` is a prefix of `r'`, by decision
+66.  The liveness classes are countably many, by decision 59.}
+
+\LeanRow{Grassroots.VMAT.VSpec}{structure}{Grassroots/VMAT/Volitional.lean}{15}{representation}{62}
+\begin{LeanSentences}
+\LeanSource{Definition}{Volitional Multiagent Transition System}{definition:vmts}
+Let $R$ be a set of volition-guarded transactions and volition-guarded if-then-else transactions that includes the then-branch $(s\rightarrow s',\{p\})$ of every volition-guarded if-then-else transaction $s\rightarrow s'\,;\,s''$ guarded by $p$ in $R$.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure VSpec (Ag S : Type) [Inhabited S] where
+  vg : Set (VGTrans Ag S)
+  ite : Set (ITE Ag S)
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.VSpec.TR}{def}{Grassroots/VMAT/Volitional.lean}{24}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Volitional Multiagent Transition System}{definition:vmts}
+Let $T_R := \{t : (t,Q')\in R\text{ for some }Q'\}$ be the underlying machine transactions, and $\sim$ an equivalence on $T_R$, hence a partial equivalence in the sense of Definition~\ref{definition:ts}.
+\end{LeanSentences}
+\begin{LeanDecl}
+def TR : Set (MTrans Ag S) := {t | ∃ g, g ∈ R.vg ∧ g.trans = t}
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.VSpec.Valid}{structure}{Grassroots/VMAT/Volitional.lean}{37}{reading}{62}
+\begin{LeanSentences}
+\LeanSource{Definition}{Volitional Multiagent Transition System}{definition:vmts}
+Let $P\subset \Pi$ be agents and $S$ machine states with initial state $s_0$.
+Let $R$ be a set of volition-guarded transactions and volition-guarded if-then-else transactions that includes the then-branch $(s\rightarrow s',\{p\})$ of every volition-guarded if-then-else transaction $s\rightarrow s'\,;\,s''$ guarded by $p$ in $R$.
+Assume that:
+[(a)] every participant of every transaction in $R$ is in $P$;
+[(b)] no else-branch is in $T_R$;
+[(c)] volition-guarded if-then-else transactions with the same else-branch have $\sim$-equivalent then-branches, whose class is the class of the else-branch; and
+[(d)] two machine transactions of different classes, each the machine transaction of an unguarded transaction in $R$ or an else-branch, have disjoint $P$-closures.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure Valid (St : Set S) (M : Set (MTrans Ag S)) (r : MTrans Ag S → MTrans Ag S → Prop)
+    (P : Set Ag) : Prop where
+  init : default ∈ St
+  over : ∀ g, g ∈ R.vg → g.trans.Over St
+  overIte : ∀ i, i ∈ R.ite → i.s ∈ St ∧ i.s' ∈ St ∧ i.s'' ∈ St
+  /-- "That includes the then-branch `(s → s', {p})` of every volition-guarded if-then-else
+  transaction `s → s' ; s''` guarded by `p` in `R`." -/
+  thenMem : ∀ i, i ∈ R.ite → i.thenG ∈ R.vg
+  sub : R.TR ⊆ M
+  equiv : TransEquiv M r
+  /-- (a) "every participant of every transaction in `R` is in `P`". -/
+  a : ∀ g, g ∈ R.vg → g.trans.parts ⊆ P
+  aIte : ∀ i, i ∈ R.ite → i.p ∈ P
+  /-- (b) "no else-branch is in `T_R`". -/
+  b : ∀ i, i ∈ R.ite → i.elseB ∉ R.TR
+  /-- (c) "volition-guarded if-then-else transactions with the same else-branch have
+  `∼`-equivalent then-branches, whose class is the class of the else-branch". -/
+  c : ∀ i, i ∈ R.ite → ∀ j, j ∈ R.ite → i.elseB = j.elseB → r i.thenB j.thenB
+  /-- (d) "two machine transactions of different classes, each the machine transaction of an
+  unguarded transaction in `R` or an else-branch, have disjoint `P`-closures". -/
+  d : ∀ u t u' t', R.Free u t → R.Free u' t' → ¬ r t t' →
+    ∀ x, x ∈ closure St u P → x ∉ closure St u' P
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.VSpec.agentStates}{def}{Grassroots/VMAT/Volitional.lean}{62}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Volitional Multiagent Transition System}{definition:vmts}
+$\calA := 2^{T_R/\sim} \times S$ is the \temph{agent state space};
+\end{LeanSentences}
+\begin{LeanDecl}
+def agentStates (St : Set S) (r : MTrans Ag S → MTrans Ag S → Prop) : Set (AState Ag S) :=
+  {a | a.1 ⊆ classes r R.TR ∧ a.2 ∈ St}
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.VSpec.Induces}{def}{Grassroots/VMAT/Volitional.lean}{70}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Volitional Multiagent Transition System}{definition:vmts}
+$\sim_V$ relates two volitional machine transactions or else transactions whenever their inducing machine transactions are $\sim$-equivalent, where the inducing machine transaction of a volitional machine transaction induced by $(t,Q')$ is $t$ and that of an else transaction is the then-branch $s\rightarrow s'$ of its volition-guarded if-then-else transaction, and leaves every volition change outside its domain---so volition changes belong to no class and carry no liveness obligation.
+\end{LeanSentences}
+\begin{LeanDecl}
+def Induces (P : Set Ag) (St : Set S) (r : MTrans Ag S → MTrans Ag S → Prop) (t : MTrans Ag S)
+    (x : AConfig Ag S × AConfig Ag S) : Prop :=
+  (∃ g, g ∈ R.vg ∧ g.trans = t ∧ VolMachTrans P St R.TR r g x.1 x.2) ∨
+    ∃ i, i ∈ R.ite ∧ i.thenB = t ∧ ElseTrans P St R.TR r i x.1 x.2
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.vmSys}{def}{Grassroots/VMAT/Volitional.lean}{204}{representation}{62}
+\begin{LeanSentences}
+\LeanSource{Definition}{Volitional Multiagent Transition System}{definition:vmts}
+The \temph{volitional multiagent transition system induced by $(S,R,{\sim})$ over $P$} is the multiagent transition system $(\calA^P,c_0,T_V,{\sim_V})$ where:
+$c_0 \in \calA^P$ is the \temph{initial agent configuration}, with $c_0{^v_p}=\emptyset$ and $c_0{^m_p}=s_0$ for every $p\in P$;
+$T_V$ consists of all transitions $e\to e'\in (\calA^P)^2$ of one of three forms: (\ia)~a \temph{volition change} of some $p\in P$ per Definition~\ref{definition:vmat}(1); (\ib)~a \temph{volitional machine transaction} induced by some volition-guarded transaction $(t,Q')\in R$ per Definition~\ref{definition:vmat}(2); or (\ic)~an \temph{else transaction} induced by some volition-guarded if-then-else transaction in $R$ per Definition~\ref{definition:else};
+$\sim_V$ relates two volitional machine transactions or else transactions whenever their inducing machine transactions are $\sim$-equivalent, where the inducing machine transaction of a volitional machine transaction induced by $(t,Q')$ is $t$ and that of an else transaction is the then-branch $s\rightarrow s'$ of its volition-guarded if-then-else transaction, and leaves every volition change outside its domain---so volition changes belong to no class and carry no liveness obligation.
+\end{LeanSentences}
+\begin{LeanDecl}
+def vmSys (R : VSpec Ag S) (St : Set S) (M : Set (MTrans Ag S))
+    (r : MTrans Ag S → MTrans Ag S → Prop) (P : Set Ag) (hv : R.Valid St M r P) :
+    TransSys (AConfig Ag S) where
+  states := {c | ConfigOver P (R.agentStates St r) c}
+  init := fun _ => default
+  init_mem := ⟨fun _ _ => ⟨by rw [default_astate]; exact Set.empty_subset _, hv.init⟩,
+    fun _ _ => rfl⟩
+  T := {x | (∃ p, VolitionChange P St R.TR r p x.1 x.2) ∨ ∃ t, R.Induces P St r t x}
+  T_states := by
+    rintro x (⟨p, h⟩ | ⟨t, ⟨g, -, -, h⟩ | ⟨i, -, -, h⟩⟩)
+    · exact ⟨h.src.mem_agentStates, h.tgt.mem_agentStates⟩
+    · exact ⟨h.src.mem_agentStates, h.tgt.mem_agentStates⟩
+    · exact ⟨h.src.mem_agentStates, h.tgt.mem_agentStates⟩
+  T_ne := by
+    rintro x (⟨p, h⟩ | ⟨t, h⟩)
+    · intro he
+      exact h.vol (by rw [he])
+    · exact h.mach_ne
+  rel := fun x y => ∃ t t', R.Induces P St r t x ∧ R.Induces P St r t' y ∧ r t t'
+  rel_T := by
+    rintro x y ⟨t, t', hx, hy, -⟩
+    exact ⟨Or.inr ⟨t, hx⟩, Or.inr ⟨t', hy⟩⟩
+  symm := by
+    rintro x y ⟨t, t', hx, hy, h⟩
+    exact ⟨t', t, hy, hx, hv.equiv.symm _ _ h⟩
+  trans := by
+    rintro x y z ⟨t, t', hx, hy, h⟩ ⟨u, u', hy', hz, h'⟩
+    exact ⟨t, u', hx, hz, hv.equiv.trans _ _ _ h (hv.equiv.trans _ _ _ (hy.unique hv hy') h')⟩
+  countable := by
+    refine (hv.equiv.countable.image
+      (fun K => {y | ∃ t', t' ∈ K ∧ R.Induces P St r t' y})).mono ?_
+    rintro K ⟨x, ⟨t, t', hx, hx', htt⟩, rfl⟩
+    refine ⟨cls r t, ⟨t, hv.sub hx.mem_TR, rfl⟩, ?_⟩
+    ext y
+    constructor
+    · rintro ⟨u, hu, hy⟩
+      exact ⟨t, u, hx, hy, hu⟩
+    · rintro ⟨u, u', hxu, hy, huu⟩
+      exact ⟨u', hv.equiv.trans _ _ _ (hx.unique hv hxu) huu, hy⟩
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.VGTrans.MachineEnabled}{def}{Grassroots/VMAT/Volitional.lean}{253}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Enabled}{definition:enabled}
+Given a set of volition-guarded transactions, each $(t,Q')$ with $t = d \rightarrow d'$ a machine transaction over some  $Q' \subseteq Q\subseteq P$ and $S$, and an equivalence $\sim$ on machine transactions: the volition-guarded transaction $(t,Q')$ is \temph{machine-enabled} in agent configuration $c$ over $P$ if $c^m_p = d_p$ for every $p \in Q$, and \temph{enabled} if in addition $[t] \in c^v_q$ for every $q \in Q'$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def VGTrans.MachineEnabled (g : VGTrans Ag S) (c : AConfig Ag S) : Prop :=
+  ∀ p, p ∈ g.trans.parts → (c p).2 = g.trans.src p
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.VGTrans.Enabled}{def}{Grassroots/VMAT/Volitional.lean}{258}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Enabled}{definition:enabled}
+Given a set of volition-guarded transactions, each $(t,Q')$ with $t = d \rightarrow d'$ a machine transaction over some  $Q' \subseteq Q\subseteq P$ and $S$, and an equivalence $\sim$ on machine transactions: the volition-guarded transaction $(t,Q')$ is \temph{machine-enabled} in agent configuration $c$ over $P$ if $c^m_p = d_p$ for every $p \in Q$, and \temph{enabled} if in addition $[t] \in c^v_q$ for every $q \in Q'$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def VGTrans.Enabled (r : MTrans Ag S → MTrans Ag S → Prop) (g : VGTrans Ag S)
+    (c : AConfig Ag S) : Prop :=
+  g.MachineEnabled c ∧ ∀ q, q ∈ g.guard → cls r g.trans ∈ (c q).1
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.ITE.ElseEnabled}{def}{Grassroots/VMAT/Volitional.lean}{265}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Enabled}{definition:enabled}
+The else-branch of a volition-guarded if-then-else transaction $s\rightarrow s'\,;\,s''$ guarded by $p$ is \temph{enabled} in $c$ if $c^m_p = s$ and $[s\rightarrow s']\notin c^v_p$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def ITE.ElseEnabled (r : MTrans Ag S → MTrans Ag S → Prop) (i : ITE Ag S) (c : AConfig Ag S) :
+    Prop := (c i.p).2 = i.s ∧ cls r i.thenB ∉ (c i.p).1
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.VSpec.ClassEnabledIn}{def}{Grassroots/VMAT/Volitional.lean}{272}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Enabled}{definition:enabled}
+An equivalence class $[t]$ is \temph{enabled} in $c$ if some volition-guarded transaction $(t',Q')$ with $t' \in [t]$ is enabled in $c$, or the else-branch of some volition-guarded if-then-else transaction with then-branch $t'\in[t]$ is enabled in $c$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def VSpec.ClassEnabledIn (R : VSpec Ag S) (r : MTrans Ag S → MTrans Ag S → Prop)
+    (t : MTrans Ag S) (c : AConfig Ag S) : Prop :=
+  (∃ g, g ∈ R.vg ∧ r t g.trans ∧ g.Enabled r c) ∨
+    ∃ i, i ∈ R.ite ∧ r t i.thenB ∧ i.ElseEnabled r c
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.enabled\_classes}{theorem}{Grassroots/VMAT/Volitional.lean}{342}{widening, reading}{63}
+\begin{LeanSentences}
+\LeanSource{Lemma}{Enabled Classes}{lemma:enabled-classes}
+Let $c$ be an agent configuration of the volitional multiagent transition system induced by $(S,R,{\sim})$ over $P$, and $t\in T_R$.
+Then $[t]$ is enabled in $c$ (Definition~\ref{definition:enabled}) if and only if the liveness class of the transitions whose inducing machine transaction is in $[t]$ is enabled in $c$ (Definition~\ref{definition:ts}).
+\end{LeanSentences}
+\begin{LeanDecl}
+theorem enabled_classes (hv : R.Valid St M r P) {c : AConfig Ag S}
+    (hc : IsAgentConfig P St R.TR r c) (t : MTrans Ag S) :
+    R.ClassEnabledIn r t c ↔ ∃ c' t', r t t' ∧ R.Induces P St r t' (c, c')
+\end{LeanDecl}
+\LeanArgument{`hv` is what Definition (Volitional Multiagent Transition System) assumes, and `hc` that
+`c` is an agent configuration of the system.  `R.ClassEnabledIn r t c` is that `[t]` is enabled in
+`c` by Definition (Enabled).  The right side is, by decision 63, that `c` is the source of a
+transition whose inducing machine transaction `t'` is in `[t]`.  The Lean statement does not
+assume `t ∈ T\_R`.}
+
+\LeanRow{Grassroots.VMAT.VSpec.restrictTo}{def}{Grassroots/VMAT/VolitionalProtocols.lean}{20}{reading}{69}
+\begin{LeanSentences}
+For a set of volition-guarded transactions, a volition-guarded transaction is taken by its machine transaction and a volition-guarded if-then-else transaction $s\rightarrow s'\,;\,s''$ guarded by $p$ by its two branches, with source $s$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def VSpec.restrictTo (R : VSpec Ag S) (SF : LocalStates Ag S) (P : Set Ag) : VSpec Ag S where
+  vg := {g | g ∈ R.vg ∧ ∃ P', g.trans.parts ⊆ P' ∧ P' ⊆ P ∧ g.trans.Over (SF.S P')}
+  ite := {i | i ∈ R.ite ∧ ∃ P', i.p ∈ P' ∧ P' ⊆ P ∧ i.s ∈ SF.S P' ∧ i.s' ∈ SF.S P' ∧
+    i.s'' ∈ SF.S P'}
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.VPSpec}{structure}{Grassroots/VMAT/VolitionalProtocols.lean}{76}{reading}{69}
+\begin{LeanSentences}
+Throughout this subsection, $\sim$ is an equivalence on $T_R$, the machine transactions underlying the whole set $R$; for $T'\subseteq T_R$ we write $T'/{\sim}$ for the set of $\sim$-classes with a representative in $T'$, and $[t]$ for the class of $t$ in $T_R/{\sim}$.
+\LeanSource{Definition}{Volitional Transactions-Based Protocol}{definition:protocol-transactions}
+Let $S$ be a local-states function and $R$ a set of volition-guarded transactions over $S$ with equivalence $\sim$.
+\end{LeanSentences}
+\begin{LeanDecl}
+structure VPSpec (SF : LocalStates Ag S) (R : VSpec Ag S)
+    (r : MTrans Ag S → MTrans Ag S → Prop) : Prop where
+  valid : ∀ P, (R.restrictTo SF P).Valid (SF.S P) R.TR r P
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.vProtocol}{def}{Grassroots/VMAT/VolitionalProtocols.lean}{84}{none}{69}
+\begin{LeanSentences}
+\LeanSource{Definition}{Volitional Transactions-Based Protocol}{definition:protocol-transactions}
+The \temph{protocol $\calF$ over $R$, $S$, and $\sim$} assigns to each set of agents $P\subset \Pi$ the volitional multiagent transition system $\calF(P)$ induced by $(S(P),R(P),{\sim})$ over $P$ (Definition~\ref{definition:vmts}).
+In particular, $C(P) = \calA(P)^P$ with agent state space $\calA(P) := 2^{T_{R(P)}/\sim} \times S(P)$---monotone in $P$, as Definition~\ref{definition:family} requires---and $c_0(P)$ has $p$-component $(\emptyset,s_0)$ for every $p\in P$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def vProtocol (SF : LocalStates Ag S) (R : VSpec Ag S) (r : MTrans Ag S → MTrans Ag S → Prop)
+    (h : VPSpec SF R r) : Protocol Ag (AState Ag S) where
+  sys := fun P => vmSys (R.restrictTo SF P) (SF.S P) R.TR r P (h.valid P)
+  agentStates := fun P => (R.restrictTo SF P).agentStates (SF.S P) r
+  multi := fun _ => vmSys_isMultiagent _ _ _ _ _ _
+  mono := fun _ _ hPP' _ ha =>
+    ⟨ha.1.trans (classes_mono r (VSpec.restrictTo_TR_mono hPP')), SF.mono _ _ hPP' ha.2⟩
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.volitional\_containment}{theorem}{Grassroots/VMAT/VolitionalProtocols.lean}{129}{none}{}
+\begin{LeanSentences}
+\LeanSource{Lemma}{Volitional Containment}{lemma:volitional-containment}
+Let $\calF$ be a volitional transactions-based protocol over a set of volition-guarded transactions $R$ with equivalence $\sim$.
+For every $P\subset \Pi$, every configuration $c$ of $\calF(P)$, and every $p\in P$: $c^v_p \subseteq T_{R(P)}/\!\sim$, where $T_{R(P)} := \{t : (t,Q')\in R(P)\text{ for some }Q'\}$.
+\end{LeanSentences}
+\begin{LeanDecl}
+theorem volitional_containment (h : VPSpec SF R r) {P : Set Ag} {c : AConfig Ag S}
+    (hc : c ∈ ((vProtocol SF R r h).sys P).states) {p : Ag} (hp : p ∈ P) :
+    (c p).1 ⊆ classes r (R.restrictTo SF P).TR
+\end{LeanDecl}
+\LeanArgument{`h` is what Definition (Volitional Transactions-Based Protocol) assumes, and `vProtocol
+SF R r h` is the protocol `𝓕`.  `c ∈ (𝓕.sys P).states` is that `c` is a configuration of `𝓕(P)`. 
+`(c p).1` is `c\^{}v\_p`, and `classes r (R.restrictTo SF P).TR` is `T\_\{R(P)\}/∼`.}
+
+\LeanRow{Grassroots.VMAT.interleaving\_safety}{theorem}{Grassroots/VMAT/VolitionalProtocols.lean}{380}{widening, reading}{66}
+\begin{LeanSentences}
+\LeanSource{Lemma}{Interleaving Safety}{lemma:interleaving-safety}
+Let $\calF$ be a volitional transactions-based protocol and $P, P'\subset \Pi$ disjoint and nonempty.
+Every finite prefix of an interleaving of a correct run of $\calF(P)$ and a correct run of $\calF(P')$ is a finite safe run of $\calF(P\cup P')$.
+\end{LeanSentences}
+\begin{LeanDecl}
+theorem interleaving_safety (h : VPSpec SF R r) (hdisj : Disjoint P P')
+    {r₁ r₂ e : ℕ → Option (AConfig Ag S)} (hr₁ : ((vProtocol SF R r h).sys P).IsRun r₁)
+    (hc₁ : ((vProtocol SF R r h).sys P).Correct r₁) (hr₂ : ((vProtocol SF R r h).sys P').IsRun r₂)
+    (hc₂ : ((vProtocol SF R r h).sys P').Correct r₂) (hint : IsInterleaving P P' r₁ r₂ e)
+    {u : ℕ → Option (AConfig Ag S)} (hu : SeqPrefix u e) (hu0 : u 0 ≠ none) :
+    ((vProtocol SF R r h).sys (P ∪ P')).IsRun u ∧ ((vProtocol SF R r h).sys (P ∪ P')).Safe u ∧
+      SeqFinite u
+\end{LeanDecl}
+\LeanArgument{`r₁` and `r₂` are correct runs of `𝓕(P)` and `𝓕(P')`, and `e` is an interleaving of them.
+`u` is a finite prefix of `e`, by decision 66, with a first configuration (`hu0`).  `u` is a run
+of `𝓕(P ∪ P')`, safe and finite.  `hdisj` is that `P` and `P'` are disjoint; the Lean statement
+does not assume that they are nonempty.}
+
+\LeanRow{Grassroots.VMAT.v\_oblivious}{theorem}{Grassroots/VMAT/VolitionalProtocols.lean}{424}{reading}{70}
+\begin{LeanSentences}
+\LeanSource{Proposition}{}{proposition:volitional-oblivious}
+A volitional transactions-based protocol over a contained set of transactions is oblivious provided that for every disjoint nonempty $P, P' \subset \Pi$, no equivalence class whose transactions have participants spanning both $P$ and $P'$ is ever enabled in any interleaving of correct runs of $\calF(P)$ and $\calF(P')$.
+\end{LeanSentences}
+\begin{LeanDecl}
+theorem v_oblivious (h : VPSpec SF R r) (hcont : R.Contained SF)
+    (hspan : ∀ P P' : Set Ag, P.Finite → P'.Finite → P.Nonempty → P'.Nonempty → Disjoint P P' →
+      ∀ r₁ r₂ e, ((vProtocol SF R r h).sys P).IsRun r₁ → ((vProtocol SF R r h).sys P).Correct r₁ →
+        ((vProtocol SF R r h).sys P').IsRun r₂ → ((vProtocol SF R r h).sys P').Correct r₂ →
+        IsInterleaving P P' r₁ r₂ e →
+        ∀ t, t ∈ (R.restrictTo SF (P ∪ P')).TR → (t.parts ∩ P).Nonempty →
+          (t.parts ∩ P').Nonempty → ∀ k ek, e k = some ek →
+            ¬ (R.restrictTo SF (P ∪ P')).ClassEnabledIn r t ek) :
+    (vProtocol SF R r h).Oblivious
+\end{LeanDecl}
+\LeanArgument{`h` is what Definition (Volitional Transactions-Based Protocol) assumes, and `hcont` that
+`R` is contained.  `hspan` is the condition, by decision 70: for a transaction `t` of `T\_\{R(P ∪
+P')\}` with a participant in `P` and a participant in `P'`, the class `[t]` is enabled, by
+Definition (Enabled), in no configuration of an interleaving of a correct run of `𝓕(P)` and a
+correct run of `𝓕(P')`.}
+
+\LeanRow{Grassroots.VMAT.guarded\_oblivious}{theorem}{Grassroots/VMAT/VolitionalProtocols.lean}{464}{reading}{71}
+\begin{LeanSentences}
+\LeanSource{Corollary}{Guarded Obliviousness}{corollary:guarded-oblivious}
+A volitional transactions-based protocol over a contained set of volition-guarded transactions $R$ is oblivious if every volition-guarded transaction $(t,Q')\in R$ whose machine transaction $t$ has two or more participants has a nonempty guard, $Q'\ne\emptyset$.
+\end{LeanSentences}
+\begin{LeanDecl}
+theorem guarded_oblivious (h : VPSpec SF R r) (hcont : R.Contained SF)
+    (hguard : ∀ g, g ∈ R.vg → (∃ p q, p ∈ g.trans.parts ∧ q ∈ g.trans.parts ∧ p ≠ q) →
+      g.guard.Nonempty) :
+    (vProtocol SF R r h).Oblivious
+\end{LeanDecl}
+\LeanArgument{`h` is what Definition (Volitional Transactions-Based Protocol) assumes, and `hcont` that
+`R` is contained.  `hguard` is that each volition-guarded transaction of `R` whose machine
+transaction has two participants that differ has a nonempty guard, by decision 71.}
+
+\LeanRow{Grassroots.VMAT.HasLeft}{def}{Grassroots/VMAT/VolitionalProtocols.lean}{504}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Left}{definition:left}
+Let $\calF$ be a volitional transactions-based protocol over $R$, $Q\subset\Pi$, $c$ a configuration of $\calF(Q)$, and $x\in Q$.
+Then $x$ \temph{has left} in $c$ if no $(t,Q')\in R(Q)$ with $x\in Q'$ is machine-enabled in any configuration $c'$ of $\calF(Q)$ with $c\xrightarrow{*}c'\subseteq T(Q)$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def HasLeft (h : VPSpec SF R r) (Q : Set Ag) (c : AConfig Ag S) (x : Ag) : Prop :=
+  ∀ g, g ∈ (R.restrictTo SF Q).vg → x ∈ g.guard →
+    ∀ c', ((vProtocol SF R r h).sys Q).Reach c c' → ¬ g.MachineEnabled c'
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.NotLeftAtEnd}{def}{Grassroots/VMAT/VolitionalProtocols.lean}{510}{reading}{72}
+\begin{LeanSentences}
+\LeanSource{Definition}{Interactive Among the Agents That Have Not Left}{definition:left-interactive}
+A volitional transactions-based protocol $\calF$ is \temph{interactive among the agents that have not left} if for every $Q\subset\Pi$ and disjoint nonempty $P, P'\subseteq Q$, every prefix of a correct run of $\calF(Q)$ containing no interaction between $P$ and $P'$, in whose last configuration some agent of $P$ and some agent of $P'$ have not left, is a prefix of a correct run of $\calF(Q)$ that contains one.
+\end{LeanSentences}
+\begin{LeanDecl}
+def NotLeftAtEnd (h : VPSpec SF R r) (Q P P' : Set Ag) (u : ℕ → Option (AConfig Ag S)) : Prop :=
+  ∃ n c, u n = some c ∧ u (n + 1) = none ∧ (∃ x, x ∈ P ∧ ¬ HasLeft h Q c x) ∧
+    ∃ y, y ∈ P' ∧ ¬ HasLeft h Q c y
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.InteractiveNotLeft}{def}{Grassroots/VMAT/VolitionalProtocols.lean}{519}{reading}{72}
+\begin{LeanSentences}
+\LeanSource{Definition}{Interactive Among the Agents That Have Not Left}{definition:left-interactive}
+A volitional transactions-based protocol $\calF$ is \temph{interactive among the agents that have not left} if for every $Q\subset\Pi$ and disjoint nonempty $P, P'\subseteq Q$, every prefix of a correct run of $\calF(Q)$ containing no interaction between $P$ and $P'$, in whose last configuration some agent of $P$ and some agent of $P'$ have not left, is a prefix of a correct run of $\calF(Q)$ that contains one.
+\end{LeanSentences}
+\begin{LeanDecl}
+def InteractiveNotLeft (h : VPSpec SF R r) : Prop :=
+  ∀ Q P P' : Set Ag, Q.Finite → P ⊆ Q → P' ⊆ Q → P.Nonempty → P'.Nonempty → Disjoint P P' →
+    ∀ u r₁, ((vProtocol SF R r h).sys Q).IsRun r₁ → ((vProtocol SF R r h).sys Q).Correct r₁ →
+      SeqPrefix u r₁ → ¬ (vProtocol SF R r h).Interactive Q P P' u → NotLeftAtEnd h Q P P' u →
+      ∃ r₂, ((vProtocol SF R r h).sys Q).IsRun r₂ ∧ ((vProtocol SF R r h).sys Q).Correct r₂ ∧
+        SeqPrefix u r₂ ∧ (vProtocol SF R r h).Interactive Q P P' r₂
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.FirstInteractionsWilled}{def}{Grassroots/VMAT/VolitionalProtocols.lean}{536}{reading}{72}
+\begin{LeanSentences}
+\LeanSource{Definition}{Volitionally Grassroots}{definition:volitionally-grassroots}
+A volitional transactions-based protocol $\calF$ is \temph{volitionally grassroots} if it is oblivious, interactive among the agents that have not left, and, for every disjoint nonempty $P, P'\subset\Pi$ and every safe run of $\calF(P\cup P')$ interactive between $P$ and $P'$, the first interaction of $P$ and $P'$ is induced by a volition-guarded transaction $(t,Q')$ with $Q'\cap P\ne\emptyset$ and $Q'\cap P'\ne\emptyset$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def FirstInteractionsWilled (h : VPSpec SF R r) : Prop :=
+  ∀ P P' : Set Ag, P.Finite → P'.Finite → P.Nonempty → P'.Nonempty → Disjoint P P' →
+    ∀ u, ((vProtocol SF R r h).sys (P ∪ P')).IsRun u → ((vProtocol SF R r h).sys (P ∪ P')).Safe u →
+      ∀ n, (vProtocol SF R r h).FirstInteraction (P ∪ P') P P' u n →
+        ∀ s s', u n = some s → u (n + 1) = some s' →
+          ∃ g, g ∈ (R.restrictTo SF (P ∪ P')).vg ∧
+            VolMachTrans (P ∪ P') (SF.S (P ∪ P')) (R.restrictTo SF (P ∪ P')).TR r g s s' ∧
+            (g.guard ∩ P).Nonempty ∧ (g.guard ∩ P').Nonempty
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.VolitionallyGrassroots}{def}{Grassroots/VMAT/VolitionalProtocols.lean}{548}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{Volitionally Grassroots}{definition:volitionally-grassroots}
+A volitional transactions-based protocol $\calF$ is \temph{volitionally grassroots} if it is oblivious, interactive among the agents that have not left, and, for every disjoint nonempty $P, P'\subset\Pi$ and every safe run of $\calF(P\cup P')$ interactive between $P$ and $P'$, the first interaction of $P$ and $P'$ is induced by a volition-guarded transaction $(t,Q')$ with $Q'\cap P\ne\emptyset$ and $Q'\cap P'\ne\emptyset$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def VolitionallyGrassroots (h : VPSpec SF R r) : Prop :=
+  (vProtocol SF R r h).Oblivious ∧ InteractiveNotLeft h ∧ FirstInteractionsWilled h
+\end{LeanDecl}
+
+\LeanRow{Grassroots.VMAT.volitional\_coalescence}{theorem}{Grassroots/VMAT/VolitionalProtocols.lean}{568}{reading}{64, 66, 72}
+\begin{LeanSentences}
+\LeanSource{Corollary}{Volitional Coalescence}{corollary:volitional-coalescence}
+Let $\calF$ be a volitionally grassroots protocol, $Q\subset\Pi$, and $P, P'\subseteq Q$ disjoint instances in a prefix $r$ of a correct run of $\calF(Q)$, each holding an agent that has not left in the last configuration of $r$.
+Then $r$ is a prefix of a correct run of $\calF(Q)$ in which $P$ and $P'$ coalesce.
+\end{LeanSentences}
+\begin{LeanDecl}
+theorem volitional_coalescence (h : VPSpec SF R r) (hV : VolitionallyGrassroots h)
+    {Q P P' : Set Ag} (hQ : Q.Finite) (hdisj : Disjoint P P')
+    {u r₁ : ℕ → Option (AConfig Ag S)} (hr : ((vProtocol SF R r h).sys Q).IsRun r₁)
+    (hc : ((vProtocol SF R r h).sys Q).Correct r₁) (hu : SeqPrefix u r₁)
+    (hI : (vProtocol SF R r h).IsInstance Q u P) (hI' : (vProtocol SF R r h).IsInstance Q u P')
+    (hlast : NotLeftAtEnd h Q P P' u) :
+    ∃ r₂, ((vProtocol SF R r h).sys Q).IsRun r₂ ∧ ((vProtocol SF R r h).sys Q).Correct r₂ ∧
+      SeqPrefix u r₂ ∧ (vProtocol SF R r h).Coalesce Q r₂ P P'
+\end{LeanDecl}
+\LeanArgument{`hV` is that the protocol is volitionally grassroots, and `hQ` that `Q` is finite, as the
+paper assumes of a set of agents.  `u` is a prefix of the correct run `r₁` of `𝓕(Q)`, and `P` and
+`P'` are disjoint instances in `u`.  `hlast` is that each of them has an agent that has not left
+in the last configuration of `u`, by decision 72.  `r₂` is a correct run of `𝓕(Q)` with `u` as a
+prefix, in which `P` and `P'` coalesce.}

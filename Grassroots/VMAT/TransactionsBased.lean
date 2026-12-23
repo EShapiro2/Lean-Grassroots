@@ -14,11 +14,15 @@ variable {Ag S : Type} [Inhabited S]
 
 /-- Definition (Transactions Over a Local-State Function): "A set of transactions `R` is over `S`
 if every transaction `t ∈ R` is a multiagent transition over `Q` and `S(P')` for some
-`Q ⊆ P' ⊂ Π`." -/
+`Q ⊆ P' ⊂ Π`."
+"Let `S` be a local-states function."
+Difference: none. -/
 def OverLS (SF : LocalStates Ag S) (R : Set (MTrans Ag S)) : Prop :=
   ∀ t, t ∈ R → ∃ P', P'.Finite ∧ t.parts ⊆ P' ∧ t.Over (SF.S P')
 
-/-- "`R(P) := {t ∈ R : t is over Q and S(P'), Q ⊆ P' ⊆ P}`." -/
+/-- "`R(P) := {t ∈ R : t is over Q and S(P'), Q ⊆ P' ⊆ P}`."
+"Given such a set `R` and `P ⊂ Π`"
+Difference: reading.  Decision 67. -/
 def restrictTo (SF : LocalStates Ag S) (R : Set (MTrans Ag S)) (P : Set Ag) : Set (MTrans Ag S) :=
   {t | t ∈ R ∧ ∃ P', t.parts ⊆ P' ∧ P' ⊆ P ∧ t.Over (SF.S P')}
 
@@ -34,11 +38,13 @@ theorem mem_restrictTo {SF : LocalStates Ag S} {R : Set (MTrans Ag S)} {P : Set 
 
 /-- Definition (Contained): "A set of transactions `R` over a local-states function `S` is
 contained if for every `P ⊂ Π`, every `t = c → c'` in `R` with participants `Q ⊆ P` and
-`c ∈ S(P)^Q` is in `R(P)`." -/
+`c ∈ S(P)^Q` is in `R(P)`."
+Difference: none. -/
 def Contained (SF : LocalStates Ag S) (R : Set (MTrans Ag S)) : Prop :=
   ∀ P t, t ∈ R → t.parts ⊆ P → (∀ p, p ∈ t.parts → t.src p ∈ SF.S P) → t ∈ restrictTo SF R P
 
-/-- The equivalence "restricted to `R(P)`". -/
+/-- The equivalence "of `∼` restricted to `R(P)`".
+Difference: reading.  Decision 67. -/
 def relOn (r : MTrans Ag S → MTrans Ag S → Prop) (M : Set (MTrans Ag S)) (t t' : MTrans Ag S) :
     Prop := r t t' ∧ t ∈ M ∧ t' ∈ M
 
@@ -58,7 +64,8 @@ theorem TransEquiv.relOn {R M : Set (MTrans Ag S)} {r : MTrans Ag S → MTrans A
 
 /-- What Definition (Transactions-Based Protocol) assumes: "a set of machine transactions over
 `S`, in which distinct transactions have disjoint `P`-closures for every `P ⊂ Π`, with
-transaction equivalence `∼`." -/
+transaction equivalence `∼`."
+Difference: none. -/
 structure TBSpec (SF : LocalStates Ag S) (R : Set (MTrans Ag S))
     (r : MTrans Ag S → MTrans Ag S → Prop) : Prop where
   over : OverLS SF R
@@ -67,8 +74,10 @@ structure TBSpec (SF : LocalStates Ag S) (R : Set (MTrans Ag S))
     x ∈ closure (SF.S P) t' P → t = t'
 
 /-- Definition (Transactions-Based Protocol): "assigns to each `P ⊂ Π` the multiagent transition
-system `𝓕(P) := (S(P)^P, {s₀}^P, R(P)↑P, ∼↑P)`, where `R(P)↑P` and `∼↑P` are the `P`-closures of
-`R(P)` and of `∼` restricted to `R(P)`." -/
+system `𝓕(P) := (S(P)^P, {s₀}^P, R(P)↑P, ∼↑P)`, where `R(P)↑P` and `∼↑P` are the `P`-closures … of
+`R(P)` and of `∼` restricted to `R(P)`."
+"In particular `𝒜(P) = S(P)`, monotone as … requires"
+Difference: none. -/
 def tbProtocol (SF : LocalStates Ag S) (R : Set (MTrans Ag S))
     (r : MTrans Ag S → MTrans Ag S → Prop) (h : TBSpec SF R r) : Protocol Ag S where
   sys := fun P => closureSys (SF.S P) (SF.init P) (restrictTo SF R P)
@@ -158,7 +167,12 @@ theorem exists_closure_of_src {St : Set S} {t : MTrans Ag S} {P : Set Ag} (hover
 /-- The Proposition on oblivious transactions-based protocols: "A transactions-based protocol
 over a contained set of transactions is oblivious provided that for every disjoint nonempty
 `P, P' ⊂ Π`, no equivalence class whose transactions have participants spanning both `P` and `P'`
-is ever enabled in any interleaving of correct runs of `𝓕(P)` and `𝓕(P')`." -/
+is ever enabled in any interleaving of correct runs of `𝓕(P)` and `𝓕(P')`."
+Difference: reading.  Decision 68.
+Implies: `h` is what Definition (Transactions-Based Protocol) assumes, and `hcont` that `R` is
+contained.  `hspan` is the condition, by decision 68: for a transaction `t` of `R(P ∪ P')` with a
+participant in `P` and a participant in `P'`, the class of `t` is enabled in no configuration of
+an interleaving of a correct run of `𝓕(P)` and a correct run of `𝓕(P')`. -/
 theorem tb_oblivious {SF : LocalStates Ag S} {R : Set (MTrans Ag S)}
     {r : MTrans Ag S → MTrans Ag S → Prop} (h : TBSpec SF R r) (hcont : Contained SF R)
     (hspan : ∀ P P' : Set Ag, P.Finite → P'.Finite → P.Nonempty → P'.Nonempty → Disjoint P P' →

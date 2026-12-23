@@ -10,7 +10,8 @@ namespace Grassroots.VMAT
 
 variable {Ag S : Type} [Inhabited S]
 
-/-- "A set of volition-guarded transactions and volition-guarded if-then-else transactions." -/
+/-- "A set of volition-guarded transactions and volition-guarded if-then-else transactions."
+Difference: representation.  Decision 62. -/
 structure VSpec (Ag S : Type) [Inhabited S] where
   vg : Set (VGTrans Ag S)
   ite : Set (ITE Ag S)
@@ -18,7 +19,8 @@ structure VSpec (Ag S : Type) [Inhabited S] where
 namespace VSpec
 variable (R : VSpec Ag S)
 
-/-- "`T_R := {t : (t, Q') ∈ R for some Q'}`, the underlying machine transactions." -/
+/-- "`T_R := {t : (t, Q') ∈ R for some Q'}`, the underlying machine transactions."
+Difference: none. -/
 def TR : Set (MTrans Ag S) := {t | ∃ g, g ∈ R.vg ∧ g.trans = t}
 
 /-- `u` is "the machine transaction of an unguarded transaction in `R` or an else-branch", and
@@ -29,7 +31,9 @@ def Free (u t : MTrans Ag S) : Prop :=
 
 /-- What Definition (Volitional Multiagent Transition System) assumes of `R`, the machine states
 `S`, the equivalence `∼` and the agents `P`.  The equivalence is of a set `M` of machine
-transactions that has `T_R`. -/
+transactions that has `T_R`.
+"Let `P ⊂ Π` be agents and `S` machine states with initial state `s₀`."
+Difference: reading.  Decision 62. -/
 structure Valid (St : Set S) (M : Set (MTrans Ag S)) (r : MTrans Ag S → MTrans Ag S → Prop)
     (P : Set Ag) : Prop where
   init : default ∈ St
@@ -53,14 +57,16 @@ structure Valid (St : Set S) (M : Set (MTrans Ag S)) (r : MTrans Ag S → MTrans
   d : ∀ u t u' t', R.Free u t → R.Free u' t' → ¬ r t t' →
     ∀ x, x ∈ closure St u P → x ∉ closure St u' P
 
-/-- "`𝒜 := 2^{T_R/∼} × S` is the agent state space." -/
+/-- "`𝒜 := 2^{T_R/∼} × S` is the agent state space."
+Difference: none. -/
 def agentStates (St : Set S) (r : MTrans Ag S → MTrans Ag S → Prop) : Set (AState Ag S) :=
   {a | a.1 ⊆ classes r R.TR ∧ a.2 ∈ St}
 
 /-- The transition `x` is a volitional machine transaction or an else transaction with the
 inducing machine transaction `t`: "the inducing machine transaction of a volitional machine
 transaction induced by `(t, Q')` is `t` and that of an else transaction is the then-branch
-`s → s'` of its volition-guarded if-then-else transaction." -/
+`s → s'` of its volition-guarded if-then-else transaction."
+Difference: none. -/
 def Induces (P : Set Ag) (St : Set S) (r : MTrans Ag S → MTrans Ag S → Prop) (t : MTrans Ag S)
     (x : AConfig Ag S × AConfig Ag S) : Prop :=
   (∃ g, g ∈ R.vg ∧ g.trans = t ∧ VolMachTrans P St R.TR r g x.1 x.2) ∨
@@ -191,7 +197,10 @@ with `c₀^v_p = ∅` and `c₀^m_p = s₀`; `T_V` the volition changes, the vol
 transactions induced by the volition-guarded transactions of `R`, and the else transactions
 induced by the if-then-else transactions of `R`; and `∼_V` that "relates two volitional machine
 transactions or else transactions whenever their inducing machine transactions are
-`∼`-equivalent". -/
+`∼`-equivalent".
+"`c₀ ∈ 𝒜^P` is the initial agent configuration, with `c₀^v_p = ∅` and `c₀^m_p = s₀` for every
+`p ∈ P`"  "`T_V` consists of all transitions `e → e' ∈ (𝒜^P)²` of one of three forms"
+Difference: representation.  Decision 62. -/
 def vmSys (R : VSpec Ag S) (St : Set S) (M : Set (MTrans Ag S))
     (r : MTrans Ag S → MTrans Ag S → Prop) (P : Set Ag) (hv : R.Valid St M r P) :
     TransSys (AConfig Ag S) where
@@ -239,23 +248,27 @@ theorem vmSys_isMultiagent (R : VSpec Ag S) (St : Set S) (M : Set (MTrans Ag S))
 /-! ## Definition (Enabled) -/
 
 /-- "The volition-guarded transaction `(t, Q')` is machine-enabled in agent configuration `c` over
-`P` if `c^m_p = d_p` for every `p ∈ Q`." -/
+`P` if `c^m_p = d_p` for every `p ∈ Q`."
+Difference: none. -/
 def VGTrans.MachineEnabled (g : VGTrans Ag S) (c : AConfig Ag S) : Prop :=
   ∀ p, p ∈ g.trans.parts → (c p).2 = g.trans.src p
 
-/-- "And enabled if in addition `[t] ∈ c^v_q` for every `q ∈ Q'`." -/
+/-- "And enabled if in addition `[t] ∈ c^v_q` for every `q ∈ Q'`."
+Difference: none. -/
 def VGTrans.Enabled (r : MTrans Ag S → MTrans Ag S → Prop) (g : VGTrans Ag S)
     (c : AConfig Ag S) : Prop :=
   g.MachineEnabled c ∧ ∀ q, q ∈ g.guard → cls r g.trans ∈ (c q).1
 
 /-- "The else-branch of a volition-guarded if-then-else transaction `s → s' ; s''` guarded by `p`
-is enabled in `c` if `c^m_p = s` and `[s → s'] ∉ c^v_p`." -/
+is enabled in `c` if `c^m_p = s` and `[s → s'] ∉ c^v_p`."
+Difference: none. -/
 def ITE.ElseEnabled (r : MTrans Ag S → MTrans Ag S → Prop) (i : ITE Ag S) (c : AConfig Ag S) :
     Prop := (c i.p).2 = i.s ∧ cls r i.thenB ∉ (c i.p).1
 
 /-- "An equivalence class `[t]` is enabled in `c` if some volition-guarded transaction `(t', Q')`
 with `t' ∈ [t]` is enabled in `c`, or the else-branch of some volition-guarded if-then-else
-transaction with then-branch `t' ∈ [t]` is enabled in `c`." -/
+transaction with then-branch `t' ∈ [t]` is enabled in `c`."
+Difference: none. -/
 def VSpec.ClassEnabledIn (R : VSpec Ag S) (r : MTrans Ag S → MTrans Ag S → Prop)
     (t : MTrans Ag S) (c : AConfig Ag S) : Prop :=
   (∃ g, g ∈ R.vg ∧ r t g.trans ∧ g.Enabled r c) ∨
@@ -319,7 +332,13 @@ theorem ITE.ElseEnabled.exists_target (hv : R.Valid St M r P) {c : AConfig Ag S}
 /-- Lemma (Enabled Classes): "Let `c` be an agent configuration of the volitional multiagent
 transition system induced by `(S, R, ∼)` over `P`, and `t ∈ T_R`.  Then `[t]` is enabled in `c`
 (Definition (Enabled)) if and only if the liveness class of the transitions whose inducing machine
-transaction is in `[t]` is enabled in `c` (Definition (Transition System))." -/
+transaction is in `[t]` is enabled in `c` (Definition (Transition System))."
+Difference: widening, reading.  Decision 63.
+Implies: `hv` is what Definition (Volitional Multiagent Transition System) assumes, and `hc` that
+`c` is an agent configuration of the system.  `R.ClassEnabledIn r t c` is that `[t]` is enabled in
+`c` by Definition (Enabled).  The right side is, by decision 63, that `c` is the source of a
+transition whose inducing machine transaction `t'` is in `[t]`.  The Lean statement does not
+assume `t ∈ T_R`. -/
 theorem enabled_classes (hv : R.Valid St M r P) {c : AConfig Ag S}
     (hc : IsAgentConfig P St R.TR r c) (t : MTrans Ag S) :
     R.ClassEnabledIn r t c ↔ ∃ c' t', r t t' ∧ R.Induces P St r t' (c, c') := by

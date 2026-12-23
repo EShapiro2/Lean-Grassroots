@@ -14,33 +14,40 @@ variable {Ag S : Type} [Inhabited S]
 
 /-- Definition (Multiagent Transition System): "a transition system `TS = (C, c₀, T, ∼)` with
 configurations `C := S^P`, initial configuration `c₀ := {s₀}^P`, transitions `T ⊆ C²` a set of
-transactions over `P` and `S`, and `∼` a partial equivalence on `T`." -/
+transactions over `P` and `S`, and `∼` a partial equivalence on `T`."
+Difference: representation.  Decision 57. -/
 structure IsMultiagent (TS : TransSys (Ag → S)) (P : Set Ag) (St : Set S) : Prop where
   states : TS.states = {c | ConfigOver P St c}
   init : TS.init = fun _ => default
 
-/-- "`p` is stationary in `t` if `c_p = c'_p`." -/
+/-- "`p` is stationary in `t` if `c_p = c'_p`."
+Difference: none. -/
 def Stationary (x : (Ag → S) × (Ag → S)) (p : Ag) : Prop := x.1 p = x.2 p
 
 /-- Definition (Transaction Closure): "the `P`-closure of `t`, `t↑P`, is the set of transitions
 over `P` and `S` … `{t' ∈ C² : ∀ q ∈ Q. (t_q = t'_q) ∧ ∀ p ∈ P ∖ Q. (p is stationary in t')}` if
-`Q ⊆ P`, `∅` otherwise." -/
+`Q ⊆ P`, `∅` otherwise."
+"Let `P ⊂ Π`, `S` a set of machine states, and `C := S^P`."
+Difference: representation.  Decision 61. -/
 def closure (St : Set S) (t : MTrans Ag S) (P : Set Ag) : Set ((Ag → S) × (Ag → S)) :=
   {x | t.parts ⊆ P ∧ ConfigOver P St x.1 ∧ ConfigOver P St x.2 ∧
     (∀ q, q ∈ t.parts → x.1 q = t.src q ∧ x.2 q = t.tgt q) ∧
     ∀ p, p ∈ P → p ∉ t.parts → Stationary x p}
 
-/-- "The `P`-closure of `M`, `M↑P := ⋃_{t ∈ M} t↑P`." -/
+/-- "The `P`-closure of `M`, `M↑P := ⋃_{t ∈ M} t↑P`."
+Difference: none. -/
 def closureSet (St : Set S) (M : Set (MTrans Ag S)) (P : Set Ag) : Set ((Ag → S) × (Ag → S)) :=
   {x | ∃ t, t ∈ M ∧ x ∈ closure St t P}
 
 /-- "Given a relation `∼` on `M`, its `P`-closure `∼↑P` is the relation on `M↑P` with
-`t̂ (∼↑P) t̂'` iff `t̂ ∈ t↑P` and `t̂' ∈ t'↑P` for some `t ∼ t'`." -/
+`t̂ (∼↑P) t̂'` iff `t̂ ∈ t↑P` and `t̂' ∈ t'↑P` for some `t ∼ t'`."
+Difference: none. -/
 def relClosure (St : Set S) (r : MTrans Ag S → MTrans Ag S → Prop) (P : Set Ag)
     (x y : (Ag → S) × (Ag → S)) : Prop :=
   ∃ t t', r t t' ∧ x ∈ closure St t P ∧ y ∈ closure St t' P
 
-/-- "A transition over `P` is unary if it lies in the `P`-closure of a unary transaction." -/
+/-- "A transition over `P` is unary if it lies in the `P`-closure of a unary transaction."
+Difference: none. -/
 def UnaryTransition (St : Set S) (P : Set Ag) (x : (Ag → S) × (Ag → S)) : Prop :=
   ∃ t : MTrans Ag S, t.Unary ∧ x ∈ closure St t P
 
@@ -53,7 +60,10 @@ theorem closure_ne {St : Set S} {t : MTrans Ag S} {P : Set Ag} {x : (Ag → S) �
   · rw [← (h.2.2.2.1 q hq).1, ← (h.2.2.2.1 q hq).2, he]
   · rw [t.src_out q hq, t.tgt_out q hq]
 
-/-- Lemma (Compositionality of Closure): "`(R ∪ R')↑P = R↑P ∪ R'↑P`". -/
+/-- Lemma (Compositionality of Closure): "`(R ∪ R')↑P = R↑P ∪ R'↑P`".
+"For sets of machine transactions `R, R'` over `S` and any `P ⊂ Π`"
+Difference: representation.  Decision 61.
+Implies: `closureSet St R P` is `R↑P`, over the machine states `St`, by decision 61. -/
 theorem closureSet_union (St : Set S) (R R' : Set (MTrans Ag S)) (P : Set Ag) :
     closureSet St (R ∪ R') P = closureSet St R P ∪ closureSet St R' P := by
   ext x
@@ -65,7 +75,10 @@ theorem closureSet_union (St : Set S) (R R' : Set (MTrans Ag S)) (P : Set Ag) :
     · exact ⟨t, Or.inl ht, hx⟩
     · exact ⟨t, Or.inr ht, hx⟩
 
-/-- Lemma (Compositionality of Closure): "`R ⊆ R'` implies `R↑P ⊆ R'↑P`". -/
+/-- Lemma (Compositionality of Closure): "`R ⊆ R'` implies `R↑P ⊆ R'↑P`".
+"For sets of machine transactions `R, R'` over `S` and any `P ⊂ Π`"
+Difference: representation.  Decision 61.
+Implies: `closureSet St R P` is `R↑P`, over the machine states `St`, by decision 61. -/
 theorem closureSet_mono (St : Set S) {R R' : Set (MTrans Ag S)} (h : R ⊆ R') (P : Set Ag) :
     closureSet St R P ⊆ closureSet St R' P := by
   rintro x ⟨t, ht, hx⟩
@@ -114,7 +127,8 @@ def closureSys (St : Set S) (h0 : default ∈ St) (M : Set (MTrans Ag S))
       exact ⟨u', huu, hy⟩
 
 /-- Definition (Transactions-Based Multiagent Transition System): "the multiagent transition
-system `TS = (S^P, {s₀}^P, R↑P, ∅)`, with `∼` the empty partial equivalence." -/
+system `TS = (S^P, {s₀}^P, R↑P, ∅)`, with `∼` the empty partial equivalence."
+Difference: none. -/
 def tbSys (St : Set S) (h0 : default ∈ St) (R : Set (MTrans Ag S)) (P : Set Ag) :
     TransSys (Ag → S) where
   states := {c | ConfigOver P St c}

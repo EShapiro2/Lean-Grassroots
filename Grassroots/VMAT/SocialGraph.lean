@@ -18,14 +18,16 @@ variable {Ag : Type}
 "Each agent `p` maintains, as its local state, a finite set `c_p ⊆ P` recording the friends of
 `p`; initially `c_p = ∅`." -/
 
-/-- "Befriend: `c'_p := c_p ∪ {q}`, `c'_q := c_q ∪ {p}`, provided `q ∉ c_p` and `p ∉ c_q`." -/
+/-- "Befriend: `c'_p := c_p ∪ {q}`, `c'_q := c_q ∪ {p}`, provided `q ∉ c_p` and `p ∉ c_q`."
+Difference: representation.  Decision 80. -/
 structure IsBefriend (p q : Ag) (t : MTrans Ag (Set Ag)) : Prop where
   ne : p ≠ q
   parts : t.parts = {p, q}
   pre : q ∉ t.src p ∧ p ∉ t.src q
   post : t.tgt p = t.src p ∪ {q} ∧ t.tgt q = t.src q ∪ {p}
 
-/-- "Unfriend: `c'_p := c_p ∖ {q}`, `c'_q := c_q ∖ {p}`, provided `q ∈ c_p` and `p ∈ c_q`." -/
+/-- "Unfriend: `c'_p := c_p ∖ {q}`, `c'_q := c_q ∖ {p}`, provided `q ∈ c_p` and `p ∈ c_q`."
+Difference: representation.  Decision 80. -/
 structure IsUnfriend (p q : Ag) (t : MTrans Ag (Set Ag)) : Prop where
   ne : p ≠ q
   parts : t.parts = {p, q}
@@ -40,13 +42,15 @@ theorem IsUnfriend.symm {p q : Ag} {t : MTrans Ag (Set Ag)} (h : IsUnfriend p q 
     IsUnfriend q p t :=
   ⟨h.ne.symm, by rw [h.parts, Set.pair_comm], h.pre.symm, h.post.symm⟩
 
-/-- Befriend is "guarded by `{p, q}`", and Unfriend is "guarded by `p` or `q`". -/
+/-- Befriend is "guarded by `{p, q}`", and Unfriend is "guarded by `p` or `q`".
+Difference: none.  Decision 80. -/
 def spec (Ag : Type) : VSpec Ag (Set Ag) where
   vg := {g | ∃ p q, (IsBefriend p q g.trans ∧ g.guard = {p, q}) ∨
     (IsUnfriend p q g.trans ∧ g.guard = {p})}
   ite := ∅
 
-/-- "With local-states function `S(P) := 2^P`." -/
+/-- "With local-states function `S(P) := 2^P`."
+Difference: representation.  Decision 80. -/
 def localStates (Ag : Type) : LocalStates Ag (Set Ag) where
   S := fun P => {s | s ⊆ P}
   init := fun P => Set.empty_subset P
@@ -58,7 +62,8 @@ def lab : Bool × Ag × Ag → Set (MTrans Ag (Set Ag))
   | (false, p, q) => {t | IsUnfriend p q t}
 
 /-- "Equivalence `∼` that identifies all befriend transactions of the same pair `{p,q}` with each
-other and all unfriend transactions of the same pair with each other." -/
+other and all unfriend transactions of the same pair with each other."
+Difference: reading.  Decision 79. -/
 def rel : MTrans Ag (Set Ag) → MTrans Ag (Set Ag) → Prop := labelRel lab
 
 theorem mem_TR {t : MTrans Ag (Set Ag)} : t ∈ (spec Ag).TR ↔ ∃ ℓ, t ∈ lab ℓ := by
@@ -92,7 +97,8 @@ theorem vpSpec [Countable Ag] : VPSpec (localStates Ag) (spec Ag) (rel (Ag := Ag
 
 /-- Definition (Grassroots Social Graph): "The grassroots social graph `SG` is the protocol over
 the befriend and unfriend volition-guarded transactions of the Introduction, with local-states
-function `S(P) := 2^P` and equivalence `∼`." -/
+function `S(P) := 2^P` and equivalence `∼`."
+Difference: none. -/
 abbrev SGp (Ag : Type) [Countable Ag] : Protocol Ag (AState Ag (Set Ag)) :=
   vProtocol (localStates Ag) (spec Ag) rel vpSpec
 
@@ -228,7 +234,10 @@ theorem mutuality_all {P : Set Ag} {u : ℕ → Option (AConfig Ag (Set Ag))}
         tauto
 
 /-- Lemma (Mutuality): "Given a safe run `r` of `SG`, a configuration `c ∈ r`, and agents
-`p, q ∈ P`, `q ∈ c_p ⟺ p ∈ c_q`." -/
+`p, q ∈ P`, `q ∈ c_p ⟺ p ∈ c_q`."
+Difference: widening.  Decision 81.
+Implies: `u` is a safe run of `SG(P)`, `c` its configuration `k`, and `(c p).2` is the machine
+state `c_p` of `p` in `c`.  By decision 81 the Lean statement is of each two agents of `P`. -/
 theorem mutuality {P : Set Ag} {u : ℕ → Option (AConfig Ag (Set Ag))}
     (hrun : ((SGp Ag).sys P).IsRun u) (hsafe : ((SGp Ag).sys P).Safe u) {k : ℕ}
     {c : AConfig Ag (Set Ag)} (hc : u k = some c) {p q : Ag} (_ : p ∈ P) (_ : q ∈ P) :
@@ -243,7 +252,7 @@ section Grassroots
 variable [Countable Ag]
 
 omit [Countable Ag] in
-/-- "The befriend and unfriend transactions are contained: each changes the friend sets of its
+/-- "The befriend and unfriend transactions are contained … each changes the friend sets of its
 two participants by adding or removing each other." -/
 theorem contained : (spec Ag).Contained (localStates Ag) := by
   refine ⟨fun P g hg hparts hsrc => ⟨hg, P, hparts, subset_rfl, fun p hp => ⟨hsrc p hp, ?_⟩⟩,
@@ -453,7 +462,11 @@ theorem firstInteractionsWilled : FirstInteractionsWilled (vpSpec (Ag := Ag)) :=
         · exact hxy (hxb.trans hyb.symm)
   · exact hi.elim
 
-/-- Corollary: "The grassroots social graph `SG` is volitionally grassroots." -/
+/-- Corollary: "The grassroots social graph `SG` is volitionally grassroots."
+Difference: reading.  Decision 78.
+Implies: `vpSpec` is what Definition (Volitional Transactions-Based Protocol) assumes, of the
+grassroots social graph, and `VolitionallyGrassroots vpSpec` is Definition (Volitionally
+Grassroots) of its protocol `SG`.  The agents are countably many, by decision 78. -/
 theorem volitionallyGrassroots : VolitionallyGrassroots (vpSpec (Ag := Ag)) :=
   volitionallyGrassroots_of_grassroots _ ⟨oblivious, interactive⟩ firstInteractionsWilled
 

@@ -12,7 +12,8 @@ open Grassroots.Calculus (Closed SeqFinite SeqPrefix)
 variable {Ag A : Type} [Inhabited A]
 
 /-- "A local-states function maps every set of agents `P ⊂ Π` to an arbitrary set of local machine
-states `S(P) ⊂ 𝒮` that includes `s₀` and satisfies `P ⊂ P' ⊂ Π ⟹ S(P) ⊂ S(P')`." -/
+states `S(P) ⊂ 𝒮` that includes `s₀` and satisfies `P ⊂ P' ⊂ Π ⟹ S(P) ⊂ S(P')`."
+Difference: none. -/
 structure LocalStates (Ag S : Type) [Inhabited S] where
   S : Set Ag → Set S
   init : ∀ P, default ∈ S P
@@ -21,7 +22,8 @@ structure LocalStates (Ag S : Type) [Inhabited S] where
 /-- Definition (Protocol): "a family of multiagent transition systems that has exactly one
 transition system `𝓕(P) = (C(P), c₀(P), T(P), ∼(P))` for every `P ⊂ Π`, with agent states
 `𝒜(P)`, configurations `C(P) := 𝒜(P)^P`, initial configuration `c₀(P) ∈ C(P)` … such that
-`P ⊆ P' ⊂ Π` implies `𝒜(P) ⊆ 𝒜(P')` and `c₀(P)_p = c₀(P')_p` for every `p ∈ P`." -/
+`P ⊆ P' ⊂ Π` implies `𝒜(P) ⊆ 𝒜(P')` and `c₀(P)_p = c₀(P')_p` for every `p ∈ P`."
+Difference: representation.  Decision 64. -/
 structure Protocol (Ag A : Type) [Inhabited A] where
   sys : Set Ag → TransSys (Ag → A)
   agentStates : Set Ag → Set A
@@ -35,7 +37,9 @@ theorem Protocol.outside (F : Protocol Ag A) {P : Set Ag} {c : Ag → A} (hc : c
 
 /-! ## Definition (Interleaving) -/
 
-/-- Definition (Interleaving), with the sequences of indices `(i_k)` and `(j_k)`. -/
+/-- Definition (Interleaving), with the sequences of indices `(i_k)` and `(j_k)`.
+"Moreover, if `r` is finite of length `n` then `i_k = n` for some `k`"
+Difference: reading.  Decision 65. -/
 structure IsInterleavingBy (P P' : Set Ag) (r r' e : ℕ → Option (Ag → A)) (i j : ℕ → ℕ) :
     Prop where
   closed : Closed e
@@ -46,7 +50,7 @@ structure IsInterleavingBy (P P' : Set Ag) (r r' e : ℕ → Option (Ag → A)) 
   agree : ∀ k ek, e k = some ek → ∃ c d, r (i k) = some c ∧ r' (j k) = some d ∧
     (∀ p, p ∈ P → ek p = c p) ∧ (∀ q, q ∈ P' → ek q = d q) ∧
     ∀ x, x ∉ P → x ∉ P' → ek x = default
-  /-- 3: "if `e_{k+1}` exists, then exactly one of: a `P`-step, or a `P'`-step". -/
+  /-- 3: "if `e_{k+1}` exists, then exactly one of: … (a `P`-step), or … (a `P'`-step)". -/
   step : ∀ k, e (k + 1) ≠ none →
     (i (k + 1) = i k + 1 ∧ j (k + 1) = j k) ∨ (i (k + 1) = i k ∧ j (k + 1) = j k + 1)
   /-- "If `r` is finite of length `n` then `i_k = n` for some `k`, and if `r` is infinite then for
@@ -55,7 +59,10 @@ structure IsInterleavingBy (P P' : Set Ag) (r r' e : ℕ → Option (Ag → A)) 
   all' : ∀ m, r' m ≠ none → ∃ k, e k ≠ none ∧ j k = m
 
 /-- Definition (Interleaving): "An interleaving of `r` and `r'` is a sequence `e₀, e₁, …` of
-configurations in `C(P ∪ P')` for which there exist non-decreasing sequences of indices". -/
+configurations in `C(P ∪ P')` for which there exist non-decreasing sequences of indices".
+"Let `P, P' ⊂ Π` be disjoint nonempty sets of agents, `r = c₀, c₁, …` a run of `𝓕(P)`, and `r' =
+d₀, d₁, …` a run of `𝓕(P')`."
+Difference: reading.  Decision 65. -/
 def IsInterleaving (P P' : Set Ag) (r r' e : ℕ → Option (Ag → A)) : Prop :=
   ∃ i j, IsInterleavingBy P P' r r' e i j
 
@@ -63,7 +70,8 @@ def IsInterleaving (P P' : Set Ag) (r r' e : ℕ → Option (Ag → A)) : Prop :
 
 open Classical in
 /-- "For a configuration `c` over `Q` and `R ⊆ Q`, write `c|_R` for the restriction of `c` to
-`R`." -/
+`R`."
+Difference: none. -/
 noncomputable def restrict (R : Set Ag) (c : Ag → A) : Ag → A :=
   fun p => if p ∈ R then c p else default
 
@@ -72,14 +80,16 @@ variable (F : Protocol Ag A)
 
 /-- "A transition `e → e'` of `𝓕(Q)` is an interaction between `x ≠ y ∈ Q` if `e|_{x} ≠ e'|_{x}`
 and `e|_{y} ≠ e'|_{y}`, and `e|_{x} → e'|_{x}` is not a transition of `𝓕({x})` or
-`e|_{y} → e'|_{y}` is not a transition of `𝓕({y})`." -/
+`e|_{y} → e'|_{y}` is not a transition of `𝓕({y})`."
+Difference: none. -/
 def Interaction (Q : Set Ag) (x y : Ag) (t : (Ag → A) × (Ag → A)) : Prop :=
   t ∈ (F.sys Q).T ∧ x ∈ Q ∧ y ∈ Q ∧ x ≠ y ∧ t.1 x ≠ t.2 x ∧ t.1 y ≠ t.2 y ∧
     ((restrict {x} t.1, restrict {x} t.2) ∉ (F.sys {x}).T ∨
       (restrict {y} t.1, restrict {y} t.2) ∉ (F.sys {y}).T)
 
 /-- "It is an interaction between disjoint nonempty `P, P' ⊆ Q` if it is an interaction between
-some `x ∈ P` and some `y ∈ P'`." -/
+some `x ∈ P` and some `y ∈ P'`."
+Difference: none. -/
 def InteractionBetween (Q P P' : Set Ag) (t : (Ag → A) × (Ag → A)) : Prop :=
   ∃ x, x ∈ P ∧ ∃ y, y ∈ P' ∧ F.Interaction Q x y t
 
@@ -88,18 +98,21 @@ def InteractsAt (Q P P' : Set Ag) (u : ℕ → Option (Ag → A)) (n : ℕ) : Pr
   ∃ s s', u n = some s ∧ u (n + 1) = some s' ∧ F.InteractionBetween Q P P' (s, s')
 
 /-- "A run `r̂` of `𝓕(Q)` is interactive between `P` and `P'` if some transition of `r̂` is an
-interaction between them." -/
+interaction between them."
+Difference: none. -/
 def Interactive (Q P P' : Set Ag) (u : ℕ → Option (Ag → A)) : Prop :=
   ∃ n, F.InteractsAt Q P P' u n
 
-/-- "The first interaction of `P` and `P'` in `r̂` is the first such transition." -/
+/-- "The first interaction of `P` and `P'` in `r̂` is the first such transition."
+Difference: none. -/
 def FirstInteraction (Q P P' : Set Ag) (u : ℕ → Option (Ag → A)) (n : ℕ) : Prop :=
   F.InteractsAt Q P P' u n ∧ ∀ m, m < n → ¬ F.InteractsAt Q P P' u m
 
 /-! ## Definition (Oblivious, Interactive, Grassroots) -/
 
 /-- "Oblivious if for every disjoint nonempty `P, P' ⊂ Π`, every interleaving of a correct run of
-`𝓕(P)` and a correct run of `𝓕(P')` is a correct run of `𝓕(P ∪ P')`." -/
+`𝓕(P)` and a correct run of `𝓕(P')` is a correct run of `𝓕(P ∪ P')`."
+Difference: none.  Decision 64. -/
 def Oblivious : Prop :=
   ∀ P P' : Set Ag, P.Finite → P'.Finite → P.Nonempty → P'.Nonempty → Disjoint P P' →
     ∀ r r' e, (F.sys P).IsRun r → (F.sys P).Correct r → (F.sys P').IsRun r' →
@@ -108,19 +121,23 @@ def Oblivious : Prop :=
 
 /-- "Interactive if for every `Q ⊂ Π` and disjoint nonempty `P, P' ⊆ Q`, every prefix of a
 correct run of `𝓕(Q)` containing no interaction between `P` and `P'` is a prefix of a correct run
-of `𝓕(Q)` that contains one." -/
+of `𝓕(Q)` that contains one."
+Difference: none.  Decision 64. -/
 def IsInteractive : Prop :=
   ∀ Q P P' : Set Ag, Q.Finite → P ⊆ Q → P' ⊆ Q → P.Nonempty → P'.Nonempty → Disjoint P P' →
     ∀ u r, (F.sys Q).IsRun r → (F.sys Q).Correct r → SeqPrefix u r → ¬ F.Interactive Q P P' u →
       ∃ r₂, (F.sys Q).IsRun r₂ ∧ (F.sys Q).Correct r₂ ∧ SeqPrefix u r₂ ∧ F.Interactive Q P P' r₂
 
-/-- "Grassroots if it is oblivious and interactive." -/
+/-- "Grassroots if it is oblivious and interactive."
+Difference: none. -/
 def IsGrassroots : Prop := F.Oblivious ∧ F.IsInteractive
 
 /-! ## Definition (Interaction Graph, Instance, Coalescence) -/
 
 /-- "The interaction graph of `r` has vertices `Q` and an edge between `a ≠ b ∈ Q` whenever some
-transition of `r` is an interaction between `a` and `b`." -/
+transition of `r` is an interaction between `a` and `b`."
+"Let `𝓕` be a protocol, `Q ⊂ Π`, and `r` a prefix of a run of `𝓕(Q)`."
+Difference: none. -/
 def Edge (Q : Set Ag) (u : ℕ → Option (Ag → A)) (a b : Ag) : Prop :=
   ∃ n s s', u n = some s ∧ u (n + 1) = some s' ∧ F.Interaction Q a b (s, s')
 
@@ -129,12 +146,14 @@ def Connected (Q : Set Ag) (u : ℕ → Option (Ag → A)) : Ag → Ag → Prop 
   Relation.ReflTransGen (F.Edge Q u)
 
 /-- "A nonempty `P ⊆ Q` is an instance in `r` if it is a connected component of the interaction
-graph of `r`." -/
+graph of `r`."
+Difference: none. -/
 def IsInstance (Q : Set Ag) (u : ℕ → Option (Ag → A)) (P : Set Ag) : Prop :=
   P.Nonempty ∧ P ⊆ Q ∧ ∀ a, a ∈ P → ∀ b, b ∈ P ↔ b ∈ Q ∧ F.Connected Q u a b
 
 /-- "Disjoint nonempty `P, P' ⊆ Q` coalesce in a run `r̂` of `𝓕(Q)` if they are instances in some
-prefix of `r̂` and lie in one component of the interaction graph of a longer prefix of `r̂`." -/
+prefix of `r̂` and lie in one component of the interaction graph of a longer prefix of `r̂`."
+Difference: reading.  Decision 66. -/
 def Coalesce (Q : Set Ag) (r : ℕ → Option (Ag → A)) (P P' : Set Ag) : Prop :=
   ∃ u u', SeqPrefix u u' ∧ SeqPrefix u' r ∧ F.IsInstance Q u P ∧ F.IsInstance Q u P' ∧
     ∀ a, a ∈ P → ∀ b, b ∈ P' → F.Connected Q u' a b
@@ -201,7 +220,12 @@ theorem coalescence_of_interactive {Q P P' : Set Ag} (hdisj : Disjoint P P')
 
 /-- Proposition (Coalescence): "Let `𝓕` be a grassroots protocol, `Q ⊂ Π`, and `P, P' ⊆ Q`
 disjoint instances in a prefix `r` of a correct run of `𝓕(Q)`.  Then `r` is a prefix of a correct
-run of `𝓕(Q)` in which `P` and `P'` coalesce." -/
+run of `𝓕(Q)` in which `P` and `P'` coalesce."
+Difference: reading.  Decisions 64, 66.
+Implies: `hG` is that `𝓕` is grassroots, and `hQ` that `Q` is finite, as the paper assumes of a
+set of agents.  `u` is a prefix of the correct run `r` of `𝓕(Q)`, and `P` and `P'` are disjoint
+instances in `u`.  `r₂` is a correct run of `𝓕(Q)` with `u` as a prefix, in which `P` and `P'`
+coalesce, by decision 66. -/
 theorem coalescence (hG : F.IsGrassroots) {Q P P' : Set Ag} (hQ : Q.Finite)
     (hdisj : Disjoint P P') {u r : ℕ → Option (Ag → A)} (hr : (F.sys Q).IsRun r)
     (hc : (F.sys Q).Correct r) (hu : SeqPrefix u r) (hI : F.IsInstance Q u P)

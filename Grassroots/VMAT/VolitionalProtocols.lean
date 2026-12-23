@@ -15,7 +15,8 @@ variable {Ag S : Type} [Inhabited S]
 
 /-- `R(P)` of a set of volition-guarded transactions: "a volition-guarded transaction is taken by
 its machine transaction and a volition-guarded if-then-else transaction `s → s' ; s''` guarded by
-`p` by its two branches". -/
+`p` by its two branches".
+Difference: reading.  Decision 69. -/
 def VSpec.restrictTo (R : VSpec Ag S) (SF : LocalStates Ag S) (P : Set Ag) : VSpec Ag S where
   vg := {g | g ∈ R.vg ∧ ∃ P', g.trans.parts ⊆ P' ∧ P' ⊆ P ∧ g.trans.Over (SF.S P')}
   ite := {i | i ∈ R.ite ∧ ∃ P', i.p ∈ P' ∧ P' ⊆ P ∧ i.s ∈ SF.S P' ∧ i.s' ∈ SF.S P' ∧
@@ -68,14 +69,18 @@ theorem classesOf_mono (r : MTrans Ag S → MTrans Ag S → Prop) {M N : Set (MT
 
 /-- What Definition (Volitional Transactions-Based Protocol) assumes: for each `P`, `R(P)`, `S(P)`
 and `∼` are as Definition (Volitional Multiagent Transition System) assumes; "`∼` is an
-equivalence on `T_R`, the machine transactions underlying the whole set `R`". -/
+equivalence on `T_R`, the machine transactions underlying the whole set `R`".
+"Let `S` be a local-states function and `R` a set of volition-guarded transactions over `S` with
+equivalence `∼`."
+Difference: reading.  Decision 69. -/
 structure VPSpec (SF : LocalStates Ag S) (R : VSpec Ag S)
     (r : MTrans Ag S → MTrans Ag S → Prop) : Prop where
   valid : ∀ P, (R.restrictTo SF P).Valid (SF.S P) R.TR r P
 
 /-- Definition (Volitional Transactions-Based Protocol): "assigns to each set of agents `P ⊂ Π`
-the volitional multiagent transition system `𝓕(P)` induced by `(S(P), R(P), ∼)` over `P`.  In
-particular, `C(P) = 𝒜(P)^P` with agent state space `𝒜(P) := 2^{T_{R(P)}/∼} × S(P)`." -/
+the volitional multiagent transition system `𝓕(P)` induced by `(S(P), R(P), ∼)` over `P` … In
+particular, `C(P) = 𝒜(P)^P` with agent state space `𝒜(P) := 2^{T_{R(P)}/∼} × S(P)`."
+Difference: none.  Decision 69. -/
 def vProtocol (SF : LocalStates Ag S) (R : VSpec Ag S) (r : MTrans Ag S → MTrans Ag S → Prop)
     (h : VPSpec SF R r) : Protocol Ag (AState Ag S) where
   sys := fun P => vmSys (R.restrictTo SF P) (SF.S P) R.TR r P (h.valid P)
@@ -114,7 +119,13 @@ section Protocol
 variable {SF : LocalStates Ag S} {R : VSpec Ag S} {r : MTrans Ag S → MTrans Ag S → Prop}
 
 /-- Lemma (Volitional Containment): "For every `P ⊂ Π`, every configuration `c` of `𝓕(P)`, and
-every `p ∈ P`: `c^v_p ⊆ T_{R(P)}/∼`." -/
+every `p ∈ P`: `c^v_p ⊆ T_{R(P)}/∼`."
+"Let `𝓕` be a volitional transactions-based protocol over a set of volition-guarded transactions
+`R` with equivalence `∼`."
+Difference: none.
+Implies: `h` is what Definition (Volitional Transactions-Based Protocol) assumes, and `vProtocol
+SF R r h` is the protocol `𝓕`.  `c ∈ (𝓕.sys P).states` is that `c` is a configuration of `𝓕(P)`. 
+`(c p).1` is `c^v_p`, and `classes r (R.restrictTo SF P).TR` is `T_{R(P)}/∼`. -/
 theorem volitional_containment (h : VPSpec SF R r) {P : Set Ag} {c : AConfig Ag S}
     (hc : c ∈ ((vProtocol SF R r h).sys P).states) {p : Ag} (hp : p ∈ P) :
     (c p).1 ⊆ classes r (R.restrictTo SF P).TR :=
@@ -359,7 +370,13 @@ theorem interleaving_safe_v (h : VPSpec SF R r) (hdisj : Disjoint P P')
     · exact Or.inr ⟨t, Induces.glue_right hdisj he hind hc⟩
 
 /-- Lemma (Interleaving Safety): "Every finite prefix of an interleaving of a correct run of
-`𝓕(P)` and a correct run of `𝓕(P')` is a finite safe run of `𝓕(P ∪ P')`." -/
+`𝓕(P)` and a correct run of `𝓕(P')` is a finite safe run of `𝓕(P ∪ P')`."
+"Let `𝓕` be a volitional transactions-based protocol and `P, P' ⊂ Π` disjoint and nonempty."
+Difference: widening, reading.  Decision 66.
+Implies: `r₁` and `r₂` are correct runs of `𝓕(P)` and `𝓕(P')`, and `e` is an interleaving of them.
+`u` is a finite prefix of `e`, by decision 66, with a first configuration (`hu0`).  `u` is a run
+of `𝓕(P ∪ P')`, safe and finite.  `hdisj` is that `P` and `P'` are disjoint; the Lean statement
+does not assume that they are nonempty. -/
 theorem interleaving_safety (h : VPSpec SF R r) (hdisj : Disjoint P P')
     {r₁ r₂ e : ℕ → Option (AConfig Ag S)} (hr₁ : ((vProtocol SF R r h).sys P).IsRun r₁)
     (hc₁ : ((vProtocol SF R r h).sys P).Correct r₁) (hr₂ : ((vProtocol SF R r h).sys P').IsRun r₂)
@@ -397,7 +414,13 @@ theorem interleaving_safety (h : VPSpec SF R r) (hdisj : Disjoint P P')
 /-- The Proposition on oblivious volitional protocols: "A volitional transactions-based protocol
 over a contained set of transactions is oblivious provided that for every disjoint nonempty
 `P, P' ⊂ Π`, no equivalence class whose transactions have participants spanning both `P` and `P'`
-is ever enabled in any interleaving of correct runs of `𝓕(P)` and `𝓕(P')`." -/
+is ever enabled in any interleaving of correct runs of `𝓕(P)` and `𝓕(P')`."
+Difference: reading.  Decision 70.
+Implies: `h` is what Definition (Volitional Transactions-Based Protocol) assumes, and `hcont` that
+`R` is contained.  `hspan` is the condition, by decision 70: for a transaction `t` of `T_{R(P ∪
+P')}` with a participant in `P` and a participant in `P'`, the class `[t]` is enabled, by
+Definition (Enabled), in no configuration of an interleaving of a correct run of `𝓕(P)` and a
+correct run of `𝓕(P')`. -/
 theorem v_oblivious (h : VPSpec SF R r) (hcont : R.Contained SF)
     (hspan : ∀ P P' : Set Ag, P.Finite → P'.Finite → P.Nonempty → P'.Nonempty → Disjoint P P' →
       ∀ r₁ r₂ e, ((vProtocol SF R r h).sys P).IsRun r₁ → ((vProtocol SF R r h).sys P).Correct r₁ →
@@ -433,7 +456,11 @@ theorem v_oblivious (h : VPSpec SF R r) (hcont : R.Contained SF)
 /-- Corollary (Guarded Obliviousness): "A volitional transactions-based protocol over a contained
 set of volition-guarded transactions `R` is oblivious if every volition-guarded transaction
 `(t, Q') ∈ R` whose machine transaction `t` has two or more participants has a nonempty guard,
-`Q' ≠ ∅`." -/
+`Q' ≠ ∅`."
+Difference: reading.  Decision 71.
+Implies: `h` is what Definition (Volitional Transactions-Based Protocol) assumes, and `hcont` that
+`R` is contained.  `hguard` is that each volition-guarded transaction of `R` whose machine
+transaction has two participants that differ has a nonempty guard, by decision 71. -/
 theorem guarded_oblivious (h : VPSpec SF R r) (hcont : R.Contained SF)
     (hguard : ∀ g, g ∈ R.vg → (∃ p q, p ∈ g.trans.parts ∧ q ∈ g.trans.parts ∧ p ≠ q) →
       g.guard.Nonempty) :
@@ -470,12 +497,16 @@ theorem guarded_oblivious (h : VPSpec SF R r) (hcont : R.Contained SF)
 /-! ## Leaving, and volitionally grassroots protocols -/
 
 /-- Definition (Left): "`x` has left in `c` if no `(t, Q') ∈ R(Q)` with `x ∈ Q'` is
-machine-enabled in any configuration `c'` of `𝓕(Q)` with `c →* c' ⊆ T(Q)`." -/
+machine-enabled in any configuration `c'` of `𝓕(Q)` with `c →* c' ⊆ T(Q)`."
+"Let `𝓕` be a volitional transactions-based protocol over `R`, `Q ⊂ Π`, `c` a configuration of
+`𝓕(Q)`, and `x ∈ Q`."
+Difference: none. -/
 def HasLeft (h : VPSpec SF R r) (Q : Set Ag) (c : AConfig Ag S) (x : Ag) : Prop :=
   ∀ g, g ∈ (R.restrictTo SF Q).vg → x ∈ g.guard →
     ∀ c', ((vProtocol SF R r h).sys Q).Reach c c' → ¬ g.MachineEnabled c'
 
-/-- "In whose last configuration some agent of `P` and some agent of `P'` have not left." -/
+/-- "In whose last configuration some agent of `P` and some agent of `P'` have not left."
+Difference: reading.  Decision 72. -/
 def NotLeftAtEnd (h : VPSpec SF R r) (Q P P' : Set Ag) (u : ℕ → Option (AConfig Ag S)) : Prop :=
   ∃ n c, u n = some c ∧ u (n + 1) = none ∧ (∃ x, x ∈ P ∧ ¬ HasLeft h Q c x) ∧
     ∃ y, y ∈ P' ∧ ¬ HasLeft h Q c y
@@ -483,7 +514,8 @@ def NotLeftAtEnd (h : VPSpec SF R r) (Q P P' : Set Ag) (u : ℕ → Option (ACon
 /-- Definition (Interactive Among the Agents That Have Not Left): "for every `Q ⊂ Π` and disjoint
 nonempty `P, P' ⊆ Q`, every prefix of a correct run of `𝓕(Q)` containing no interaction between
 `P` and `P'`, in whose last configuration some agent of `P` and some agent of `P'` have not left,
-is a prefix of a correct run of `𝓕(Q)` that contains one." -/
+is a prefix of a correct run of `𝓕(Q)` that contains one."
+Difference: reading.  Decision 72. -/
 def InteractiveNotLeft (h : VPSpec SF R r) : Prop :=
   ∀ Q P P' : Set Ag, Q.Finite → P ⊆ Q → P' ⊆ Q → P.Nonempty → P'.Nonempty → Disjoint P P' →
     ∀ u r₁, ((vProtocol SF R r h).sys Q).IsRun r₁ → ((vProtocol SF R r h).sys Q).Correct r₁ →
@@ -499,7 +531,8 @@ theorem interactiveNotLeft_of_interactive (h : VPSpec SF R r)
 
 /-- The condition on first interactions: "for every disjoint nonempty `P, P' ⊂ Π` and every safe
 run of `𝓕(P ∪ P')` interactive between `P` and `P'`, the first interaction of `P` and `P'` is
-induced by a volition-guarded transaction `(t, Q')` with `Q' ∩ P ≠ ∅` and `Q' ∩ P' ≠ ∅`." -/
+induced by a volition-guarded transaction `(t, Q')` with `Q' ∩ P ≠ ∅` and `Q' ∩ P' ≠ ∅`."
+Difference: reading.  Decision 72. -/
 def FirstInteractionsWilled (h : VPSpec SF R r) : Prop :=
   ∀ P P' : Set Ag, P.Finite → P'.Finite → P.Nonempty → P'.Nonempty → Disjoint P P' →
     ∀ u, ((vProtocol SF R r h).sys (P ∪ P')).IsRun u → ((vProtocol SF R r h).sys (P ∪ P')).Safe u →
@@ -510,7 +543,8 @@ def FirstInteractionsWilled (h : VPSpec SF R r) : Prop :=
             (g.guard ∩ P).Nonempty ∧ (g.guard ∩ P').Nonempty
 
 /-- Definition (Volitionally Grassroots): "volitionally grassroots if it is oblivious, interactive
-among the agents that have not left, and" the condition on first interactions. -/
+among the agents that have not left, and" the condition on first interactions.
+Difference: none. -/
 def VolitionallyGrassroots (h : VPSpec SF R r) : Prop :=
   (vProtocol SF R r h).Oblivious ∧ InteractiveNotLeft h ∧ FirstInteractionsWilled h
 
@@ -524,7 +558,13 @@ theorem volitionallyGrassroots_of_grassroots (h : VPSpec SF R r)
 /-- Corollary (Volitional Coalescence): "Let `𝓕` be a volitionally grassroots protocol, `Q ⊂ Π`,
 and `P, P' ⊆ Q` disjoint instances in a prefix `r` of a correct run of `𝓕(Q)`, each holding an
 agent that has not left in the last configuration of `r`.  Then `r` is a prefix of a correct run
-of `𝓕(Q)` in which `P` and `P'` coalesce." -/
+of `𝓕(Q)` in which `P` and `P'` coalesce."
+Difference: reading.  Decisions 64, 66, 72.
+Implies: `hV` is that the protocol is volitionally grassroots, and `hQ` that `Q` is finite, as the
+paper assumes of a set of agents.  `u` is a prefix of the correct run `r₁` of `𝓕(Q)`, and `P` and
+`P'` are disjoint instances in `u`.  `hlast` is that each of them has an agent that has not left
+in the last configuration of `u`, by decision 72.  `r₂` is a correct run of `𝓕(Q)` with `u` as a
+prefix, in which `P` and `P'` coalesce. -/
 theorem volitional_coalescence (h : VPSpec SF R r) (hV : VolitionallyGrassroots h)
     {Q P P' : Set Ag} (hQ : Q.Finite) (hdisj : Disjoint P P')
     {u r₁ : ℕ → Option (AConfig Ag S)} (hr : ((vProtocol SF R r h).sys Q).IsRun r₁)

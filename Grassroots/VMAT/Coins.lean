@@ -21,17 +21,23 @@ variable {Ag : Type} [DecidableEq Ag]
 "A `p`-coin is a unit of debt issued by `p ∈ Π`."  A coin is its issuer.  "Each agent `p` maintains
 as its local state a multiset `c_p` of members of `𝓑(P)`, initially `∅`." -/
 
-/-- "A lot is a multiset of `k ≥ 1` `u`-coins." -/
+/-- "A lot is a multiset of `k ≥ 1` `u`-coins."
+"A `p`-coin, denoted `¢_p`, is a unit of debt issued by `p ∈ Π`."  "We let `𝓑(P)` denote the coins
+of agents `P ⊂ Π`."  "Each agent `p` maintains as its local state a multiset `c_p` of members of
+`𝓑(P)`, initially `∅`; we write `∪` and `∖` for multiset union and difference."
+Difference: representation.  Decision 82. -/
 abbrev lot (k : ℕ) (u : Ag) : Multiset Ag := Multiset.replicate k u
 
-/-- "Mint, over `{p}`: `c'_p := c_p ∪ ¢^k_p`, `k ≥ 1`." -/
+/-- "Mint, over `{p}`: `c'_p := c_p ∪ ¢^k_p`, `k ≥ 1`.  Guarded by `p`."
+Difference: representation.  Decision 82. -/
 structure IsMint (p : Ag) (k : ℕ) (t : MTrans Ag (Multiset Ag)) : Prop where
   pos : 1 ≤ k
   parts : t.parts = {p}
   post : t.tgt p = t.src p + lot k p
 
 /-- "Swap, over `{p,q}`: `c'_p := (c_p ∪ y) ∖ x`, `c'_q := (c_q ∪ x) ∖ y`, provided `x ⊆ c_p` and
-`y ⊆ c_q` are lots", with `x` the lot of `k` `u`-coins and `y` the lot of `k'` `v`-coins. -/
+`y ⊆ c_q` are lots", with `x` the lot of `k` `u`-coins and `y` the lot of `k'` `v`-coins.
+Difference: representation.  Decision 82. -/
 structure IsSwap (p q : Ag) (k : ℕ) (u : Ag) (k' : ℕ) (v : Ag) (t : MTrans Ag (Multiset Ag)) :
     Prop where
   ne : p ≠ q
@@ -43,7 +49,8 @@ structure IsSwap (p q : Ag) (k : ℕ) (u : Ag) (k' : ℕ) (v : Ag) (t : MTrans A
   postp : t.tgt p = t.src p + lot k' v - lot k u
   postq : t.tgt q = t.src q + lot k u - lot k' v
 
-/-- "Pay, over `{p,q}`: `c'_p := c_p ∖ ¢^k_q`, `c'_q := c_q ∪ ¢^k_q`, provided `¢^k_q ⊆ c_p`." -/
+/-- "Pay, over `{p,q}`: `c'_p := c_p ∖ ¢^k_q`, `c'_q := c_q ∪ ¢^k_q`, provided `¢^k_q ⊆ c_p`."
+Difference: representation.  Decision 82. -/
 structure IsPay (p q : Ag) (k : ℕ) (t : MTrans Ag (Multiset Ag)) : Prop where
   ne : p ≠ q
   parts : t.parts = {p, q}
@@ -53,7 +60,8 @@ structure IsPay (p q : Ag) (k : ℕ) (t : MTrans Ag (Multiset Ag)) : Prop where
   postq : t.tgt q = t.src q + lot k q
 
 /-- "Redeem, over `{p,q}`: `c'_p := (c_p ∪ {¢_u}) ∖ {¢_q}`, `c'_q := (c_q ∪ {¢_q}) ∖ {¢_u}`,
-provided `¢_q ∈ c_p` and `¢_u ∈ c_q`, a coin of any issuer `u`." -/
+provided `¢_q ∈ c_p` and `¢_u ∈ c_q`, a coin of any issuer `u`."
+Difference: representation.  Decision 82. -/
 structure IsRedeem (p q u : Ag) (t : MTrans Ag (Multiset Ag)) : Prop where
   ne : p ≠ q
   parts : t.parts = {p, q}
@@ -80,7 +88,8 @@ def IsKind : Kind Ag → MTrans Ag (Multiset Ag) → Prop
   | .redeem p q u, t => IsRedeem p q u t
 
 /-- "Minting is guarded by the minter.  A swap is guarded by both parties.  Paying and redeeming
-are guarded by the initiator." -/
+are guarded by the initiator."
+Difference: none.  Decision 83. -/
 def guardOf : Kind Ag → Set Ag
   | .mint p _ => {p}
   | .swap p q _ _ _ _ => {p, q}
@@ -131,12 +140,14 @@ theorem IsRedeem.isSwap {p q u : Ag} {t : MTrans Ag (Multiset Ag)} (h : IsRedeem
     rw [lot, lot, Multiset.replicate_one, Multiset.replicate_one]; exact h.postp, by
     rw [lot, lot, Multiset.replicate_one, Multiset.replicate_one]; exact h.postq⟩
 
-/-- "The grassroots coins volition-guarded transactions." -/
+/-- "The grassroots coins volition-guarded transactions."
+Difference: none. -/
 def spec (Ag : Type) [DecidableEq Ag] : VSpec Ag (Multiset Ag) where
   vg := {g | ∃ κ, IsKind κ g.trans ∧ g.guard = guardOf κ}
   ite := ∅
 
-/-- "With local-states function mapping each `P ⊂ Π` to the multisets of members of `𝓑(P)`." -/
+/-- "With local-states function mapping each `P ⊂ Π` to the multisets of members of `𝓑(P)`."
+Difference: representation.  Decision 82. -/
 def localStates (Ag : Type) : LocalStates Ag (Multiset Ag) where
   S := fun P => {s | ∀ e, e ∈ s → e ∈ P}
   init := fun _ e he => absurd he (Multiset.notMem_zero e)
@@ -146,7 +157,8 @@ def localStates (Ag : Type) : LocalStates Ag (Multiset Ag) where
 transactions by the same agent of the same lot, Swap transactions between the same pair exchanging
 the same lots, Pay transactions from the same payer to the same payee of the same number of coins,
 and Redeem transactions by the same bearer from the same issuer taking a coin of the same
-issuer." -/
+issuer."
+Difference: reading.  Decision 83. -/
 def rel : MTrans Ag (Multiset Ag) → MTrans Ag (Multiset Ag) → Prop :=
   labelRel (fun κ : Kind Ag => {t | IsKind κ t})
 
@@ -170,7 +182,8 @@ theorem vpSpec [Countable Ag] : VPSpec (localStates Ag) (spec Ag) (rel (Ag := Ag
   vpSpec_of_guarded rfl (fun _ hg => guard_nonempty hg) rel_equiv
 
 /-- Definition (Grassroots Coins): "The grassroots coins protocol `GC` is the protocol over the
-volition-guarded transactions above." -/
+volition-guarded transactions above."
+Difference: none. -/
 abbrev GCp (Ag : Type) [DecidableEq Ag] [Countable Ag] : Protocol Ag (AState Ag (Multiset Ag)) :=
   vProtocol (localStates Ag) (spec Ag) rel vpSpec
 
@@ -352,7 +365,8 @@ open Classical in
 noncomputable def mintedAt (P : Set Ag) (p : Ag) (c c' : AConfig Ag (Multiset Ag)) : ℕ :=
   if h : ∃ k, MintStep P p k c c' then Classical.choose h else 0
 
-/-- "The number of `p`-coins `p` has minted in the prefix of `r` ending in" configuration `n`. -/
+/-- "The number of `p`-coins `p` has minted in the prefix of `r` ending in" configuration `n`.
+Difference: reading.  Decision 84. -/
 noncomputable def minted (P : Set Ag) (p : Ag) (u : ℕ → Option (AConfig Ag (Multiset Ag))) :
     ℕ → ℕ
   | 0 => 0
@@ -392,7 +406,11 @@ theorem step_total {P : Set Ag} {F : Finset Ag} (hF : ∀ x, x ∈ P → x ∈ F
 
 /-- Lemma (Conservation of Money): "In any safe run `r` of `GC` and any configuration `c ∈ r`, the
 number of `p`-coins held by all agents in `c` is the number of `p`-coins `p` has minted in the
-prefix of `r` ending in `c`." -/
+prefix of `r` ending in `c`."
+Difference: reading.  Decision 84.
+Implies: `u` is a safe run of `GC(P)`, with `P` finite, and `c` is its configuration `n`.  The sum
+is the number of `p`-coins that the agents of `P` hold in `c`.  `minted P p u n` is the number of
+`p`-coins that `p` has minted in the prefix of `u` ending in `c`, by decision 84. -/
 theorem conservation {P : Set Ag} (hP : P.Finite) {u : ℕ → Option (AConfig Ag (Multiset Ag))}
     (hrun : ((GCp Ag).sys P).IsRun u) (hsafe : ((GCp Ag).sys P).Safe u) (p : Ag) :
     ∀ n c, u n = some c → ∑ x ∈ hP.toFinset, count p (c x).2 = minted P p u n := by
@@ -822,7 +840,11 @@ theorem firstInteractionsWilled : FirstInteractionsWilled (vpSpec (Ag := Ag)) :=
         · exact hxy (h1.trans h2.symm)
   · exact hi.elim
 
-/-- Corollary: "Grassroots coins are volitionally grassroots." -/
+/-- Corollary: "Grassroots coins are volitionally grassroots."
+Difference: reading.  Decision 78.
+Implies: `vpSpec` is what Definition (Volitional Transactions-Based Protocol) assumes, of
+grassroots coins, and `VolitionallyGrassroots vpSpec` is Definition (Volitionally Grassroots) of
+the protocol `GC`.  The agents are countably many, by decision 78. -/
 theorem volitionallyGrassroots : VolitionallyGrassroots (vpSpec (Ag := Ag)) :=
   volitionallyGrassroots_of_grassroots _ ⟨oblivious, interactive⟩ firstInteractionsWilled
 

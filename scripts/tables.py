@@ -51,11 +51,17 @@ def git_head(repo):
 
 
 def paper_files(repo, commit, main):
-    """The main file and the files that it inputs, in their order."""
-    out = [main]
-    for m in re.finditer(r"^[^%\n]*\\input\{([^}]+)\}", git_show(repo, commit, main), re.M):
-        f = m.group(1)
-        out.append(f if f.endswith(".tex") else f + ".tex")
+    """The main file and the files that it and they input, in their order."""
+    out = []
+
+    def add(f):
+        if f in out:
+            return
+        out.append(f)
+        for m in re.finditer(r"^[^%\n]*\\input\{([^}]+)\}", git_show(repo, commit, f), re.M):
+            g = m.group(1)
+            add(g if g.endswith(".tex") else g + ".tex")
+    add(main)
     return out
 
 

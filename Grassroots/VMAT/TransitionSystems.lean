@@ -20,7 +20,10 @@ variable {σ : Type}
 /-- "A transition system is a tuple `TS = (S, s₀, T, ∼)`": the states, the initial state, the
 correct transitions, each "a pair `(s, s')` of non-identical states", and "a partial equivalence
 relation on `T`: a symmetric and transitive relation on `T`, not necessarily reflexive.  Its
-domain `{t ∈ T : t ∼ t}` is partitioned into countably many liveness classes `T/∼`." -/
+domain `{t ∈ T : t ∼ t}` is partitioned into countably many liveness classes `T/∼`."
+"`S` is an arbitrary non-empty set, referred to as the set of states."  "Some `s₀ ∈ S` is the
+designated initial state."  "`T ⊆ S²` is a set of correct transitions over `S`"
+Difference: representation.  Decision 60. -/
 structure TransSys (σ : Type) where
   states : Set σ
   init : σ
@@ -37,33 +40,45 @@ structure TransSys (σ : Type) where
 namespace TransSys
 variable (TS : TransSys σ)
 
-/-- "A computation of `TS` is a (nonempty, potentially infinite) sequence of states." -/
+/-- "A computation of `TS` is a (nonempty, potentially infinite) sequence of states."
+Difference: representation.  Decision 59. -/
 structure IsComputation (r : ℕ → Option σ) : Prop where
   closed : Closed r
   nonempty : r 0 ≠ none
   mem : ∀ n s, r n = some s → s ∈ TS.states
 
-/-- "It is a run of `TS` if `s₁ = s₀`." -/
+/-- "A prefix of a computation is a finite initial segment of it."  It is `SeqPrefix` of
+`Grassroots/Calculus/Sequences.lean`.
+Difference: representation.  Decision 66. -/
+abbrev Prefix (t u : ℕ → Option σ) : Prop := SeqPrefix t u
+
+/-- "It is a run of `TS` if `s₁ = s₀`."
+Difference: none. -/
 def IsRun (r : ℕ → Option σ) : Prop := TS.IsComputation r ∧ r 0 = some TS.init
 
-/-- "A computation is safe if `sᵢ → sᵢ₊₁ ∈ T` for every two consecutive states." -/
+/-- "A computation `r` is safe … if `sᵢ → sᵢ₊₁ ∈ T` for every two consecutive states."
+Difference: none. -/
 def Safe (r : ℕ → Option σ) : Prop :=
   ∀ n s s', r n = some s → r (n + 1) = some s' → (s, s') ∈ TS.T
 
 /-- "`s →* s' ⊆ T` denotes the existence of a safe computation from `s` to `s'` (empty if
-`s = s'`)." -/
+`s = s'`)."
+Difference: none. -/
 def Reach : σ → σ → Prop := Relation.ReflTransGen (fun s s' => (s, s') ∈ TS.T)
 
-/-- "A class `[t] ∈ T/∼` is enabled in a state `s` if `s → s' ∈ [t]` for some `s' ∈ S`." -/
+/-- "A class `[t] ∈ T/∼` is enabled in a state `s` if `s → s' ∈ [t]` for some `s' ∈ S`."
+Difference: none. -/
 def ClassEnabled (t : σ × σ) (s : σ) : Prop := ∃ s', TS.rel t (s, s')
 
 /-- "A run is live if no class `[t] ∈ T/∼` is enabled in every state of some suffix of `r` with no
-member of `[t]` occurring in the suffix." -/
+member of `[t]` occurring in the suffix."
+Difference: representation.  Decision 59. -/
 def Live (r : ℕ → Option σ) : Prop :=
   ¬ ∃ t, TS.rel t t ∧ ∃ n, r n ≠ none ∧ (∀ m s, n ≤ m → r m = some s → TS.ClassEnabled t s) ∧
     ∀ m s s', n ≤ m → r m = some s → r (m + 1) = some s' → ¬ TS.rel t (s, s')
 
-/-- "A run is correct if it is safe and live." -/
+/-- "A run is correct if it is safe and live."
+Difference: none. -/
 def Correct (r : ℕ → Option σ) : Prop := TS.Safe r ∧ TS.Live r
 
 /-! ## Lemma (Extension) -/
@@ -117,7 +132,11 @@ theorem extSeq_closed (s : σ) : Closed (TS.extSeq f s) := by
 end Extension
 
 /-- Lemma (Extension): "Every finite safe run of a transition system is a prefix of a correct run
-of it." -/
+of it."
+Difference: representation.  Decisions 59, 60, 66.
+Implies: `TS.IsRun r` and `TS.Safe r` are that `r` is a safe run of the transition system, and
+`SeqFinite r` that it is finite.  `SeqPrefix r r'` is that `r` is a prefix of `r'`, by decision
+66.  The liveness classes are countably many, by decision 59. -/
 theorem extension {r : ℕ → Option σ} (hrun : TS.IsRun r) (hsafe : TS.Safe r)
     (hfin : SeqFinite r) :
     ∃ r', TS.IsRun r' ∧ TS.Correct r' ∧ SeqPrefix r r' := by
