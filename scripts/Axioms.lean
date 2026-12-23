@@ -12,6 +12,11 @@ open Grassroots.Calculus
 #print axioms grassroots_item3
 #print axioms exists_interleaving_of_subseq
 #print axioms grassroots_contracts
+#print axioms Lexicon.actOf_impOf
+#print axioms Lexicon.impOf_actOf
+#print axioms Lexicon.eps_lam
+#print axioms Lexicon.lam_eps
+#print axioms Lexicon.equivalent_iff
 open Grassroots.Digital
 #print axioms Sphere.projection_represented
 #print axioms Sphere.projection_ready

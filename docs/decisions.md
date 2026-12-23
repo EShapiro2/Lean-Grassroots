@@ -1,6 +1,6 @@
 # Lean Grassroots: the record
 
-Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 43, on 2026-12-23, for Udi's approval.
+Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1 to 24 and Lean T2 took 25 to 49, on 2026-12-23, for Udi's approval.
 
 ## Tools
 
@@ -59,3 +59,12 @@ Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1
 41. The origin of an implication names a contract.  A one-to-one map `ν` of the strings onto the strings carries the name of Digital `G` to the name of `G`.
 42. The world of `𝒢^D` (`digitalWorld`): a term `t` is a well-typed value of a type in it if `μ(t)` is one in the world of `𝒢`, and a computable atom `s` is true of an agent in it if `μ(s)` is in the world of `𝒢`.  So the values of the type contract in it are the canonical texts of the contracts Digital `G`.
 43. What Section 3 assumes of `𝒢` (`Sphere.ValidOf`) is 26, with the Identity of `𝒢^D` being Digital Identity, and with the canonical text of Digital Proxy that of no contract Digital `G`.  The contracts Digital `G` are then a set of contracts as `𝒢` is (`Setting.pull`), which the paper does not state.
+
+## Calculus, Sections 2.1 and 3.3
+
+44. A phrase is a list of words and places.  A name is a variable, by Section 3.3.  A fact has the name of an agent in its first place and a name in each other place.  In a condition, `any` is in place of a name of a place other than the first.
+45. A parametric act has the type of each of its names, which the names line of its contract declares.
+46. The origin of an act of a full text is the name of a contract and the act as that contract has it, without the name of the act.  The origin of an implication is a name of a contract and an implication (Section 3.1), and "the name of a parametric act is a notational convenience".  With the name of the act in the origin, `ε(λ(T))` does not have it.
+47. The vocabulary with its atoms is `Lexicon`.  The places of a phrase are numbered, and place 0 is of the agent.  It has the phrases of the vocabulary of `T`, the phrases of the contracts that `T` is a subcontract of, and `x has undertaken c`.  "With the places of the phrase as its variables": each place other than the first occurs in an argument of the atom.  "No two of these atoms have a common instance" is of terms in the places, with one term in the first place of both.
+48. `λ` is written of the full text of `T` (`Lexicon.lam`), with the canonical text of `T` given.  The plain text, the writings and the canonical text as the first writing are not in Lean.  The full text has the name of the contract.  `ε(G)` is with the vocabulary.
+49. "`G` that declares the predicates of the vocabulary and no other": the list of the declarations of `G` is that of the vocabulary.  The equalities of Proposition (A contract and its implications) are of lists as they are written.  The Lean statements do not assume that `G` is well-formed.

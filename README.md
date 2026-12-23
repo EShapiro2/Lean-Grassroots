@@ -17,7 +17,14 @@ Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `edf61ff5` (2026-1
 | Lemma (Functional predicates) | `MayBeTaken.produce_isLocalState`, `Run.isOver` | proved |
 | Observation (Persons) | | not yet |
 | Proposition (Volition-guarded transactions) | | not yet; needs VMAT |
-| Section 3.3, Definitions (Implication of an act), (The two maps), Proposition (A contract and its implications) | | not yet; needs Section 2 |
+| Section 2.1, facts and parametric acts | `Language.lean`: `Phrase`, `Vocabulary`, `Fact`, `Effect`, `Condition`, `PAct` | defined |
+| Section 2.2, the contract that is its own full text | `Language.lean`: `OAct`, `FullText` | defined |
+| Section 2.2, the syntax of a contract, Definitions (Acts and citations of a contract), (Full text) | | not yet |
+| Section 3.3, the vocabulary and its atoms, the agent atom of a fact | `Realising.lean`: `Lexicon`, `Lexicon.Wf`, `atomOf`, `effLit`, `condLit` | defined |
+| Definition (Implication of an act, act of an implication) | `Lexicon.impOf`, `Lexicon.actOf`; `actOf_impOf`, `impOf_actOf` | defined; the two are inverse, proved |
+| Definition (The two maps) | `Lexicon.lam`, `Lexicon.eps` | defined, `λ` on the full text |
+| Proposition (A contract and its implications) | `Lexicon.eps_lam`, `Lexicon.lam_eps`, `Lexicon.equivalent_iff` | proved |
+| Section 3.3, translation, plain text, writing, canonical text | | not in Lean; the canonical text is given |
 | Section 5, interleaving | `Interleaving`, `Interleaving.run` | defined |
 | Section 1, a grassroots contract | `Contract.Grassroots` | defined |
 | Definition (Activity) | `Run.speechActs`, `projection`, `IsActivity`, `Participant`, `Interact`, `Run.activityOf` | defined |
