@@ -8,7 +8,7 @@ if grep -rnE '\b(sorry|admit)\b|^[[:space:]]*(axiom|unsafe)\b' Grassroots Grassr
   echo "FAILED: an incomplete proof or an added axiom"; exit 1
 fi
 lake env lean scripts/Axioms.lean > scripts/axioms.out 2>&1 || { cat scripts/axioms.out; exit 1; }
-if grep -v "depends on axioms: \[propext, Classical.choice, Quot.sound\]$" scripts/axioms.out | grep -v "does not depend on any axioms$" | grep .; then
+if grep -vE "depends on axioms: \[(propext|Classical\.choice|Quot\.sound)(, (propext|Classical\.choice|Quot\.sound))*\]$" scripts/axioms.out | grep -v "does not depend on any axioms$" | grep .; then
   echo "FAILED: a statement depends on another axiom"; exit 1
 fi
 echo "OK: $(wc -l < scripts/axioms.out) statements checked"
