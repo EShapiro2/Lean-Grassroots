@@ -15,48 +15,58 @@ variable {TS : TypeSystem} {Ag : Type} {W : World TS Ag} {𝒢 : Set (Contract T
 section Implications
 variable (TS)
 
-/-- The head atom `x:φ(y)`. -/
-def hAtom (φ : Pred) (x y : Var) : HLit := ⟨false, x, ⟨φ, [Tm.leaf y]⟩⟩
+/-- The atom `x:φ(y)`. -/
+def aAtom (φ : Pred) (x y : Var) : BLit := ⟨false, x, ⟨φ, [Tm.leaf (some y)]⟩⟩
 
-/-- The body atom `x:φ(y)`. -/
-def bAtom (φ : Pred) (x y : Var) : BLit := ⟨false, x, ⟨φ, [Tm.leaf (some y)]⟩⟩
+/-- The atom `x:φ`. -/
+def nAtom (φ : Pred) (x : Var) : BLit := ⟨false, x, ⟨φ, []⟩⟩
+
+@[simp] theorem aAtom_agent (φ : Pred) (x y : Var) : (aAtom φ x y).agent = x := rfl
+
+@[simp] theorem nAtom_agent (φ : Pred) (x : Var) : (nAtom φ x).agent = x := rfl
+
+@[simp] theorem personLit_agent (x : Var) : (Imp.personLit x).agent = x := rfl
+
+/-- An implication by which two agents come to know each other: `x:knows(y), y:knows(x) ← B`,
+guarded by `Alice, Bob`, with the pairs `o` of its variables possibly one. -/
+def knImp (kn : Pred) (x y : Var) (B : List BLit) (o : List (Var × Var)) : Imp TS where
+  head := [aAtom kn x y, aAtom kn y x]
+  body := B
+  guards := ["Alice", "Bob"]
+  ty := fun _ => TS.agent
+  one := o
 
 /-- "Acquaint of Acquaintance:1 is the implication
 `Alice:knows(Bob), Bob:knows(Alice) ← Alice:person, Bob:person` guarded by `Alice, Bob`."
 Difference: representation.  Decision 55. -/
-def acquaint (kn : Pred) : Imp TS where
-  head := [hAtom kn "Alice" "Bob", hAtom kn "Bob" "Alice"]
-  body := [Imp.personLit "Alice", Imp.personLit "Bob"]
-  guards := ["Alice", "Bob"]
-  ty := fun _ => TS.agent
+def acquaint (kn : Pred) (o : List (Var × Var)) : Imp TS :=
+  knImp TS kn "Alice" "Bob" [Imp.personLit "Alice", Imp.personLit "Bob"] o
 
 /-- "Ward acquaint of Guardians:3 is the implication
-`Wendy:knows(Bob), Bob:knows(Wendy) ← Wendy:has_guardian(Alice), Alice:person, Bob:person`
-guarded by `Alice, Bob`."
+`Wendy:knows(Bob), Bob:knows(Wendy) ← Wendy:ward, Alice:guardian(Wendy), Wendy:has_guardian(Alice),
+Alice:knows(Bob), Alice:person, Bob:person` guarded by `Alice, Bob`."
 Difference: representation.  Decision 55. -/
-def wardAcquaint (kn hg : Pred) : Imp TS where
-  head := [hAtom kn "Wendy" "Bob", hAtom kn "Bob" "Wendy"]
-  body := [bAtom hg "Wendy" "Alice", Imp.personLit "Alice", Imp.personLit "Bob"]
-  guards := ["Alice", "Bob"]
-  ty := fun _ => TS.agent
+def wardAcquaint (kn wd gd hg : Pred) (o : List (Var × Var)) : Imp TS :=
+  knImp TS kn "Wendy" "Bob" [nAtom wd "Wendy", aAtom gd "Alice" "Wendy", aAtom hg "Wendy" "Alice",
+    aAtom kn "Alice" "Bob", Imp.personLit "Alice", Imp.personLit "Bob"] o
 
 /-- "Wards acquaint of Guardians:4 is the implication
-`Wendy:knows(Will), Will:knows(Wendy) ← Wendy:has_guardian(Alice), Will:has_guardian(Bob),
-Alice:person, Bob:person, Alice:knows(Bob), Bob:knows(Alice)` guarded by `Alice, Bob`."
+`Wendy:knows(Will), Will:knows(Wendy) ← Wendy:ward, Alice:guardian(Wendy), Wendy:has_guardian(Alice),
+Will:ward, Will:has_guardian(Bob), Alice:person, Bob:person, Alice:knows(Will), Alice:knows(Bob),
+Bob:knows(Alice)` guarded by `Alice, Bob`."
 Difference: representation.  Decision 55. -/
-def wardsAcquaint (kn hg : Pred) : Imp TS where
-  head := [hAtom kn "Wendy" "Will", hAtom kn "Will" "Wendy"]
-  body := [bAtom hg "Wendy" "Alice", bAtom hg "Will" "Bob", Imp.personLit "Alice",
-    Imp.personLit "Bob", bAtom kn "Alice" "Bob", bAtom kn "Bob" "Alice"]
-  guards := ["Alice", "Bob"]
-  ty := fun _ => TS.agent
+def wardsAcquaint (kn wd gd hg : Pred) (o : List (Var × Var)) : Imp TS :=
+  knImp TS kn "Wendy" "Will" [nAtom wd "Wendy", aAtom gd "Alice" "Wendy", aAtom hg "Wendy" "Alice",
+    nAtom wd "Will", aAtom hg "Will" "Bob", Imp.personLit "Alice", Imp.personLit "Bob",
+    aAtom kn "Alice" "Will", aAtom kn "Alice" "Bob", aAtom kn "Bob" "Alice"] o
 
 variable {TS}
 
-theorem acquaint_introductory (kn : Pred) : (acquaint TS kn).IntroductoryAt "Alice" "Bob" := by
-  refine ⟨by decide, ?_, by simp [acquaint], by simp [acquaint], ?_, ?_, ?_, ?_⟩
+theorem acquaint_introductory (kn : Pred) (o : List (Var × Var)) :
+    (acquaint TS kn o).IntroductoryAt "Alice" "Bob" := by
+  refine ⟨by decide, ?_, by simp [acquaint, knImp], by simp [acquaint, knImp], ?_, ?_, ?_, ?_⟩
   · intro z
-    simp only [Imp.agents, acquaint, hAtom, Imp.personLit, Set.mem_ofPred_eq, List.mem_cons,
+    simp only [Imp.agents, acquaint, knImp, aAtom, Imp.personLit, Set.mem_ofPred_eq, List.mem_cons,
       List.not_mem_nil, or_false]
     constructor
     · rintro (⟨l, rfl | rfl, rfl⟩ | ⟨l, rfl | rfl, rfl⟩) <;> simp
@@ -64,19 +74,19 @@ theorem acquaint_introductory (kn : Pred) : (acquaint TS kn).IntroductoryAt "Ali
       · exact Or.inl ⟨_, Or.inl rfl, rfl⟩
       · exact Or.inl ⟨_, Or.inr rfl, rfl⟩
   · intro l
-    simp [acquaint]
+    simp [acquaint, knImp]
   · intro l hl
-    simp only [acquaint, List.mem_cons, List.not_mem_nil, or_false] at hl
+    simp only [acquaint, knImp, List.mem_cons, List.not_mem_nil, or_false] at hl
     rcases hl with rfl | rfl <;> rfl
   · intro l hl hx
-    simp only [acquaint, List.mem_cons, List.not_mem_nil, or_false] at hl
+    simp only [acquaint, knImp, List.mem_cons, List.not_mem_nil, or_false] at hl
     rcases hl with rfl | rfl
     · exact ⟨_, List.mem_singleton_self _, by simp⟩
-    · simp [hAtom] at hx
+    · simp [aAtom] at hx
   · intro l hl hy
-    simp only [acquaint, List.mem_cons, List.not_mem_nil, or_false] at hl
+    simp only [acquaint, knImp, List.mem_cons, List.not_mem_nil, or_false] at hl
     rcases hl with rfl | rfl
-    · simp [hAtom] at hy
+    · simp [aAtom] at hy
     · exact ⟨_, List.mem_singleton_self _, by simp⟩
 
 /-- An implication that creates no agent is its implication in `𝒢`. -/
@@ -89,316 +99,244 @@ theorem Contract.withUndertakings_of_not_creates (G : Contract TS) {C : Imp TS}
 
 end Implications
 
-/-! ## The act of Ward acquaint -/
+/-! ## An act by which two agents come to know each other -/
 
-section WardAct
+section KnAct
+variable {kn : Pred} {x y : Var} {B : List BLit} {o : List (Var × Var)} {f : Var → Ag}
 
-/-- The values: `p` for `Wendy`, `g` for `Alice` and `q` for `Bob`. -/
-def wardVal (p g q : Ag) : Var → Tm Ag := fun v =>
-  if v = "Wendy" then Tm.leaf p else if v = "Alice" then Tm.leaf g else Tm.leaf q
+/-- The ground instance of `C` with the agent `f v` for each variable `v`, taken with `K`. -/
+def agAct (K : Contract TS) (C : Imp TS) (f : Var → Ag) : Act TS Ag :=
+  ⟨K, C, fun v => Tm.leaf (f v)⟩
 
-/-- "The ground instance of Ward acquaint with `p` for `Wendy`, a guardian of `p` that is a person
-for `Alice` and `q` for `Bob`", taken with `G`. -/
-def wardAct (G : Contract TS) (kn hg : Pred) (p g q : Ag) : Act TS Ag :=
-  ⟨G, wardAcquaint TS kn hg, wardVal p g q⟩
+variable (hS : Setting W 𝒢) {K : Contract TS} (hK : K ∈ 𝒢) {n : NamedImp TS}
+  (hn : n ∈ K.imps) (he : n.imp = knImp TS kn x y B o)
+include hS hK hn he
 
-variable {G : Contract TS} {kn hg : Pred} {p g q : Ag}
+theorem knImp_kn : (sig 𝒢).primitive kn ∧ ¬ (sig 𝒢).counted kn := by
+  have hwf := (hS.wf.wf K hK).imps n hn
+  have hm : aAtom kn x y ∈ n.imp.head := by rw [he]; simp [knImp]
+  refine ⟨hwf.w1.1 _ hm, fun hc => ?_⟩
+  obtain ⟨ts, u, h1, h2⟩ := (hwf.typed _ (Or.inl hm)).1 hc
+  have h3 : ([] : List (Tm (Option Var))) ++ [Tm.leaf (some y)] = ts ++ [u] := h1
+  obtain ⟨-, rfl⟩ := append_singleton_inj h3
+  rcases h2 with h | ⟨_, _, h⟩ | ⟨v, -, hv⟩
+  · simp at h
+  · simp at h
+  · rw [he] at hv
+    obtain ⟨p, -⟩ := W.persons_infinite.nonempty
+    obtain ⟨m, -, h⟩ := W.count_val _ hv _ ((W.over_iff _ TS.agent_over _).2 ⟨p, rfl⟩)
+    simp at h
 
-theorem wardAct_head :
-    (wardAct G kn hg p g q).head W =
-      [⟨false, p, ⟨kn, [Tm.leaf q]⟩⟩, ⟨false, q, ⟨kn, [Tm.leaf p]⟩⟩] := by
-  simp [wardAct, Act.head, Act.headLit, wardAcquaint, hAtom, wardVal]
+theorem knImp_undertake : kn ≠ Pred.undertake := by
+  intro h
+  have hm : aAtom kn x y ∈ n.imp.head := by rw [he]; simp [knImp]
+  obtain ⟨⟨t, h1, h2⟩, -⟩ := ((hS.wf.wf K hK).c4 n hn _ hm rfl).2 h
+  have h3 : t = Tm.leaf (some y) := by
+    have h3 : [Tm.leaf (some y)] = [t] := h1
+    simpa using h3.symm
+  subst h3
+  rcases h2 with ⟨G, -, h⟩ | ⟨v, -, hv⟩
+  · simp [textTm] at h
+  · rw [he] at hv
+    obtain ⟨p, -⟩ := W.persons_infinite.nonempty
+    obtain ⟨G, -, h⟩ := (hS.contract_values _ hv _).1 ((W.over_iff _ TS.agent_over _).2 ⟨p, rfl⟩)
+    simp [textTm] at h
 
-theorem wardAct_body :
-    (wardAct G kn hg p g q).body W =
-      [⟨false, p, ⟨hg, [Tm.map some (Tm.leaf g)]⟩⟩, ⟨false, g, ⟨Pred.person, []⟩⟩,
-        ⟨false, q, ⟨Pred.person, []⟩⟩] := by
-  simp [wardAct, Act.body, Act.bodyLit, wardAcquaint, bAtom, wardVal, Imp.personLit, bodyVal]
+variable (hcr : ∀ z ∈ (knImp TS kn x y B o).agents, z ∈ (["Alice", "Bob"] : List Var) ∨
+  ∃ l ∈ B, l.agent = z)
+include hcr
 
-theorem wardAcquaint_agents {x : Var} :
-    x ∈ (wardAcquaint TS kn hg).agents ↔ x = "Wendy" ∨ x = "Alice" ∨ x = "Bob" := by
-  simp only [Imp.agents, wardAcquaint, hAtom, bAtom, Imp.personLit, Set.mem_ofPred_eq,
-    List.mem_cons, List.not_mem_nil, or_false]
+omit hS hK hn he in
+theorem knImp_not_creates (z : Var) : ¬ (knImp TS kn x y B o).Creates z := by
+  rintro ⟨-, h1, h2, h3⟩
+  rcases hcr z h1 with h | ⟨l, hl, h⟩
+  · exact h2 h
+  · exact h3 ⟨l, hl, Or.inl h⟩
+
+theorem agAct_isAct
+    (hinj : ∀ u ∈ (knImp TS kn x y B o).vars, ∀ v ∈ (knImp TS kn x y B o).vars, u ≠ v → f u ≠ f v) :
+    (agAct K (knImp TS kn x y B o) f).IsAct W 𝒢 := by
+  refine Act.IsAct.of_injective hS.wf hK (Or.inr ⟨n, hn, ?_⟩)
+    (fun v _ => (W.over_iff _ TS.agent_over _).2 ⟨f v, rfl⟩) ?_
+  · show knImp TS kn x y B o = K.withUndertakings n.imp
+    rw [he, Contract.withUndertakings_of_not_creates K (knImp_not_creates hcr)]
+  · intro u hu v hv _ _ hne h
+    exact hinj u hu v hv hne (Tm.leaf.inj h)
+
+omit hS hK hn he hcr in
+theorem agAct_participants {z : Ag} : z ∈ (agAct K (knImp TS kn x y B o) f).participants W ↔
+    ∃ v ∈ (knImp TS kn x y B o).agents, f v = z := Iff.rfl
+
+omit hS hK hn he hcr in
+theorem agAct_guards {z : Ag} : z ∈ (agAct K (knImp TS kn x y B o) f).guards W ↔
+    z = f "Alice" ∨ z = f "Bob" := by
   constructor
-  · rintro (⟨l, rfl | rfl, rfl⟩ | ⟨l, rfl | rfl | rfl, rfl⟩) <;> simp
-  · rintro (rfl | rfl | rfl)
-    · exact Or.inl ⟨_, Or.inl rfl, rfl⟩
-    · exact Or.inr ⟨_, Or.inr (Or.inl rfl), rfl⟩
-    · exact Or.inl ⟨_, Or.inr rfl, rfl⟩
+  · rintro ⟨v, hv, rfl⟩
+    simp only [agAct, knImp, List.mem_cons, List.not_mem_nil, or_false] at hv
+    rcases hv with rfl | rfl <;> simp [agAct]
+  · rintro (rfl | rfl)
+    · exact ⟨"Alice", by simp [agAct, knImp], by simp [agAct]⟩
+    · exact ⟨"Bob", by simp [agAct, knImp], by simp [agAct]⟩
 
-theorem wardAcquaint_vars {x : Var} (hx : x ∈ (wardAcquaint TS kn hg).vars) :
-    x = "Wendy" ∨ x = "Alice" ∨ x = "Bob" := by
-  simp only [Imp.vars, Imp.headVars, Imp.bodyVars, wardAcquaint, hAtom, bAtom, Imp.personLit,
-    Set.mem_union, Set.mem_ofPred_eq, List.mem_cons, List.not_mem_nil, or_false] at hx
-  rcases hx with (⟨l, rfl | rfl, h⟩ | ⟨l, rfl | rfl | rfl, h⟩) | h
+omit hS hK hn he hcr in
+theorem agAct_head (hxy : f x ≠ f y) :
+    (agAct K (knImp TS kn x y B o) f).head W (sig 𝒢) =
+      [⟨false, f x, (⟨kn, [Tm.leaf (f y)]⟩ : GAtom Ag).up⟩,
+        ⟨false, f y, (⟨kn, [Tm.leaf (f x)]⟩ : GAtom Ag).up⟩] := by
+  simp [agAct, Act.head, Act.bodyLit, knImp, aAtom, Lit.IsReflexive, Atom.up, bodyVal, Tm.map, hxy,
+    Ne.symm hxy]
+
+omit hcr in
+/-- The act keeps the atoms of the configuration and adds those of its head. -/
+theorem mem_agAct (hxy : f x ≠ f y) {c : Config Ag} {q : Ag} {A : GAtom Ag} :
+    A ∈ produce (sig 𝒢) c ((agAct K (knImp TS kn x y B o) f).head W (sig 𝒢)) q ↔
+      A ∈ c q ∨ (q = f x ∧ A = ⟨kn, [Tm.leaf (f y)]⟩) ∨ (q = f y ∧ A = ⟨kn, [Tm.leaf (f x)]⟩) := by
+  have hc := (knImp_kn hS hK hn he).2
+  rw [agAct_head hxy, mem_produce_iff]
+  · simp only [List.mem_cons, List.not_mem_nil, or_false, forall_eq_or_imp, forall_eq,
+      Bool.false_eq_true, false_implies, and_true, Lit.mk.injEq, true_and]
+    refine or_congr Iff.rfl (or_congr (and_congr Iff.rfl ?_) (and_congr Iff.rfl ?_))
+    · exact ⟨fun h => Atom.up_injective h, fun h => by rw [h]⟩
+    · exact ⟨fun h => Atom.up_injective h, fun h => by rw [h]⟩
+  · intro l hl _ hp
+    simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
+    rcases hl with rfl | rfl <;> (rw [← hp]; exact hc)
+
+/-- The two guards, two persons, will the volition of the act, and it may then be taken, if its body
+holds and its participants have undertaken its contract.  "Extend `r` … by a Will for each of `g` and
+`q` of the volition of Ward acquaint … and then by that act." -/
+theorem agAct_reach
+    (hinj : ∀ u ∈ (knImp TS kn x y B o).vars, ∀ v ∈ (knImp TS kn x y B o).vars, u ≠ v → f u ≠ f v)
+    (hxy : x ≠ y) {V : Set Ag} (hV : ∀ v ∈ (knImp TS kn x y B o).agents, f v ∈ V)
+    (pa : W.person (f "Alice")) (pb : W.person (f "Bob")) (s : State Ag)
+    (hu : ∀ v ∈ (knImp TS kn x y B o).agents, Undertaken s.conf (f v) K.text)
+    (hbody : ∀ l ∈ B, l.neg = false ∧ TrueAt W (sig 𝒢) s.conf (f l.agent)
+      ((agAct K (knImp TS kn x y B o) f).bodyLit W l).atom) :
+    ∃ s', Reach W 𝒢 V s s' ∧ s'.conf = s.conf ∧
+      MayBeTaken W 𝒢 V s' (agAct K (knImp TS kn x y B o) f) := by
+  have hact := agAct_isAct (W := W) (f := f) hS hK hn he hcr hinj
+  have hax : x ∈ (knImp TS kn x y B o).agents := Or.inl ⟨aAtom kn x y, by simp [knImp], rfl⟩
+  have hay : y ∈ (knImp TS kn x y B o).agents := Or.inl ⟨aAtom kn y x, by simp [knImp], rfl⟩
+  have hfxy : f x ≠ f y :=
+    hinj x (Imp.agents_subset_vars hax) y (Imp.agents_subset_vars hay) hxy
+  have hover : ((agAct K (knImp TS kn x y B o) f).volition W (sig 𝒢)).Over V := by
+    constructor
+    · rintro z ⟨v, hv, rfl⟩
+      exact hV v hv
+    · intro l hl t ht q hq
+      have hl' : l ∈ (agAct K (knImp TS kn x y B o) f).head W (sig 𝒢) := hl
+      rw [agAct_head hfxy] at hl'
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hl'
+      rcases hl' with rfl | rfl
+      · simp only [Atom.up, List.map_cons, List.map_nil, List.mem_singleton] at ht
+        subst ht
+        have : q = f y := by simpa [Tm.map] using hq
+        rw [this]; exact hV y hay
+      · simp only [Atom.up, List.map_cons, List.map_nil, List.mem_singleton] at ht
+        subst ht
+        have : q = f x := by simpa [Tm.map] using hq
+        rw [this]; exact hV x hax
+  have hga : f "Alice" ∈ (agAct K (knImp TS kn x y B o) f).guards W := agAct_guards.2 (Or.inl rfl)
+  have hgb : f "Bob" ∈ (agAct K (knImp TS kn x y B o) f).guards W := agAct_guards.2 (Or.inr rfl)
+  obtain ⟨s1, hr1, hc1, hw1, -⟩ := reach_will (Q := fun _ => True) s ⟨_, hact, rfl, hga⟩ hover
+    (Or.inl pa)
+  obtain ⟨s2, hr2, hc2, hw2, hsub⟩ := reach_will (Q := fun _ => True) s1 ⟨_, hact, rfl, hgb⟩ hover
+    (Or.inl pb)
+  have hconf : s2.conf = s.conf := hc2.trans hc1
+  refine ⟨s2, hr1.reach.trans hr2.reach, hconf, hact, ?_, ?_, ?_⟩
+  · rintro z ⟨v, hv, rfl⟩
+    exact hV v hv
+  · rw [hconf]
+    refine ⟨?_, ?_, ?_, ?_⟩
+    · intro l hl
+      obtain ⟨b, hb, rfl⟩ := Act.mem_body.1 hl
+      obtain ⟨h1, h2⟩ := hbody b hb
+      exact ⟨fun _ => h2, fun h => by rw [show b.neg = true from h] at h1; cases h1⟩
+    · rintro z ⟨v, hv, rfl⟩
+      exact Or.inl (hu v hv)
+    · rintro z ⟨v, hv, -⟩
+      exact absurd hv (knImp_not_creates hcr v)
+    · intro z T hz
+      exfalso
+      have hz' : (⟨false, z, undertakeAtom T⟩ : GLit Ag) ∈
+        (agAct K (knImp TS kn x y B o) f).head W (sig 𝒢) := hz
+      have hknU := knImp_undertake hS hK hn he
+      rw [agAct_head hfxy] at hz'
+      simp only [List.mem_cons, List.not_mem_nil, or_false, undertakeAtom, Lit.mk.injEq,
+        Atom.up, Atom.mk.injEq] at hz'
+      rcases hz' with ⟨-, -, h, -⟩ | ⟨-, -, h, -⟩ <;> exact hknU h.symm
+  · intro z hz
+    rcases agAct_guards.1 hz with rfl | rfl
+    · exact hsub hw1
+    · exact hw2
+
+end KnAct
+
+/-! ## The agents and the variables of the three implications -/
+
+section Names
+variable {kn wd gd hg : Pred} {o : List (Var × Var)}
+
+theorem acquaint_agents {z : Var} (h : z ∈ (acquaint TS kn o).agents) : z = "Alice" ∨ z = "Bob" := by
+  simp only [Imp.agents, acquaint, knImp, aAtom, Imp.personLit, Set.mem_ofPred_eq, List.mem_cons,
+    List.not_mem_nil, or_false] at h
+  rcases h with ⟨l, rfl | rfl, rfl⟩ | ⟨l, rfl | rfl, rfl⟩ <;> simp
+
+theorem acquaint_vars {z : Var} (h : z ∈ (acquaint TS kn o).vars) : z = "Alice" ∨ z = "Bob" := by
+  simp only [Imp.vars, Imp.headVars, Imp.bodyVars, acquaint, knImp, aAtom, Imp.personLit,
+    Set.mem_union, Set.mem_ofPred_eq, List.mem_cons, List.not_mem_nil, or_false] at h
+  rcases h with (⟨l, rfl | rfl, h⟩ | ⟨l, rfl | rfl, h⟩) | h
   all_goals (try simp at h)
   all_goals (rcases h with rfl | rfl <;> simp)
 
-theorem wardAcquaint_not_creates (x : Var) : ¬ (wardAcquaint TS kn hg).Creates x := by
-  rintro ⟨-, hag, hng, hnb⟩
-  rcases wardAcquaint_agents.1 hag with rfl | rfl | rfl
-  · exact hnb ⟨bAtom hg "Wendy" "Alice", by simp [wardAcquaint], Or.inl rfl⟩
-  · exact hng (by simp [wardAcquaint])
-  · exact hng (by simp [wardAcquaint])
+theorem wardAcquaint_agents {z : Var} (h : z ∈ (wardAcquaint TS kn wd gd hg o).agents) :
+    z = "Wendy" ∨ z = "Alice" ∨ z = "Bob" := by
+  simp only [Imp.agents, wardAcquaint, knImp, aAtom, nAtom, Imp.personLit, Set.mem_ofPred_eq,
+    List.mem_cons, List.not_mem_nil, or_false] at h
+  rcases h with ⟨l, rfl | rfl, rfl⟩ | ⟨l, rfl | rfl | rfl | rfl | rfl | rfl, rfl⟩ <;> simp
 
-theorem wardAct_participants {x : Ag} :
-    x ∈ (wardAct G kn hg p g q).participants W ↔ x = p ∨ x = g ∨ x = q := by
-  constructor
-  · rintro ⟨v, hv, rfl⟩
-    rcases wardAcquaint_agents.1 hv with rfl | rfl | rfl <;> simp [wardAct, wardVal]
-  · rintro (rfl | rfl | rfl)
-    · exact ⟨"Wendy", wardAcquaint_agents.2 (Or.inl rfl), by simp [wardAct, wardVal]⟩
-    · exact ⟨"Alice", wardAcquaint_agents.2 (Or.inr (Or.inl rfl)), by simp [wardAct, wardVal]⟩
-    · exact ⟨"Bob", wardAcquaint_agents.2 (Or.inr (Or.inr rfl)), by simp [wardAct, wardVal]⟩
+theorem wardAcquaint_vars {z : Var} (h : z ∈ (wardAcquaint TS kn wd gd hg o).vars) :
+    z = "Wendy" ∨ z = "Alice" ∨ z = "Bob" := by
+  simp only [Imp.vars, Imp.headVars, Imp.bodyVars, wardAcquaint, knImp, aAtom, nAtom, Imp.personLit,
+    Set.mem_union, Set.mem_ofPred_eq, List.mem_cons, List.not_mem_nil, or_false] at h
+  rcases h with (⟨l, rfl | rfl, h⟩ | ⟨l, rfl | rfl | rfl | rfl | rfl | rfl, h⟩) | h
+  all_goals (try simp at h)
+  all_goals (rcases h with rfl | rfl <;> simp)
 
-theorem wardAct_guards {x : Ag} :
-    x ∈ (wardAct G kn hg p g q).guards W ↔ x = g ∨ x = q := by
-  constructor
-  · rintro ⟨v, hv, rfl⟩
-    simp only [wardAct, wardAcquaint, List.mem_cons, List.not_mem_nil, or_false] at hv
-    rcases hv with rfl | rfl <;> simp [wardAct, wardVal]
-  · rintro (rfl | rfl)
-    · exact ⟨"Alice", by simp [wardAct, wardAcquaint], by simp [wardAct, wardVal]⟩
-    · exact ⟨"Bob", by simp [wardAct, wardAcquaint], by simp [wardAct, wardVal]⟩
+theorem wardsAcquaint_agents {z : Var} (h : z ∈ (wardsAcquaint TS kn wd gd hg o).agents) :
+    z = "Wendy" ∨ z = "Will" ∨ z = "Alice" ∨ z = "Bob" := by
+  simp only [Imp.agents, wardsAcquaint, knImp, aAtom, nAtom, Imp.personLit, Set.mem_ofPred_eq,
+    List.mem_cons, List.not_mem_nil, or_false] at h
+  rcases h with ⟨l, rfl | rfl, rfl⟩ |
+    ⟨l, rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl, rfl⟩ <;> simp
 
-/-- The ground instance is proper, so it is an act of `G`. -/
-theorem wardAct_isAct (hG : G ∈ 𝒢) {n : NamedImp TS} (hn : n ∈ G.imps)
-    (he : n.imp = wardAcquaint TS kn hg) (h1 : p ≠ g) (h2 : p ≠ q) (h3 : g ≠ q) :
-    (wardAct G kn hg p g q).IsAct W 𝒢 := by
-  refine ⟨hG, Or.inr ⟨n, hn, ?_⟩, ?_, ?_⟩
-  · show wardAcquaint TS kn hg = G.withUndertakings n.imp
-    rw [he, Contract.withUndertakings_of_not_creates G wardAcquaint_not_creates]
-  · intro x
-    show W.hasType (wardVal p g q x) TS.agent
-    unfold wardVal
-    split_ifs <;> exact (W.over_iff _ TS.agent_over _).2 ⟨_, rfl⟩
-  · intro x hx y hy _ _ hne
-    rcases wardAcquaint_vars hx with rfl | rfl | rfl <;>
-      rcases wardAcquaint_vars hy with rfl | rfl | rfl <;>
-      first
-        | exact absurd rfl hne
-        | simp [wardAct, wardVal, h1, h2, h3, h1.symm, h2.symm, h3.symm]
-
-theorem wardAct_over {V : Set Ag} (hp : p ∈ V) (hg' : g ∈ V) (hq : q ∈ V) :
-    ((wardAct G kn hg p g q).volition W).Over V := by
-  constructor
-  · intro x hx
-    rcases wardAct_participants.1 hx with rfl | rfl | rfl <;> assumption
-  · intro l hl t ht y hy
-    have hl' : l ∈ (wardAct G kn hg p g q).head W := hl
-    rw [wardAct_head] at hl'
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hl'
-    rcases hl' with rfl | rfl
-    · simp only [List.mem_singleton] at ht
-      subst ht
-      rw [Tm.occurs_leaf.1 hy]; exact hq
-    · simp only [List.mem_singleton] at ht
-      subst ht
-      rw [Tm.occurs_leaf.1 hy]; exact hp
-
-/-- The truth of `person` at a person. -/
-theorem trueAt_person {c : Config Ag} {x : Ag} (hx : W.person x) :
-    TrueAt W (sig 𝒢) c x ⟨Pred.person, []⟩ :=
-  Or.inl ⟨Or.inl rfl, ⟨Pred.person, []⟩, Or.inr (Or.inr ⟨hx, rfl, rfl⟩), rfl, List.Forall₂.nil⟩
-
-/-- The truth of a primitive atom `φ(y)` of the local state. -/
-theorem trueAt_atom {c : Config Ag} {x y : Ag} {φ : Pred} (hφ : (sig 𝒢).primitive φ)
-    (h : (⟨φ, [Tm.leaf y]⟩ : GAtom Ag) ∈ c x) :
-    TrueAt W (sig 𝒢) c x ⟨φ, [Tm.map some (Tm.leaf y)]⟩ :=
-  Or.inl ⟨hφ, _, Or.inl h, rfl, List.Forall₂.cons (Tm.isInstance_map_some _) List.Forall₂.nil⟩
-
-/-- "Its body holds, each literal of its head changes the configuration, and it is guarded by the
-guardian and `q`." -/
-theorem wardAct_ready {c : Config Ag} (hgP : (sig 𝒢).primitive hg) (hknU : kn ≠ Pred.undertake)
-    (pg : W.person g) (pq : W.person q) (hA : (⟨hg, [Tm.leaf g]⟩ : GAtom Ag) ∈ c p)
-    (hup : Undertaken c p G.text) (hug : Undertaken c g G.text) (huq : Undertaken c q G.text)
-    (hrp : ¬ Records (c p) q) (hrq : ¬ Records (c q) p) :
-    Ready W 𝒢 c (wardAct G kn hg p g q) := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · intro l hl
-    rw [wardAct_body] at hl
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
-    rcases hl with rfl | rfl | rfl
-    · exact ⟨fun _ => trueAt_atom hgP hA, fun h => by cases h⟩
-    · exact ⟨fun _ => trueAt_person pg, fun h => by cases h⟩
-    · exact ⟨fun _ => trueAt_person pq, fun h => by cases h⟩
-  · intro x hx
-    rcases wardAct_participants.1 hx with rfl | rfl | rfl
-    · exact Or.inl hup
-    · exact Or.inl hug
-    · exact Or.inl huq
-  · rintro x ⟨v, hv, -⟩
-    exact absurd hv (wardAcquaint_not_creates v)
-  · intro x T hu
-    exfalso
-    have hu' : (⟨false, x, undertakeAtom T⟩ : GLit Ag) ∈ (wardAct G kn hg p g q).head W := hu
-    rw [wardAct_head] at hu'
-    simp only [List.mem_cons, List.not_mem_nil, or_false, undertakeAtom, Lit.mk.injEq,
-      Atom.mk.injEq] at hu'
-    rcases hu' with ⟨-, -, h, -⟩ | ⟨-, -, h, -⟩ <;> exact hknU h.symm
-
-end WardAct
-
-/-! ## The act of Wards acquaint -/
-
-section WardsAct
+theorem wardsAcquaint_vars {z : Var} (h : z ∈ (wardsAcquaint TS kn wd gd hg o).vars) :
+    z = "Wendy" ∨ z = "Will" ∨ z = "Alice" ∨ z = "Bob" := by
+  simp only [Imp.vars, Imp.headVars, Imp.bodyVars, wardsAcquaint, knImp, aAtom, nAtom, Imp.personLit,
+    Set.mem_union, Set.mem_ofPred_eq, List.mem_cons, List.not_mem_nil, or_false] at h
+  rcases h with (⟨l, rfl | rfl, h⟩ |
+    ⟨l, rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl, h⟩) | h
+  all_goals (try simp at h)
+  all_goals (rcases h with rfl | rfl <;> simp)
 
 /-- The values: `p` for `Wendy`, `q` for `Will`, `g` for `Alice` and `g'` for `Bob`. -/
-def wardsVal (p q g g' : Ag) : Var → Tm Ag := fun v =>
-  if v = "Wendy" then Tm.leaf p else if v = "Will" then Tm.leaf q
-  else if v = "Alice" then Tm.leaf g else Tm.leaf g'
+def names (p q g g' : Ag) : Var → Ag := fun v =>
+  if v = "Wendy" then p else if v = "Will" then q else if v = "Alice" then g else g'
 
-/-- "Wards acquaint with `p` for `Wendy`, `q` for `Will`, `g` for `Alice` and `g'` for `Bob`", taken with
-`G`. -/
-def wardsAct (G : Contract TS) (kn hg : Pred) (p q g g' : Ag) : Act TS Ag :=
-  ⟨G, wardsAcquaint TS kn hg, wardsVal p q g g'⟩
+variable {p q g g' : Ag}
+@[simp] theorem names_wendy : names p q g g' "Wendy" = p := by simp [names]
+@[simp] theorem names_will : names p q g g' "Will" = q := by simp [names]
+@[simp] theorem names_alice : names p q g g' "Alice" = g := by simp [names]
+@[simp] theorem names_bob : names p q g g' "Bob" = g' := by simp [names]
 
-variable {G : Contract TS} {kn hg : Pred} {p q g g' : Ag}
-
-theorem wardsAct_head :
-    (wardsAct G kn hg p q g g').head W =
-      [⟨false, p, ⟨kn, [Tm.leaf q]⟩⟩, ⟨false, q, ⟨kn, [Tm.leaf p]⟩⟩] := by
-  simp [wardsAct, Act.head, Act.headLit, wardsAcquaint, hAtom, wardsVal]
-
-theorem wardsAct_body :
-    (wardsAct G kn hg p q g g').body W =
-      [⟨false, p, ⟨hg, [Tm.map some (Tm.leaf g)]⟩⟩, ⟨false, q, ⟨hg, [Tm.map some (Tm.leaf g')]⟩⟩,
-        ⟨false, g, ⟨Pred.person, []⟩⟩, ⟨false, g', ⟨Pred.person, []⟩⟩,
-        ⟨false, g, ⟨kn, [Tm.map some (Tm.leaf g')]⟩⟩,
-        ⟨false, g', ⟨kn, [Tm.map some (Tm.leaf g)]⟩⟩] := by
-  simp [wardsAct, Act.body, Act.bodyLit, wardsAcquaint, bAtom, wardsVal, Imp.personLit, bodyVal]
-
-theorem wardsAcquaint_agents {x : Var} :
-    x ∈ (wardsAcquaint TS kn hg).agents ↔
-      x = "Wendy" ∨ x = "Will" ∨ x = "Alice" ∨ x = "Bob" := by
-  simp only [Imp.agents, wardsAcquaint, hAtom, bAtom, Imp.personLit, Set.mem_ofPred_eq,
-    List.mem_cons, List.not_mem_nil, or_false]
-  constructor
-  · rintro (⟨l, rfl | rfl, rfl⟩ | ⟨l, rfl | rfl | rfl | rfl | rfl | rfl, rfl⟩) <;> simp
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact Or.inl ⟨_, Or.inl rfl, rfl⟩
-    · exact Or.inl ⟨_, Or.inr rfl, rfl⟩
-    · exact Or.inr ⟨_, Or.inr (Or.inr (Or.inl rfl)), rfl⟩
-    · exact Or.inr ⟨_, Or.inr (Or.inr (Or.inr (Or.inl rfl))), rfl⟩
-
-theorem wardsAcquaint_vars {x : Var} (hx : x ∈ (wardsAcquaint TS kn hg).vars) :
-    x = "Wendy" ∨ x = "Will" ∨ x = "Alice" ∨ x = "Bob" := by
-  simp only [Imp.vars, Imp.headVars, Imp.bodyVars, wardsAcquaint, hAtom, bAtom, Imp.personLit,
-    Set.mem_union, Set.mem_ofPred_eq, List.mem_cons, List.not_mem_nil, or_false] at hx
-  rcases hx with (⟨l, rfl | rfl, h⟩ | ⟨l, rfl | rfl | rfl | rfl | rfl | rfl, h⟩) | h
-  all_goals (try simp at h)
-  all_goals (rcases h with rfl | rfl <;> simp)
-
-theorem wardsAcquaint_not_creates (x : Var) : ¬ (wardsAcquaint TS kn hg).Creates x := by
-  rintro ⟨-, hag, hng, hnb⟩
-  rcases wardsAcquaint_agents.1 hag with rfl | rfl | rfl | rfl
-  · exact hnb ⟨bAtom hg "Wendy" "Alice", by simp [wardsAcquaint], Or.inl rfl⟩
-  · exact hnb ⟨bAtom hg "Will" "Bob", by simp [wardsAcquaint], Or.inl rfl⟩
-  · exact hng (by simp [wardsAcquaint])
-  · exact hng (by simp [wardsAcquaint])
-
-theorem wardsAct_participants {x : Ag} :
-    x ∈ (wardsAct G kn hg p q g g').participants W ↔ x = p ∨ x = q ∨ x = g ∨ x = g' := by
-  constructor
-  · rintro ⟨v, hv, rfl⟩
-    rcases wardsAcquaint_agents.1 hv with rfl | rfl | rfl | rfl <;> simp [wardsAct, wardsVal]
-  · rintro (rfl | rfl | rfl | rfl)
-    · exact ⟨"Wendy", wardsAcquaint_agents.2 (Or.inl rfl), by simp [wardsAct, wardsVal]⟩
-    · exact ⟨"Will", wardsAcquaint_agents.2 (Or.inr (Or.inl rfl)), by simp [wardsAct, wardsVal]⟩
-    · exact ⟨"Alice", wardsAcquaint_agents.2 (Or.inr (Or.inr (Or.inl rfl))),
-        by simp [wardsAct, wardsVal]⟩
-    · exact ⟨"Bob", wardsAcquaint_agents.2 (Or.inr (Or.inr (Or.inr rfl))),
-        by simp [wardsAct, wardsVal]⟩
-
-theorem wardsAct_guards {x : Ag} :
-    x ∈ (wardsAct G kn hg p q g g').guards W ↔ x = g ∨ x = g' := by
-  constructor
-  · rintro ⟨v, hv, rfl⟩
-    simp only [wardsAct, wardsAcquaint, List.mem_cons, List.not_mem_nil, or_false] at hv
-    rcases hv with rfl | rfl <;> simp [wardsAct, wardsVal]
-  · rintro (rfl | rfl)
-    · exact ⟨"Alice", by simp [wardsAct, wardsAcquaint], by simp [wardsAct, wardsVal]⟩
-    · exact ⟨"Bob", by simp [wardsAct, wardsAcquaint], by simp [wardsAct, wardsVal]⟩
-
-theorem wardsAct_isAct (hG : G ∈ 𝒢) {n : NamedImp TS} (hn : n ∈ G.imps)
-    (he : n.imp = wardsAcquaint TS kn hg) (h1 : p ≠ q) (h2 : p ≠ g) (h3 : p ≠ g') (h4 : q ≠ g)
-    (h5 : q ≠ g') (h6 : g ≠ g') : (wardsAct G kn hg p q g g').IsAct W 𝒢 := by
-  refine ⟨hG, Or.inr ⟨n, hn, ?_⟩, ?_, ?_⟩
-  · show wardsAcquaint TS kn hg = G.withUndertakings n.imp
-    rw [he, Contract.withUndertakings_of_not_creates G wardsAcquaint_not_creates]
-  · intro x
-    show W.hasType (wardsVal p q g g' x) TS.agent
-    unfold wardsVal
-    split_ifs <;> exact (W.over_iff _ TS.agent_over _).2 ⟨_, rfl⟩
-  · intro x hx y hy _ _ hne
-    rcases wardsAcquaint_vars hx with rfl | rfl | rfl | rfl <;>
-      rcases wardsAcquaint_vars hy with rfl | rfl | rfl | rfl <;>
-      first
-        | exact absurd rfl hne
-        | simp [wardsAct, wardsVal, h1, h2, h3, h4, h5, h6, h1.symm, h2.symm, h3.symm, h4.symm,
-            h5.symm, h6.symm]
-
-theorem wardsAct_over {V : Set Ag} (hp : p ∈ V) (hq : q ∈ V) (hgV : g ∈ V) (hgV' : g' ∈ V) :
-    ((wardsAct G kn hg p q g g').volition W).Over V := by
-  constructor
-  · intro x hx
-    rcases wardsAct_participants.1 hx with rfl | rfl | rfl | rfl <;> assumption
-  · intro l hl t ht y hy
-    have hl' : l ∈ (wardsAct G kn hg p q g g').head W := hl
-    rw [wardsAct_head] at hl'
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hl'
-    rcases hl' with rfl | rfl
-    · simp only [List.mem_singleton] at ht
-      subst ht
-      rw [Tm.occurs_leaf.1 hy]; exact hq
-    · simp only [List.mem_singleton] at ht
-      subst ht
-      rw [Tm.occurs_leaf.1 hy]; exact hp
-
-/-- "Its body holds and each literal of its head changes the configuration." -/
-theorem wardsAct_ready {c : Config Ag} (hgP : (sig 𝒢).primitive hg)
-    (hknP : (sig 𝒢).primitive kn) (hknU : kn ≠ Pred.undertake)
-    (pg : W.person g) (pg' : W.person g') (hA : (⟨hg, [Tm.leaf g]⟩ : GAtom Ag) ∈ c p)
-    (hA' : (⟨hg, [Tm.leaf g']⟩ : GAtom Ag) ∈ c q)
-    (hk : (⟨kn, [Tm.leaf g']⟩ : GAtom Ag) ∈ c g) (hk' : (⟨kn, [Tm.leaf g]⟩ : GAtom Ag) ∈ c g')
-    (hup : Undertaken c p G.text) (huq : Undertaken c q G.text) (hug : Undertaken c g G.text)
-    (hug' : Undertaken c g' G.text) (hrp : ¬ Records (c p) q) (hrq : ¬ Records (c q) p) :
-    Ready W 𝒢 c (wardsAct G kn hg p q g g') := by
-  refine ⟨?_, ?_, ?_, ?_⟩
-  · intro l hl
-    rw [wardsAct_body] at hl
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
-    rcases hl with rfl | rfl | rfl | rfl | rfl | rfl
-    · exact ⟨fun _ => trueAt_atom hgP hA, fun h => by cases h⟩
-    · exact ⟨fun _ => trueAt_atom hgP hA', fun h => by cases h⟩
-    · exact ⟨fun _ => trueAt_person pg, fun h => by cases h⟩
-    · exact ⟨fun _ => trueAt_person pg', fun h => by cases h⟩
-    · exact ⟨fun _ => trueAt_atom hknP hk, fun h => by cases h⟩
-    · exact ⟨fun _ => trueAt_atom hknP hk', fun h => by cases h⟩
-  · intro x hx
-    rcases wardsAct_participants.1 hx with rfl | rfl | rfl | rfl
-    · exact Or.inl hup
-    · exact Or.inl huq
-    · exact Or.inl hug
-    · exact Or.inl hug'
-  · rintro x ⟨v, hv, -⟩
-    exact absurd hv (wardsAcquaint_not_creates v)
-  · intro x T hu
-    exfalso
-    have hu' : (⟨false, x, undertakeAtom T⟩ : GLit Ag) ∈ (wardsAct G kn hg p q g g').head W := hu
-    rw [wardsAct_head] at hu'
-    simp only [List.mem_cons, List.not_mem_nil, or_false, undertakeAtom, Lit.mk.injEq,
-      Atom.mk.injEq] at hu'
-    rcases hu' with ⟨-, -, h, -⟩ | ⟨-, -, h, -⟩ <;> exact hknU h.symm
-
-end WardsAct
+end Names
 
 /-! ## Runs -/
 
 /-- A finite run, further transitions and an act that may then be taken: the run is a prefix of a
 correct run that takes the act.  "By Lemma (Extension) the extended run is a prefix of a correct
 run." -/
-theorem exists_correct_taking {V : Set Ag} (r : Run W 𝒢 V) {L : ℕ} (hend : r.label L = none)
+theorem exists_correct_taking (hS : Setting W 𝒢) {V : Set Ag} (r : Run W 𝒢 V) {L : ℕ} (hend : r.label L = none)
     (hL : ∀ m, m < L → r.label m ≠ none) {s' : State Ag} (hreach : Reach W 𝒢 V (r.state L) s')
     {a : Act TS Ag} (hm : MayBeTaken W 𝒢 V s' a) :
     ∃ r3 : Run W 𝒢 V, r.IsPrefix r3 ∧ r3.Correct ∧ ∃ n, r3.Takes n a := by
@@ -422,7 +360,7 @@ theorem exists_correct_taking {V : Set Ag} (r : Run W 𝒢 V) {L : ℕ} (hend : 
     intro m hm
     show (if m ≤ L1 then r1.state m else _) = _
     simp [hm]
-  obtain ⟨r3, ⟨N, hN, hlab3, hst3⟩, hcorr⟩ := extension r2 hfin2
+  obtain ⟨r3, ⟨N, hN, hlab3, hst3⟩, hcorr⟩ := extension hS.wf r2 hfin2
   have hN1 : L1 < N := by
     by_contra hcon
     have hle : N ≤ L1 := Nat.le_of_not_lt hcon
@@ -472,9 +410,7 @@ theorem Run.undertaken_mono (r : Run W 𝒢 P) {n n' : ℕ} (hle : n ≤ n') {p 
       | act a =>
         obtain ⟨hmt, hst⟩ := hstep.mayBeTaken
         rw [hst]
-        refine Or.inl ⟨ih, fun hlit => ?_⟩
-        have := (Act.head_undertake hS hmt.isAct hlit rfl).1
-        cases this
+        exact Act.undertaken_persists hS.wf hmt.isAct ih
 
 /-- The part at `G` of the local states after the last act of the activity. -/
 theorem Run.mem_of_end (r : Run W 𝒢 P) {G : Contract TS} {n0 n1 : ℕ}
@@ -504,81 +440,58 @@ theorem Run.undertaken_of_participant (r : Run W 𝒢 P) {G : Contract TS} {n1 :
   · exact r.undertaken_mono hS (Nat.le_of_lt hm) hu
   · refine r.undertaken_mono hS (show m + 1 ≤ n1 from hm) ?_
     rw [(r.step m _ hb).mayBeTaken.2]
-    exact Or.inr hu
+    refine (mem_produce_iff (fun _ _ _ _ => sig_not_counted_undertake hS.wf)).2 (Or.inr ?_)
+    simpa [Act.Undertakes, Atom.up, undertakeAtom, textTm, Tm.map] using hu
 
 end
 
 /-! ## The acts by which a ward meets -/
 
 section Keys
-variable (hS : Setting W 𝒢) {G : Contract TS} (hG : G ∈ 𝒢) {kn hg : Pred}
-  (hgP : (sig 𝒢).primitive hg) (hknU : kn ≠ Pred.undertake)
-include hS hG hgP hknU
+variable (hS : Setting W 𝒢) {G : Contract TS} (hG : G ∈ 𝒢) {kn wd gd hg : Pred}
+  {K : Contract TS} (hK : K ∈ 𝒢) (hKG : K = G ∨ K.text ∈ G.supers) {na : NamedImp TS}
+  (hna : na ∈ K.imps) {oa : List (Var × Var)} (hnae : na.imp = acquaint TS kn oa)
 
-/-- "Take the ground instance of Ward acquaint with `p` for `Wendy`, a guardian of `p` that is a
-person for `Alice` and `q` for `Bob`.  Its body holds, each literal of its head changes the
-configuration, and it is guarded by the guardian and `q`.  The proof of item 2 applies from
-here." -/
-theorem ward_person_key {nw : NamedImp TS} (hnw : nw ∈ G.imps)
-    (hnwe : nw.imp = wardAcquaint TS kn hg) {V : Set Ag} (s : State Ag) {x g y : Ag}
-    (hxV : x ∈ V) (hgV : g ∈ V) (hyV : y ∈ V) (pg : W.person g) (py : W.person y)
-    (h1 : x ≠ g) (h2 : x ≠ y) (h3 : g ≠ y) (hA : (⟨hg, [Tm.leaf g]⟩ : GAtom Ag) ∈ s.conf x)
-    (hux : Undertaken s.conf x G.text) (hrx : ¬ Records (s.conf x) y)
-    (hry : ¬ Records (s.conf y) x) :
-    ∃ s' a, Reach W 𝒢 V s s' ∧ MayBeTaken W 𝒢 V s' a ∧ a.contract = G ∧
-      x ∈ a.participants W ∧ y ∈ a.participants W ∧ y ∈ a.guards W := by
-  obtain ⟨s1, hr1, hg1, hu1, -⟩ := reach_undertake_all hS.wf hgV pg _ G hG rfl s
-  obtain ⟨s2, hr2, hg2, hu2, -⟩ := reach_undertake_all hS.wf hyV py _ G hG rfl s1
-  have hg12 := hg1.trans hg2
-  have hact : (wardAct G kn hg x g y).IsAct W 𝒢 := wardAct_isAct hG hnw hnwe h1 h2 h3
-  have hvol : IsVolition W 𝒢 ((wardAct G kn hg x g y).volition W) := ⟨_, hact, rfl⟩
-  have hover := wardAct_over (W := W) (G := G) (kn := kn) (hg := hg) hxV hgV hyV
-  obtain ⟨s3, hr3, hc3, hw3, -⟩ :=
-    reach_will s2 hvol hover (wardAct_participants.2 (Or.inr (Or.inl rfl))) pg
-  obtain ⟨s4, hr4, hc4, hw4, hsub4⟩ :=
-    reach_will s3 hvol hover (wardAct_participants.2 (Or.inr (Or.inr rfl))) py
-  have hconf : s4.conf = s2.conf := hc4.trans hc3
-  refine ⟨s4, wardAct G kn hg x g y, ((hr1.trans hr2).trans hr3).trans hr4, ⟨hact, ?_, ?_, ?_⟩,
-    rfl, wardAct_participants.2 (Or.inl rfl), wardAct_participants.2 (Or.inr (Or.inr rfl)),
-    wardAct_guards.2 (Or.inr rfl)⟩
-  · intro z hz
-    rcases wardAct_participants.1 hz with rfl | rfl | rfl <;> assumption
-  · rw [hconf]
-    exact wardAct_ready hgP hknU pg py ((hg12 x).1 hA) (hg12.undertaken hux)
-      (hg2.undertaken hu1) hu2 (fun h => hrx (hg12.records h)) (fun h => hry (hg12.records h))
-  · intro z hz
-    rcases wardAct_guards.1 hz with rfl | rfl
-    · exact hsub4 hw3
-    · exact hw4
+/-- `g` is a guardian of the ward `x` in `c`. -/
+structure WardOf (c : Config Ag) (wd gd hg : Pred) (x g : Ag) : Prop where
+  ward : (⟨wd, []⟩ : GAtom Ag) ∈ c x
+  guardian : (⟨gd, [Tm.leaf x]⟩ : GAtom Ag) ∈ c g
+  has : (⟨hg, [Tm.leaf g]⟩ : GAtom Ag) ∈ c x
 
-/-- "Extend `r` as in the proof of item 2 by Acquaint of `g` and `g'`, then by a Will for each of
-`g` and `g'` of the volition of Wards acquaint with `p` for `Wendy`, `q` for `Will`, `g` for `Alice` and
-`g'` for `Bob`, and then by that act.  Its body holds and each literal of its head changes the
-configuration, since Acquaint changes no local state of `p` or `q`." -/
-theorem wards_key {K : Contract TS} (hK : K ∈ 𝒢) (hKG : K = G ∨ K.text ∈ G.supers)
-    {na : NamedImp TS} (hna : na ∈ K.imps) (hnae : na.imp = acquaint TS kn)
-    {nww : NamedImp TS} (hnww : nww ∈ G.imps) (hnwwe : nww.imp = wardsAcquaint TS kn hg)
-    {V : Set Ag} (s : State Ag) {x y g g' : Ag} (hxV : x ∈ V) (hyV : y ∈ V) (hgV : g ∈ V)
-    (hgV' : g' ∈ V) (pg : W.person g) (pg' : W.person g') (h1 : x ≠ y) (h2 : x ≠ g)
-    (h3 : x ≠ g') (h4 : y ≠ g) (h5 : y ≠ g') (h6 : g ≠ g')
-    (hA : (⟨hg, [Tm.leaf g]⟩ : GAtom Ag) ∈ s.conf x)
-    (hA' : (⟨hg, [Tm.leaf g']⟩ : GAtom Ag) ∈ s.conf y)
-    (hux : Undertaken s.conf x G.text) (huy : Undertaken s.conf y G.text)
-    (hrx : ¬ Records (s.conf x) y) (hry : ¬ Records (s.conf y) x)
-    (hrg : ¬ Records (s.conf g) g') (hrg' : ¬ Records (s.conf g') g) :
-    ∃ s' a, Reach W 𝒢 V s s' ∧ MayBeTaken W 𝒢 V s' a ∧ a.contract = G ∧
-      x ∈ a.participants W ∧ y ∈ a.participants W := by
-  have hI : na.imp.IntroductoryAt "Alice" "Bob" := hnae ▸ acquaint_introductory kn
-  have hknP : (sig 𝒢).primitive kn := by
-    have := ((hS.wf.wf K hK).imps na hna).w1.1 (hAtom kn "Alice" "Bob")
-      (by rw [hnae]; simp [acquaint])
-    exact this
-  obtain ⟨hiact, hiparts, higp, higq, hiover, hiready⟩ :=
-    introAct_facts (W := W) hS.wf hK hna hI h6
-  -- the guardians undertake `G` and its supercontracts
+theorem WardOf.mono {c c' : Config Ag} {x g : Ag} (h : WardOf c wd gd hg x g)
+    (hc : ∀ p, c p ⊆ c' p) : WardOf c' wd gd hg x g :=
+  ⟨hc _ h.ward, hc _ h.guardian, hc _ h.has⟩
+
+/-- An atom `x:φ(y)` of a body is true if the agent of `x` has it. -/
+theorem trueAt_aAtom {c : Config Ag} {C : Imp TS} {f : Var → Ag} {φ : Pred} {x y : Var}
+    (hφ : (sig 𝒢).primitive φ) (h : (⟨φ, [Tm.leaf (f y)]⟩ : GAtom Ag) ∈ c (f x)) :
+    TrueAt W (sig 𝒢) c (f x) ((agAct K C f).bodyLit W (aAtom φ x y)).atom := by
+  have := trueAt_of_mem (W := W) (S := sig 𝒢) (s := (⟨φ, [Tm.leaf (f y)]⟩ : GAtom Ag).up) hφ h
+    (Atom.isInstance_up _)
+  simpa [agAct, Act.bodyLit, aAtom, Atom.up, bodyVal, Tm.map] using this
+
+theorem trueAt_nAtom {c : Config Ag} {C : Imp TS} {f : Var → Ag} {φ : Pred} {x : Var}
+    (hφ : (sig 𝒢).primitive φ) (h : (⟨φ, []⟩ : GAtom Ag) ∈ c (f x)) :
+    TrueAt W (sig 𝒢) c (f x) ((agAct K C f).bodyLit W (nAtom φ x)).atom := by
+  have := trueAt_of_mem (W := W) (S := sig 𝒢) (s := (⟨φ, []⟩ : GAtom Ag).up) hφ h
+    (Atom.isInstance_up _)
+  simpa [agAct, Act.bodyLit, nAtom, Atom.up] using this
+
+theorem trueAt_personLit {c : Config Ag} {C : Imp TS} {f : Var → Ag} {x : Var} (h : W.person (f x)) :
+    TrueAt W (sig 𝒢) c (f x) ((agAct K C f).bodyLit W (Imp.personLit x)).atom := by
+  simpa [agAct, Act.bodyLit, Imp.personLit] using trueAt_person (𝒢 := 𝒢) (c := c) h
+
+include hS hG hK hKG hna hnae
+
+/-- "Extend `r` as in the proof of item 2 by Acquaint of `g` and `q`": the two persons have
+undertaken `G` and know each other, and no agent loses an atom. -/
+theorem reach_acquaint {V : Set Ag} (s : State Ag) {g g' : Ag} (hgV : g ∈ V) (hgV' : g' ∈ V)
+    (pg : W.person g) (pg' : W.person g') (hne : g ≠ g') :
+    ∃ s', Reach W 𝒢 V s s' ∧ (∀ p, s.conf p ⊆ s'.conf p) ∧
+      Undertaken s'.conf g G.text ∧ Undertaken s'.conf g' G.text ∧
+      (⟨kn, [Tm.leaf g']⟩ : GAtom Ag) ∈ s'.conf g ∧ (⟨kn, [Tm.leaf g]⟩ : GAtom Ag) ∈ s'.conf g' := by
   obtain ⟨s1, hr1, hg1, hu1, hu1'⟩ := reach_undertake_all hS.wf hgV pg _ G hG rfl s
   obtain ⟨s2, hr2, hg2, hu2, hu2'⟩ := reach_undertake_all hS.wf hgV' pg' _ G hG rfl s1
-  have hg12 := hg1.trans hg2
   have hugK : Undertaken s2.conf g K.text := by
     rcases hKG with rfl | h
     · exact hg2.undertaken hu1
@@ -587,92 +500,169 @@ theorem wards_key {K : Contract TS} (hK : K ∈ 𝒢) (hKG : K = G ∨ K.text �
     rcases hKG with rfl | h
     · exact hu2
     · exact hu2' _ h
-  -- Acquaint of `g` and `g'`
-  set ia := introAct W K na.imp "Alice" "Bob" g g' with hia
-  have hivol : IsVolition W 𝒢 (ia.volition W) := ⟨_, hiact, rfl⟩
-  obtain ⟨s3, hr3, hc3, hw3, -⟩ :=
-    reach_will s2 hivol (hiover V hgV hgV') ((hiparts g).2 (Or.inl rfl)) pg
-  obtain ⟨s4, hr4, hc4, hw4, hsub4⟩ :=
-    reach_will s3 hivol (hiover V hgV hgV') ((hiparts g').2 (Or.inr rfl)) pg'
-  have hconf4 : s4.conf = s2.conf := hc4.trans hc3
-  have him : MayBeTaken W 𝒢 V s4 ia := by
-    refine ⟨hiact, ?_, ?_, ?_⟩
-    · intro z hz
-      rcases (hiparts z).1 hz with rfl | rfl <;> assumption
-    · rw [hconf4]
-      exact hiready s2.conf pg pg' hugK hugK' (fun h => hrg (hg12.records h))
-        (fun h => hrg' (hg12.records h))
-    · intro z hz
-      have hz' := Act.guards_subset (W := W) (Contract.ImpIn.form hS.wf hK hiact.impIn) hz
-      rcases (hiparts z).1 hz' with rfl | rfl
-      · exact hsub4 hw3
-      · exact hw4
-  have hstep5 := Step.act him
-  set s5 : State Ag := ⟨produce s4.conf (ia.head W), {z ∈ s4.wills | z.2 ≠ ia.volition W}⟩
-    with hs5
-  -- the configuration after Acquaint
-  have hnotp : ∀ z, z ≠ g → z ≠ g' → s5.conf z = s2.conf z := by
-    intro z hz hz'
-    show produce s4.conf (ia.head W) z = _
-    rw [produce_of_not_participant (fun hzp => by
-      rcases (hiparts z).1 hzp with h | h
-      · exact hz h
-      · exact hz' h), hconf4]
-  have hkeep : ∀ z T, Undertaken s2.conf z T → Undertaken s5.conf z T := by
-    intro z T hu
-    refine Or.inl ⟨by rw [hconf4]; exact hu, fun hlit => ?_⟩
-    have := (Act.head_undertake hS hiact hlit rfl).1
-    cases this
-  have hk : (⟨kn, [Tm.leaf g']⟩ : GAtom Ag) ∈ s5.conf g := by
-    refine Or.inr (Act.mem_head.2 ⟨hAtom kn "Alice" "Bob", ?_, ?_⟩)
-    · exact Contract.mem_withUndertakings_head.2 (Or.inl (by rw [hnae]; simp [acquaint]))
-    · simp [hia, Act.headLit, introAct, hAtom]
-  have hk' : (⟨kn, [Tm.leaf g]⟩ : GAtom Ag) ∈ s5.conf g' := by
-    refine Or.inr (Act.mem_head.2 ⟨hAtom kn "Bob" "Alice", ?_, ?_⟩)
-    · exact Contract.mem_withUndertakings_head.2 (Or.inl (by rw [hnae]; simp [acquaint]))
-    · simp [hia, Act.headLit, introAct, hAtom]
-  -- Wards acquaint
-  have hact : (wardsAct G kn hg x y g g').IsAct W 𝒢 :=
-    wardsAct_isAct hG hnww hnwwe h1 h2 h3 h4 h5 h6
-  have hvol : IsVolition W 𝒢 ((wardsAct G kn hg x y g g').volition W) := ⟨_, hact, rfl⟩
-  have hover := wardsAct_over (W := W) (G := G) (kn := kn) (hg := hg) hxV hyV hgV hgV'
-  obtain ⟨s6, hr6, hc6, hw6, -⟩ :=
-    reach_will s5 hvol hover (wardsAct_participants.2 (Or.inr (Or.inr (Or.inl rfl)))) pg
-  obtain ⟨s7, hr7, hc7, hw7, hsub7⟩ :=
-    reach_will s6 hvol hover (wardsAct_participants.2 (Or.inr (Or.inr (Or.inr rfl)))) pg'
-  have hconf7 : s7.conf = s5.conf := hc7.trans hc6
-  refine ⟨s7, wardsAct G kn hg x y g g',
-    (((((hr1.trans hr2).trans hr3).trans hr4).trans (Reach.step hstep5)).trans hr6).trans hr7,
-    ⟨hact, ?_, ?_, ?_⟩, rfl, wardsAct_participants.2 (Or.inl rfl),
-    wardsAct_participants.2 (Or.inr (Or.inl rfl))⟩
-  · intro z hz
-    rcases wardsAct_participants.1 hz with rfl | rfl | rfl | rfl <;> assumption
-  · rw [hconf7]
-    refine wardsAct_ready hgP hknP hknU pg pg' ?_ ?_ hk hk' ?_ ?_ ?_ ?_ ?_ ?_
-    · rw [hnotp x h2 h3]; exact (hg12 x).1 hA
-    · rw [hnotp y h4 h5]; exact (hg12 y).1 hA'
-    · exact hkeep _ _ (hg12.undertaken hux)
-    · exact hkeep _ _ (hg12.undertaken huy)
-    · exact hkeep _ _ (hg2.undertaken hu1)
-    · exact hkeep _ _ hu2
-    · rw [hnotp x h2 h3]; exact fun h => hrx (hg12.records h)
-    · rw [hnotp y h4 h5]; exact fun h => hry (hg12.records h)
-  · intro z hz
-    rcases wardsAct_guards.1 hz with rfl | rfl
-    · exact hsub7 hw6
-    · exact hw7
+  have hv : ∀ v, v = "Alice" ∨ v = "Bob" →
+      names g g g g' v = g ∧ v = "Alice" ∨ names g g g g' v = g' ∧ v = "Bob" := by
+    rintro v (rfl | rfl) <;> simp
+  obtain ⟨s3, hr3, hc3, hm⟩ := agAct_reach (f := names g g g g') hS hK hna hnae
+    (fun z hz => by rcases acquaint_agents hz with rfl | rfl <;> simp)
+    (fun u hu v hv' huv => by
+      rcases acquaint_vars hu with rfl | rfl <;> rcases acquaint_vars hv' with rfl | rfl <;>
+        first | exact absurd rfl huv | simpa using hne | simpa using hne.symm)
+    (by decide) (V := V)
+    (fun v hv' => by rcases acquaint_agents hv' with rfl | rfl <;> simpa)
+    (by simpa using pg) (by simpa using pg') s2
+    (fun v hv' => by rcases acquaint_agents hv' with rfl | rfl <;> simpa)
+    (by
+      intro l hl
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
+      rcases hl with rfl | rfl
+      · exact ⟨rfl, trueAt_personLit (by simpa using pg)⟩
+      · exact ⟨rfl, trueAt_personLit (by simpa using pg')⟩)
+  have hmem := fun {q A} => mem_agAct (f := names g g g g') (x := "Alice") (y := "Bob") hS hK hna hnae
+    (by simpa using hne) (c := s3.conf) (q := q) (A := A)
+  refine ⟨_, ((hr1.reach.trans hr2.reach).trans hr3).trans (Reach.step (Step.act hm)), ?_, ?_, ?_,
+    ?_, ?_⟩
+  · intro p A hA
+    exact hmem.2 (Or.inl (by rw [hc3]; exact (hg2 p).1 ((hg1 p).1 hA)))
+  · exact hmem.2 (Or.inl (by rw [hc3]; exact hg2.undertaken hu1))
+  · exact hmem.2 (Or.inl (by rw [hc3]; exact hu2))
+  · exact hmem.2 (Or.inr (Or.inl (by simp)))
+  · exact hmem.2 (Or.inr (Or.inr (by simp)))
+
+variable {nw : NamedImp TS} (hnw : nw ∈ G.imps) {ow : List (Var × Var)}
+  (hnwe : nw.imp = wardAcquaint TS kn wd gd hg ow)
+  (hp : (sig 𝒢).primitive wd ∧ (sig 𝒢).primitive gd ∧ (sig 𝒢).primitive hg)
+include hnw hnwe hp
+
+omit hKG in
+/-- "then by a Will for each of `g` and `q` of the volition of Ward acquaint with `p` for `Wendy`, `g`
+for `Alice` and `q` for `Bob`, and then by that act.  Its body holds, since after Acquaint `g` knows
+`q`." -/
+theorem reach_wardAcquaint {V : Set Ag} (s : State Ag) {x g y : Ag} (hxV : x ∈ V) (hgV : g ∈ V)
+    (hyV : y ∈ V) (pg : W.person g) (py : W.person y) (h1 : x ≠ g) (h2 : x ≠ y) (h3 : g ≠ y)
+    (hw : WardOf s.conf wd gd hg x g) (hk : (⟨kn, [Tm.leaf y]⟩ : GAtom Ag) ∈ s.conf g)
+    (hux : Undertaken s.conf x G.text) (hug : Undertaken s.conf g G.text)
+    (huy : Undertaken s.conf y G.text) :
+    ∃ s' a, Reach W 𝒢 V s s' ∧ s'.conf = s.conf ∧ MayBeTaken W 𝒢 V s' a ∧ a.contract = G ∧
+      x ∈ a.participants W ∧ y ∈ a.participants W ∧ y ∈ a.guards W ∧
+      ∀ q A, A ∈ produce (sig 𝒢) s'.conf (a.head W (sig 𝒢)) q ↔ A ∈ s'.conf q ∨
+        (q = x ∧ A = ⟨kn, [Tm.leaf y]⟩) ∨ (q = y ∧ A = ⟨kn, [Tm.leaf x]⟩) := by
+  have hkn := (knImp_kn hS hK hna hnae).1
+  obtain ⟨s1, hr1, hc1, hm⟩ := agAct_reach (f := names x x g y) hS hG hnw hnwe
+    (fun z hz => by rcases wardAcquaint_agents hz with rfl | rfl | rfl <;> simp [nAtom, aAtom])
+    (fun u hu v hv' huv => by
+      rcases wardAcquaint_vars hu with rfl | rfl | rfl <;>
+        rcases wardAcquaint_vars hv' with rfl | rfl | rfl <;>
+        first | exact absurd rfl huv | simp [h1, h2, h3, h1.symm, h2.symm, h3.symm])
+    (by decide) (V := V)
+    (fun v hv' => by rcases wardAcquaint_agents hv' with rfl | rfl | rfl <;> simpa)
+    (by simpa using pg) (by simpa using py) s
+    (fun v hv' => by rcases wardAcquaint_agents hv' with rfl | rfl | rfl <;> simpa)
+    (by
+      intro l hl
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
+      rcases hl with rfl | rfl | rfl | rfl | rfl | rfl
+      · exact ⟨rfl, trueAt_nAtom hp.1 (by simpa using hw.ward)⟩
+      · exact ⟨rfl, trueAt_aAtom hp.2.1 (by simpa using hw.guardian)⟩
+      · exact ⟨rfl, trueAt_aAtom hp.2.2 (by simpa using hw.has)⟩
+      · exact ⟨rfl, trueAt_aAtom hkn (by simpa using hk)⟩
+      · exact ⟨rfl, trueAt_personLit (by simpa using pg)⟩
+      · exact ⟨rfl, trueAt_personLit (by simpa using py)⟩)
+  refine ⟨s1, _, hr1, hc1, hm, rfl, ⟨"Wendy", Or.inl ⟨aAtom kn "Wendy" "Bob", by simp [agAct, knImp],
+    rfl⟩, by simp [agAct]⟩, ⟨"Bob", Or.inl ⟨aAtom kn "Bob" "Wendy", by simp [agAct, knImp], rfl⟩,
+    by simp [agAct]⟩, agAct_guards.2 (Or.inr (by simp)), fun q A => ?_⟩
+  simpa using mem_agAct (f := names x x g y) (x := "Wendy") (y := "Bob") hS hG hnw hnwe
+    (by simpa using h2) (c := s1.conf) (q := q) (A := A)
+
+/-- The case of a ward `x`, with `g` a guardian of `x`, and a person `y`. -/
+theorem ward_person_key {V : Set Ag} (s : State Ag) {x g y : Ag}
+    (hxV : x ∈ V) (hgV : g ∈ V) (hyV : y ∈ V) (pg : W.person g) (py : W.person y)
+    (h1 : x ≠ g) (h2 : x ≠ y) (h3 : g ≠ y) (hw : WardOf s.conf wd gd hg x g)
+    (hux : Undertaken s.conf x G.text) :
+    ∃ s' a, Reach W 𝒢 V s s' ∧ MayBeTaken W 𝒢 V s' a ∧ a.contract = G ∧
+      x ∈ a.participants W ∧ y ∈ a.participants W ∧ y ∈ a.guards W := by
+  obtain ⟨s1, hr1, hs1, hu1, hu2, hk, -⟩ := reach_acquaint hS hG hK hKG hna hnae s hgV hyV pg py h3
+  obtain ⟨s2, a, hr2, -, hm, ha, hpx, hpy, hgy, -⟩ := reach_wardAcquaint hS hG hK hna hnae hnw hnwe
+    hp s1 hxV hgV hyV pg py h1 h2 h3 (hw.mono hs1) hk (hs1 x hux) hu1 hu2
+  exact ⟨s2, a, hr1.trans hr2, hm, ha, hpx, hpy, hgy⟩
+
+/-- "Extend `r` as in the proof of item 2 by Acquaint of `g` and `g'`, then by Ward acquaint with `q`
+for `Wendy`, `g'` for `Alice` and `g` for `Bob`, and then by Wards acquaint with `p` for `Wendy`, `q` for
+`Will`, `g` for `Alice` and `g'` for `Bob`, each of the two after a Will of its volition for each of `g`
+and `g'`.  By Ward acquaint `g` comes to know `q`, so the body of each of the two acts holds." -/
+theorem wards_key {nww : NamedImp TS} (hnww : nww ∈ G.imps) {oww : List (Var × Var)}
+    (hnwwe : nww.imp = wardsAcquaint TS kn wd gd hg oww)
+    {V : Set Ag} (s : State Ag) {x y g g' : Ag} (hxV : x ∈ V) (hyV : y ∈ V) (hgV : g ∈ V)
+    (hgV' : g' ∈ V) (pg : W.person g) (pg' : W.person g') (h1 : x ≠ y) (h2 : x ≠ g)
+    (h3 : x ≠ g') (h4 : y ≠ g) (h5 : y ≠ g') (h6 : g ≠ g')
+    (hw : WardOf s.conf wd gd hg x g) (hw' : WardOf s.conf wd gd hg y g')
+    (hux : Undertaken s.conf x G.text) (huy : Undertaken s.conf y G.text) :
+    ∃ s' a, Reach W 𝒢 V s s' ∧ MayBeTaken W 𝒢 V s' a ∧ a.contract = G ∧
+      x ∈ a.participants W ∧ y ∈ a.participants W := by
+  have hkn := (knImp_kn hS hK hna hnae).1
+  obtain ⟨s1, hr1, hs1, hu1, hu2, hk, hk'⟩ :=
+    reach_acquaint hS hG hK hKG hna hnae s hgV hgV' pg pg' h6
+  obtain ⟨s2, a, hr2, hc2, hm, -, -, -, -, hmem⟩ := reach_wardAcquaint hS hG hK hna hnae hnw hnwe
+    hp s1 hyV hgV' hgV pg' pg h5 h4 h6.symm (hw'.mono hs1) hk' (hs1 y huy) hu2 hu1
+  have hstep := Step.act hm
+  set s3 : State Ag := ⟨produce (sig 𝒢) s2.conf (a.head W (sig 𝒢)),
+    {z ∈ s2.wills | z.2 ≠ a.volition W (sig 𝒢)}⟩ with hs3
+  have h13 : ∀ p, s1.conf p ⊆ s3.conf p := fun p A hA => (hmem p A).2 (Or.inl (by rw [hc2]; exact hA))
+  have h03 : ∀ p, s.conf p ⊆ s3.conf p := fun p => (hs1 p).trans (h13 p)
+  have hkq : (⟨kn, [Tm.leaf y]⟩ : GAtom Ag) ∈ s3.conf g := (hmem g _).2 (Or.inr (Or.inr ⟨rfl, rfl⟩))
+  have ux : Undertaken s3.conf x G.text := h03 x hux
+  have uy : Undertaken s3.conf y G.text := h03 y huy
+  have ug : Undertaken s3.conf g G.text := h13 g hu1
+  have ug' : Undertaken s3.conf g' G.text := h13 g' hu2
+  have hw3 := hw.mono h03
+  have hw3' := hw'.mono h03
+  obtain ⟨s4, hr4, hc4, hm4⟩ := agAct_reach (f := names x y g g') hS hG hnww hnwwe
+    (fun z hz => by
+      rcases wardsAcquaint_agents hz with rfl | rfl | rfl | rfl <;> simp [nAtom, aAtom])
+    (fun u hu v hv' huv => by
+      rcases wardsAcquaint_vars hu with rfl | rfl | rfl | rfl <;>
+        rcases wardsAcquaint_vars hv' with rfl | rfl | rfl | rfl <;>
+        first
+          | exact absurd rfl huv
+          | simp [h1, h2, h3, h4, h5, h6, h1.symm, h2.symm, h3.symm, h4.symm, h5.symm, h6.symm])
+    (by decide) (V := V)
+    (fun v hv' => by rcases wardsAcquaint_agents hv' with rfl | rfl | rfl | rfl <;> simpa)
+    (by simpa using pg) (by simpa using pg') s3
+    (fun v hv' => by
+      rcases wardsAcquaint_agents hv' with rfl | rfl | rfl | rfl
+      · simpa using ux
+      · simpa using uy
+      · simpa using ug
+      · simpa using ug')
+    (by
+      intro l hl
+      simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
+      rcases hl with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl
+      · exact ⟨rfl, trueAt_nAtom hp.1 (by simpa using hw3.ward)⟩
+      · exact ⟨rfl, trueAt_aAtom hp.2.1 (by simpa using hw3.guardian)⟩
+      · exact ⟨rfl, trueAt_aAtom hp.2.2 (by simpa using hw3.has)⟩
+      · exact ⟨rfl, trueAt_nAtom hp.1 (by simpa using hw3'.ward)⟩
+      · exact ⟨rfl, trueAt_aAtom hp.2.2 (by simpa using hw3'.has)⟩
+      · exact ⟨rfl, trueAt_personLit (by simpa using pg)⟩
+      · exact ⟨rfl, trueAt_personLit (by simpa using pg')⟩
+      · exact ⟨rfl, trueAt_aAtom hkn (by simpa using hkq)⟩
+      · exact ⟨rfl, trueAt_aAtom hkn (by simpa using h13 g hk)⟩
+      · exact ⟨rfl, trueAt_aAtom hkn (by simpa using h13 g' hk')⟩)
+  exact ⟨s4, _, ((hr1.trans hr2).trans (Reach.step hstep)).trans hr4, hm4, rfl,
+    ⟨"Wendy", Or.inl ⟨aAtom kn "Wendy" "Will", by simp [agAct, knImp], rfl⟩, by simp [agAct]⟩,
+    ⟨"Will", Or.inl ⟨aAtom kn "Will" "Wendy", by simp [agAct, knImp], rfl⟩, by simp [agAct]⟩⟩
 
 end Keys
 
 /-! ## Proposition (Wards) -/
 
-/-- "A ward with a guardian that is a person at the end of its activity": `p` is not a person,
-and after the last act of the activity under `G` of the run, the local state of `p` has
-`has_guardian(g)`, with `g` a person.
+/-- "A ward with a guardian that is a person at the end of its activity": `p` is not a person, and
+after the last act of the activity under `G` of the run, `p` has `ward` and `has_guardian(g)`, and `g`
+has `guardian(p)`, with `g` a person.
 Difference: reading.  Decision 56. -/
-def WardAtEnd (r : Run W 𝒢 P) (G : Contract TS) (hg : Pred) (p : Ag) : Prop :=
+def WardAtEnd (r : Run W 𝒢 P) (G : Contract TS) (wd gd hg : Pred) (p : Ag) : Prop :=
   ¬ W.person p ∧ ∃ g, W.person g ∧ ∃ n, (∀ m, n ≤ m → ¬ Kept (actSel W 𝒢 G) r.label m) ∧
-    (⟨hg, [Tm.leaf g]⟩ : GAtom Ag) ∈ (r.state n).conf p
+    WardOf (r.state n).conf wd gd hg p g
 
 /-- The end of the interleaving of the two runs that has the acts of the two activities: the
 local states of the agents of `P` are those of `r` after the last act of its activity, and they
@@ -814,7 +804,7 @@ theorem meet_of_key {G : Contract TS} {r : Run W 𝒢 P} {r' : Run W 𝒢 P'} (h
     · exact (R.isOver hS.wf L).local_
   obtain ⟨s', a, hreach, hmt, haG, hpa, hqa, hgp, hgq⟩ := hkey _ hfacts
   obtain ⟨r2, ⟨n, hn, hlab, -⟩, hcorr, na, htake⟩ :=
-    exists_correct_taking (R.truncate M) hend hL hreach hmt
+    exists_correct_taking hS (R.truncate M) hend hL hreach hmt
   have hsup : a.contract = G ∨ G.IsSuper 𝒢 a.contract := Or.inl haG
   refine ⟨projection W 𝒢 G r2.speechActs, ⟨r2, hcorr, rfl⟩, ?_, ?_⟩
   · have hagree : ∀ m, m < min n M → R.label m = r2.label m := by
@@ -856,61 +846,57 @@ contract `G` of `𝒢` with the implications Ward acquaint and Wards acquaint, a
 supercontract of `G` has Acquaint.
 Difference: widening, narrowing, reading.  Decisions 15, 55, 56.
 Implies: By decision 55, `G` is Guardians, with Ward acquaint (`nw`) and Wards acquaint (`nww`),
-and `K` is `G` or a supercontract of `G` with Acquaint (`na`).  The two activities are the
+and `K` is `G` or a supercontract of `G` with Acquaint (`na`).  `oa`, `ow` and `oww` are the pairs of
+their variables possibly one.  The two activities are the
 projections on `G` of the speech acts of the correct runs `r` over `P` and `r'` over `P'`, and are
 finite (`hfin`, `hfin'`).  `hpw` and `hqw` are that each of `p` and `q` is a person or a ward with
 a guardian that is a person at the end of its activity, by decision 56.  `J` is an interleaving of
 the two activities, and `u` is an activity under `G` over `P ∪ P'` with `J.seq` as a prefix, in
 which `p` and `q` interact.  The Lean statement assumes `Setting W 𝒢`: the canonical texts of the
 contracts of `𝒢` are the values of the type contract. -/
-theorem wards {G : Contract TS} (hG : G ∈ 𝒢) {kn hg : Pred} {K : Contract TS} (hK : K ∈ 𝒢)
+theorem wards {G : Contract TS} (hG : G ∈ 𝒢) {kn wd gd hg : Pred} {K : Contract TS} (hK : K ∈ 𝒢)
     (hKG : K = G ∨ K.text ∈ G.supers) {na : NamedImp TS} (hna : na ∈ K.imps)
-    (hnae : na.imp = acquaint TS kn) {nw : NamedImp TS} (hnw : nw ∈ G.imps)
-    (hnwe : nw.imp = wardAcquaint TS kn hg) {nww : NamedImp TS} (hnww : nww ∈ G.imps)
-    (hnwwe : nww.imp = wardsAcquaint TS kn hg) {r : Run W 𝒢 P} {r' : Run W 𝒢 P'}
+    {oa ow oww : List (Var × Var)}
+    (hnae : na.imp = acquaint TS kn oa) {nw : NamedImp TS} (hnw : nw ∈ G.imps)
+    (hnwe : nw.imp = wardAcquaint TS kn wd gd hg ow) {nww : NamedImp TS} (hnww : nww ∈ G.imps)
+    (hnwwe : nww.imp = wardsAcquaint TS kn wd gd hg oww) {r : Run W 𝒢 P} {r' : Run W 𝒢 P'}
     (hr : r.Correct) (hr' : r'.Correct) (hfin : SeqFinite (projection W 𝒢 G r.speechActs))
     (hfin' : SeqFinite (projection W 𝒢 G r'.speechActs)) {p q : Ag}
     (hp : Participant W G (projection W 𝒢 G r.speechActs) p)
     (hq : Participant W G (projection W 𝒢 G r'.speechActs) q)
-    (hpw : W.person p ∨ WardAtEnd r G hg p) (hqw : W.person q ∨ WardAtEnd r' G hg q)
+    (hpw : W.person p ∨ WardAtEnd r G wd gd hg p) (hqw : W.person q ∨ WardAtEnd r' G wd gd hg q)
     (J : SeqInterleaving (projection W 𝒢 G r.speechActs) (projection W 𝒢 G r'.speechActs)) :
     ∃ u, IsActivity W 𝒢 G (P ∪ P') u ∧ SeqPrefix J.seq u ∧ Interact W 𝒢 G u p q := by
-  have hdisj' : ∀ p, p ∈ P' → p ∉ P := fun p hp hp' => hdisj p hp' hp
   have hsg : G.SyntacticallyGrassroots 𝒢 :=
-    ⟨K, hK, hKG, na, hna, by rw [hnae]; exact ⟨_, _, acquaint_introductory kn⟩⟩
+    ⟨K, hK, hKG, na, hna, by rw [hnae]; exact ⟨_, _, acquaint_introductory kn oa⟩⟩
   have hpP : p ∈ P := hp.mem rfl
   have hqP' : q ∈ P' := hq.mem rfl
   have hpq : p ≠ q := by
     rintro rfl
     exact hdisj p hpP hqP'
-  have hknU : kn ≠ Pred.undertake := by
-    intro h
-    have := (((hS.wf.wf K hK).c4 na hna (hAtom kn "Alice" "Bob")
-      (by rw [hnae]; simp [acquaint]) rfl).2 h).2.1
-    exact this (by rw [hnae]; simp [acquaint, hAtom])
-  have hgPred : G.HasPred 𝒢 hg ∨ hg = Pred.undertake :=
-    ((hS.wf.wf G hG).c1.1 nw hnw).2 (bAtom hg "Wendy" "Alice") (by rw [hnwe]; simp [wardAcquaint])
-  -- what a ward has at the end of the interleaving
-  have wardL : ∀ {x : Ag}, WardAtEnd r G hg x → ∀ {c : Config Ag}, EndFacts G r r' c → x ∈ P →
-      ∃ g, W.person g ∧ g ∈ P ∧ x ≠ g ∧ (⟨hg, [Tm.leaf g]⟩ : GAtom Ag) ∈ c x ∧
-        (sig 𝒢).primitive hg := by
-    rintro x ⟨npx, g, pg, n0, h0, hA⟩ c hf hx
-    obtain ⟨n1, h1, hc⟩ := hf.left
-    have hA' : (⟨hg, [Tm.leaf g]⟩ : GAtom Ag) ∈ c x := by
-      rw [hc x hx]
-      exact r.mem_of_end hS h0 h1 hgPred hA
-    exact ⟨g, pg, hf.recs x hx g ⟨_, hA', _, List.mem_singleton_self _, Tm.occurs_leaf.2 rfl⟩,
-      fun h => npx (h ▸ pg), hA', (hf.local_ x).primitive _ hA'⟩
-  have wardR : ∀ {x : Ag}, WardAtEnd r' G hg x → ∀ {c : Config Ag}, EndFacts G r r' c → x ∈ P' →
-      ∃ g, W.person g ∧ g ∈ P' ∧ x ≠ g ∧ (⟨hg, [Tm.leaf g]⟩ : GAtom Ag) ∈ c x ∧
-        (sig 𝒢).primitive hg := by
-    rintro x ⟨npx, g, pg, n0, h0, hA⟩ c hf hx
-    obtain ⟨n1, h1, hc⟩ := hf.right
-    have hA' : (⟨hg, [Tm.leaf g]⟩ : GAtom Ag) ∈ c x := by
-      rw [hc x hx]
-      exact r'.mem_of_end hS h0 h1 hgPred hA
-    exact ⟨g, pg, hf.recs' x hx g ⟨_, hA', _, List.mem_singleton_self _, Tm.occurs_leaf.2 rfl⟩,
-      fun h => npx (h ▸ pg), hA', (hf.local_ x).primitive _ hA'⟩
+  have hPred : ∀ l ∈ (wardAcquaint TS kn wd gd hg ow).body,
+      G.HasPred 𝒢 l.atom.pred ∨ l.atom.pred = Pred.undertake := by
+    rw [← hnwe]; exact ((hS.wf.wf G hG).c1.1 nw hnw).2
+  have hwdP := hPred (nAtom wd "Wendy") (by simp [wardAcquaint, knImp])
+  have hgdP := hPred (aAtom gd "Alice" "Wendy") (by simp [wardAcquaint, knImp])
+  have hhgP := hPred (aAtom hg "Wendy" "Alice") (by simp [wardAcquaint, knImp])
+  -- what a ward and its guardian have at the end of the interleaving
+  have ward : ∀ {Q : Set Ag} {r0 : Run W 𝒢 Q} {c : Config Ag},
+      (∃ n, (∀ m, n ≤ m → ¬ Kept (actSel W 𝒢 G) r0.label m) ∧ ∀ x ∈ Q, c x = (r0.state n).conf x) →
+      (∀ x, IsLocalState (sig 𝒢) (c x)) → (∀ x ∈ Q, ∀ y, Records (c x) y → y ∈ Q) →
+      ∀ {x : Ag}, WardAtEnd r0 G wd gd hg x → x ∈ Q → ∃ g, W.person g ∧ g ∈ Q ∧ x ≠ g ∧
+        WardOf c wd gd hg x g ∧ (sig 𝒢).primitive wd ∧ (sig 𝒢).primitive gd ∧
+          (sig 𝒢).primitive hg := by
+    rintro Q r0 c ⟨n1, h1, hc⟩ hl hrec x ⟨npx, g, pg, n0, h0, hA⟩ hx
+    have a1 : (⟨wd, []⟩ : GAtom Ag) ∈ c x := by
+      rw [hc x hx]; exact r0.mem_of_end hS h0 h1 hwdP hA.ward
+    have a2 : (⟨hg, [Tm.leaf g]⟩ : GAtom Ag) ∈ c x := by
+      rw [hc x hx]; exact r0.mem_of_end hS h0 h1 hhgP hA.has
+    have hgQ : g ∈ Q := hrec x hx g ⟨_, a2, _, List.mem_singleton_self _, Tm.occurs_leaf.2 rfl⟩
+    have a3 : (⟨gd, [Tm.leaf x]⟩ : GAtom Ag) ∈ c g := by
+      rw [hc g hgQ]; exact r0.mem_of_end hS h0 h1 hgdP hA.guardian
+    exact ⟨g, pg, hgQ, fun h => npx (h ▸ pg), ⟨a1, a3, a2⟩, (hl x).primitive _ a1,
+      (hl g).primitive _ a3, (hl x).primitive _ a2⟩
   have hupL : ∀ {c : Config Ag}, EndFacts G r r' c → Undertaken c p G.text := by
     intro c hf
     obtain ⟨n1, h1, hc⟩ := hf.left
@@ -928,39 +914,30 @@ theorem wards {G : Contract TS} (hG : G ∈ 𝒢) {kn hg : Pred} {K : Contract T
     · -- `q` is such a ward and `p` a person
       refine meet_of_key hS hdisj hr hr' hfin hfin' J ?_
       intro s hf
-      obtain ⟨g', pg', hg'P, hqg, hA, hgP⟩ := wardR hqw hf hqP'
-      obtain ⟨s', a, h1, h2, h3, h4, h5, h6⟩ := ward_person_key hS hG hgP hknU hnw hnwe s
-        (V := P ∪ P') (x := q) (g := g') (y := p) (Or.inr hqP') (Or.inr hg'P) (Or.inl hpP) pg' pp
-        hqg hpq.symm (fun h => hdisj p hpP (h ▸ hg'P)) hA (hupR hf)
-        (fun h => hdisj p hpP (hf.recs' q hqP' p h))
-        (fun h => hdisj q (hf.recs p hpP q h) hqP')
+      obtain ⟨g', pg', hg'P, hqg, hA, hprim⟩ := ward hf.right hf.local_ hf.recs' hqw hqP'
+      obtain ⟨s', a, h1, h2, h3, h4, h5, h6⟩ := ward_person_key hS hG hK hKG hna hnae hnw hnwe
+        hprim s (V := P ∪ P') (x := q) (g := g') (y := p) (Or.inr hqP') (Or.inr hg'P) (Or.inl hpP)
+        pg' pp hqg hpq.symm (fun h => hdisj p hpP (h ▸ hg'P)) hA (hupR hf)
       exact ⟨s', a, h1, h2, h3, h5, h4, fun _ => h6, fun pq => absurd pq hqw.1⟩
   · rcases hqw with pq | hqw
     · -- "Let `p` be such a ward and `q` a person"
       refine meet_of_key hS hdisj hr hr' hfin hfin' J ?_
       intro s hf
-      obtain ⟨g, pg, hgP', hpg, hA, hgP⟩ := wardL hpw hf hpP
-      obtain ⟨s', a, h1, h2, h3, h4, h5, h6⟩ := ward_person_key hS hG hgP hknU hnw hnwe s
-        (V := P ∪ P') (x := p) (g := g) (y := q) (Or.inl hpP) (Or.inl hgP') (Or.inr hqP') pg pq
-        hpg hpq (fun h => hdisj g hgP' (h ▸ hqP')) hA (hupL hf)
-        (fun h => hdisj q (hf.recs p hpP q h) hqP')
-        (fun h => hdisj p hpP (hf.recs' q hqP' p h))
+      obtain ⟨g, pg, hgP', hpg, hA, hprim⟩ := ward hf.left hf.local_ hf.recs hpw hpP
+      obtain ⟨s', a, h1, h2, h3, h4, h5, h6⟩ := ward_person_key hS hG hK hKG hna hnae hnw hnwe
+        hprim s (V := P ∪ P') (x := p) (g := g) (y := q) (Or.inl hpP) (Or.inl hgP') (Or.inr hqP')
+        pg pq hpg hpq (fun h => hdisj g hgP' (h ▸ hqP')) hA (hupL hf)
       exact ⟨s', a, h1, h2, h3, h4, h5, fun pp => absurd pp hpw.1, fun _ => h6⟩
-    · -- "If `q` is such a ward, let `g` be a guardian of `p` and `g'` a guardian of `q`, two
-      -- persons neither of whom records the other."
+    · -- "If `q` is such a ward, let `g` be a guardian of `p` and `g'` a guardian of `q`"
       refine meet_of_key hS hdisj hr hr' hfin hfin' J ?_
       intro s hf
-      obtain ⟨g, pg, hgP', hpg, hA, hgP⟩ := wardL hpw hf hpP
-      obtain ⟨g', pg', hg'P, hqg, hA', -⟩ := wardR hqw hf hqP'
-      obtain ⟨s', a, h1, h2, h3, h4, h5⟩ := wards_key hS hG hgP hknU hK hKG hna hnae hnww hnwwe s
-        (V := P ∪ P') (x := p) (y := q) (g := g) (g' := g') (Or.inl hpP) (Or.inr hqP')
+      obtain ⟨g, pg, hgP', hpg, hA, hprim⟩ := ward hf.left hf.local_ hf.recs hpw hpP
+      obtain ⟨g', pg', hg'P, hqg, hA', -⟩ := ward hf.right hf.local_ hf.recs' hqw hqP'
+      obtain ⟨s', a, h1, h2, h3, h4, h5⟩ := wards_key hS hG hK hKG hna hnae hnw hnwe hprim hnww hnwwe
+        s (V := P ∪ P') (x := p) (y := q) (g := g) (g' := g') (Or.inl hpP) (Or.inr hqP')
         (Or.inl hgP') (Or.inr hg'P) pg pg' hpq hpg (fun h => hdisj p hpP (h ▸ hg'P))
         (fun h => hdisj g hgP' (h ▸ hqP')) hqg (fun h => hdisj g hgP' (h ▸ hg'P)) hA hA'
         (hupL hf) (hupR hf)
-        (fun h => hdisj q (hf.recs p hpP q h) hqP')
-        (fun h => hdisj p hpP (hf.recs' q hqP' p h))
-        (fun h => hdisj g' (hf.recs g hgP' g' h) hg'P)
-        (fun h => hdisj g hgP' (hf.recs' g' hg'P g h))
       exact ⟨s', a, h1, h2, h3, h4, h5, fun pp => absurd pp hpw.1, fun pq => absurd pq hqw.1⟩
 
 end
