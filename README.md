@@ -126,7 +126,7 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 
 ## Implementing Volition-Guarded Multiagent Atomic Transactions (IVMAT)
 
-Source: `EShapiro2/IVMAT`, commit `1b3d719` (2026-12-29).  Lean: `Grassroots/IVMAT/`.
+Source: `EShapiro2/IVMAT`, commit `70d17c5` (2026-12-29).  Lean: `Grassroots/IVMAT/`.
 
 | Statement of the paper | Lean | State |
 |---|---|---|
@@ -158,6 +158,11 @@ Source: `EShapiro2/IVMAT`, commit `1b3d719` (2026-12-29).  Lean: `Grassroots/IVM
 | Lemma (Conditions) | `conditions` | proved |
 | Lemma (Rests) | `rests` | proved |
 | Proposition (The Check) | `the_check` | proved |
+| The first proposer, before Proposition (Completeness), and its remarks on introductory implications | `Assumptions.lean`: `FirstProposer`, `firstProposer_of`, `introductory_initiator` | proved, over the Calculus |
+| The acts of the contracts of the Calculus have what Sections 4 and 5 assume | `Choice`, `contracts_wf`, `contracts_names`, `contracts_heads`, `contracts_firsts`, `contracts_acts`, `contracts_tests`, `countable_acts` | proved |
+| Theorem (Sufficient Voters), items 1 and 2, of the contracts of the Calculus | `sufficient_voters_contracts`, `insufficient_voters_contracts` | proved |
+| Corollary (Strong Consistency), of the contracts of the Calculus | `strong_consistency_contracts` | proved |
+| Section 6, the sentence after Proposition (The Check) | `check_contracts` | proved |
 | The paragraphs "Finding the voters" and "The check on the implications" | | not in Lean |
 | Proposition (Eventual Consistency) | `Eventual.lean`: `eventual_consistency_taken`, `eventual_consistency_state` | proved |
 | Sections 8 and 9: Theorem (Compilation), Corollary (Cascade) | | not in Lean |

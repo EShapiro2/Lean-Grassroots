@@ -158,23 +158,25 @@ theorem tot_step (h : S.IsRun ρ lab) (j : ℕ) :
 structure Known (S : Sys Ag Atom Vol A) (s : SState Ag Atom Vol) : Prop where
   wills : ∀ z ∈ s.wills, S.person z.1 ∨ S.operated z.1 ∧ (s.conf z.1).Nonempty
   undertook : ∀ x, ¬ S.person x → (s.conf x).Nonempty → ∃ a ∈ s.conf x, S.undertaking a
+  reached : S.Reach s
 
 theorem Known.step (wf : S.WF) (F : Firsts S) {s s' : SState Ag Atom Vol} {l : SLabel Ag Vol A}
     (h : Known S s) (hs : S.Step s l s') : Known S s' := by
+  have hreach := h.reached.step hs
   cases hs with
   | will h1 h2 h3 =>
-    refine ⟨?_, h.undertook⟩
+    refine ⟨?_, h.undertook, hreach⟩
     rintro z (rfl | hz)
     · exact h2
     · exact h.wills z hz
-  | unwill h1 => exact ⟨fun z hz => h.wills z hz.1, h.undertook⟩
+  | unwill h1 => exact ⟨fun z hz => h.wills z hz.1, h.undertook, hreach⟩
   | @act _ g hm =>
     have key : ∀ x, ¬ S.person x → (s.conf x).Nonempty →
         ∃ a ∈ S.produce s.conf g x, S.undertaking a := by
       intro x h1 h2
       obtain ⟨a, h3, h4⟩ := h.undertook x h1 h2
       exact ⟨a, .inl ⟨h3, fun hd => wf.permanent g x _ a hd h4⟩, h4⟩
-    refine ⟨?_, ?_⟩
+    refine ⟨?_, ?_, hreach⟩
     · intro z hz
       by_cases hp : S.person z.1
       · exact .inl hp
@@ -193,7 +195,7 @@ theorem Known.step (wf : S.WF) (F : Firsts S) {s s' : SState Ag Atom Vol} {l : S
           simp at h2; exact absurd h2 h3
 
 theorem Known.initial : Known S .initial :=
-  ⟨fun _ h => absurd h id, fun _ _ h => absurd h Set.not_nonempty_empty⟩
+  ⟨fun _ h => absurd h id, fun _ _ h => absurd h Set.not_nonempty_empty, .init⟩
 
 theorem Known.reach (wf : S.WF) (F : Firsts S) {s : SState Ag Atom Vol} (h : S.Reach s) : Known S s := by
   induction h with
@@ -202,7 +204,7 @@ theorem Known.reach (wf : S.WF) (F : Firsts S) {s : SState Ag Atom Vol} (h : S.R
 
 theorem Known.willed {s : SState Ag Atom Vol} (h : Known S s) {g : A}
     (hw : ∀ y ∈ S.guards g, (y, S.vol g) ∈ s.wills) : Willed S s.conf g :=
-  ⟨fun y hy => h.wills _ (hw y hy), h.undertook⟩
+  ⟨fun y hy => h.wills _ (hw y hy), h.undertook, _, h.reached⟩
 
 theorem Known.tot (wf : S.WF) (F : Firsts S) (h : S.IsRun ρ lab) (j : ℕ) : Known S (tot ρ j) := by
   induction j with

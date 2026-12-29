@@ -104,3 +104,10 @@ open Grassroots.IVMAT
 #print axioms Grassroots.IVMAT.the_check
 #print axioms Grassroots.IVMAT.eventual_consistency_taken
 #print axioms Grassroots.IVMAT.eventual_consistency_state
+#print axioms Grassroots.IVMAT.firstProposer_of
+#print axioms Grassroots.IVMAT.introductory_initiator
+#print axioms Grassroots.IVMAT.countable_acts
+#print axioms Grassroots.IVMAT.sufficient_voters_contracts
+#print axioms Grassroots.IVMAT.insufficient_voters_contracts
+#print axioms Grassroots.IVMAT.strong_consistency_contracts
+#print axioms Grassroots.IVMAT.check_contracts

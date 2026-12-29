@@ -22,7 +22,7 @@ structure Firsts (S : Sys Ag Atom Vol A) : Prop where
   creates an agent, then `y` is also the guard whose Willing creates it." -/
   first : ∀ g, S.guards g ≠ ∅ → ∃ y ∈ S.guards g, y ∈ S.initiators g ∧
     (S.created g ≠ ∅ → y = S.starter g) ∧ ∀ z ∈ S.unnamed g y, z ≠ y ∧ z ∈ S.guards g ∧
-      ∀ s s', S.cond g y s → S.cond g z s' → S.person y ∧ S.person z
+      ∀ s, S.Reach s → S.cond g y (s.conf y) → S.cond g z (s.conf z) → S.person y ∧ S.person z
   /-- `B°_x` has primitive atoms of `B_x`. -/
   other : ∀ g x s, S.cond g x s → S.condOther g x s
   /-- "If `C` has no guard, … Propose has `B_p` in its body." -/
@@ -514,6 +514,7 @@ undertaken a contract. -/
 structure Willed (S : Sys Ag Atom Vol A) (c : Ag → Set Atom) (g : A) : Prop where
   guards : ∀ y ∈ S.guards g, S.person y ∨ S.operated y ∧ (c y).Nonempty
   undertook : ∀ x, ¬ S.person x → (c x).Nonempty → ∃ a ∈ c x, S.undertaking a
+  reach : ∃ w, S.Reach ⟨c, w⟩
 
 omit M in
 theorem Willed.present {g : A} (w : Willed S c g) (happ : ∀ x, (q x).app = c x) {y : Ag}
@@ -573,7 +574,8 @@ theorem proposer [Finite Ag] (wf : S.WF) (ha : Acts S) (F : Firsts S) (h : Stage
         fun z hz => ⟨(hcrd z hz).1, h.empty z (hcrd z hz).1 (hcrd z hz).2⟩
       intro z hz
       obtain ⟨h1, h2, h3⟩ := hun z hz
-      obtain ⟨h4, h5⟩ := h3 _ _ hcy (hc z (hv h2))
+      obtain ⟨_, hrw⟩ := w.reach
+      obtain ⟨h4, h5⟩ := h3 _ hrw hcy (hc z (hv h2))
       exact ⟨h1, h4, h5, h.person z h5⟩
 
 /-- "The round of an act", from a state in which no agent refused the act. -/
