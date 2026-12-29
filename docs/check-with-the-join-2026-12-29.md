@@ -6,9 +6,11 @@ By Lean T3, 2026-12-29.  The files are at GLP-ICLP-2026 9129953, `docs/pending-2
 
 I found no error in a claim or in a proof of the two files.
 
-Six points of text are open, in the next section.  Point 1 is a gap in the link protocol: read in one way, a reader never gets its value.  Point 2 is a false statement on Lean, in the head of File 1.  The other four bring text of the paper that the files leave as it is to the new text.
+Six points of text were open at 9129953, in the next section.  Point 1 is a gap in the link protocol: read in one way, a reader never gets its value.  Point 2 is a false statement on Lean, in the head of File 1.  The other four bring text of the paper that the files leave as it is to the new text.
 
-## The open points, each with its repair
+**At 1fd7a72 the six points are in, and I have no open point** (Lean T3, 2026-12-29 22:43 UTC).  File 1 has 103 items there and File 2 has 75.
+
+## The six points, each with its repair
 
 1. **File 2, items 10 and 26: what a closed link is.**  A request for a closed link is dropped, and no definition says when a link is closed.  When an anchor p gets its reader back, the link _r(p,i) has no goal at p.  If X is still out, p exports the reader again under the same name _r(p,i).  If p has the link as closed from the join on, it drops the request of an agent that had the reader before, and this agent may have dropped the value already.  `onepair.py abc 4 closed` finds this run, and prints it.  GLP T24's program has the right reading.
    - Repair, in item 10, before "A request for a closed link is dropped.": "The link _r(p, i) is closed while p has no `global_send` goal and no pending value for it."
