@@ -64,5 +64,6 @@ import Grassroots.IVMAT.Check
 import Grassroots.IVMAT.Eventual
 import Grassroots.IVMAT.Assumptions
 import Grassroots.Calculus.Operations
+import Grassroots.Calculus.Citations
 import Grassroots.Calculus.Examples
 import Grassroots.Calculus.ExampleRun

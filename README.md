@@ -6,7 +6,7 @@ Check: `sh scripts/check.sh`.
 
 ## Grassroots Contracts Calculus
 
-Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `29b5f61d` (2026-12-29).  Lean: `Grassroots/Calculus/`.  Section 4.2 is not in Lean.
+Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `29b5f61d` (2026-12-29).  Lean: `Grassroots/Calculus/`.  Of Section 4.2 only the additions of a citation are in Lean.
 
 | Statement of the paper | Lean | State |
 |---|---|---|
@@ -21,6 +21,7 @@ Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `29b5f61d` (2026-1
 | Proposition (Volition-guarded transactions) | `volition_guarded_safe` | proved |
 | Section 2.1, facts and parametric acts | `Language.lean`: `Phrase`, `Vocabulary`, `Fact`, `Effect`, `Condition`, `PAct` | defined |
 | Section 2.2, the contract that is its own full text | `Language.lean`: `OAct`, `FullText` | defined |
+| Section 2.2, the additions of a citation | `Citations.lean`: `Additions`, `ActBody.add` | defined |
 | Section 2.2, the syntax of a contract, Definitions (Acts and citations of a contract), (Full text) | | not yet |
 | Section 3.3, the vocabulary and its atoms, the agent atom of a fact | `Realising.lean`: `Lexicon`, `Lexicon.Wf`, `atomOf`, `effLit`, `condLit` | defined |
 | Definition (Implication of an act, act of an implication) | `Lexicon.impOf`, `Lexicon.actOf`; `actOf_impOf`, `impOf_actOf` | defined; the two are inverse, proved |
@@ -30,7 +31,7 @@ Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `29b5f61d` (2026-1
 | Section 4.1, Definition (Operations on well-formed contracts) | `Operations.lean`: `Contract.Defined`, `Adding`, `Augmenting`, `Lifting`, `Including`, `Union`; `subcontract_keep` | defined, with the clauses as in decision 153 |
 | Proposition (The operations produce syntactically grassroots contracts) | `operations_keep` | proved |
 | Definitions (Inheritance), (Grassroots contracts inheritance graph) | `Contract.Inherits`, `InheritanceGraph`; `Contract.Inherits.grassroots` | defined; a contract that inherits from grassroots contracts is grassroots, proved |
-| Section 4.2, Definition (Operations of a contract), Proposition (The operations commute) | | not yet |
+| Section 4.2, Definition (Operations of a contract), Proposition (The operations commute) | `Citations.lean`: `Lexicon.impOf_add`, `Lexicon.add_augments` | not yet; proved: when the additions of a citation augment an implication |
 | Section 3.3, translation, plain text, writing, canonical text | | not in Lean; the canonical text is given |
 | Section 5, interleaving | `Interleaving`, `Interleaving.run` | defined |
 | Section 1, a grassroots contract | `Contract.Grassroots` | defined |

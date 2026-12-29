@@ -22,6 +22,9 @@ open Grassroots.Calculus
 #print axioms Lexicon.eps_lam
 #print axioms Lexicon.lam_eps
 #print axioms Lexicon.equivalent_iff
+#print axioms Lexicon.impOf_add
+#print axioms Lexicon.add_augments
+#print axioms Lexicon.add_not_augments
 #print axioms runs_and_activities
 #print axioms wards
 open Grassroots.Digital
