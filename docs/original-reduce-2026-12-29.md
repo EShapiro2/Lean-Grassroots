@@ -28,7 +28,9 @@ drop(a).
 Agent p has `mk(X, Y?, D), y(D?, Y, Go)`, and agent q has `k(Go?, X?, Z)`.
 
 - maGLP, by the original rule: the answers are `early` and `yes`, never `no`.  Run, with the goals of the two agents in one resolvent.  When p assigns Y the value a, σₚ ∘ τ makes the waiting X? := f(Y?) into X? := f(a).
-- madGLP can give `no`.  p sends the value f(Y?) of X, with a global name for Y?.  Then p assigns Y and Go.  The Send of Go comes first, and q reduces `k` with its second clause.  Then f comes, and q reduces `e` before a comes.  By hand.
+- **Corrected at 20:55 UTC.**  I wrote here, by hand, that madGLP can give `no` for these goals.  It cannot: the queue of p reduces `y` before the value of X is sent, so f(a) is sent.  madGLP has `early` and `yes`.  Run.
+- madGLP gives `no` when `y` waits a few steps more: agent p has `mk(X, Y?, D), y(D3?, Y, Go), s(D2?, D3), s(D1?, D2), s(D?, D1)`, with the unit clause `s(done, done)`.  Then f(Y?) is sent before Y is assigned.  If Go comes to q first, and then f(Y?), q reduces `e` to `no` before a comes.  Run: `docs/madglp-two-answers-2026-12-29.md` has each transition.
+- By the original rule maGLP has `early` and `yes` for these goals too, and never `no`.  Run.
 - p cannot reach into a message that it has sent.  σ ∘ τ says that it can.
 - With σ ∪ τ maGLP has `no` too.  Run.
 
