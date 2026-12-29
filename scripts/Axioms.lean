@@ -116,3 +116,9 @@ open Grassroots.Digital
 #print axioms Grassroots.GLP.maglp_deduction
 #print axioms Grassroots.GLP.Faults.union_repeats
 #print axioms Grassroots.GLP.soundness_subtyping
+#print axioms Grassroots.GLP.OReach.marked
+#print axioms Grassroots.GLP.fixed_point_of_acyclic
+#print axioms Grassroots.GLP.original_so_preservation
+#print axioms Grassroots.GLP.original_computation_is_deduction
+#print axioms Grassroots.GLP.original_solution
+#print axioms Grassroots.GLP.original_soundness_subtyping

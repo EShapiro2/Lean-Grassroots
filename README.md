@@ -132,7 +132,7 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 
 ## GLP, IGLP and TGLP
 
-Sources: `EShapiro2/GLP-ICLP-2026`, commit `23f5421`; `EShapiro2/CGLP` (IGLP), commit `f0baae5`; `EShapiro2/Moded-Types` (TGLP), commit `95fb7ab`.  Lean: `Grassroots/GLP/`; decisions 114 to 132.  Some statements fail as the papers have them: the examples are in `Faults.lean` and `TypingFaults.lean`.
+Sources: `EShapiro2/GLP-ICLP-2026`, commit `23f5421`; `EShapiro2/CGLP` (IGLP), commit `f0baae5`; `EShapiro2/Moded-Types` (TGLP), commit `95fb7ab`.  Lean: `Grassroots/GLP/`; decisions 114 to 133.  Some statements fail as the papers have them: the examples are in `Faults.lean` and `TypingFaults.lean`.
 
 | Statement of the paper | Lean | State |
 |---|---|---|
@@ -160,6 +160,7 @@ Sources: `EShapiro2/GLP-ICLP-2026`, commit `23f5421`; `EShapiro2/CGLP` (IGLP), c
 | TGLP, Lemma (Well-Typing Preservation) | `typing_preservation` | proved |
 | TGLP, Theorem (Soundness of Well-Typing) | `soundness` | proved, with exact types |
 | TGLP, Corollary (Extension to Subtyping) | `TypingSub.lean`: `soundness_subtyping`; `value_soundness` | proved, with one more condition, that mode inversions occur at most once per path |
+| GLP, the Reduce of Definition (cGLP Transition System) as the paper has it, with `σ ∘ τ` and with `σ ∪ τ`; Propositions (SO Preservation), (cGLP Computation is Deduction); TGLP, Corollary (Extension to Subtyping) | `Original.lean`: `OReduce`, `original_so_preservation`, `original_computation_is_deduction`, `original_solution`, `original_soundness_subtyping` | proved, for both |
 | | `Faults.subtyping_unsound` | the statement as it is: an example against it |
 
 ## The tables
