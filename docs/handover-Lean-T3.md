@@ -1,6 +1,6 @@
 # Handover of Lean T3
 
-Written by Lean T3 on 2026-12-29, after its 4th compaction.  Lean T3 stays and goes on.
+Written by Lean T3 on 2026-12-29, after its 5th compaction.  Lean T3 stays and goes on.
 
 ## The task
 
@@ -26,5 +26,5 @@ Next, in this order:
 
 1. Done in Lean: `Original.lean` and `OriginalDGLP.lean` have the original Reduce, its theorems and dGLP.
 2. The maGLP of item 46, with Start and with deduction for each agent from `M` alone.  `MStep.reduce` states Reduce on the whole list of goals, so the owner of the reduced goal is not fixed when two splits agree; the new text is to state it on the one goal.
-3. Check file 1 of GLP T24 when its commit comes by mail (inbox `Lean`).
+3. Now: check file 1 of GLP T24, `docs/pending-2026-12-29/lean-findings/file-1-marked-items.md` of GLP-ICLP-2026 32e9f17, 99 items.  Its mail of 21:08 UTC asks for items 23, 24, 27, 28, 58 and 94.  Found until now: item 26 has a false step (A and Hθ̄ need not have a writer mgu); items 23, 24, 27 and 28 are right by hand; items 58 and 94 are still to be judged.  The verdicts go to `docs/check-of-file-1-2026-12-29.md`, then mail to GLP T24 and GLP #22.
 4. When a repair is approved in a paper, bring the Lean text to it.
