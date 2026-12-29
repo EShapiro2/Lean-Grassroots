@@ -20,12 +20,14 @@ e(f(T), no) :- drop(T?).
 drop(a).
 ```
 
-  The goal is `mk(X, Y?, G), g(Y, X?, G?, Z)`.  Old: `yes`.  Marked: `yes` and `no`.  Run, `docs/audit-2026-12-29-reduce-example.py`.  The cause is the other half of the old rule, σ ∘ τ, which puts a new value into the values that wait.
+  The goal is `mk(X, Y?, G), g(Y, X?, G?, Z)`.  Old: `yes`.  Marked: `yes` and `no`.  Run, `docs/original-reduce-2026-12-29.py`.  The cause is the other half of the old rule, σ ∘ τ, which puts a new value into the values that wait.
 - With the reader in another goal, `w(Y), d(Y?, Z)`, the old rule has both answers too.  Run.  So a program can already see a reader whose writer is assigned.  The marked rule makes this so everywhere.
 - Each answer of the old rule is one of the marked rule, by hand: the marked run communicates at once.
 - Each answer of the marked rule is a logical consequence of the program, `no` too.  Lean, `computation_is_deduction`.
 - Lean has no theorem that the two rules agree outside such cases, and by the second program a condition on unit goals alone would not be enough.
 - The answers of dGLP are unchanged, since it applies each value at once.  Lean, `dglp_image`, has its runs as runs of the marked rule.
+
+**Superseded:** Udi keeps the original rule, 2026-12-29 19:51 UTC; see `docs/original-reduce-2026-12-29.md`.
 
 **I recommend the marked rule**, with the audit's example printed, and a sentence that dGLP takes the eager schedule.  The old rule has no result when the values are circular, so it needs the condition of acyclicity, and with it Monotonicity of Reduce fails (Lean, `Faults.monotonicity_fails`).  This is a choice about the language, so it is Udi's.
 
@@ -76,7 +78,7 @@ Right.  It is my correction A.  One more point is right: a program may itself ca
 
 ## What changes in my verdicts
 
-I withdraw my agreement, until they are repaired, to items 8, 20, 24, 26, 52, 53, 56, 58, 71, 72, 77, 78, 82, 83 and 104.  Items 68 and 79 to 81 need more than my corrections C and D.  Items 2, 28 and 90 need Udi's choice.
+I withdraw my agreement, until they are repaired, to items 8, 20, 24, 26, 52, 53, 56, 58, 71, 72, 77, 78, 82, 83 and 104.  Items 68 and 79 to 81 need more than my corrections C and D.  Items 2, 28 and 90 follow the original rule, by Udi.
 
 ## What I propose
 
