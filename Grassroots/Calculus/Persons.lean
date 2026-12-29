@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 3.2, Observation (Persons).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit edf61ff5, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0ac70ad3, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Observations
 
@@ -18,7 +18,7 @@ def ArgIs (p : Ag) (A : GAtom Ag) : ℕ → Ag → Prop
 /-- The variable `y` is argument `j` of the head literal `l`. -/
 def HeadArgIs (l : HLit) : ℕ → Var → Prop
   | 0, y => l.agent = y
-  | j + 1, y => l.atom.args[j]? = some (Tm.leaf y)
+  | j + 1, y => l.atom.args[j]? = some (Tm.leaf (some y))
 
 /-- "Let each implication of a contract of `𝒢` with a head atom `t₀:ψ(t₁, …, tₙ)` have an agent
 `y` as `t_j` and `y:person` in its body."  The implications are those of the contract in `𝒢`.
@@ -33,27 +33,12 @@ include hS
 
 /-- "No head of its implications has an atom of `person`" (C4): an act adds no atom of
 `person`. -/
-theorem Act.head_not_person {a : Act TS Ag} (ha : a.IsAct W 𝒢) {l : GLit Ag} (hl : l ∈ a.head W)
+theorem Act.head_not_person {a : Act TS Ag} (ha : a.IsAct W 𝒢) {l : GLit Ag} (hl : l ∈ a.head W (sig 𝒢))
     (hneg : l.neg = false) : l.atom.pred ≠ Pred.person := by
-  obtain ⟨h, hh, rfl⟩ := Act.mem_head.1 hl
+  obtain ⟨h, hh, rfl, -⟩ := Act.mem_head.1 hl
   rcases ha.impIn.head_cases hh with ⟨n, hn, -, hin⟩ | ⟨x, T, rfl⟩
   · exact ((hS.wf _ ha.mem).c4 n hn h hin hneg).1
-  · simp [Act.headLit, Contract.undLit, undertakeAtom]
-
-/-- "By C4, `person` is true at a person only." -/
-theorem TrueAt.person {c : Config Ag} (hc : ∀ p, ∀ A ∈ c p, A.pred ≠ Pred.person) {q : Ag}
-    (h : TrueAt W (sig 𝒢) c q ⟨Pred.person, []⟩) : W.person q := by
-  rcases h with ⟨-, a, ha, hp, hargs⟩ | ⟨⟨G, hG, d, hd, hp, hcomp⟩, -⟩
-  · simp only at hp hargs
-    have hnil : a.args = [] := List.forall₂_nil_left_iff.1 hargs
-    rcases ha with h1 | ⟨-, h2⟩ | ⟨h3, -, -⟩
-    · exact absurd hp.symm (hc q a h1)
-    · rw [hnil] at h2
-      cases h2
-    · exact h3
-  · have := ((hS.wf G hG).c2.1 d hd hp).1
-    rw [this] at hcomp
-    cases hcomp
+  · simp [Act.bodyLit, Contract.undLit, undertakeAtom]
 
 /-- Observation (Persons).  "In each configuration of a run of `𝒢`, each agent that is argument
 `j` of an atom of `ψ` in a local state is a person."
@@ -77,17 +62,31 @@ theorem persons (r : Run W 𝒢 P) {ψ : Pred} {j : ℕ} (hψ : PersonAt 𝒢 ψ
       | @act s a hm =>
         refine ⟨?_, ?_⟩
         · intro p A hA
-          rcases hA with ⟨h1, -⟩ | h1
+          rcases mem_produce hA with ⟨B, h1, rfl | ⟨-, m, rfl⟩⟩ | h1
           · exact ih.1 p A h1
+          · exact ih.1 p B h1
           · exact Act.head_not_person hS hm.isAct h1 rfl
         · intro p A hA hpred q hq
-          rcases hA with ⟨h1, -⟩ | h1
+          rcases mem_produce hA with ⟨B, h1, rfl | ⟨-, m, rfl⟩⟩ | h1
           · exact ih.2 p A h1 hpred q hq
-          · obtain ⟨l, hl, hlit⟩ := Act.mem_head.1 h1
-            simp only [Act.headLit, Lit.mk.injEq] at hlit
+          · refine ih.2 p B h1 hpred q ?_
+            cases j with
+            | zero => exact hq
+            | succ j =>
+              have h2 : (B.args.dropLast ++ [Tm.const (.int m)])[j]? = some (Tm.leaf q) := hq
+              show B.args[j]? = some (Tm.leaf q)
+              rcases Nat.lt_or_ge j B.args.dropLast.length with h3 | h3
+              · rw [List.getElem?_append_left h3, List.getElem?_dropLast] at h2
+                split_ifs at h2 with h4
+                exact h2
+              · rw [List.getElem?_append_right h3] at h2
+                have := List.mem_of_getElem? h2
+                simp at this
+          · obtain ⟨l, hl, hlit, -⟩ := Act.mem_head.1 h1
+            simp only [Act.bodyLit, Lit.mk.injEq] at hlit
             obtain ⟨hneg, hag, hat⟩ := hlit
-            subst hat
-            obtain ⟨y, hy, hyag, hyb⟩ := hψ _ hm.isAct.mem _ hm.isAct.impIn l hl hneg hpred
+            have hpred' : l.atom.pred = ψ := (congrArg Atom.pred hat).trans hpred
+            obtain ⟨y, hy, hyag, hyb⟩ := hψ _ hm.isAct.mem _ hm.isAct.impIn l hl hneg hpred'
             have hform := hm.isAct.impIn.form hS hm.isAct.mem
             have hb : a.bodyLit W (Imp.personLit y) ∈ a.body W := Act.mem_body.2 ⟨_, hyb, rfl⟩
             have htrue : TrueAt W (sig 𝒢) s.conf (W.agentOf (a.val y)) ⟨Pred.person, []⟩ :=
@@ -100,11 +99,12 @@ theorem persons (r : Run W 𝒢 P) {ψ : Pred} {j : ℕ} (hψ : PersonAt 𝒢 ψ
               rw [h2, ← hag, h1]
               exact hpers
             | succ j =>
-              have h1 : l.atom.args[j]? = some (Tm.leaf y) := hy
-              have h2 : (l.atom.args.map (Tm.bind a.val))[j]? = some (Tm.leaf q) := hq
-              rw [List.getElem?_map, h1] at h2
-              simp only [Option.map_some, Tm.bind_leaf, Option.some.injEq] at h2
-              rw [h2] at hpers
+              have h1 : l.atom.args[j]? = some (Tm.leaf (some y)) := hy
+              have h2 : A.args[j]? = some (Tm.leaf q) := hq
+              have h3 := congrArg (fun B : Atom (Tm (Option Ag)) => B.args[j]?) hat
+              simp only [Atom.up, List.getElem?_map, h1, h2, Option.map_some, Tm.bind_leaf, bodyVal,
+                Option.some.injEq] at h3
+              rw [Tm.map_some_injective h3] at hpers
               exact hpers
   have key : ∀ n, (∀ p, ∀ A ∈ (r.state n).conf p, A.pred ≠ Pred.person) ∧
       (∀ p, ∀ A ∈ (r.state n).conf p, A.pred = ψ → ∀ q, ArgIs p A j q → W.person q) := by

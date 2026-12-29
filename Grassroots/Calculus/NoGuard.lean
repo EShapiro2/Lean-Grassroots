@@ -9,80 +9,9 @@ namespace Grassroots.Calculus
 
 variable {TS : TypeSystem} {Ag : Type} {W : World TS Ag} {𝒢 : Set (Contract TS)}
 
-namespace Tm
-
-/-- An instance of a term with the anonymous variable, with values for the variables. -/
-theorem IsInstance.value (g : Var → Tm Ag) {pat : Tm (Option Var)} {t : Tm Var}
-    (h : IsInstance pat t) : IsInstance (bind (bodyVal g) pat) (bind g t) := by
-  obtain ⟨r, rfl, rfl⟩ := h
-  refine ⟨bind (Sum.elim (fun x => Tm.map Sum.inl (g x)) (fun u => leaf (Sum.inr (bind g u)))) r,
-    ?_, ?_⟩
-  · simp only [Tm.map, bind_bind]
-    congr 1
-    funext x
-    cases x <;> simp [bodyVal, Tm.map, bind_bind]
-  · simp only [Tm.map, bind_bind, bind_leaf]
-    congr 1
-    funext x
-    cases x <;> simp [bind_bind, bind_leaf_eq]
-
-/-- A term with no anonymous variable has one instance. -/
-theorem IsInstance.eq_of_some {t u : Tm Ag} (h : IsInstance (Tm.map some t) u) : u = t := by
-  obtain ⟨r, h1, rfl⟩ := h
-  have h2 := congrArg (bind (fun o : Option Ag => o.elim (const (.int 0)) leaf)) h1
-  simp only [Tm.map, bind_bind, bind_leaf, Option.elim, bind_leaf_eq] at h2
-  rw [h2]
-  have h3 : ∀ r : Tm (Ag ⊕ Tm Ag), (∀ a, Occurs a r → ∃ b, a = Sum.inl b) →
-      bind (Sum.elim leaf id) r =
-        bind (fun x => (Sum.elim some (fun _ => none) x : Option Ag).elim (const (.int 0)) leaf) r := by
-    intro r
-    induction r using induct with
-    | hleaf a =>
-      intro h
-      obtain ⟨b, rfl⟩ := h a (by simp)
-      simp
-    | hconst c => intro _; simp
-    | happ f ts ih =>
-      intro h
-      simp only [bind_app, app.injEq, true_and]
-      exact List.map_congr_left (fun t ht => ih t ht (fun a ha => h a (by
-        simp only [occurs_app]; exact ⟨t, ht, ha⟩)))
-  refine (h3 r ?_).trans rfl
-  intro a ha
-  cases a with
-  | inl b => exact ⟨b, rfl⟩
-  | inr u =>
-    exfalso
-    have : Occurs none (Tm.map some t) := by
-      rw [h1]; exact occurs_map.2 ⟨_, ha, rfl⟩
-    obtain ⟨b, -, hb⟩ := occurs_map.1 this
-    exact absurd hb (by simp)
-
-end Tm
-
 section
 variable (hS : ContractSet.WellFormed 𝒢)
 include hS
-
-/-- An implication of a contract of `𝒢` in `𝒢` has No guard (W5). -/
-theorem Contract.ImpIn.w5 {G : Contract TS} {C : Imp TS} (hG : G ∈ 𝒢) (h : G.ImpIn C) :
-    C.W5 := by
-  rcases h with rfl | ⟨n, hn, rfl⟩
-  · intro hg
-    simp [Contract.impliedUndertaking] at hg
-  · intro hg
-    obtain ⟨h1, h2⟩ := ((hS.wf G hG).imps n hn).w5 hg
-    refine ⟨fun x hx => ?_, h2.imp ?_ ?_⟩
-    · rw [Contract.withUndertakings_agents] at hx
-      obtain ⟨l, hl, hlx⟩ := h1 x hx
-      exact ⟨l, Contract.mem_withUndertakings_head.2 (Or.inl hl), hlx⟩
-    · rintro ⟨l, hl, hr⟩
-      exact ⟨l, Contract.mem_withUndertakings_head.2 (Or.inl hl), hr⟩
-    · rintro ⟨l, hl, hn', hb, hr⟩
-      refine ⟨l, Contract.mem_withUndertakings_head.2 (Or.inl hl), hn', hb, fun l' hl' => ?_⟩
-      rcases Contract.mem_withUndertakings_head.1 hl' with h3 | ⟨x, hc, -⟩
-      · exact hr l' h3
-      · exact absurd hg hc.1
 
 /-- By W5 a ready act with no guard changes the configuration.  The two assumptions are of the
 atoms that the head removes: an atom `φ(p)` of a reflexive predicate, and `person`, may be true at

@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 3.1, Definition (Syntax).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit edf61ff5, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0ac70ad3, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Terms
 
@@ -28,20 +28,27 @@ structure TypeSystem where
   /-- The type of agents. -/
   agent : Ty
   agent_over : overAgents agent
+  agent_answer : answer agent
   over_includes : ∀ τ, overAgents τ → includesAgent τ
+  /-- The type of the positive integers, of the last argument of a counted predicate. -/
+  count : Ty → Prop
 
 /-! ## Implications -/
 
-/-- A literal of a head.  The anonymous variable is only in the body.
-"the head `H` is a finite nonempty set of agent literals"
-Difference: representation.  Decisions 3, 93. -/
-abbrev HLit := Lit Var (Tm Var)
-/-- A literal of a body.  The leaf `none` is the anonymous variable.
-"the body `B` a finite set of agent literals, with the anonymous variable only in `B`"  "Each
-occurrence of the anonymous variable is existentially quantified within its atom, and every other
-variable is universally quantified."
-Difference: representation.  Decisions 3, 93. -/
+/-- A literal of a body or of a head.  The leaf `none` is the anonymous variable.
+"the head `H` is a finite nonempty set of agent literals and the body `B` a finite set of agent
+literals"  "Each occurrence of the anonymous variable is existentially quantified within its atom,
+and every other variable is universally quantified."
+Difference: representation.  Decisions 3, 93, 133. -/
 abbrev BLit := Lit Var (Tm (Option Var))
+/-- A literal of a head.  "The anonymous variable is only in `B` and in the negated atoms of `H`" is
+in `Imp.Form`. -/
+abbrev HLit := BLit
+
+/-- The value of a term with the anonymous variable, which stays. -/
+def bodyVal {α β : Type} (g : β → Tm α) : Option β → Tm (Option α)
+  | some x => Tm.map some (g x)
+  | none => Tm.leaf none
 
 /-- A volition-guarded implication `H ← B guarded by Q`, with the type of each variable.
 A list is read as the set of its members.
@@ -54,20 +61,51 @@ structure Imp (TS : TypeSystem) where
   body : List BLit
   guards : List Var
   ty : Var → TS.Ty
+  /-- "Each implication has also a set of pairs of its variables over agents, each pair possibly
+  one" (C3). -/
+  one : List (Var × Var) := []
+
+/-- The clause `x:φ(x₁, …, xₖ) ← x:s₁, …, x:sₙ` of the declaration of a derived predicate, with the
+types of its variables.
+"The declaration of a derived predicate `φ` has its clause `x:φ(x₁, …, xₖ) ← x:s₁, …, x:sₙ`"
+Difference: representation.  Decision 134. -/
+structure Clause (TS : TypeSystem) where
+  self : Var
+  params : List Var
+  body : List (Atom (Tm (Option Var)))
+  ty : Var → TS.Ty
 
 /-- The declarations of predicates that the conditions W1 to W9 refer to.
-"A predicate is declared primitive or computable, and a primitive predicate may be declared
-reflexive, persistent or functional." "A computable predicate may be declared functional."
+"A predicate is declared primitive, computable or derived, and a primitive predicate may be declared
+reflexive, persistent, functional or counted."  "A computable predicate may be declared functional."
 Difference: widening.  Decision 94. -/
-structure Sig where
+structure Sig (TS : TypeSystem) where
   primitive : Pred → Prop
   computable : Pred → Prop
   reflexive : Pred → Prop
   persistent : Pred → Prop
   functional : Pred → Prop
+  counted : Pred → Prop
+  /-- The clause of a derived predicate. -/
+  clause : Pred → Clause TS → Prop
 
-/-- A head literal as a body literal. -/
-def Lit.toBody (l : HLit) : BLit := ⟨l.neg, l.agent, ⟨l.atom.pred, l.atom.args.map (Tm.map some)⟩⟩
+/-- "In it `x, x₁, …, xₖ` are different variables, `x` over agents, and `s₁, …, sₙ` are atoms of
+primitive and computable predicates, the computable ones with no anonymous variable.  Each variable
+of the clause that is not `x` or one of `x₁, …, xₖ` is in a primitive atom of the clause."  "with
+`n ≥ 1`"
+Difference: none. -/
+structure Clause.WellFormed {TS : TypeSystem} (cl : Clause TS) (S : Sig TS) : Prop where
+  nonempty : cl.body ≠ []
+  distinct : (cl.self :: cl.params).Nodup
+  over : TS.overAgents (cl.ty cl.self)
+  atoms : ∀ s ∈ cl.body, S.primitive s.pred ∨ S.computable s.pred
+  computable : ∀ s ∈ cl.body, S.computable s.pred → ∀ t ∈ s.args, ¬ t.Occurs none
+  bound : ∀ s ∈ cl.body, ∀ t ∈ s.args, ∀ v, t.Occurs (some v) → v = cl.self ∨ v ∈ cl.params ∨
+    ∃ s' ∈ cl.body, S.primitive s'.pred ∧ ∃ t' ∈ s'.args, t'.Occurs (some v)
+
+/-- A literal with its variables renamed by `ρ`. -/
+def Lit.ren (ρ : Var → Var) (l : BLit) : BLit :=
+  ⟨l.neg, ρ l.agent, ⟨l.atom.pred, l.atom.args.map (Tm.map (Option.map ρ))⟩⟩
 
 namespace Imp
 variable {TS : TypeSystem} (C : Imp TS)
@@ -77,7 +115,7 @@ Difference: none. -/
 def agents : Set Var := {x | (∃ l ∈ C.head, l.agent = x) ∨ (∃ l ∈ C.body, l.agent = x)}
 
 /-- The variables that occur in the head: its agents and the variables of its atoms. -/
-def headVars : Set Var := {x | ∃ l ∈ C.head, l.agent = x ∨ ∃ t ∈ l.atom.args, t.Occurs x}
+def headVars : Set Var := {x | ∃ l ∈ C.head, l.agent = x ∨ ∃ t ∈ l.atom.args, t.Occurs (some x)}
 
 /-- The variables that occur in the body. -/
 def bodyVars : Set Var := {x | ∃ l ∈ C.body, l.agent = x ∨ ∃ t ∈ l.atom.args, t.Occurs (some x)}
@@ -95,146 +133,108 @@ def Creates (x : Var) : Prop := C.guards ≠ [] ∧ x ∈ C.agents ∧ x ∉ C.g
 /-- `x` has the body atom `l`, a primitive agent atom of `B`.
 "An agent atom of `H` is a head atom, and an agent atom of `B` a body atom."
 Difference: reading.  Decision 4. -/
-def PrimBodyAtom (S : Sig) (x : Var) (l : BLit) : Prop :=
+def PrimBodyAtom (S : Sig TS) (x : Var) (l : BLit) : Prop :=
   l ∈ C.body ∧ l.neg = false ∧ l.agent = x ∧ S.primitive l.atom.pred
 
-/-- The form of an implication: the head is not empty, the guards are agents of `C`, and each
-agent of `C` is a variable over agents.
-"the head `H` is a finite nonempty set of agent literals" "its guards are the set `Q` of agents of
-`C`" "In an agent literal, `x` is a variable over agents"
+/-- The form of an implication: the head is not empty, the guards are agents of `C`, each agent of
+`C` is a variable over agents, and an atom of the head has no anonymous variable.
+"the head `H` is a finite nonempty set of agent literals"  "its guards are the set `Q` of agents of
+`C`"  "In an agent literal, `x` is a variable over agents"  "The anonymous variable is only in `B`
+and in the negated atoms of `H`."
 Difference: none. -/
-def Form : Prop :=
-  C.head ≠ [] ∧ (∀ x ∈ C.guards, x ∈ C.agents) ∧ (∀ x ∈ C.agents, TS.overAgents (C.ty x))
+structure Form : Prop where
+  head : C.head ≠ []
+  guards : ∀ x ∈ C.guards, x ∈ C.agents
+  agents : ∀ x ∈ C.agents, TS.overAgents (C.ty x)
+  anon : ∀ l ∈ C.head, l.neg = false → ∀ t ∈ l.atom.args, ¬ t.Occurs none
+
+/-- "Terms, atoms, implications and clauses are typed", as the proofs use it.  "The last argument of
+a counted predicate is a positive integer."  The argument of a reflexive predicate, if it is a
+variable, is a variable over agents.
+Difference: widening.  Decisions 110, 135. -/
+def Typed (S : Sig TS) : Prop :=
+  ∀ l, l ∈ C.head ∨ l ∈ C.body →
+    (S.counted l.atom.pred → ∃ ts u, l.atom.args = ts ++ [u] ∧
+      (u = Tm.leaf none ∨ (∃ n : ℤ, 0 < n ∧ u = Tm.const (.int n)) ∨
+        ∃ v, u = Tm.leaf (some v) ∧ TS.count (C.ty v))) ∧
+    (S.reflexive l.atom.pred → ∃ u, l.atom.args = [u] ∧
+      ∀ v, u = Tm.leaf (some v) → TS.overAgents (C.ty v))
 
 /-- (W1) Head.
 "Head.  Each literal of `H` is of a primitive predicate.  No literal of `H` is `x:φ(x)` or
 `¬x:φ(x)` for a reflexive predicate `φ`, and no literal `¬x:s` of `H` is of a persistent
 predicate."
 Difference: none. -/
-def W1 (S : Sig) : Prop :=
+def W1 (S : Sig TS) : Prop :=
   (∀ l ∈ C.head, S.primitive l.atom.pred) ∧
-  (∀ l ∈ C.head, S.reflexive l.atom.pred → l.atom.args ≠ [Tm.leaf l.agent]) ∧
+  (∀ l ∈ C.head, S.reflexive l.atom.pred → l.atom.args ≠ [Tm.leaf (some l.agent)]) ∧
   (∀ l ∈ C.head, l.neg = true → ¬ S.persistent l.atom.pred)
 
 /-- (W2) Deletion.
-"Deletion.  `B` has `x:s` for each literal `¬x:s` of `H`."
+"Deletion.  `B` has `x:s` for each literal `¬x:s` of `H` with no anonymous variable."
 Difference: none. -/
-def W2 : Prop := ∀ l ∈ C.head, l.neg = true → ({ l with neg := false } : HLit).toBody ∈ C.body
+def W2 : Prop := ∀ l ∈ C.head, l.neg = true → (∀ t ∈ l.atom.args, ¬ t.Occurs none) →
+  ({ l with neg := false } : BLit) ∈ C.body
 
-/-- (W3) Functional.
-"Functional.  For each head atom `x:φ(t₁, …, tₖ, v)` of a functional predicate `φ`, `H` has no
-other atom of `φ` at `x`, and `B` has `¬x:φ(t₁, …, tₖ, _)` if `C` does not create `x`."
+/-- Two atoms have a common instance.  Each occurrence of the anonymous variable is a different
+variable.
+Difference: reading.  Decision 130. -/
+def CommonInstance (s s' : Atom (Tm (Option Var))) : Prop :=
+  s.pred = s'.pred ∧ ∃ (f f' : Var → Tm Var) (u : List (Tm Var)),
+    List.Forall₂ Tm.IsInstance (s.args.map (Tm.bind (bodyVal f))) u ∧
+    List.Forall₂ Tm.IsInstance (s'.args.map (Tm.bind (bodyVal f'))) u
+
+/-- (W3) Functional and counted.
+"Let `H` have an atom `x:φ(t₁, …, tₖ, v)` of a functional predicate `φ`.  Then `H` has no other
+atom of `φ` at `x`, and `B` or `H` has `¬x:φ(t₁, …, tₖ, _)` if `C` does not create `x`."  "Let `H`
+have two atoms `x:φ(t₁, …, tₖ, n)` and `x:φ(t′₁, …, t′ₖ, n′)` of a counted predicate `φ`, or the
+negations of two such atoms.  Then `φ(t₁, …, tₖ, _)` and `φ(t′₁, …, t′ₖ, _)` have no common
+instance."
 Difference: reading.  Decision 4. -/
-def W3 (S : Sig) : Prop :=
-  ∀ l ∈ C.head, l.neg = false → S.functional l.atom.pred →
+def W3 (S : Sig TS) : Prop :=
+  (∀ l ∈ C.head, l.neg = false → S.functional l.atom.pred →
     (∀ l' ∈ C.head, l'.neg = false → l'.agent = l.agent → l'.atom.pred = l.atom.pred → l' = l) ∧
     ∃ ts v, l.atom.args = ts ++ [v] ∧
       (¬ C.Creates l.agent →
-        (⟨true, l.agent, ⟨l.atom.pred, ts.map (Tm.map some) ++ [Tm.leaf none]⟩⟩ : BLit) ∈ C.body)
+        (⟨true, l.agent, ⟨l.atom.pred, ts ++ [Tm.leaf none]⟩⟩ : BLit) ∈ C.body ∨
+        (⟨true, l.agent, ⟨l.atom.pred, ts ++ [Tm.leaf none]⟩⟩ : BLit) ∈ C.head)) ∧
+  (∀ l ∈ C.head, ∀ l' ∈ C.head, l.neg = l'.neg → l.agent = l'.agent → l.atom.pred = l'.atom.pred →
+    S.counted l.atom.pred → l ≠ l' → ∀ ts u ts' u', l.atom.args = ts ++ [u] →
+      l'.atom.args = ts' ++ [u'] →
+      ¬ CommonInstance ⟨l.atom.pred, ts ++ [Tm.leaf none]⟩ ⟨l.atom.pred, ts' ++ [Tm.leaf none]⟩)
 
 /-- (W4) Computable atoms.
-"Computable atoms.  No computable atom of `C` has an anonymous variable."
+"Computable atoms.  No computable atom of `C` has an anonymous variable.  A derived atom of `C` has
+the anonymous variable as its argument `i` only if `xᵢ` is in a primitive atom of its clause."
 Difference: none. -/
-def W4 (S : Sig) : Prop :=
-  ∀ l ∈ C.body, S.computable l.atom.pred → ∀ t ∈ l.atom.args, ¬ t.Occurs none
+def W4 (S : Sig TS) : Prop :=
+  (∀ l ∈ C.body, S.computable l.atom.pred → ∀ t ∈ l.atom.args, ¬ t.Occurs none) ∧
+  (∀ l ∈ C.body, ∀ cl : Clause TS, S.clause l.atom.pred cl → ∀ i : ℕ,
+    l.atom.args[i]? = some (Tm.leaf none) → ∀ x, cl.params[i]? = some x →
+      ∃ s ∈ cl.body, S.primitive s.pred ∧ ∃ t ∈ s.args, t.Occurs (some x))
 
-/-- An atom of a head is an instance of an atom of a body, which may have the anonymous variable:
-each occurrence of the anonymous variable has a term in its place. -/
-def InstanceOf (s : Atom (Tm Var)) (s' : Atom (Tm (Option Var))) : Prop :=
-  s'.pred = s.pred ∧ List.Forall₂ Tm.IsInstance s'.args s.args
-
-/-- Two atoms of a head have a common instance.
-Difference: reading.  Decision 130. -/
-def CommonInstance (s s' : Atom (Tm Var)) : Prop :=
-  s.pred = s'.pred ∧
-    ∃ f f' : Var → Tm Var, s.args.map (Tm.bind f) = s'.args.map (Tm.bind f')
+/-- The atom `s` is `s′` with a term in place of each anonymous variable. -/
+def InstanceOf (s s' : Atom (Tm (Option Var))) : Prop :=
+  s'.pred = s.pred ∧ ∃ u : List (Tm Var), s.args = u.map (Tm.map some) ∧
+    List.Forall₂ Tm.IsInstance s'.args u
 
 /-- (W5) No guard.
-"No guard.  If `Q` is empty, each agent of `C` has a literal in `H`, and `H` has an atom `x:s` with
-`¬x:s′` in `B`, `s` an instance of `s′`, or a literal `¬x:s` with `x:s` in `B` and no atom at `x`
-that has a common instance with `s`."
+"No guard.  If `Q` is empty, each agent of `C` has a literal in `H`, and one of two holds.  Either
+`H` has an atom `x:s` and `B` has `¬x:s′`, where `s` is `s′` with a term in place of each anonymous
+variable.  Or `H` has `¬x:s`, `B` has `x:s`, and `H` has no atom at `x` that has a common instance
+with `s`."
 Difference: reading.  Decision 130. -/
 def W5 : Prop := C.guards = [] →
   (∀ x ∈ C.agents, ∃ l ∈ C.head, l.agent = x) ∧
   ((∃ l ∈ C.head, l.neg = false ∧ ∃ b ∈ C.body, b.neg = true ∧ b.agent = l.agent ∧
       InstanceOf l.atom b.atom) ∨
-    (∃ l ∈ C.head, l.neg = true ∧ ({ l with neg := false } : HLit).toBody ∈ C.body ∧
+    (∃ l ∈ C.head, l.neg = true ∧ ({ l with neg := false } : BLit) ∈ C.body ∧
       ∀ l' ∈ C.head, l'.neg = false → l'.agent = l.agent → ¬ CommonInstance l.atom l'.atom))
 
 /-- (W6) Guard.
 "Guard.  If `Q` is not empty, each variable of `H` is of an answer type."
 Difference: none. -/
 def W6 : Prop := C.guards ≠ [] → ∀ x ∈ C.headVars, TS.answer (C.ty x)
-
-/-- (W7) "The variables given by an agent `x` are defined inductively."
-"A variable is given by `x` if it occurs in a primitive body atom of `x` or, if `x ∈ Q`, in `H`. 
-The last argument of a functional computable body atom of `x` is also given by `x` if each
-variable of the other arguments of that atom is given by `x`."
-Difference: reading.  Decision 4. -/
-inductive GivenBy (S : Sig) (x : Var) : Var → Prop
-  | body {l : BLit} {t : Tm (Option Var)} {v : Var} : C.PrimBodyAtom S x l → t ∈ l.atom.args →
-      t.Occurs (some v) → GivenBy S x v
-  | head {v : Var} : x ∈ C.guards → v ∈ C.headVars → GivenBy S x v
-  | comp {l : BLit} {ts : List (Tm (Option Var))} {u : Tm (Option Var)} {v : Var} :
-      l ∈ C.body → l.neg = false → l.agent = x → S.computable l.atom.pred →
-      S.functional l.atom.pred → l.atom.args = ts ++ [u] →
-      (∀ t ∈ ts, ∀ w, t.Occurs (some w) → GivenBy S x w) → u.Occurs (some v) → GivenBy S x v
-
-/-- "An agent `x` of `C` is an initiator if each other universally quantified variable is given
-by `x`."
-Difference: none. -/
-def Initiator (S : Sig) (x : Var) : Prop := x ∈ C.agents ∧ ∀ v ∈ C.vars, v ≠ x → C.GivenBy S x v
-
-/-- (W7) Initiator.
-"`C` has an initiator.  If `Q` is not empty, an initiator is in `Q`."
-Difference: none. -/
-def W7 (S : Sig) : Prop :=
-  (∃ x, C.Initiator S x) ∧ (C.guards ≠ [] → ∃ x ∈ C.guards, C.Initiator S x)
-
-/-- `v` occurs in a primitive body atom of `u`. -/
-def InPrimBodyAtomOf (S : Sig) (u v : Var) : Prop :=
-  ∃ l, C.PrimBodyAtom S u l ∧ ∃ t ∈ l.atom.args, t.Occurs (some v)
-
-/-- (W8) Agent provenance.
-"Agent provenance.  Each agent variable in a head atom is an agent of `C` or occurs in a primitive
-body atom."
-Difference: reading.  Decision 4. -/
-def W8 (S : Sig) : Prop :=
-  ∀ l ∈ C.head, l.neg = false → ∀ t ∈ l.atom.args, ∀ v, t.Occurs v → TS.includesAgent (C.ty v) →
-    v ∈ C.agents ∨ ∃ u, C.InPrimBodyAtomOf S u v
-
-/-- An edge of the graph of `C`.
-"The graph of `C` has its agents as vertices, with an edge between `u` and `v` if `v` occurs in a
-primitive body atom of `u`."
-Difference: representation.  Decision 95. -/
-def Edge (S : Sig) (u v : Var) : Prop :=
-  u ∈ C.agents ∧ v ∈ C.agents ∧ u ≠ v ∧ C.InPrimBodyAtomOf S u v
-
-/-- Two agents of `C` are in one connected component of its graph. -/
-def Connected (S : Sig) : Var → Var → Prop :=
-  Relation.ReflTransGen (fun u v => C.Edge S u v ∨ C.Edge S v u)
-
-/-- (W9) Volition.
-"It is connected, or each of its connected components has a guard or an agent that `C` creates."
-Difference: representation.  Decision 95. -/
-def W9 (S : Sig) : Prop :=
-  (∀ u ∈ C.agents, ∀ v ∈ C.agents, C.Connected S u v) ∨
-  (∀ u ∈ C.agents, ∃ w, C.Connected S u w ∧ (w ∈ C.guards ∨ C.Creates w))
-
-/-- "Well-formed implications."
-"An implication `C = H ← B` guarded by `Q` is well-formed if:"
-Difference: none. -/
-structure WellFormed (S : Sig) : Prop where
-  form : C.Form
-  w1 : C.W1 S
-  w2 : C.W2
-  w3 : C.W3 S
-  w4 : C.W4 S
-  w5 : C.W5
-  w6 : C.W6
-  w7 : C.W7 S
-  w8 : C.W8 S
-  w9 : C.W9 S
 
 /-- The body literal `x:person`. -/
 def personLit (x : Var) : BLit := ⟨false, x, ⟨Pred.person, []⟩⟩
@@ -247,8 +247,8 @@ def IntroductoryAt (x y : Var) : Prop :=
   x ≠ y ∧ (∀ z, z ∈ C.agents ↔ z = x ∨ z = y) ∧ x ∈ C.guards ∧ y ∈ C.guards ∧
   (∀ l, l ∈ C.body ↔ l = personLit x ∨ l = personLit y) ∧
   (∀ l ∈ C.head, l.neg = false) ∧
-  (∀ l ∈ C.head, l.agent = x → ∃ t ∈ l.atom.args, t.Occurs y) ∧
-  (∀ l ∈ C.head, l.agent = y → ∃ t ∈ l.atom.args, t.Occurs x)
+  (∀ l ∈ C.head, l.agent = x → ∃ t ∈ l.atom.args, t.Occurs (some y)) ∧
+  (∀ l ∈ C.head, l.agent = y → ∃ t ∈ l.atom.args, t.Occurs (some x))
 
 def Introductory : Prop := ∃ x y, C.IntroductoryAt x y
 
@@ -260,13 +260,89 @@ def Augments (C' C : Imp TS) : Prop :=
   (∀ l ∈ C.head, l ∈ C'.head) ∧ (∀ l ∈ C.body, l ∈ C'.body) ∧ (∀ x ∈ C.guards, x ∈ C'.guards) ∧
   ∀ x ∈ C.agents, C'.Creates x ↔ C.Creates x
 
+/-- (W7) "The variables given by an agent `x` are defined inductively."
+"A variable is given by `x` if it occurs in a primitive body atom of `x`.  It is also given by `x` if
+`x ∈ Q`, it occurs in `H`, and one of three holds: it is not an agent variable, `C` creates it, or it
+is an agent of an introductory implication that `C` is or augments.  The last argument of a
+functional computable body atom of `x` is also given by `x` if it has no agent variable and each
+variable of the other arguments of that atom is given by `x`."
+Difference: reading.  Decision 4. -/
+inductive GivenBy (S : Sig TS) (x : Var) : Var → Prop
+  | body {l : BLit} {t : Tm (Option Var)} {v : Var} : C.PrimBodyAtom S x l → t ∈ l.atom.args →
+      t.Occurs (some v) → GivenBy S x v
+  | head {v : Var} : x ∈ C.guards → v ∈ C.headVars →
+      (¬ TS.includesAgent (C.ty v) ∨ C.Creates v ∨
+        ∃ I : Imp TS, I.Introductory ∧ C.Augments I ∧ v ∈ I.agents) → GivenBy S x v
+  | comp {l : BLit} {ts : List (Tm (Option Var))} {u : Tm (Option Var)} {v : Var} :
+      l ∈ C.body → l.neg = false → l.agent = x → S.computable l.atom.pred →
+      S.functional l.atom.pred → l.atom.args = ts ++ [u] →
+      (∀ w, u.Occurs (some w) → ¬ TS.includesAgent (C.ty w)) →
+      (∀ t ∈ ts, ∀ w, t.Occurs (some w) → GivenBy S x w) → u.Occurs (some v) → GivenBy S x v
+
+/-- "An agent `x` of `C` is an initiator if each other universally quantified variable is given
+by `x`."
+Difference: none. -/
+def Initiator (S : Sig TS) (x : Var) : Prop := x ∈ C.agents ∧ ∀ v ∈ C.vars, v ≠ x → C.GivenBy S x v
+
+/-- (W7) Initiator.
+"`C` has an initiator.  If `Q` is not empty, an initiator is in `Q`."
+Difference: none. -/
+def W7 (S : Sig TS) : Prop :=
+  (∃ x, C.Initiator S x) ∧ (C.guards ≠ [] → ∃ x ∈ C.guards, C.Initiator S x)
+
+/-- `v` occurs in a primitive body atom of `u`. -/
+def InPrimBodyAtomOf (S : Sig TS) (u v : Var) : Prop :=
+  ∃ l, C.PrimBodyAtom S u l ∧ ∃ t ∈ l.atom.args, t.Occurs (some v)
+
+/-- (W8) Agent provenance.
+"Agent provenance.  Each agent variable in a head atom is an agent of `C` or occurs in a primitive
+body atom."
+Difference: reading.  Decision 4. -/
+def W8 (S : Sig TS) : Prop :=
+  ∀ l ∈ C.head, l.neg = false → ∀ t ∈ l.atom.args, ∀ v, t.Occurs (some v) → TS.includesAgent (C.ty v) →
+    v ∈ C.agents ∨ ∃ u, C.InPrimBodyAtomOf S u v
+
+/-- An edge of the graph of `C`.
+"The graph of `C` has its agents as vertices, with an edge between `u` and `v` if `v` occurs in a
+primitive body atom of `u`."
+Difference: representation.  Decision 95. -/
+def Edge (S : Sig TS) (u v : Var) : Prop :=
+  u ∈ C.agents ∧ v ∈ C.agents ∧ u ≠ v ∧ C.InPrimBodyAtomOf S u v
+
+/-- Two agents of `C` are in one connected component of its graph. -/
+def Connected (S : Sig TS) : Var → Var → Prop :=
+  Relation.ReflTransGen (fun u v => C.Edge S u v ∨ C.Edge S v u)
+
+/-- (W9) Volition.
+"It is connected, or each of its connected components has a guard or an agent that `C` creates."
+Difference: representation.  Decision 95. -/
+def W9 (S : Sig TS) : Prop :=
+  (∀ u ∈ C.agents, ∀ v ∈ C.agents, C.Connected S u v) ∨
+  (∀ u ∈ C.agents, ∃ w, C.Connected S u w ∧ (w ∈ C.guards ∨ C.Creates w))
+
+/-- "Well-formed implications."
+"An implication `C = H ← B` guarded by `Q` is well-formed if:"
+Difference: none. -/
+structure WellFormed (S : Sig TS) : Prop where
+  form : C.Form
+  typed : C.Typed S
+  w1 : C.W1 S
+  w2 : C.W2
+  w3 : C.W3 S
+  w4 : C.W4 S
+  w5 : C.W5
+  w6 : C.W6
+  w7 : C.W7 S
+  w8 : C.W8 S
+  w9 : C.W9 S
+
 /-- An implication with its variables renamed by `ρ`. -/
 def rename (ρ : Var → Var) (ty : Var → TS.Ty) : Imp TS where
-  head := C.head.map fun l => ⟨l.neg, ρ l.agent, ⟨l.atom.pred, l.atom.args.map (Tm.map ρ)⟩⟩
-  body := C.body.map fun l =>
-    ⟨l.neg, ρ l.agent, ⟨l.atom.pred, l.atom.args.map (Tm.map (Option.map ρ))⟩⟩
+  head := C.head.map (Lit.ren ρ)
+  body := C.body.map (Lit.ren ρ)
   guards := C.guards.map ρ
   ty := ty
+  one := C.one
 
 end Imp
 
@@ -276,13 +352,16 @@ end Imp
 "Each predicate that it declares, other than `person`, has an origin, a contract that declares
 it."
 Difference: representation.  Decision 10. -/
-structure Decl where
+structure Decl (TS : TypeSystem) where
   pred : Pred
   computable : Bool
   reflexive : Bool
   persistent : Bool
   functional : Bool
   origin : String
+  counted : Bool := false
+  /-- The clause, of a derived predicate. -/
+  clause : Option (Clause TS) := none
 
 /-- An implication of a contract, with its name and its origin: "a name of a contract and an
 implication that it augments".
@@ -304,7 +383,7 @@ Difference: representation.  Decisions 3, 7. -/
 structure Contract (TS : TypeSystem) where
   name : String
   text : String
-  decls : List Decl
+  decls : List (Decl TS)
   imps : List (NamedImp TS)
   supers : List String
 
@@ -320,13 +399,15 @@ variable {TS : TypeSystem}
 /-- The declarations of a set of contracts.  `person` is primitive, and `undertake` is "a
 persistent primitive predicate that no contract declares".
 Difference: reading.  Decision 94. -/
-def sig (𝒢 : Set (Contract TS)) : Sig where
+def sig (𝒢 : Set (Contract TS)) : Sig TS where
   primitive φ := φ = Pred.person ∨ φ = Pred.undertake ∨
-    ∃ G ∈ 𝒢, ∃ d ∈ G.decls, d.pred = φ ∧ d.computable = false
+    ∃ G ∈ 𝒢, ∃ d ∈ G.decls, d.pred = φ ∧ d.computable = false ∧ d.clause = none
   computable φ := ∃ G ∈ 𝒢, ∃ d ∈ G.decls, d.pred = φ ∧ d.computable = true
   reflexive φ := ∃ G ∈ 𝒢, ∃ d ∈ G.decls, d.pred = φ ∧ d.reflexive = true
   persistent φ := φ = Pred.undertake ∨ ∃ G ∈ 𝒢, ∃ d ∈ G.decls, d.pred = φ ∧ d.persistent = true
   functional φ := ∃ G ∈ 𝒢, ∃ d ∈ G.decls, d.pred = φ ∧ d.functional = true
+  counted φ := ∃ G ∈ 𝒢, ∃ d ∈ G.decls, d.pred = φ ∧ d.counted = true
+  clause φ cl := ∃ G ∈ 𝒢, ∃ d ∈ G.decls, d.pred = φ ∧ d.clause = some cl
 
 namespace Contract
 variable (G : Contract TS)
@@ -345,14 +426,16 @@ def HasPred (𝒢 : Set (Contract TS)) (φ : Pred) : Prop :=
   G.Declares φ ∨ ∃ K, G.IsSuper 𝒢 K ∧ K.Declares φ
 
 /-- (C1)
-"Its implications are of the predicates that it declares, of the predicates of `G₁, …, Gₖ` and of
-`undertake`.  The head of each has only literals of predicates that it declares and of
+"Its implications and the clauses of its declarations are of the predicates that it declares, of the
+predicates of `G₁, …, Gₖ` and of `undertake`.  The head of each has only literals of predicates that it declares and of
 `undertake`, and the head literals of one implication of `G₁, …, Gₖ` that it augments, with its
 variables renamed."
 Difference: widening, reading.  Decisions 9, 111. -/
 def C1 (𝒢 : Set (Contract TS)) : Prop :=
   (∀ n ∈ G.imps, (∀ l ∈ n.imp.head, G.HasPred 𝒢 l.atom.pred ∨ l.atom.pred = Pred.undertake) ∧
     (∀ l ∈ n.imp.body, G.HasPred 𝒢 l.atom.pred ∨ l.atom.pred = Pred.undertake)) ∧
+  (∀ d ∈ G.decls, ∀ cl, d.clause = some cl → ∀ s ∈ cl.body,
+    G.HasPred 𝒢 s.pred ∨ s.pred = Pred.undertake) ∧
   (∀ n ∈ G.imps,
     (∀ l ∈ n.imp.head, G.Declares l.atom.pred ∨ l.atom.pred = Pred.undertake) ∨
     ∃ K, G.IsSuper 𝒢 K ∧ ∃ m ∈ K.imps, ∃ ρ : Var → Var, Function.Injective ρ ∧
@@ -366,7 +449,8 @@ declare `person`, and `k ≥ 1`."
 Difference: reading.  Decision 96. -/
 def C2 : Prop :=
   (∀ d ∈ G.decls, d.pred = Pred.person →
-    d.computable = false ∧ d.reflexive = false ∧ d.functional = false) ∧
+    d.computable = false ∧ d.reflexive = false ∧ d.functional = false ∧ d.counted = false ∧
+      d.clause = none) ∧
   ((G.Declares Pred.person ∧ G.supers = []) ∨ (¬ G.Declares Pred.person ∧ G.supers ≠ []))
 
 /-- (C3)
@@ -391,7 +475,7 @@ def C4 (𝒢 : Set (Contract TS)) : Prop :=
     l.atom.pred ≠ Pred.person ∧
     (l.atom.pred = Pred.undertake →
       (∃ t, l.atom.args = [t] ∧
-        ((∃ K ∈ 𝒢, t = textTm K.text) ∨ ∃ v, t = Tm.leaf v ∧ TS.contract (n.imp.ty v))) ∧
+        ((∃ K ∈ 𝒢, t = textTm K.text) ∨ ∃ v, t = Tm.leaf (some v) ∧ TS.contract (n.imp.ty v))) ∧
       l.agent ∉ n.imp.guards ∧ n.imp.guards ≠ [])
 
 /-- The form of the declarations: a computable predicate is declared neither reflexive nor
@@ -402,7 +486,11 @@ once.
 text of that contract and a name."
 Difference: narrowing.  Decisions 8, 94. -/
 def DeclForm : Prop :=
-  (∀ d ∈ G.decls, (d.computable = true → d.reflexive = false ∧ d.persistent = false) ∧
+  (∀ d ∈ G.decls, (d.computable = true →
+      d.reflexive = false ∧ d.persistent = false ∧ d.counted = false ∧ d.clause = none) ∧
+    (d.clause ≠ none → d.reflexive = false ∧ d.persistent = false ∧ d.functional = false ∧
+      d.counted = false) ∧
+    (d.counted = true → d.functional = false ∧ d.reflexive = false) ∧
     (d.pred = Pred.person ∨ ∃ name, d.pred = Pred.decl G.text name)) ∧
   ∀ d ∈ G.decls, ∀ d' ∈ G.decls, d.pred = d'.pred → d = d'
 
@@ -413,6 +501,7 @@ Difference: representation.  Decision 7. -/
 structure WellFormed (𝒢 : Set (Contract TS)) : Prop where
   imps : ∀ n ∈ G.imps, n.imp.WellFormed (sig 𝒢)
   decls : G.DeclForm
+  clauses : ∀ d ∈ G.decls, ∀ cl, d.clause = some cl → cl.WellFormed (sig 𝒢)
   c1 : G.C1 𝒢
   c2 : G.C2
   c3 : G.C3 𝒢
@@ -436,7 +525,7 @@ def undLit (x : Var) (T : String) : HLit := ⟨false, x, undertakeAtom T⟩
 Difference: representation.  Decision 100. -/
 def impliedUndertaking : Imp TS where
   head := [undLit undertaker G.text]
-  body := Imp.personLit undertaker :: G.supers.map fun T => (undLit undertaker T).toBody
+  body := Imp.personLit undertaker :: G.supers.map fun T => undLit undertaker T
   guards := [undertaker]
   ty := fun _ => TS.agent
 
@@ -453,6 +542,7 @@ noncomputable def withUndertakings (C : Imp TS) : Imp TS where
   body := C.body
   guards := C.guards
   ty := C.ty
+  one := C.one
 
 /-- "The implications of `G` in `𝒢` are its implied undertaking … and its implications", each
 with the undertakings of the agents that it creates.

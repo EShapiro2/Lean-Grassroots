@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 3.2, Definition (Operational semantics).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit edf61ff5, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0ac70ad3, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Syntax
 
@@ -13,11 +13,15 @@ Difference: representation, widening.  Decisions 2, 15, 101. -/
 structure World (TS : TypeSystem) (Ag : Type) where
   /-- The agents that are persons. -/
   person : Ag → Prop
-  /-- "`Π` a countably infinite set of agents, countably many of them persons and countably many
-  not." -/
+  /-- The agents that are operated. -/
+  operated : Ag → Prop
+  /-- "`Π` a countably infinite set of agents, countably many of them persons, countably many
+  operated and countably many neither" -/
   countable : Countable Ag
+  disjoint : ∀ p, person p → ¬ operated p
   persons_infinite : {p | person p}.Infinite
-  others_infinite : {p | ¬ person p}.Infinite
+  operated_infinite : {p | operated p}.Infinite
+  others_infinite : {p | ¬ person p ∧ ¬ operated p}.Infinite
   /-- A ground term is a well-typed value of a type. -/
   hasType : Tm Ag → TS.Ty → Prop
   /-- The values of a variable over agents are the agents. -/
@@ -26,9 +30,11 @@ structure World (TS : TypeSystem) (Ag : Type) where
   no_agent : ∀ τ, ¬ TS.includesAgent τ → ∀ t, hasType t τ → ∀ p, ¬ t.Occurs p
   /-- "We take each type to have a ground term" (Appendix A). -/
   inhabited : ∀ τ, ∃ t, hasType t τ
-  /-- "A computable predicate has an algorithm that determines, for each agent `p` and each of its
-  ground atoms, whether the atom is true of `p`." -/
-  compTrue : Ag → Atom (Tm Ag) → Prop
+  /-- "The last argument of a counted predicate is a positive integer." -/
+  count_val : ∀ τ, TS.count τ → ∀ t, hasType t τ → ∃ n : ℤ, 0 < n ∧ t = Tm.const (.int n)
+  /-- "A computable predicate has an algorithm that determines, for each agent `p`, each local state
+  of `p` and each of its ground atoms, whether the atom is true of `p` in that local state." -/
+  compTrue : Ag → Set (Atom (Tm Ag)) → Atom (Tm Ag) → Prop
 
 variable {TS : TypeSystem} {Ag : Type}
 
@@ -37,14 +43,17 @@ variable {TS : TypeSystem} {Ag : Type}
 ground terms is a ground atom."
 Difference: representation.  Decision 93. -/
 abbrev GAtom (Ag : Type) := Atom (Tm Ag)
-/-- A literal of the head of a ground instance.
+/-- A literal of a ground instance; its atom "is ground if it has no existentially quantified
+variable".
 "Its literals are `p:s` and `¬p:s`, with `p` an agent and `s` an atom"
-Difference: representation.  Decision 93. -/
-abbrev GLit (Ag : Type) := Lit Ag (Tm Ag)
-/-- A literal of the body of a ground instance; its atom "is ground if it has no existentially
-quantified variable".
-Difference: representation.  Decision 93. -/
+Difference: representation.  Decisions 93, 133. -/
 abbrev PLit (Ag : Type) := Lit Ag (Tm (Option Ag))
+/-- A literal of the head of a ground instance. -/
+abbrev GLit (Ag : Type) := PLit Ag
+
+/-- A ground atom as an atom in which no anonymous variable occurs. -/
+def Atom.up {α : Type} (a : Atom (Tm α)) : Atom (Tm (Option α)) :=
+  ⟨a.pred, a.args.map (Tm.map some)⟩
 
 /-- A local state, as a set of ground atoms. -/
 abbrev LocalState (Ag : Type) := Set (GAtom Ag)
@@ -56,15 +65,16 @@ of `p ∈ P`."
 Difference: representation.  Decision 11. -/
 abbrev Config (Ag : Type) := Ag → LocalState Ag
 
-/-- "A finite set of ground primitive atoms with at most one atom `φ(t₁, …, tₖ, v)` of each
-functional predicate `φ` for each `t₁, …, tₖ` is a local state."
-"and the empty set is the initial local state"
+/-- "A local state is a finite set of ground primitive atoms.  It has at most one atom
+`φ(t₁, …, tₖ, v)` of each functional or counted predicate `φ` for each `t₁, …, tₖ`.  The empty set is
+the initial local state."  "The last argument of a counted predicate is a positive integer."
 Difference: none. -/
-structure IsLocalState (S : Sig) (s : LocalState Ag) : Prop where
+structure IsLocalState (S : Sig TS) (s : LocalState Ag) : Prop where
   finite : s.Finite
   primitive : ∀ a ∈ s, S.primitive a.pred
-  functional : ∀ a ∈ s, ∀ b ∈ s, S.functional a.pred → a.pred = b.pred →
+  functional : ∀ a ∈ s, ∀ b ∈ s, S.functional a.pred ∨ S.counted a.pred → a.pred = b.pred →
     ∀ ts v w, a.args = ts ++ [v] → b.args = ts ++ [w] → v = w
+  counted : ∀ a ∈ s, S.counted a.pred → ∃ ts, ∃ n : ℤ, 0 < n ∧ a.args = ts ++ [Tm.const (.int n)]
 
 /-- "A local state records the agents that occur in its atoms" (Definition Activity).
 Difference: none. -/
@@ -82,6 +92,33 @@ structure Act (TS : TypeSystem) (Ag : Type) where
   /-- The value of each universally quantified variable. -/
   val : Var → Tm Ag
 
+namespace Imp
+variable (C : Imp TS)
+
+open Classical in
+/-- The one variable in place of the variables over agents with the value of `v`. -/
+noncomputable def rep (val : Var → Tm Ag) (v : Var) : Var :=
+  if v ∈ C.vars ∧ TS.overAgents (C.ty v) then
+    Classical.epsilon (fun u => u ∈ C.vars ∧ TS.overAgents (C.ty u) ∧ val u = val v)
+  else v
+
+/-- The literal is `x:φ(x)` with `φ` reflexive. -/
+def _root_.Grassroots.Calculus.Lit.IsSelf (S : Sig TS) (l : HLit) : Prop :=
+  l.neg = false ∧ S.reflexive l.atom.pred ∧ l.atom.args = [Tm.leaf (some l.agent)]
+
+open Classical in
+/-- "Let `C′` be `C` with one variable in place of each set of variables over agents with the same
+value, and without its head atoms `x:φ(x)` of reflexive predicates."
+Difference: representation.  Decision 136. -/
+noncomputable def merge (S : Sig TS) (val : Var → Tm Ag) : Imp TS where
+  head := (C.head.map (Lit.ren (C.rep val))).filter (fun l => decide (¬ l.IsSelf S))
+  body := C.body.map (Lit.ren (C.rep val))
+  guards := C.guards.map (C.rep val)
+  ty := C.ty
+  one := C.one
+
+end Imp
+
 open Classical in
 /-- The agent that a ground term is; the values of the agents of an implication are agents. -/
 noncomputable def World.agentOf (W : World TS Ag) : Tm Ag → Ag
@@ -90,78 +127,89 @@ noncomputable def World.agentOf (W : World TS Ag) : Tm Ag → Ag
 
 @[simp] theorem World.agentOf_leaf (W : World TS Ag) (p : Ag) : W.agentOf (Tm.leaf p) = p := rfl
 
-/-- The value of a term of a body: the anonymous variable stays. -/
-def bodyVal (g : Var → Tm Ag) : Option Var → Tm (Option Ag)
-  | some x => Tm.map some (g x)
-  | none => Tm.leaf none
-
 namespace Act
 variable (W : World TS Ag) (a : Act TS Ag)
-
-/-- A head literal with the values of the ground instance. -/
-noncomputable def headLit (l : HLit) : GLit Ag :=
-  ⟨l.neg, W.agentOf (a.val l.agent), ⟨l.atom.pred, l.atom.args.map (Tm.bind a.val)⟩⟩
 
 /-- A body literal with the values of the ground instance. -/
 noncomputable def bodyLit (l : BLit) : PLit Ag :=
   ⟨l.neg, W.agentOf (a.val l.agent), ⟨l.atom.pred, l.atom.args.map (Tm.bind (bodyVal a.val))⟩⟩
 
+/-- The literal is `p:φ(p)` with `φ` reflexive. -/
+def _root_.Grassroots.Calculus.Lit.IsReflexive (S : Sig TS) (l : GLit Ag) : Prop :=
+  l.neg = false ∧ S.reflexive l.atom.pred ∧ l.atom.args = [Tm.leaf (some l.agent)]
+
+/-- A head literal with the values of the ground instance. -/
+noncomputable abbrev headLit (l : HLit) : GLit Ag := a.bodyLit W l
+
+open Classical in
 /-- The head of the ground instance.
 "Its head, its body, its guards, its participants and the agents it creates are the head, the
-body, the guards, the agents and the agents created by `C`, with these values."
-Difference: representation.  Decisions 3, 12. -/
-noncomputable def head : List (GLit Ag) := a.imp.head.map (a.headLit W)
+body, the guards, the agents and the agents created by `C`, with these values, the head without its
+atoms `p:φ(p)` of reflexive predicates."
+Difference: representation.  Decisions 3, 12, 136. -/
+noncomputable def head (S : Sig TS) : List (GLit Ag) :=
+  (a.imp.head.map (a.headLit W)).filter (fun l => decide (¬ l.IsReflexive S))
 
 /-- The body of the ground instance.
 "Its head, its body, its guards, its participants and the agents it creates are the head, the
-body, the guards, the agents and the agents created by `C`, with these values."
-Difference: representation.  Decisions 3, 12. -/
+body, the guards, the agents and the agents created by `C`, with these values, the head without its
+atoms `p:φ(p)` of reflexive predicates."
+Difference: representation.  Decisions 3, 12, 136. -/
 noncomputable def body : List (PLit Ag) := a.imp.body.map (a.bodyLit W)
 
 /-- The participants: the agents of the implication, with these values.
 "Its head, its body, its guards, its participants and the agents it creates are the head, the
-body, the guards, the agents and the agents created by `C`, with these values."
+body, the guards, the agents and the agents created by `C`, with these values, the head without its
+atoms `p:φ(p)` of reflexive predicates."
 Difference: none. -/
 def participants : Set Ag := {p | ∃ x ∈ a.imp.agents, W.agentOf (a.val x) = p}
 
 /-- The guards.
 "Its head, its body, its guards, its participants and the agents it creates are the head, the
-body, the guards, the agents and the agents created by `C`, with these values."
+body, the guards, the agents and the agents created by `C`, with these values, the head without its
+atoms `p:φ(p)` of reflexive predicates."
 Difference: none. -/
 def guards : Set Ag := {p | ∃ x ∈ a.imp.guards, W.agentOf (a.val x) = p}
 
 /-- The agents that the ground instance creates.
 "Its head, its body, its guards, its participants and the agents it creates are the head, the
-body, the guards, the agents and the agents created by `C`, with these values."
+body, the guards, the agents and the agents created by `C`, with these values, the head without its
+atoms `p:φ(p)` of reflexive predicates."
 Difference: none. -/
 def created : Set Ag := {p | ∃ x, a.imp.Creates x ∧ W.agentOf (a.val x) = p}
 
 /-- "A ground instance `g` of an implication `C` has a well-typed value … for each universally
 quantified variable of `C`."
 Difference: representation.  Decision 12. -/
-def WellTyped : Prop := ∀ x, W.hasType (a.val x) (a.imp.ty x)
+def WellTyped : Prop := ∀ x ∈ a.imp.vars, W.hasType (a.val x) (a.imp.ty x)
 
-/-- "It is proper if no two variables over agents have the same value."
-Difference: reading.  Decision 102. -/
-def Proper : Prop :=
-  ∀ x ∈ a.imp.vars, ∀ y ∈ a.imp.vars, TS.overAgents (a.imp.ty x) → TS.overAgents (a.imp.ty y) →
-    x ≠ y → a.val x ≠ a.val y
-
-/-- "A proper ground instance of an implication of `G` in `𝒢`, taken with `G`, is an act of
-`G`."
-Difference: none. -/
+/-- "The ground instance is proper if each two variables over agents with the same value are possibly
+one, and `C′` is well-formed and creates the agents that `C` creates.  A proper ground instance of an
+implication of `G` in `𝒢`, taken with `G`, is an act of `G`."
+Difference: representation.  Decision 136. -/
 structure IsAct (𝒢 : Set (Contract TS)) : Prop where
   mem : a.contract ∈ 𝒢
   impIn : a.contract.ImpIn a.imp
   wellTyped : a.WellTyped W
-  proper : a.Proper
+  one : ∀ x ∈ a.imp.vars, ∀ y ∈ a.imp.vars, TS.overAgents (a.imp.ty x) →
+    TS.overAgents (a.imp.ty y) → x ≠ y → a.val x = a.val y →
+    (x, y) ∈ a.imp.one ∨ (y, x) ∈ a.imp.one
+  wf : (a.imp.merge (sig 𝒢) a.val).WellFormed (sig 𝒢)
+  creates : ∀ t, (∃ x, (a.imp.merge (sig 𝒢) a.val).Creates x ∧ a.val x = t) ↔
+    ∃ x, a.imp.Creates x ∧ a.val x = t
+
+/-- The two are one act: they are of one contract and one implication, with the same value of each
+universally quantified variable.
+Difference: representation.  Decision 137. -/
+def Same (a b : Act TS Ag) : Prop :=
+  a.contract = b.contract ∧ a.imp = b.imp ∧ ∀ x ∈ a.imp.vars, a.val x = b.val x
 
 end Act
 
 /-! ## Truth -/
 
 section Truth
-variable (W : World TS Ag) (S : Sig)
+variable (W : World TS Ag) (S : Sig TS)
 
 /-- "The model of an agent `p` in a configuration `c` is `c_p` with the atom `φ(p)` for each
 reflexive predicate `φ`, and with `person` if `p` is a person."
@@ -176,14 +224,39 @@ Difference: reading.  Decision 103. -/
 def Atom.IsInstance (pat : Atom (Tm (Option Ag))) (a : GAtom Ag) : Prop :=
   pat.pred = a.pred ∧ List.Forall₂ Tm.IsInstance pat.args a.args
 
-/-- "An atom is true at `p` in `c` if it is primitive and true in the model of `p` in `c`, or
-computable and true of `p`."  "A primitive atom is true in a model if it has an instance in the
-model."
+/-- "A primitive atom is true in a model if it has an instance in the model.  An atom
+`φ(t₁, …, tₖ, n)` of a counted predicate, with `n` an integer, is true in a model that has an
+instance of `φ(t₁, …, tₖ, _)` with the last argument `n` or more."
 Difference: reading.  Decision 103. -/
+def TrueIn (M : Set (GAtom Ag)) (s : Atom (Tm (Option Ag))) : Prop :=
+  (∃ a ∈ M, Atom.IsInstance s a) ∨
+  (S.counted s.pred ∧ ∃ a ∈ M, s.pred = a.pred ∧ ∃ ts us, ∃ n m : ℤ,
+    s.args = ts ++ [Tm.const (.int n)] ∧ a.args = us ++ [Tm.const (.int m)] ∧
+    List.Forall₂ Tm.IsInstance ts us ∧ n ≤ m)
+
+/-- "An atom is true at `p` in `c` if it is primitive and true in the model of `p` in `c`, or
+computable and true of `p` in `c_p`."
+Difference: reading.  Decision 103. -/
+def TrueBase (c : Config Ag) (p : Ag) (s : Atom (Tm (Option Ag))) : Prop :=
+  (S.primitive s.pred ∧ TrueIn S (model W S c p) s) ∨
+  (S.computable s.pred ∧ ∃ a : GAtom Ag, s = a.up ∧ W.compTrue p (c p) a)
+
+/-- An atom of a clause with the values `g`. -/
+def Atom.at (g : Var → Tm Ag) (s : Atom (Tm (Option Var))) : Atom (Tm (Option Ag)) :=
+  ⟨s.pred, s.args.map (Tm.bind (bodyVal g))⟩
+
+/-- "Let `x:φ(x₁, …, xₖ) ← x:s₁, …, x:sₙ` be the clause of a derived predicate `φ`, with an agent `p`
+for `x`.  An atom `s` of `φ` is true at `p` in `c` if some well-typed values of the other variables
+make `φ(x₁, …, xₖ)` an instance of `s` and each of `s₁, …, sₙ` true at `p` in `c`."
+Difference: representation.  Decision 134. -/
+def TrueDerived (c : Config Ag) (p : Ag) (s : Atom (Tm (Option Ag))) : Prop :=
+  ∃ cl, S.clause s.pred cl ∧ ∃ g : Var → Tm Ag, (∀ x, W.hasType (g x) (cl.ty x)) ∧
+    g cl.self = Tm.leaf p ∧ List.Forall₂ Tm.IsInstance s.args (cl.params.map g) ∧
+    ∀ b ∈ cl.body, TrueBase W S c p (b.at g)
+
+/-- An atom is true at `p` in `c`. -/
 def TrueAt (c : Config Ag) (p : Ag) (s : Atom (Tm (Option Ag))) : Prop :=
-  (S.primitive s.pred ∧ ∃ a ∈ model W S c p, Atom.IsInstance s a) ∨
-  (S.computable s.pred ∧ ∃ a : GAtom Ag, a.pred = s.pred ∧ s.args = a.args.map (Tm.map some) ∧
-    W.compTrue p a)
+  TrueBase W S c p s ∨ TrueDerived W S c p s
 
 /-- "`c ⊨ b`, and `b` holds in `c`."
 "`c ⊨ b`, and `b` holds in `c`, if `s` is true at `p` in `c` for each `p:s ∈ b`, and is not for
@@ -195,21 +268,51 @@ def Holds (c : Config Ag) (b : List (PLit Ag)) : Prop :=
 
 end Truth
 
-/-- "A literal `p:s` of `h` changes `c` if `s ∉ c_p`, and a literal `¬p:s` of `h` changes `c` if
-`s ∈ c_p`."
-Difference: none. -/
-def Changes (c : Config Ag) (l : GLit Ag) : Prop :=
-  (l.neg = false → l.atom ∉ c l.agent) ∧ (l.neg = true → l.atom ∈ c l.agent)
+section Produce
+variable (S : Sig TS)
 
-/-- `c ⊕ h`: "the local state of each `p` is `c_p` with `s` added for each `p:s ∈ h` and `s`
-removed for each `¬p:s ∈ h`."
-"If `b` holds in `c` and each literal of `h` changes `c`, then `c ⊕ h` is the configuration over
-`P` that `h` produces from `c`."
-"Let `h` and `b` be the head and the body of a ground instance with participants in `P`, and `c` a
-configuration over `P`."
+/-- The atom `a` is that of the counted predicate of `s` with the arguments of `s` before the last,
+and `m` in `a` and `n` in `s` are the last arguments.
+"its atom `φ(t₁, …, tₖ, m)`" -/
+def CountsAt (s : Atom (Tm (Option Ag))) (a : GAtom Ag) (n m : ℤ) : Prop :=
+  S.counted s.pred ∧ a.pred = s.pred ∧ ∃ ts : List (Tm Ag),
+    s.args = ts.map (Tm.map some) ++ [Tm.const (.int n)] ∧ a.args = ts ++ [Tm.const (.int m)]
+
+/-- The atom `a` with the last argument `m`. -/
+def Atom.setLast {α : Type} (a : Atom (Tm α)) (m : ℤ) : Atom (Tm α) :=
+  ⟨a.pred, a.args.dropLast ++ [Tm.const (.int m)]⟩
+
+/-- The local state `s` with the atoms of the negated literals of `h` at `p` removed.
+"If `s` has the anonymous variable, each atom of the local state that is an instance of `s` is
+removed.  To remove a ground atom `φ(t₁, …, tₖ, n)` of a counted predicate from a local state is to
+subtract `n` from the last argument of its atom `φ(t₁, …, tₖ, m)`.  If `m = n`, that atom is
+removed."
+Difference: widening.  Decision 138. -/
+def remove (h : List (GLit Ag)) (p : Ag) (s : LocalState Ag) : LocalState Ag :=
+  {a | (a ∈ s ∧ ∀ l ∈ h, l.neg = true → l.agent = p →
+      ¬ Atom.IsInstance l.atom a ∧ ∀ n m, ¬ CountsAt S l.atom a n m) ∨
+    ∃ l ∈ h, l.neg = true ∧ l.agent = p ∧ ∃ b ∈ s, ∃ n m, CountsAt S l.atom b n m ∧ n < m ∧
+      a = b.setLast (m - n)}
+
+/-- The local state `s` with the atoms of `h` at `p` added.
+"To add `φ(t₁, …, tₖ, n)` is to add `n` to that argument, or to add the atom if the local state has no
+atom `φ(t₁, …, tₖ, m)`."
+Difference: widening.  Decision 138. -/
+def add (h : List (GLit Ag)) (p : Ag) (s : LocalState Ag) : LocalState Ag :=
+  {a | (a ∈ s ∧ ∀ l ∈ h, l.neg = false → l.agent = p → ∀ n m, ¬ CountsAt S l.atom a n m) ∨
+    (∃ l ∈ h, l.neg = false ∧ l.agent = p ∧ l.atom = a.up ∧
+      (S.counted a.pred → ∀ b ∈ s, ∀ n m, ¬ CountsAt S l.atom b n m)) ∨
+    ∃ l ∈ h, l.neg = false ∧ l.agent = p ∧ ∃ b ∈ s, ∃ n m, CountsAt S l.atom b n m ∧
+      a = b.setLast (m + n)}
+
+/-- `c ⊕ h`: "In it the local state of each `p` is `c_p` with `s` removed for each `¬p:s ∈ h`, and
+then `s` added for each `p:s ∈ h`."
+"If `b` holds in `c`, then `c ⊕ h` is the configuration over `P` that `h` produces from `c`."
 Difference: widening.  Decision 104. -/
 def produce (c : Config Ag) (h : List (GLit Ag)) : Config Ag :=
-  fun p => {s | (s ∈ c p ∧ (⟨true, p, s⟩ : GLit Ag) ∉ h) ∨ (⟨false, p, s⟩ : GLit Ag) ∈ h}
+  fun p => add S h p (remove S h p (c p))
+
+end Produce
 
 /-! ## Undertaking -/
 
@@ -221,12 +324,12 @@ def Undertaken (c : Config Ag) (p : Ag) (T : String) : Prop := undertakeAtom T �
 /-- The act has `p:undertake(T)` in its head.
 "It undertakes the terms of `G` by an act with `p:undertake(T)` in its head."
 Difference: none. -/
-def Act.Undertakes (W : World TS Ag) (a : Act TS Ag) (p : Ag) (T : String) : Prop :=
-  (⟨false, p, undertakeAtom T⟩ : GLit Ag) ∈ a.head W
+def Act.Undertakes (W : World TS Ag) (S : Sig TS) (a : Act TS Ag) (p : Ag) (T : String) : Prop :=
+  (⟨false, p, undertakeAtom T⟩ : GLit Ag) ∈ a.head W S
 
 /-- "An act of `G` is ready in `c`."
-"An act of `G` is ready in `c` if:" "Its body holds in `c`, and each literal of its head changes
-`c`." "Each of its participants has undertaken `G` in `c`, or undertakes its terms by the act."
+"An act of `G` is ready in `c` if:" "Its body holds in `c`."
+"Each of its participants has undertaken `G` in `c`, or undertakes its terms by the act."
 "Each agent that it creates is not a person, and has the empty local state in `c`." "For each atom
 `p:undertake(T′)` of its head, with `T′` the canonical text of a contract `G′` of `𝒢`, `p` has
 undertaken the supercontracts of `G′` in `c` or undertakes their terms by the act.  If `p` neither
@@ -237,12 +340,12 @@ structure Ready (W : World TS Ag) (𝒢 : Set (Contract TS)) (c : Config Ag) (a 
   /-- (R1) -/
   body : Holds W (sig 𝒢) c (a.body W)
   /-- (R2) -/
-  r2 : ∀ p ∈ a.participants W, Undertaken c p a.contract.text ∨ a.Undertakes W p a.contract.text
+  r2 : ∀ p ∈ a.participants W, Undertaken c p a.contract.text ∨ a.Undertakes W (sig 𝒢) p a.contract.text
   /-- (R3) -/
   r3 : ∀ p ∈ a.created W, ¬ W.person p ∧ c p = ∅
   /-- (R4) -/
-  r4 : ∀ p T, a.Undertakes W p T → ∀ K ∈ 𝒢, K.text = T →
-    (∀ T' ∈ K.supers, Undertaken c p T' ∨ a.Undertakes W p T') ∧
+  r4 : ∀ p T, a.Undertakes W (sig 𝒢) p T → ∀ K ∈ 𝒢, K.text = T →
+    (∀ T' ∈ K.supers, Undertaken c p T' ∨ a.Undertakes W (sig 𝒢) p T') ∧
     (p ∉ a.guards W → p ∉ a.created W → ¬ W.person p ∧ Undertaken c p a.contract.text)
 
 /-! ## Volitions and states -/
@@ -254,19 +357,20 @@ Difference: representation.  Decision 3. -/
   head : Set (GLit Ag)
 
 /-- The volition of an act. -/
-def Act.volition (W : World TS Ag) (a : Act TS Ag) : Volition Ag :=
-  ⟨a.participants W, {l | l ∈ a.head W}⟩
+def Act.volition (W : World TS Ag) (S : Sig TS) (a : Act TS Ag) : Volition Ag :=
+  ⟨a.participants W, {l | l ∈ a.head W S}⟩
 
-/-- A volition is the volition of an act.
+/-- The volition `i` is of an act that `p` guards.
 "The pair `⟨A ⊢ h⟩` is the volition of an act with participants `A` and head `h`."
+"`i` a volition over `P` of an act that `p` guards"
 Difference: reading.  Decision 13. -/
-def IsVolition (W : World TS Ag) (𝒢 : Set (Contract TS)) (i : Volition Ag) : Prop :=
-  ∃ a : Act TS Ag, a.IsAct W 𝒢 ∧ a.volition W = i
+def GuardsVolition (W : World TS Ag) (𝒢 : Set (Contract TS)) (p : Ag) (i : Volition Ag) : Prop :=
+  ∃ a : Act TS Ag, a.IsAct W 𝒢 ∧ a.volition W (sig 𝒢) = i ∧ p ∈ a.guards W
 
 /-- "It is a volition over `P` if `A ⊆ P` and the atoms of `h` have only agents of `P`."
 Difference: none. -/
 def Volition.Over (i : Volition Ag) (P : Set Ag) : Prop :=
-  i.parts ⊆ P ∧ ∀ l ∈ i.head, ∀ t ∈ l.atom.args, ∀ q, t.Occurs q → q ∈ P
+  i.parts ⊆ P ∧ ∀ l ∈ i.head, ∀ t ∈ l.atom.args, ∀ q, t.Occurs (some q) → q ∈ P
 
 /-- A configuration with the wills.
 "The volitions of `W_p = {i : (p, i) ∈ W}` are willed for `p`."
@@ -276,15 +380,16 @@ Difference: representation.  Decision 11. -/
   wills : Set (Ag × Volition Ag)
 
 /-- "A configuration `c` over `P` with `W` is a state `(c, W)` of `𝒢` over `P`."
-"Let `W` be a finite set of pairs `(p, i)` of a person `p ∈ P` and a volition `i = ⟨A ⊢ h⟩` over
-`P` with `p ∈ A`."
+"Let `W` be a finite set of pairs `(p, i)` of an agent `p ∈ P` that is a person or operated and a
+volition `i` over `P` of an act that `p` guards."
 Difference: reading.  Decisions 11, 13. -/
 structure State.IsOver (W : World TS Ag) (𝒢 : Set (Contract TS)) (P : Set Ag) (s : State Ag) :
     Prop where
   local_ : ∀ p, IsLocalState (sig 𝒢) (s.conf p)
   outside : ∀ p, p ∉ P → s.conf p = ∅
   finite : s.wills.Finite
-  wills : ∀ x ∈ s.wills, x.1 ∈ P ∧ W.person x.1 ∧ IsVolition W 𝒢 x.2 ∧ x.2.Over P ∧ x.1 ∈ x.2.parts
+  wills : ∀ x ∈ s.wills, x.1 ∈ P ∧ (W.person x.1 ∨ W.operated x.1) ∧
+    GuardsVolition W 𝒢 x.1 x.2 ∧ x.2.Over P
 
 /-- "In the initial state of `𝒢` over `P` each local state is empty and `W` is empty."
 Difference: representation.  Decision 11. -/
@@ -309,7 +414,7 @@ structure MayBeTaken (s : State Ag) (a : Act TS Ag) : Prop where
   isAct : a.IsAct W 𝒢
   parts : a.participants W ⊆ P
   ready : Ready W 𝒢 s.conf a
-  willed : ∀ q ∈ a.guards W, (q, a.volition W) ∈ s.wills
+  willed : ∀ q ∈ a.guards W, (q, a.volition W (sig 𝒢)) ∈ s.wills
 
 /-- "A transition of `𝒢` over `P` … by one of three rules": Will, Unwill and Act.
 "A transition of `𝒢` over `P` is between two states of `𝒢` over `P`, by one of three rules, with
@@ -317,17 +422,12 @@ its label on the arrow:"
 Difference: widening.  Decisions 13, 104. -/
 inductive Step : State Ag → Label TS Ag → State Ag → Prop
   | will {c : Config Ag} {w : Set (Ag × Volition Ag)} {p : Ag} {i : Volition Ag} :
-      IsVolition W 𝒢 i → i.Over P → p ∈ i.parts → W.person p → (p, i) ∉ w →
+      GuardsVolition W 𝒢 p i → i.Over P → (W.person p ∨ W.operated p ∧ c p ≠ ∅) → (p, i) ∉ w →
       Step ⟨c, w⟩ (.will p i) ⟨c, insert (p, i) w⟩
   | unwill {c : Config Ag} {w : Set (Ag × Volition Ag)} {p : Ag} {i : Volition Ag} :
       (p, i) ∈ w → Step ⟨c, w⟩ (.unwill p i) ⟨c, w \ {(p, i)}⟩
   | act {s : State Ag} {a : Act TS Ag} : MayBeTaken W 𝒢 P s a →
-      Step s (.act a) ⟨produce s.conf (a.head W), {x ∈ s.wills | x.2 ≠ a.volition W}⟩
-
-/-- "A volition is enabled in a state if an act with that volition may be taken in it."
-Difference: none. -/
-def Enabled (s : State Ag) (i : Volition Ag) : Prop :=
-  ∃ a : Act TS Ag, a.volition W = i ∧ MayBeTaken W 𝒢 P s a
+      Step s (.act a) ⟨produce (sig 𝒢) s.conf (a.head W (sig 𝒢)), {x ∈ s.wills | x.2 ≠ a.volition W (sig 𝒢)}⟩
 
 /-- "A finite or infinite sequence of transitions of `𝒢` over `P` from the initial state of `𝒢`
 over `P` is a run of `𝒢` over `P`."  A finite run is here the sequence that repeats its last
@@ -348,12 +448,11 @@ def Run.Finite (r : Run W 𝒢 P) : Prop := ∃ n, r.label n = none
 /-- The run takes the act `a` in its transition `n`. -/
 def Run.Takes (r : Run W 𝒢 P) (n : ℕ) (a : Act TS Ag) : Prop := r.label n = some (.act a)
 
-/-- "A run is correct if it has no suffix in every state of which some volition is enabled and in
-which no act with that volition is taken; the last state of a finite run is a suffix of it."
-Difference: representation.  Decision 14. -/
+/-- "A run is correct if each act that may be taken in every state of a suffix of it is taken in that
+suffix; the last state of a finite run is a suffix of it."
+Difference: representation.  Decisions 14, 137. -/
 def Run.Correct (r : Run W 𝒢 P) : Prop :=
-  ¬ ∃ i n, (∀ m, n ≤ m → Enabled W 𝒢 P (r.state m) i) ∧
-    (∀ m, n ≤ m → ∀ a, r.Takes m a → a.volition W ≠ i)
+  ∀ a n, (∀ m, n ≤ m → MayBeTaken W 𝒢 P (r.state m) a) → ∃ m, n ≤ m ∧ ∃ b, r.Takes m b ∧ a.Same b
 
 /-- A finite run `r` is a prefix of `r'`: `r` has `n` transitions, the first `n` of `r'`. -/
 def Run.IsPrefix (r r' : Run W 𝒢 P) : Prop :=
@@ -373,10 +472,16 @@ structure Setting (W : World TS Ag) (𝒢 : Set (Contract TS)) : Prop where
   wf : ContractSet.WellFormed 𝒢
   /-- (S1) "The canonical texts of the contracts of `𝒢` are the values of the type contract." -/
   contract_values : ∀ τ, TS.contract τ → ∀ t, W.hasType t τ ↔ ∃ G ∈ 𝒢, t = textTm G.text
+  /-- "This depends only on the atoms in the local state of the predicates of the contract that
+  declares the computable predicate." -/
+  comp_local : ∀ G ∈ 𝒢, ∀ p (a : GAtom Ag) (s s' : LocalState Ag),
+    (∃ d ∈ G.decls, d.pred = a.pred ∧ d.computable = true) →
+    (∀ b : GAtom Ag, G.HasPred 𝒢 b.pred → (b ∈ s ↔ b ∈ s')) →
+    (W.compTrue p s a ↔ W.compTrue p s' a)
   /-- "If the predicate is functional, at most one of its ground atoms `φ(t₁, …, tₖ, v)` is true
-  of `p` for each `t₁, …, tₖ`." -/
-  comp_functional : ∀ p (a b : GAtom Ag), (sig 𝒢).computable a.pred → (sig 𝒢).functional a.pred →
-    a.pred = b.pred → W.compTrue p a → W.compTrue p b →
+  of `p` in a local state for each `t₁, …, tₖ`." -/
+  comp_functional : ∀ p s (a b : GAtom Ag), (sig 𝒢).computable a.pred →
+    (sig 𝒢).functional a.pred → a.pred = b.pred → W.compTrue p s a → W.compTrue p s b →
     ∀ ts v w, a.args = ts ++ [v] → b.args = ts ++ [w] → v = w
 
 end Grassroots.Calculus

@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 5 and Appendix A: Lemma (Extension).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit edf61ff5,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0ac70ad3,
 sections/01d-grassroots.tex and sections/appendix-grassroots-proofs.tex.
 -/
 import Grassroots.Calculus.Observations
@@ -18,58 +18,32 @@ theorem Imp.agents_finite (C : Imp TS) : C.agents.Finite := by
   · exact Or.inl ⟨l, hl, rfl⟩
   · exact Or.inr ⟨l, hl, rfl⟩
 
-/-- The volition of an act has finitely many participants and a finite head. -/
-theorem IsVolition.finite {i : Volition Ag} (h : IsVolition W 𝒢 i) :
-    i.parts.Finite ∧ i.head.Finite := by
-  obtain ⟨a, -, rfl⟩ := h
-  refine ⟨(a.imp.agents_finite.image (fun x => W.agentOf (a.val x))).subset ?_,
-    List.finite_toSet _⟩
-  rintro p ⟨x, hx, rfl⟩
-  exact ⟨x, hx, rfl⟩
-
-/-- "Let `i₁, i₂, …` enumerate them, with repetitions": each volition is at infinitely many
-places of the enumeration. -/
-theorem exists_schedule (W : World TS Ag) (𝒢 : Set (Contract TS)) :
-    ∃ σ : ℕ → Volition Ag, ∀ i, IsVolition W 𝒢 i → ∀ N, ∃ k, N ≤ k ∧ σ k = i := by
-  have := W.countable
-  have hc : {i : Volition Ag | IsVolition W 𝒢 i}.Countable :=
-    countable_finite_volitions.mono (fun i hi => IsVolition.finite hi)
-  by_cases hne : {i : Volition Ag | IsVolition W 𝒢 i}.Nonempty
-  · obtain ⟨f, hf⟩ := hc.exists_eq_range hne
-    refine ⟨fun k => f (Nat.unpair k).1, fun i hi N => ?_⟩
-    have : i ∈ Set.range f := by rw [← hf]; exact hi
-    obtain ⟨j, rfl⟩ := this
-    exact ⟨Nat.pair j N, Nat.right_le_pair j N, by simp⟩
-  · refine ⟨fun _ => ⟨∅, ∅⟩, fun i hi => ?_⟩
-    exact absurd ⟨i, hi⟩ hne
-
 section Construction
-variable (W 𝒢 P) (σ : ℕ → Volition Ag)
+variable (W 𝒢 P) (σ : ℕ → Act TS Ag)
 
 open Classical in
-/-- A round: from the place `x.2` of the enumeration on, the first volition that is enabled in
-the state `x.1`, with an act that has it and may be taken. -/
+/-- A round considers the acts in the order of the enumeration: from the place `x.2` on, the first
+act that may be taken in the state `x.1`. -/
 noncomputable def extNext (x : State Ag × ℕ) : Option (Act TS Ag × ℕ) :=
-  if h : ∃ k, x.2 ≤ k ∧ Enabled W 𝒢 P x.1 (σ k) then
-    some (Classical.choose (Nat.find_spec h).2, Nat.find h)
+  if h : ∃ k, x.2 ≤ k ∧ MayBeTaken W 𝒢 P x.1 (σ k) then some (σ (Nat.find h), Nat.find h)
   else none
 
 variable {W 𝒢 P σ}
 
 theorem extNext_some {x : State Ag × ℕ} {a : Act TS Ag} {k : ℕ}
     (h : extNext W 𝒢 P σ x = some (a, k)) :
-    x.2 ≤ k ∧ a.volition W = σ k ∧ MayBeTaken W 𝒢 P x.1 a ∧
-      ∀ k', x.2 ≤ k' → Enabled W 𝒢 P x.1 (σ k') → k ≤ k' := by
+    x.2 ≤ k ∧ a = σ k ∧ MayBeTaken W 𝒢 P x.1 a ∧
+      ∀ k', x.2 ≤ k' → MayBeTaken W 𝒢 P x.1 (σ k') → k ≤ k' := by
   classical
   unfold extNext at h
   split_ifs at h with hex
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  refine ⟨(Nat.find_spec hex).1, (Classical.choose_spec (Nat.find_spec hex).2).1,
-    (Classical.choose_spec (Nat.find_spec hex).2).2, fun k' h1 h2 => Nat.find_min' hex ⟨h1, h2⟩⟩
+  exact ⟨(Nat.find_spec hex).1, rfl, (Nat.find_spec hex).2,
+    fun k' h1 h2 => Nat.find_min' hex ⟨h1, h2⟩⟩
 
 theorem extNext_none {x : State Ag × ℕ} (h : extNext W 𝒢 P σ x = none) :
-    ∀ k, x.2 ≤ k → ¬ Enabled W 𝒢 P x.1 (σ k) := by
+    ∀ k, x.2 ≤ k → ¬ MayBeTaken W 𝒢 P x.1 (σ k) := by
   classical
   unfold extNext at h
   split_ifs at h with hex
@@ -84,8 +58,8 @@ noncomputable def extSeq (s0 : State Ag) : ℕ → State Ag × ℕ
   | m + 1 =>
     match extNext W 𝒢 P σ (extSeq s0 m) with
     | some (a, k) =>
-      (⟨produce (extSeq s0 m).1.conf (a.head W),
-        {x ∈ (extSeq s0 m).1.wills | x.2 ≠ a.volition W}⟩, k + 1)
+      (⟨produce (sig 𝒢) (extSeq s0 m).1.conf (a.head W (sig 𝒢)),
+        {x ∈ (extSeq s0 m).1.wills | x.2 ≠ a.volition W (sig 𝒢)}⟩, k + 1)
     | none => extSeq s0 m
 
 /-- The extension of a run `r` with `L` transitions: "Extend the run in rounds." -/
@@ -175,51 +149,44 @@ theorem extRun_isPrefix {r : Run W 𝒢 P} {L : ℕ} {hL : ∀ m, m < L → r.la
   · show r.state m = if m ≤ L then r.state m else _
     simp [hm]
 
-/-- The extension is correct, if each volition is at infinitely many places of `σ`. -/
-theorem extRun_correct {r : Run W 𝒢 P} {L : ℕ} {hL : ∀ m, m < L → r.label m ≠ none}
-    (hσ : ∀ i, IsVolition W 𝒢 i → ∀ N, ∃ k, N ≤ k ∧ σ k = i) :
+/-- The extension is correct, if each act is at infinitely many places of `σ`. -/
+theorem extRun_correct (hS : ContractSet.WellFormed 𝒢) {r : Run W 𝒢 P} {L : ℕ}
+    {hL : ∀ m, m < L → r.label m ≠ none}
+    (hσ : ∀ a : Act TS Ag, a.IsAct W 𝒢 → ∀ N, ∃ k, N ≤ k ∧ a.Same (σ k)) :
     (extRun W 𝒢 P σ r L hL).Correct := by
-  rintro ⟨i, n, hen, hno⟩
+  intro g n hen
+  by_contra hno
+  push Not at hno
   -- from the transition `L + d0` on
   set d0 := n with hd0
-  have hen' : ∀ d, d0 ≤ d → Enabled W 𝒢 P (extSeq W 𝒢 P σ (r.state L) d).1 i := by
+  have hen' : ∀ d, d0 ≤ d → MayBeTaken W 𝒢 P (extSeq W 𝒢 P σ (r.state L) d).1 g := by
     intro d hd
     have := hen (L + d) (by omega)
     rwa [extRun_state] at this
-  have hvol : IsVolition W 𝒢 i := by
-    obtain ⟨a, ha, hm⟩ := hen' d0 (Nat.le_refl _)
-    exact ⟨a, hm.isAct, ha⟩
-  obtain ⟨K, hK, hσK⟩ := hσ i hvol (extSeq W 𝒢 P σ (r.state L) d0).2
+  obtain ⟨K, hK, hσK⟩ := hσ g (hen' d0 (Nat.le_refl _)).isAct (extSeq W 𝒢 P σ (r.state L) d0).2
   have key : ∀ j, (extSeq W 𝒢 P σ (r.state L) (d0 + j)).2 ≤ K ∧
       (extSeq W 𝒢 P σ (r.state L) d0).2 + j ≤ (extSeq W 𝒢 P σ (r.state L) (d0 + j)).2 := by
     intro j
     induction j with
     | zero => exact ⟨hK, Nat.le_refl _⟩
     | succ j ih =>
-      have he := hen' (d0 + j) (Nat.le_add_right _ _)
+      have he := hσK.mayBeTaken hS (hen' (d0 + j) (Nat.le_add_right _ _))
       cases hn : extNext W 𝒢 P σ (extSeq W 𝒢 P σ (r.state L) (d0 + j)) with
-      | none => exact absurd (hσK ▸ he) (extNext_none hn K ih.1)
+      | none => exact absurd he (extNext_none hn K ih.1)
       | some y =>
         obtain ⟨a, k⟩ := y
         obtain ⟨h1, h2, -, h4⟩ := extNext_some hn
-        have hkK : k ≤ K := h4 K ih.1 (hσK ▸ he)
+        have hkK : k ≤ K := h4 K ih.1 he
         have hne : k ≠ K := by
           rintro rfl
           have hl := extRun_label (r := r) (L := L) (hL := hL) (σ := σ) (d0 + j)
           rw [hn] at hl
-          exact hno (L + (d0 + j)) (by omega) a hl (h2.trans hσK)
-        have hseq : extSeq W 𝒢 P σ (r.state L) (d0 + (j + 1)) =
-            (⟨produce (extSeq W 𝒢 P σ (r.state L) (d0 + j)).1.conf (a.head W),
-              {x ∈ (extSeq W 𝒢 P σ (r.state L) (d0 + j)).1.wills | x.2 ≠ a.volition W}⟩,
-              k + 1) := by
-          show extSeq W 𝒢 P σ (r.state L) ((d0 + j) + 1) = _
+          exact hno (L + (d0 + j)) (by omega) a hl (h2 ▸ hσK)
+        have hseq : (extSeq W 𝒢 P σ (r.state L) (d0 + (j + 1))).2 = k + 1 := by
+          show (extSeq W 𝒢 P σ (r.state L) ((d0 + j) + 1)).2 = _
           simp only [extSeq, hn]
         rw [hseq]
-        constructor
-        · show k + 1 ≤ K
-          omega
-        · show _ ≤ k + 1
-          omega
+        constructor <;> omega
   have := key (K + 1)
   omega
 
@@ -235,11 +202,11 @@ theorem Run.Finite.exists_length {r : Run W 𝒢 P} (h : r.Finite) :
 over `P`."
 Difference: representation, widening.  Decisions 14, 15.
 Implies: By decision 14 a finite run is a run with `r.Finite`.  `r.IsPrefix r'` is that `r'` has
-the states and the transitions of `r` first. -/
-theorem extension (r : Run W 𝒢 P) (hfin : r.Finite) :
+the states and the transitions of `r` first.  `hS` is that `𝒢` is a well-formed set of contracts. -/
+theorem extension (hS : ContractSet.WellFormed 𝒢) (r : Run W 𝒢 P) (hfin : r.Finite) :
     ∃ r' : Run W 𝒢 P, r.IsPrefix r' ∧ r'.Correct := by
   obtain ⟨L, hend, hL⟩ := hfin.exists_length
-  obtain ⟨σ, hσ⟩ := exists_schedule W 𝒢
-  exact ⟨extRun W 𝒢 P σ r L hL, extRun_isPrefix hend, extRun_correct hσ⟩
+  obtain ⟨σ, hσ⟩ := exists_schedule hS W
+  exact ⟨extRun W 𝒢 P σ r L hL, extRun_isPrefix hend, extRun_correct hS hσ⟩
 
 end Grassroots.Calculus
