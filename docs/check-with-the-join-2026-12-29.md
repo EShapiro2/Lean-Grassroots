@@ -77,4 +77,4 @@ The text does not say that a held request goes when its holder forwards the read
 
 These are 32,700 runs.  The example of the two ends gives `yes` in 340 of 400 runs, no answer in 60, and never `no`.
 
-A rare case is a join where X already has a reader as its value.  It came about ten times in these runs, so for it the check by hand counts more than the runs.
+A rare case is a join where X already has a reader as its value.  It came 9 times in these runs, so for it the check by hand counts more than the runs.
