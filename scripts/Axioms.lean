@@ -87,3 +87,13 @@ open Grassroots.Digital
 open Grassroots.IVMAT
 #print axioms PReach.inv
 #print axioms safety
+#print axioms stays
+#print axioms termination
+#print axioms delivery
+#print axioms attempts_that_stay
+#print axioms votes_unwilling
+#print axioms induced_isRun
+#print axioms liveness_in_run
+#print axioms liveness_with_stopped
+#print axioms liveness
+#print axioms strong_consistency

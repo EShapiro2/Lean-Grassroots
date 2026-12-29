@@ -871,11 +871,13 @@ theorem Good.step (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hsuf : S.Suffice)
       exact h6
     all_goals exact other (by simp) (loc_quiet h4 hf trivial)
 
+theorem sigma_initial : sigma S (.initial : PState Ag Atom Vol A) = .initial := by
+  ext1
+  · funext x; ext a; simp [sigma, sigmaConf, PState.initial, SState.initial, PLoc.app, Due]
+  · ext z; simp [sigma, sigmaWills, PState.initial, SState.initial, Bound]
+
 theorem Good.initial : Good S (.initial : PState Ag Atom Vol A) := by
-  have e : sigma S (.initial : PState Ag Atom Vol A) = .initial := by
-    ext1
-    · funext x; ext a; simp [sigma, sigmaConf, PState.initial, SState.initial, PLoc.app, Due]
-    · ext z; simp [sigma, sigmaWills, PState.initial, SState.initial, Bound]
+  have e := sigma_initial (S := S)
   refine ⟨⟨_, Inv.initial⟩, ⟨?_, ?_⟩, ?_, ?_⟩
   · simp [PState.initial]
   · simp [PState.initial]

@@ -142,7 +142,18 @@ Source: `EShapiro2/IVMAT`, commit `f1a2b1f` (2026-12-29).  Lean: `Grassroots/IVM
 | Lemma (Invariants), items 1, 2 and 6 | `Invariants.lean`: `Inv`, `PReach.inv` | proved |
 | Definition (The Function sigma) | `Safety.lean`: `sigma` | defined |
 | Lemma (Invariants), items 3 and 4 | `sigmaConf_free`, `Holds4`, `PReach.good` | proved; that `c'_x` is a local state is not needed |
-| Proposition (Safety) | `safety` | proved, of each transition |
+| Proposition (Safety) | `safety`, `induced_isRun` | proved, of each transition and of the sequence `sigma(r)` |
+| Definition (Stops, Correct with Stopped Agents), the liveness classes | `Runs.lean`: `PRun`, `Cls`, `PRun.CorrectWith` | defined |
+| Lemma (Invariants), item 5 | `PRun.joined` | proved |
+| Lemma (Termination), (a) and (b) of its proof | `PRun.CorrectWith.arrives`, `decided`, `decided_gone` | proved |
+| Lemma (Termination) and Lemma (Attempts that Stay) | `Stay.lean`: `Holding`, `stays`; `termination`, `attempts_that_stay` | proved, both from the one lemma `stays` |
+| Definitions (May Hold, Free), (Holds in a Run, Free in a Run) | `MayHold`, `FreeOf`, `Holds`, `FreeIn` | defined |
+| Lemma (Delivery) | `delivery` | proved |
+| Lemma (Votes Unwilling) | `votes_unwilling` | proved |
+| Proposition (Liveness in a Run with Stopped Agents) | `liveness_in_run` | proved |
+| Corollaries (Liveness with Stopped Agents), (Liveness) | `liveness_with_stopped`, `liveness` | proved |
+| Corollary (Strong Consistency) | `strong_consistency` | proved, without Complete |
+| Proposition (Completeness), Theorem (Sufficient Voters) | | not in Lean yet; item 1 of the theorem is proved without Complete |
 
 ## The tables
 
