@@ -4,8 +4,8 @@ Section 3, Definition (Digital contracts), has "the map `μ`", which "carries `T
 term of the type contract of each atom, also inside a compound term", and each atom of a pair of
 `T` and a name "to the atom of the pair of `T′` and that name".  Here are a map of the canonical
 texts, on terms, atoms, implications, contracts and acts, and its facts.
-Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit 3d22ca37, main.tex; and
-EShapiro2/GCC-Grassroots-Contracts-Calculus, commit edf61ff5, sections/01b-contract-object.tex.
+Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit 1c24f37, main.tex; and
+EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0ac70ad3, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Meeting
 import Mathlib.Logic.Equiv.Defs
@@ -181,6 +181,7 @@ def Imp.retext (f : String → String) (C : Imp TS) : Imp TS where
   body := C.body.map (Lit.retext f)
   guards := C.guards
   ty := C.ty
+  one := C.one
 
 namespace Imp
 variable (f : String → String) (C : Imp TS)
@@ -203,6 +204,7 @@ variable (f : String → String) (C : Imp TS)
 
 @[simp] theorem retext_guards : (C.retext f).guards = C.guards := rfl
 @[simp] theorem retext_ty : (C.retext f).ty = C.ty := rfl
+@[simp] theorem retext_one : (C.retext f).one = C.one := rfl
 
 theorem retext_creates {x : Var} : (C.retext f).Creates x ↔ C.Creates x := by
   simp only [Creates, retext_agents, retext_bodyVars, retext_guards]
@@ -220,14 +222,18 @@ end Imp
 
 /-! ## Contracts -/
 
+/-- A clause with `f(T)` for each canonical text `T`. -/
+def Clause.retext (f : String → String) (cl : Clause TS) : Clause TS :=
+  { cl with body := cl.body.map (Atom.retext f) }
+
 /-- A declaration with `f(T)` for each canonical text `T`. -/
-def Decl.retext (f : String → String) (d : Decl) : Decl :=
-  { d with pred := d.pred.retext f, origin := f d.origin }
+def Decl.retext (f : String → String) (d : Decl TS) : Decl TS :=
+  { d with pred := d.pred.retext f, origin := f d.origin, clause := d.clause.map (Clause.retext f) }
 
 /-- An implication of a contract, with `f(T)` for each canonical text `T`, and `ν(n)` for the
 name `n` of the contract of its origin. -/
 def NamedImp.retext (f ν : String → String) (n : NamedImp TS) : NamedImp TS :=
-  ⟨n.name, n.imp.retext f, ν n.originContract, n.originImp.retext f⟩
+  ⟨n.name, n.imp.retext f, ν n.originContract, n.originName, n.originImp.retext f⟩
 
 /-- A contract with `f(T)` for each canonical text `T` and `ν(n)` for each name `n` of a
 contract.  "Digital `G` has the predicate declarations and the implications of `G`, and its
@@ -251,7 +257,7 @@ theorem undLit_retext (x : Var) (T : String) : (undLit x T).retext f = undLit x 
 theorem impliedUndertaking_retext :
     ((G.retext f ν).impliedUndertaking : Imp TS) = (G.impliedUndertaking : Imp TS).retext f := by
   simp [impliedUndertaking, Imp.retext, Contract.retext, Imp.personLit, Lit.retext,
-    Atom.retext, Pred.retext, Lit.toBody, undLit, undertakeAtom, textTm, Tm.map, Const.retext,
+    Atom.retext, Pred.retext, undLit, undertakeAtom, textTm, Const.retext,
     Function.comp_def]
 
 theorem withUndertakings_retext (C : Imp TS) :
@@ -297,10 +303,15 @@ theorem Imp.retext_injective {f g : String → String} (h : ∀ s, g (f s) = s) 
     Function.Injective (Imp.retext f : Imp TS → Imp TS) :=
   Function.LeftInverse.injective (g := Imp.retext g) (Imp.retext_cancel h)
 
-theorem Decl.retext_cancel {f g : String → String} (h : ∀ s, g (f s) = s) (d : Decl) :
+theorem Clause.retext_cancel {f g : String → String} (h : ∀ s, g (f s) = s) (cl : Clause TS) :
+    (cl.retext f).retext g = cl := by
+  cases cl
+  simp only [Clause.retext, map_cancel (Atom.retext_cancel h)]
+
+theorem Decl.retext_cancel {f g : String → String} (h : ∀ s, g (f s) = s) (d : Decl TS) :
     (d.retext f).retext g = d := by
-  cases d
-  simp only [Decl.retext, Pred.retext_cancel h, h]
+  obtain ⟨_, _, _, _, _, _, _, cl⟩ := d
+  cases cl <;> simp [Decl.retext, Pred.retext_cancel h, h, Clause.retext_cancel h]
 
 theorem NamedImp.retext_cancel {f g ν ν' : String → String} (h : ∀ s, g (f s) = s)
     (hν : ∀ s, ν' (ν s) = s) (n : NamedImp TS) : (n.retext f ν).retext g ν' = n := by
@@ -321,11 +332,10 @@ theorem Contract.image_retext_cancel {f g ν ν' : String → String} (h : ∀ s
 
 /-! ## Further facts of an implication -/
 
-theorem Lit.toBody_retext (f : String → String) (l : HLit) :
-    (Lit.retext f l).toBody = Lit.retext f l.toBody := by
-  simp only [Lit.toBody, Lit.retext, Atom.retext, List.map_map, Lit.mk.injEq, Atom.mk.injEq,
-    true_and]
-  exact List.map_congr_left (fun t _ => (Tm.retext_map f some t).symm)
+theorem Lit.ren_retext (f : String → String) (ρ : Var → Var) (l : BLit) :
+    Lit.ren ρ (Lit.retext f l) = Lit.retext f (Lit.ren ρ l) := by
+  simp only [Lit.ren, Lit.retext, Atom.retext, List.map_map, Lit.mk.injEq, Atom.mk.injEq, true_and]
+  exact List.map_congr_left (fun t _ => (Tm.retext_map f (Option.map ρ) t).symm)
 
 @[simp] theorem Imp.personLit_retext (f : String → String) (x : Var) :
     Lit.retext f (Imp.personLit x) = Imp.personLit x := by
@@ -334,17 +344,8 @@ theorem Lit.toBody_retext (f : String → String) (l : HLit) :
 theorem Imp.rename_retext (f : String → String) (C : Imp TS) (ρ : Var → Var) (ty : Var → TS.Ty) :
     (C.retext f).rename ρ ty = (C.rename ρ ty).retext f := by
   simp only [Imp.rename, Imp.retext, List.map_map, Imp.mk.injEq, and_true]
-  constructor
-  · apply List.map_congr_left
-    intro l _
-    simp only [Function.comp, Lit.retext, Atom.retext, List.map_map, Lit.mk.injEq, Atom.mk.injEq,
-      true_and]
-    exact List.map_congr_left (fun t _ => (Tm.retext_map f ρ t).symm)
-  · apply List.map_congr_left
-    intro l _
-    simp only [Function.comp, Lit.retext, Atom.retext, List.map_map, Lit.mk.injEq, Atom.mk.injEq,
-      true_and]
-    exact List.map_congr_left (fun t _ => (Tm.retext_map f (Option.map ρ) t).symm)
+  exact ⟨List.map_congr_left (fun l _ => Lit.ren_retext f ρ l),
+    List.map_congr_left (fun l _ => Lit.ren_retext f ρ l)⟩
 
 theorem Imp.Augments.retext (f : String → String) {C' C : Imp TS} (h : C'.Augments C) :
     (C'.retext f).Augments (C.retext f) := by
@@ -391,5 +392,55 @@ theorem Imp.Introductory.retext (f : String → String) {C : Imp TS} (h : C.Intr
     obtain ⟨l0, hl0, rfl⟩ := List.mem_map.1 hl
     obtain ⟨t, ht, ho⟩ := h2 l0 hl0 ha
     exact ⟨t.retext f, List.mem_map_of_mem ht, Tm.occurs_retext.2 ho⟩
+
+theorem bodyVal_retext {α β : Type} (f : String → String) (g : β → Tm α) (o : Option β) :
+    bodyVal (fun x => (g x).retext f) o = (bodyVal g o).retext f := by
+  cases o with
+  | none => simp [bodyVal]
+  | some x => simp [bodyVal, Tm.retext_map]
+
+theorem bind_bodyVal_retext {α β : Type} (f : String → String) (g : β → Tm α)
+    (t : Tm (Option β)) : Tm.bind (bodyVal fun x => (g x).retext f) (t.retext f) =
+      (Tm.bind (bodyVal g) t).retext f := by
+  rw [Tm.retext_bind]
+  congr 1
+  funext o
+  exact bodyVal_retext f g o
+
+theorem map_bind_bodyVal_retext {α β : Type} (f : String → String) (g : β → Tm α)
+    (ts : List (Tm (Option β))) :
+    (ts.map (Tm.retext f)).map (Tm.bind (bodyVal fun x => (g x).retext f)) =
+      (ts.map (Tm.bind (bodyVal g))).map (Tm.retext f) := by
+  simp only [List.map_map]
+  exact List.map_congr_left (fun t _ => bind_bodyVal_retext f g t)
+
+/-- A list of terms that, with `f(T)` for each canonical text `T`, is `ts ++ [u]`. -/
+theorem args_retext_split {α : Type} {f g : String → String} (h : ∀ s, g (f s) = s)
+    {l ts : List (Tm α)} {u : Tm α} (hl : l.map (Tm.retext f) = ts ++ [u]) :
+    l = ts.map (Tm.retext g) ++ [u.retext g] := by
+  have := congrArg (List.map (Tm.retext g)) hl
+  rw [map_cancel (Tm.retext_cancel h)] at this
+  simpa using this
+
+theorem Imp.CommonInstance.retext (f : String → String) {s s' : Atom (Tm (Option Var))}
+    (h : Imp.CommonInstance s s') : Imp.CommonInstance (s.retext f) (s'.retext f) := by
+  obtain ⟨hp, g, g', u, h1, h2⟩ := h
+  refine ⟨congrArg (Pred.retext f) hp, fun v => (g v).retext f, fun v => (g' v).retext f,
+    u.map (Tm.retext f), ?_, ?_⟩
+  · simp only [Atom.retext]
+    rw [map_bind_bodyVal_retext, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
+    exact h1.imp (fun _ _ h => h.retext f)
+  · simp only [Atom.retext]
+    rw [map_bind_bodyVal_retext, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
+    exact h2.imp (fun _ _ h => h.retext f)
+
+theorem Imp.InstanceOf.retext (f : String → String) {s s' : Atom (Tm (Option Var))}
+    (h : Imp.InstanceOf s s') : Imp.InstanceOf (s.retext f) (s'.retext f) := by
+  obtain ⟨hp, u, h1, h2⟩ := h
+  refine ⟨congrArg (Pred.retext f) hp, u.map (Tm.retext f), ?_, ?_⟩
+  · simp only [Atom.retext, h1, List.map_map]
+    exact List.map_congr_left (fun t _ => Tm.retext_map f some t)
+  · simp only [Atom.retext, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
+    exact h2.imp (fun _ _ h => h.retext f)
 
 end Grassroots.Calculus
