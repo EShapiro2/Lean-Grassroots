@@ -42,11 +42,11 @@ dGLP is not touched, since all its values are at one agent.
 
 **4.  The strong form of SO of maGLP, items 12 and 51, is false as written.**  The goal `p(Y, Y?)` with `p(f(V?), W) :- q(W?), r(V)` gives the goal q(f(V?)) and leaves Y? := f(V?) in σₚ.  So V? occurs twice.  Run.  It holds of the goals and the assignments that are pending: those whose value no Communicate and no Reduce has yet put in the place of its reader.  That every goal satisfies SO holds.
 
-**5.  My Lean theorems are of the marked rule.**  SO Preservation and Computation is Deduction carry over by hand: each run of the original rule has the goals of a run of the marked rule that communicates at once.  I am to bring the Lean text to the original rule.
+**5.  My Lean theorems were of the marked rule.**  They are now also of the original rule, with σ ∘ τ and with σ ∪ τ: `Original.lean` and `OriginalDGLP.lean`.  maGLP is still of the marked rule.
 
 ## What does not break
 
-SO Preservation, Computation is Deduction, dGLP implements cGLP for acyclic runs, and Soundness of typing.  By hand, from the Lean theorems.
+SO Preservation, Computation is Deduction, dGLP implements cGLP for acyclic runs, and Soundness of typing.  In Lean, of the original rule, with σ ∘ τ and with σ ∪ τ; of dGLP, the image of each acyclic run.
 
 ## What is needed all the same
 

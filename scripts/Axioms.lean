@@ -122,3 +122,4 @@ open Grassroots.Digital
 #print axioms Grassroots.GLP.original_computation_is_deduction
 #print axioms Grassroots.GLP.original_solution
 #print axioms Grassroots.GLP.original_soundness_subtyping
+#print axioms Grassroots.GLP.original_dglp_image
