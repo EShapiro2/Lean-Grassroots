@@ -84,3 +84,6 @@ open Grassroots.Digital
 #print axioms Grassroots.Digital.Examples.acquaint_signers
 #print axioms Grassroots.Digital.mu_run
 #print axioms Grassroots.Digital.mu_run_onto
+open Grassroots.IVMAT
+#print axioms PReach.inv
+#print axioms safety

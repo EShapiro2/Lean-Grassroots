@@ -5,6 +5,9 @@ Source: EShapiro2/IVMAT, commit f1a2b1f, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Invariants
 
+set_option linter.unusedSectionVars false
+set_option linter.unusedSimpArgs false
+
 namespace Grassroots.IVMAT
 
 variable {Ag Atom Vol A : Type}
@@ -28,8 +31,8 @@ def Bound (x : Ag) (i : Vol) : Prop :=
 
 /-- "`c′_x` is the local state of `x` followed by the transactions due at `x`, each of which
 removes and then adds the literals of its `H_x`".  Here the atoms that the transactions remove are
-removed, and then those that they add are added; `sigmaConf_eq_of_order` has that each order of
-the transactions produces this set.
+removed, and then those that they add are added, so no order of
+the transactions is needed.
 Difference: reading.  Decision 120. -/
 def sigmaConf (x : Ag) : Set Atom :=
   ((c x).app \ {a | ∃ r g, Due c x r g ∧ a ∈ S.del g x}) ∪ {a | ∃ r g, Due c x r g ∧ a ∈ S.add g x}
@@ -238,7 +241,7 @@ theorem due_upd {x y : Ag} {D N : PLoc Ag Atom Vol A} {r : Att Ag} {g : A}
       .send (.commit r g) y ∈ N := by
   simp only [Due, mem_upd]
   constructor
-  · rintro (⟨rfl, ⟨h1, h2⟩ | h⟩ | ⟨h, h'⟩ | ⟨z, ⟨rfl, ⟨h1, h2⟩ | h⟩ | ⟨h, h'⟩⟩) <;> grind
+  · rintro ((⟨rfl, ⟨h1, h2⟩ | h⟩ | ⟨h, h'⟩) | ⟨z, ⟨rfl, ⟨h1, h2⟩ | h⟩ | ⟨h, h'⟩⟩) <;> grind
   · rintro (⟨h1, h2⟩ | ⟨rfl, h⟩ | ⟨z, h⟩ | h)
     · by_cases hy : y = x
       · subst hy; exact .inl (.inl ⟨rfl, .inl ⟨h1, fun h => h2 ⟨rfl, h⟩⟩⟩)
@@ -249,6 +252,651 @@ theorem due_upd {x y : Ag} {D N : PLoc Ag Atom Vol A} {r : Att Ag} {g : A}
       · exact .inr ⟨z, .inr ⟨hz, h⟩⟩
     · exact .inr ⟨x, .inl ⟨rfl, .inr h⟩⟩
 
+set_option maxHeartbeats 1000000 in
+/-- The transitions by the rules on which `σ` does not depend. -/
+theorem loc_quiet (h4 : Holds4 S c) {x : Ag} {l : Rule Ag Vol A} {D N : PLoc Ag Atom Vol A}
+    (hf : Fires S x (c x) l D N)
+    (hl : match l with
+      | .propose _ | .voteNo _ | .voteUnwilling _ | .wound _ | .drop _ | .retract _ | .clear _ => True
+      | _ => False) :
+    Holds4 S (Function.update c x ((c x \ D) ∪ N)) ∧
+      Matches S ⟨c, w⟩ (.loc x l) ⟨Function.update c x ((c x \ D) ∪ N), w'⟩ := by
+  have key : (∀ a, .app a ∉ D ∧ .app a ∉ N) ∧ (∀ i, .willing i ∉ D ∧ .willing i ∉ N) ∧
+      (∀ r g, .recd (.commit r g) ∉ D ∧ .recd (.commit r g) ∉ N) ∧
+      (∀ r g y, .send (.commit r g) y ∉ D ∧ .send (.commit r g) y ∉ N) ∧
+      (∀ r, .busy r ∉ D ∧ .busy r ∉ N) ∧
+      (∀ r g, .recd (.att r g) ∉ N ∧ (.recd (.att r g) ∈ D → Free (c x))) := by
+    cases hf <;> simp at hl <;> simp <;> grind
+  obtain ⟨k1, k2, k3, k4, k5, k6⟩ := key
+  refine quiet (s := ⟨c, w⟩) (s' := ⟨Function.update c x ((c x \ D) ∪ N), w'⟩) h4 ?_ ?_ ?_ ?_
+  · intro y a; dsimp only; simp only [mem_upd]; have := k1 a; by_cases y = x <;> grind
+  · intro y a; dsimp only; simp only [mem_upd]; have := k2 a; by_cases y = x <;> grind
+  · intro y r g; dsimp only; rw [due_upd fun r g y => (k4 r g y).1]
+    simp [Due, k3 r g, k4 r g y]
+  · intro y r g; dsimp only; simp only [Agreed, mem_upd]
+    have := k5 r; have := k6 r g; unfold Free at this; by_cases y = x <;> grind
+
+/-- Willing, by each of its implications, and the Willing that creates agents. -/
+theorem willing_matches (wf : S.WF) (h4 : Holds4 S c) {l : PLabel Ag Vol A} {x : Ag} {g : A}
+    {c' : PConf Ag Atom Vol A} (hl : InducedLabel S c l (.will x (S.vol g))) (hx : x ∈ S.guards g)
+    (hp : Present S x (c x)) (ho : S.person x ∨ S.operated x)
+    (ha : ∀ y a, .app a ∈ c' y ↔ .app a ∈ c y) (hd : ∀ y r g, Due c' y r g ↔ Due c y r g)
+    (hg : ∀ y r g, Agreed c' y r g ↔ Agreed c y r g)
+    (hw : ∀ y i, .willing i ∈ c' y ↔ .willing i ∈ c y ∨ y = x ∧ i = S.vol g) :
+    Holds4 S c' ∧ Matches S ⟨c, w⟩ l ⟨c', w'⟩ := by
+  have hc : ∀ y, sigmaConf S c' y = sigmaConf S c y := fun y => sigmaConf_congr (ha y) (hd y)
+  constructor
+  · intro y r g h1 h2 h3
+    have := (hg y r g).1 ⟨h1, h2⟩
+    rw [hc]
+    exact h4 y r g this.1 this.2 (fun h => h3 ((hd _ _ _).2 h))
+  · refine more (s := ⟨c, w⟩) (s' := ⟨c', w'⟩) hl hx (present_sigma wf hp ho) hc ?_ ?_
+    · rintro z ⟨h1, h2⟩
+      simp only [sigmaWills, Set.mem_ofPred_eq, bound_iff, hg, hd, hw] at h1 h2 ⊢
+      exact ⟨h1.imp_left .inl, h2⟩
+    · rintro z ⟨h1, h2⟩ hz
+      simp only [sigmaWills, Set.mem_ofPred_eq, bound_iff, hg, hd, hw] at h1 h2 ⊢
+      refine ⟨h1.imp_left fun h => h.resolve_right ?_, h2⟩
+      rintro ⟨h3, h4⟩
+      exact hz (Prod.ext h3 h4)
+
+theorem loc_willing (wf : S.WF) (h4 : Holds4 S c) {x : Ag} {i : Vol} {D N : PLoc Ag Atom Vol A}
+    (ho : S.person x ∨ S.operated x) (hf : Fires S x (c x) (.willing i) D N) :
+    Holds4 S (Function.update c x ((c x \ D) ∪ N)) ∧
+      Matches S ⟨c, w⟩ (.loc x (.willing i)) ⟨Function.update c x ((c x \ D) ∪ N), w'⟩ := by
+  have key : ∃ g, x ∈ S.guards g ∧ S.vol g = i ∧ Present S x (c x) ∧ D = ∅ ∧ N = {.willing i} := by
+    cases hf <;> exact ⟨_, ‹_›, rfl, ‹_›, rfl, rfl⟩
+  obtain ⟨g, hx, rfl, hp, rfl, rfl⟩ := key
+  refine willing_matches wf h4 .willing hx hp ho ?_ ?_ ?_ ?_
+  · intro y a; simp only [mem_upd]; by_cases y = x <;> simp [*]
+  · intro y r g; simp only [due_upd (D := ∅) (by simp)]; simp [Due]
+  · intro y r g; simp only [Agreed, mem_upd]; by_cases y = x <;> simp [*]
+  · intro y j; simp only [mem_upd]; by_cases y = x <;> simp [*]
+
+theorem loc_withdraw (h4 : Holds4 S c) {x : Ag} {i : Vol} {D N : PLoc Ag Atom Vol A}
+    (hf : Fires S x (c x) (.withdraw i) D N) :
+    Holds4 S (Function.update c x ((c x \ D) ∪ N)) ∧
+      Matches S ⟨c, w⟩ (.loc x (.withdraw i)) ⟨Function.update c x ((c x \ D) ∪ N), w'⟩ := by
+  cases hf with
+  | @withdraw g hx hw =>
+  have ha : ∀ y a, .app a ∈ Function.update c x ((c x \ {.willing (S.vol g)}) ∪ ∅) y ↔
+      .app a ∈ c y := by
+    intro y a; simp only [mem_upd]; by_cases y = x <;> simp [*]
+  have hd : ∀ y r g', Due (Function.update c x ((c x \ {.willing (S.vol g)}) ∪ ∅)) y r g' ↔
+      Due c y r g' := by
+    intro y r g'; simp only [due_upd (D := {PAtom.willing (S.vol g)}) (by simp)]; simp [Due]
+  have hg : ∀ y r g', Agreed (Function.update c x ((c x \ {.willing (S.vol g)}) ∪ ∅)) y r g' ↔
+      Agreed c y r g' := by
+    intro y r g'; simp only [Agreed, mem_upd]; by_cases y = x <;> simp [*]
+  have hw : ∀ y j, .willing j ∈ Function.update c x ((c x \ {.willing (S.vol g)}) ∪ ∅) y ↔
+      .willing j ∈ c y ∧ ¬ (y = x ∧ j = S.vol g) := by
+    intro y r; simp only [mem_upd]; by_cases y = x <;> simp [*]
+  have hc := fun y => sigmaConf_congr (S := S) (ha y) (hd y)
+  constructor
+  · intro y r g h1 h2 h3
+    have := (hg y r g).1 ⟨h1, h2⟩
+    rw [hc]
+    exact h4 y r g this.1 this.2 (fun h => h3 ((hd _ _ _).2 h))
+  · refine fewer (s := ⟨c, w⟩) (s' := ⟨_, w'⟩) .withdraw hc ?_ ?_
+    · rintro z ⟨h1, h2⟩
+      simp only [sigmaWills, Set.mem_ofPred_eq, bound_iff, hg, hd, hw] at h1 h2 ⊢
+      exact ⟨h1.imp_left (·.1), h2⟩
+    · rintro z ⟨h1, h2⟩ hz
+      simp only [sigmaWills, Set.mem_ofPred_eq, bound_iff, hg, hd, hw] at h1 h2 ⊢
+      exact ⟨h1.imp_left fun h => ⟨h, fun h' => hz (Prod.ext h'.1 h'.2)⟩, h2⟩
+
+/-- Attempt, and Vote with the vote yes: `x` agrees to an attempt of `g`. -/
+theorem agree_matches (hΔ : S.HasDeliveries Δ) (h : Inv S c H) (h4 : Holds4 S c)
+    {l : PLabel Ag Vol A} {x : Ag} {g : A} {r : Att Ag} {c' : PConf Ag Atom Vol A}
+    (hx : x ∈ S.voters g) (hfr : Free (c x)) (hcond : S.cond g x (c x).app)
+    (hwi : x ∈ S.guards g → .willing (S.vol g) ∈ c x)
+    (ha : ∀ y a, .app a ∈ c' y ↔ .app a ∈ c y) (hd : ∀ y r g, Due c' y r g ↔ Due c y r g)
+    (hg : ∀ y r' g', Agreed c' y r' g' → Agreed c y r' g' ∨ y = x ∧ r' = r ∧ g' = g)
+    (hg' : ∀ y r' g', Agreed c y r' g' → Agreed c' y r' g')
+    (hw : ∀ y i, .willing i ∈ c' y ↔ .willing i ∈ c y) :
+    Holds4 S c' ∧ Matches S ⟨c, w⟩ l ⟨c', w'⟩ := by
+  have hc : ∀ y, sigmaConf S c' y = sigmaConf S c y := fun y => sigmaConf_congr (ha y) (hd y)
+  constructor
+  · intro y r g h1 h2 h3
+    rw [hc]
+    rcases hg y r g ⟨h1, h2⟩ with this | ⟨rfl, rfl, rfl⟩
+    · exact h4 y r g this.1 this.2 (fun h => h3 ((hd _ _ _).2 h))
+    · obtain ⟨D, hD, he⟩ := sigmaConf_free hΔ h (x := y)
+        fun r' g' hd hv => hfr _ ((h.due hd).2.2.2.2 hv)
+      rw [he]
+      exact hΔ.keeps _ _ hx _ _ hD hcond
+  · left
+    ext1
+    · exact funext hc
+    · ext z
+      simp only [sigma, sigmaWills, Set.mem_ofPred_eq, bound_iff, hw, hd]
+      refine and_congr_left fun _ => ⟨?_, ?_⟩
+      · rintro (h1 | ⟨r', g', h1, h2, h3⟩)
+        · exact .inl h1
+        · rcases hg _ _ _ h1 with h1 | ⟨h5, rfl, rfl⟩
+          · exact .inr ⟨r', g', h1, h2, h3⟩
+          · rw [h5] at h2 ⊢; rw [← h3]; exact .inl (hwi h2)
+      · rintro (h1 | ⟨r', g', h1, h2, h3⟩)
+        · exact .inl h1
+        · exact .inr ⟨r', g', hg' _ _ _ h1, h2, h3⟩
+
+theorem loc_attempt (hΔ : S.HasDeliveries Δ) (h : Inv S c H) (h4 : Holds4 S c) {x : Ag}
+    {k : ℕ} {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) (.attempt k) D N) :
+    Holds4 S (Function.update c x ((c x \ D) ∪ N)) ∧
+      Matches S ⟨c, w⟩ (.loc x (.attempt k)) ⟨Function.update c x ((c x \ D) ∪ N), w'⟩ := by
+  cases hf with
+  | attempt hp hw hcond hfr hfi =>
+  rename_i g a
+  refine agree_matches hΔ h h4 (r := ⟨x, k, a + 1⟩) (h.prop_voter _ _ _ _ hp) hfr hcond hw
+    ?_ ?_ ?_ ?_ ?_
+  · intro y a; simp only [mem_upd]; by_cases y = x <;> simp [*]
+  · intro y r g; simp only [due_upd (D := {PAtom.prop k a _}) (by simp)]; simp [Due]
+  · intro y r g; simp only [Agreed, mem_upd]
+    have := hfr r
+    have new : .recd (.att ⟨x, k, a + 1⟩ g) ∉ c x := fun hh => by
+      have := (h.atts_prop _ _ _ _ (h.rec_att _ _ _ hh).1 hp).1
+      simp only at this
+      omega
+    by_cases y = x <;> simp [*]
+    rintro rfl hh
+    exact hh.resolve_left new |>.imp_right id
+  · intro y r g; simp only [Agreed, mem_upd]; by_cases y = x <;> simp +contextual [*]
+  · intro y j; simp only [mem_upd]; by_cases y = x <;> simp [*]
+
+theorem loc_voteYes (hΔ : S.HasDeliveries Δ) (h : Inv S c H) (h4 : Holds4 S c) {x : Ag}
+    {r : Att Ag} {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) (.voteYes r) D N) :
+    Holds4 S (Function.update c x ((c x \ D) ∪ N)) ∧
+      Matches S ⟨c, w⟩ (.loc x (.voteYes r)) ⟨Function.update c x ((c x \ D) ∪ N), w'⟩ := by
+  cases hf with
+  | voteYes hx hne hatt hw hcond hfr hfi =>
+  rename_i g
+  refine agree_matches hΔ h h4 (r := r) hx hfr hcond hw ?_ ?_ ?_ ?_ ?_
+  · intro y a; simp only [mem_upd]; by_cases y = x <;> simp [*]
+  · intro y r g; simp only [due_upd (D := ∅) (by simp)]; simp [Due]
+  · intro y r' g'; simp only [Agreed, mem_upd]
+    have h1 := hfr r'
+    have h2 := fun h' => h.atts_fun r g g' (h.rec_att _ _ _ hatt).1 h'
+    have h3 := h.rec_att y r' g'
+    by_cases y = x <;> simp [*] <;> grind
+  · intro y r g; simp only [Agreed, mem_upd]; by_cases y = x <;> simp +contextual [*]
+  · intro y j; simp only [mem_upd]; by_cases y = x <;> simp [*]
+
+/-- Decide, the commit: the change of the value of `σ` is by Act, which takes the act. -/
+theorem commit_matches (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hsuf : S.Suffice) (h : Inv S c H)
+    (h2 : ∀ x i, .willing i ∈ c x → ∃ g, x ∈ S.guards g ∧ S.vol g = i) (h4 : Holds4 S c)
+    (hr : S.Reach (sigma S ⟨c, w⟩)) {x : Ag} {r : Att Ag} {g : A} {c' : PConf Ag Atom Vol A}
+    (hx : r.by_ = x) (hatt : .recd (.att r g) ∈ c x) (hb : .busy r ∈ c x)
+    (hyes : ∀ y ∈ S.voters g, y ≠ x → .recd (.yes r g y) ∈ c x)
+    (ha : ∀ y a, .app a ∈ c' y ↔ .app a ∈ c y ∧ ¬ (y = x ∧ a ∈ S.del g x) ∨ y = x ∧ a ∈ S.add g x)
+    (hd : ∀ y r' g', Due c' y r' g' ↔ Due c y r' g' ∨ r' = r ∧ g' = g ∧ y ∈ S.parts g ∧ y ≠ x)
+    (hg : ∀ y r' g', Agreed c' y r' g' ↔ Agreed c y r' g' ∧ ¬ (y = x ∧ r' = r))
+    (hw : ∀ y i, .willing i ∈ c' y ↔ .willing i ∈ c y ∧ ¬ (y = x ∧ i = S.vol g)) :
+    Holds4 S c' ∧ S.Step (sigma S ⟨c, w⟩) (.act g) (sigma S ⟨c', w'⟩) := by
+  obtain ⟨hats, hxv, hund⟩ := h.rec_att _ _ _ hatt
+  obtain ⟨hnc, hna⟩ := hund hx.symm
+  have nodue : ∀ y g', ¬ Due c y r g' := fun y g' hd' => hnc (h.due hd').2.1
+  -- each voter agreed to `r`
+  have hagr : ∀ y ∈ S.voters g, Agreed c y r g := by
+    intro y hy
+    by_cases hyx : y = x
+    · rw [hyx]; exact ⟨hb, hatt⟩
+    · obtain ⟨-, -, -, -, -, h7⟩ := h.yes_rec _ _ _ _ (hyes y hy hyx)
+      have hby : .busy r ∈ c y := (h7.resolve_left hnc).resolve_left hna
+      obtain ⟨g', hg', -⟩ := h.busy_rec _ _ hby
+      rw [h.atts_fun _ _ _ hats (h.rec_att _ _ _ hg').1]
+      exact ⟨hby, h.atts_fun _ _ _ hats (h.rec_att _ _ _ hg').1 ▸ hg'⟩
+  -- a transaction that is due at a voter of `g` is of an act that the voter is a recipient of
+  have hrec : ∀ y ∈ S.voters g, ∀ r' g', Due c y r' g' → y ∉ S.voters g' := by
+    intro y hy r' g' hd' hv
+    obtain ⟨rfl, rfl⟩ := h.agreed_due (hagr y hy) hd' hv
+    exact nodue _ _ hd'
+  have hwilled : ∀ q ∈ S.guards g, (q, S.vol g) ∈ sigmaWills S c := by
+    intro q hq
+    have hqv := wf.guards_voters g hq
+    refine ⟨.inr (bound_iff.2 ⟨r, g, hagr q hqv, hq, rfl⟩), fun r' g' hd' hv => ?_⟩
+    exact hrec q hqv r' g' hd' (wf.vol_voters _ _ hv ▸ hqv)
+  have hready : S.Ready (sigmaConf S c) g :=
+    hsuf _ hr g hwilled fun m hm => h4 m r g (hagr m hm).1 (hagr m hm).2 (nodue _ _)
+  have happ : ∀ y, sigmaConf S c' y = S.produce (sigmaConf S c) g y := by
+    intro y
+    ext a
+    simp only [sigmaConf, Sys.produce, PLoc.app, Set.mem_union, Set.mem_sdiff, Set.mem_ofPred_eq, ha,
+      hd]
+    by_cases hyv : y ∈ S.voters g
+    · -- the transactions due at `y` add deliveries
+      have k1 : ∀ r' g', Due c y r' g' → a ∉ S.del g' y := fun r' g' hd' => by
+        rw [(due_recipient hΔ h hd' (hrec y hyv r' g' hd')).1]; exact id
+      have k2 : ∀ r' g', Due c y r' g' → a ∈ S.add g' y → a ∈ Δ y := fun r' g' hd' ha' =>
+        (due_recipient hΔ h hd' (hrec y hyv r' g' hd')).2 ha'
+      have k3 := hΔ.voter_del g y hyv a
+      have k4 := wf.voters_parts g hyv
+      by_cases hyx : y = x
+      · subst hyx; grind
+      · grind
+    · have hyx : y ≠ x := fun e => hyv (e ▸ hxv)
+      by_cases hyp : y ∈ S.parts g
+      · have k1 : a ∉ S.del g y := by rw [hΔ.recipient_del g y hyp hyv]; exact id
+        have k2 : a ∈ S.add g y → a ∈ Δ y := fun h => hΔ.recipient_add g y hyp hyv h
+        grind
+      · have k1 : a ∉ S.del g y := by rw [wf.del_parts g y hyp]; exact id
+        have k2 : a ∉ S.add g y := by rw [wf.add_parts g y hyp]; exact id
+        grind
+  constructor
+  · intro y r' g' h5 h6 h7
+    obtain ⟨h8, h9⟩ := (hg _ _ _).1 ⟨h5, h6⟩
+    have hy' : y ∈ S.voters g' := (h.rec_att _ _ _ h8.2).2.1
+    have hnd : ¬ Due c y r' g' := fun hh => h7 ((hd _ _ _).2 (.inl hh))
+    have hold := h4 y r' g' h8.1 h8.2 hnd
+    have hyv : y ∉ S.voters g := by
+      intro hv
+      have e1 := h.busy_unique _ _ _ h8.1 (hagr y hv).1
+      subst e1
+      have e2 := h.atts_fun _ _ _ (h.rec_att _ _ _ h8.2).1 hats
+      subst e2
+      exact h7 ((hd _ _ _).2 (.inr ⟨rfl, rfl, wf.voters_parts _ hv, fun e => h9 ⟨e, rfl⟩⟩))
+    rw [happ]
+    have : S.produce (sigmaConf S c) g y = sigmaConf S c y ∪ S.add g y := by
+      have : S.del g y = ∅ := by
+        by_cases hyp : y ∈ S.parts g
+        · exact hΔ.recipient_del g y hyp hyv
+        · exact wf.del_parts g y hyp
+      simp [Sys.produce, this]
+    rw [this]
+    refine hΔ.keeps _ _ hy' _ _ ?_ hold
+    by_cases hyp : y ∈ S.parts g
+    · exact hΔ.recipient_add g y hyp hyv
+    · rw [wf.add_parts g y hyp]; exact Set.empty_subset _
+  · have : sigma S ⟨c', w'⟩ = ⟨S.produce (sigma S ⟨c, w⟩).conf g,
+        {z ∈ (sigma S ⟨c, w⟩).wills | z.2 ≠ S.vol g}⟩ := by
+      ext1
+      · exact funext happ
+      · ext ⟨y, j⟩
+        simp only [sigma, sigmaWills, Set.mem_ofPred_eq, bound_iff, hw, hd, hg]
+        constructor
+        · rintro ⟨h5, h6⟩
+          have hj : j ≠ S.vol g := by
+            rintro rfl
+            have hguard : ∃ g', y ∈ S.guards g' ∧ S.vol g' = S.vol g := by
+              rcases h5 with ⟨h5, -⟩ | ⟨r', g', -, h7, h8⟩
+              · exact h2 _ _ h5
+              · exact ⟨g', h7, h8⟩
+            obtain ⟨g', h7, h8⟩ := hguard
+            have hyv := wf.guard_voter h8 h7
+            by_cases hyx : y = x
+            · subst hyx
+              rcases h5 with ⟨-, h5⟩ | ⟨r', g'', ⟨h9, h10⟩, -⟩
+              · exact h5 ⟨rfl, rfl⟩
+              · exact h10 ⟨rfl, h.busy_unique _ _ _ h9.1 hb⟩
+            · exact h6 r g (.inr ⟨rfl, rfl, wf.voters_parts _ hyv, hyx⟩) rfl
+          refine ⟨⟨?_, fun r' g' hd' => h6 r' g' (.inl hd')⟩, hj⟩
+          rcases h5 with ⟨h5, -⟩ | ⟨r', g', ⟨h5, -⟩, h7, h8⟩
+          · exact .inl h5
+          · exact .inr ⟨r', g', h5, h7, h8⟩
+        · rintro ⟨⟨h5, h6⟩, hj⟩
+          constructor
+          · rcases h5 with h5 | ⟨r', g', h5, h7, h8⟩
+            · exact .inl ⟨h5, fun e => hj e.2⟩
+            · refine .inr ⟨r', g', ⟨h5, ?_⟩, h7, h8⟩
+              rintro ⟨rfl, rfl⟩
+              have e2 := h.atts_fun _ _ _ (h.rec_att _ _ _ h5.2).1 hats
+              subst e2
+              exact hj h8.symm
+          · rintro r' g' (hd' | ⟨rfl, rfl, -⟩)
+            · exact h6 _ _ hd'
+            · exact fun e => hj e.symm
+    rw [this]
+    exact .act ⟨hready, hwilled⟩
+
+theorem loc_commit (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hsuf : S.Suffice) (h : Inv S c H)
+    (h2 : ∀ x i, .willing i ∈ c x → ∃ g, x ∈ S.guards g ∧ S.vol g = i) (h4 : Holds4 S c)
+    (hr : S.Reach (sigma S ⟨c, w⟩)) {x : Ag} {r : Att Ag} {g : A} {D N : PLoc Ag Atom Vol A}
+    (hf : Fires S x (c x) (.commit r g) D N) :
+    Holds4 S (Function.update c x ((c x \ D) ∪ N)) ∧
+      S.Step (sigma S ⟨c, w⟩) (.act g) (sigma S ⟨Function.update c x ((c x \ D) ∪ N), w'⟩) := by
+  cases hf with
+  | commit hx hatt hb hp hwi hyes hch =>
+  refine commit_matches wf hΔ hsuf h h2 h4 hr hx hatt hb hyes ?_ ?_ ?_ ?_
+  · intro y a; simp only [mem_upd]; by_cases y = x <;> simp [*]
+  · intro y r' g'; rw [due_upd (by simp)]; simp [Due]; grind
+  · intro y r' g'; simp only [Agreed, mem_upd]; by_cases y = x <;> simp [*]; grind
+  · intro y i; simp only [mem_upd]; by_cases y = x <;> simp [*]
+
+/-- Decide and Close, each with an abort: `x` ceases to agree to `r`. -/
+theorem abort_matches (h4 : Holds4 S c) (h : Inv S c H) {l : PLabel Ag Vol A} {x : Ag} {r : Att Ag}
+    {g : A} {c' : PConf Ag Atom Vol A} (hatt : .recd (.att r g) ∈ c x)
+    (hl : InducedLabel S c l (.unwill x (S.vol g)))
+    (ha : ∀ y a, .app a ∈ c' y ↔ .app a ∈ c y) (hd : ∀ y r g, Due c' y r g ↔ Due c y r g)
+    (hg : ∀ y r' g', Agreed c' y r' g' ↔ Agreed c y r' g' ∧ ¬ (y = x ∧ r' = r))
+    (hw : ∀ y i, .willing i ∈ c' y ↔ .willing i ∈ c y) :
+    Holds4 S c' ∧ Matches S ⟨c, w⟩ l ⟨c', w'⟩ := by
+  have hc : ∀ y, sigmaConf S c' y = sigmaConf S c y := fun y => sigmaConf_congr (ha y) (hd y)
+  constructor
+  · intro y r g h1 h2 h3
+    have := ((hg y r g).1 ⟨h1, h2⟩).1
+    rw [hc]
+    exact h4 y r g this.1 this.2 (fun h => h3 ((hd _ _ _).2 h))
+  · refine fewer (s := ⟨c, w⟩) (s' := ⟨c', w'⟩) hl hc ?_ ?_
+    · rintro z ⟨h1, h2⟩
+      simp only [sigmaWills, Set.mem_ofPred_eq, bound_iff, hg, hd, hw] at h1 h2 ⊢
+      refine ⟨h1.imp_right ?_, h2⟩
+      rintro ⟨r', g', ⟨h3, -⟩, h4⟩
+      exact ⟨r', g', h3, h4⟩
+    · rintro z ⟨h1, h2⟩ hz
+      simp only [sigmaWills, Set.mem_ofPred_eq, bound_iff, hg, hd, hw] at h1 h2 ⊢
+      refine ⟨h1.imp_right ?_, h2⟩
+      rintro ⟨r', g', h3, h4, h5⟩
+      refine ⟨r', g', ⟨h3, ?_⟩, h4, h5⟩
+      rintro ⟨h6, rfl⟩
+      have := h.atts_fun _ _ _ (h.rec_att _ _ _ h3.2).1 (h.rec_att _ _ _ hatt).1
+      subst this
+      exact hz (Prod.ext h6 h5.symm)
+
+theorem loc_abort (h : Inv S c H) (h4 : Holds4 S c) {x : Ag} {r : Att Ag} {g : A}
+    {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) (.abort r g) D N) :
+    Holds4 S (Function.update c x ((c x \ D) ∪ N)) ∧
+      Matches S ⟨c, w⟩ (.loc x (.abort r g)) ⟨Function.update c x ((c x \ D) ∪ N), w'⟩ := by
+  have key : (∀ a, .app a ∉ D ∧ .app a ∉ N) ∧ (∀ i, .willing i ∉ D ∧ .willing i ∉ N) ∧
+      (∀ r g, .recd (.commit r g) ∉ D ∧ .recd (.commit r g) ∉ N) ∧
+      (∀ r g y, .send (.commit r g) y ∉ D ∧ .send (.commit r g) y ∉ N) ∧
+      (∀ r', (.busy r' ∈ D ↔ r' = r) ∧ .busy r' ∉ N) ∧
+      (∀ r' g', .recd (.att r' g') ∉ N ∧ (.recd (.att r' g') ∈ D → r' = r)) ∧
+      .recd (.att r g) ∈ c x := by
+    cases hf <;> simp <;> grind
+  obtain ⟨k1, k2, k3, k4, k5, k6, k7⟩ := key
+  refine abort_matches h4 h k7 .abort ?_ ?_ ?_ ?_
+  · intro y a; simp only [mem_upd]; have := k1 a; by_cases y = x <;> grind
+  · intro y r g; rw [due_upd fun r g y => (k4 r g y).1]; simp [Due, k3 r g, k4 r g y]
+  · intro y r' g'; simp only [Agreed, mem_upd]
+    have := k5 r'; have := k6 r' g'; by_cases y = x <;> grind
+  · intro y a; simp only [mem_upd]; have := k2 a; by_cases y = x <;> grind
+
+theorem loc_closeAbort (h : Inv S c H) (h4 : Holds4 S c) {x : Ag} {r : Att Ag}
+    {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) (.closeAbort r) D N) :
+    Holds4 S (Function.update c x ((c x \ D) ∪ N)) ∧
+      Matches S ⟨c, w⟩ (.loc x (.closeAbort r)) ⟨Function.update c x ((c x \ D) ∪ N), w'⟩ := by
+  cases hf with
+  | closeAbort hx hne hab hatt hyes hb =>
+    refine abort_matches h4 h hatt (.close hatt) ?_ ?_ ?_ ?_
+    · intro y a; simp only [mem_upd]; by_cases y = x <;> simp [*]
+    · intro y r' g'; rw [due_upd (by simp)]; simp [Due]
+    · intro y r' g'; simp only [Agreed, mem_upd]; by_cases y = x <;> simp [*]; grind
+    · intro y i; simp only [mem_upd]; by_cases y = x <;> simp [*]
+  | closeAbortFree hne hab hatt hb =>
+    refine quiet (s := ⟨c, w⟩) (s' := ⟨Function.update c x _, w'⟩) h4 ?_ ?_ ?_ ?_ <;> dsimp only
+    · intro y a; simp only [mem_upd]; by_cases y = x <;> simp [*]
+    · intro y i; simp only [mem_upd]; by_cases y = x <;> simp [*]
+    · intro y r' g'; rw [due_upd (by simp)]; simp [Due]
+    · intro y r' g'; simp only [Agreed, mem_upd]; by_cases y = x <;> simp [*]; grind
+  | closeAbortVoted hne hab hv =>
+    refine quiet (s := ⟨c, w⟩) (s' := ⟨Function.update c x _, w'⟩) h4 ?_ ?_ ?_ ?_ <;> dsimp only
+    · intro y a; simp only [mem_upd]; by_cases y = x <;> simp [*]
+    · intro y i; simp only [mem_upd]; by_cases y = x <;> simp [*]
+    · intro y r' g'; rw [due_upd (by simp)]; simp [Due]
+    · intro y r' g'; simp only [Agreed, mem_upd]; by_cases y = x <;> simp [*]
+
+/-- Close, the commit: the literals of `H_x` move from the transactions due at `x` to its local
+state. -/
+theorem close_matches (wf : S.WF) (hΔ : S.HasDeliveries Δ) (h : Inv S c H)
+    (h4 : Holds4 S c) {l : PLabel Ag Vol A} {x : Ag} {r : Att Ag} {g : A} {c' : PConf Ag Atom Vol A}
+    (hdue : Due c x r g)
+    (ha : ∀ y a, .app a ∈ c' y ↔ .app a ∈ c y ∧ ¬ (y = x ∧ a ∈ S.del g x) ∨ y = x ∧ a ∈ S.add g x)
+    (hd : ∀ y r' g', Due c' y r' g' ↔ Due c y r' g' ∧ ¬ (y = x ∧ r' = r ∧ g' = g))
+    (hg : ∀ y r' g', Agreed c' y r' g' ↔ Agreed c y r' g' ∧ ¬ (y = x ∧ r' = r))
+    (hw : ∀ y i, .willing i ∈ c' y ↔ .willing i ∈ c y ∧ ¬ (y = x ∧ i = S.vol g)) :
+    Holds4 S c' ∧ Matches S ⟨c, w⟩ l ⟨c', w'⟩ := by
+  obtain ⟨hats, hcom, hxp, hne, hbv⟩ := h.due hdue
+  -- of two transactions that are due at `x`, `x` is a recipient of one
+  have huniq : ∀ r' g', Due c x r' g' → ¬ (r' = r ∧ g' = g) → x ∈ S.voters g → x ∉ S.voters g' := by
+    intro r' g' hd' hn hv hv'
+    have e := h.due_voter hd' hv' (hbv hv)
+    subst e
+    exact hn ⟨rfl, h.atts_fun _ _ _ (h.due hd').1 hats⟩
+  have hc : ∀ y, sigmaConf S c' y = sigmaConf S c y := by
+    intro y
+    by_cases hyx : y = x
+    · subst hyx
+      ext a
+      simp only [sigmaConf, PLoc.app, Set.mem_union, Set.mem_sdiff, Set.mem_ofPred_eq, ha, hd]
+      by_cases hyv : y ∈ S.voters g
+      · have k1 : ∀ r' g', Due c y r' g' → ¬ (r' = r ∧ g' = g) → a ∉ S.del g' y :=
+          fun r' g' hd' hn => by
+            rw [(due_recipient hΔ h hd' (huniq r' g' hd' hn hyv)).1]; exact id
+        grind
+      · have k1 : a ∉ S.del g y := by rw [hΔ.recipient_del g y hxp hyv]; exact id
+        have k2 : a ∈ S.add g y → a ∈ Δ y := fun h => hΔ.recipient_add g y hxp hyv h
+        have k3 : ∀ r' g', Due c y r' g' → a ∈ S.del g' y → a ∉ Δ y := fun r' g' hd' ha' => by
+          by_cases hv : y ∈ S.voters g'
+          · exact hΔ.voter_del g' y hv a ha'
+          · rw [(due_recipient hΔ h hd' hv).1] at ha'; exact absurd ha' id
+        grind
+    · exact sigmaConf_congr (fun a => by simp [ha, hyx]) (fun r' g' => by simp [hd, hyx])
+  constructor
+  · intro y r' g' h5 h6 h7
+    obtain ⟨h8, h9⟩ := (hg _ _ _).1 ⟨h5, h6⟩
+    rw [hc]
+    refine h4 y r' g' h8.1 h8.2 fun hd' => ?_
+    have h10 := mt (hd _ _ _).2 h7
+    simp only [hd', true_and, not_not] at h10
+    exact h9 ⟨h10.1, h10.2.1⟩
+  · left
+    ext1
+    · exact funext hc
+    · ext ⟨y, j⟩
+      simp only [sigma, sigmaWills, Set.mem_ofPred_eq, bound_iff, hw, hd, hg]
+      constructor
+      · rintro ⟨h5, h6⟩
+        have h7 : ¬ (y = x ∧ S.vol g = j) := by
+          rintro ⟨rfl, rfl⟩
+          rcases h5 with ⟨-, h5⟩ | ⟨r', g', ⟨h7, h8⟩, h9, h10⟩
+          · exact h5 ⟨rfl, rfl⟩
+          · exact h8 ⟨rfl, h.busy_unique _ _ _ h7.1 (hbv (wf.guard_voter h10 h9))⟩
+        refine ⟨h5.imp (·.1) fun ⟨r', g', h7, h8⟩ => ⟨r', g', h7.1, h8⟩, fun r' g' hd' hj => ?_⟩
+        by_cases h8 : y = x ∧ r' = r ∧ g' = g
+        · exact h7 ⟨h8.1, h8.2.2 ▸ hj⟩
+        · exact h6 r' g' ⟨hd', h8⟩ hj
+      · rintro ⟨h5, h6⟩
+        refine ⟨?_, fun r' g' hd' => h6 r' g' hd'.1⟩
+        rcases h5 with h5 | ⟨r', g', h7, h8, h9⟩
+        · refine .inl ⟨h5, ?_⟩
+          rintro ⟨rfl, rfl⟩
+          exact h6 _ _ hdue rfl
+        · refine .inr ⟨r', g', ⟨h7, ?_⟩, h8, h9⟩
+          rintro ⟨rfl, rfl⟩
+          have e := h.atts_fun _ _ _ (h.rec_att _ _ _ h7.2).1 hats
+          subst e
+          exact h6 _ _ hdue h9
+
+theorem loc_closeCommit (wf : S.WF) (hΔ : S.HasDeliveries Δ) (h : Inv S c H)
+    (h2 : ∀ x i, .willing i ∈ c x → ∃ g, x ∈ S.guards g ∧ S.vol g = i) (h4 : Holds4 S c) {x : Ag}
+    {r : Att Ag} {g : A} {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) (.closeCommit r g) D N) :
+    Holds4 S (Function.update c x ((c x \ D) ∪ N)) ∧
+      Matches S ⟨c, w⟩ (.loc x (.closeCommit r g)) ⟨Function.update c x ((c x \ D) ∪ N), w'⟩ := by
+  cases hf with
+  | closeVoter hx hne hcm hatt hyes hb hch =>
+    have hns := (h.commit_rec _ _ _ hcm).2.2.2.2.2
+    refine close_matches wf hΔ h h4 (.inl hcm) ?_ ?_ ?_ ?_
+    · intro y a; simp only [mem_upd]; by_cases y = x <;> simp [*]
+    · intro y r' g'; rw [due_upd (by simp)]; simp [Due]; grind
+    · intro y r' g'; simp only [Agreed, mem_upd]; by_cases y = x <;> simp [*]; grind
+    · intro y i; simp only [mem_upd]; by_cases y = x <;> simp [*]
+  | closeRecipient hx hnv hcm =>
+    obtain ⟨hats, -, -, -, -, hns⟩ := h.commit_rec _ _ _ hcm
+    have k1 : ∀ g', ¬ Agreed c x r g' := fun g' ha' => by
+      have h5 := h.rec_att _ _ _ ha'.2
+      exact hnv (h.atts_fun _ _ _ hats h5.1 ▸ h5.2.1)
+    have k2 : .willing (S.vol g) ∉ c x := fun hh => by
+      obtain ⟨g', h5, h6⟩ := h2 _ _ hh
+      exact hnv (wf.guard_voter h6 h5)
+    refine close_matches wf hΔ h h4 (.inl hcm) ?_ ?_ ?_ ?_
+    · intro y a; simp only [mem_upd]; by_cases y = x <;> simp [*]
+    · intro y r' g'; rw [due_upd (by simp)]; simp [Due]; grind
+    · intro y r' g'
+      have : y = x → r' = r → ¬ Agreed c y r' g' := by rintro rfl rfl; exact k1 _
+      simp only [Agreed, mem_upd] at this ⊢; by_cases y = x <;> simp [*]; grind
+    · intro y i
+      have : y = x → i = S.vol g → .willing i ∉ c y := by rintro rfl rfl; exact k2
+      simp only [mem_upd]; by_cases y = x <;> simp [*]; grind
+
+/-- Communicate keeps a transaction due at its recipient. -/
+theorem communicate_quiet (h4 : Holds4 S c) {x y : Ag} (hxy : x ≠ y) {μ : Msg Ag A}
+    (hs : .send μ y ∈ c x) (hr : ∀ r g, .recd (.att r g) = (.recd μ : PAtom Ag Atom Vol A) →
+      .busy r ∈ c y → .recd (.att r g) ∈ c y) :
+    Holds4 S (Function.update (Function.update c x (c x \ {.send μ y})) y (insert (.recd μ) (c y))) ∧
+      Matches S ⟨c, w⟩ (.communicate x μ y)
+        ⟨Function.update (Function.update c x (c x \ {.send μ y})) y (insert (.recd μ) (c y)), w'⟩ := by
+  refine quiet (s := ⟨c, w⟩) (s' := ⟨Function.update _ _ _, w'⟩) h4 ?_ ?_ ?_ ?_ <;> dsimp only
+  · intro z a; rw [mem_comm hxy]; grind
+  · intro z a; rw [mem_comm hxy]; grind
+  · intro z r g; simp only [Due, mem_comm hxy]
+    constructor
+    · rintro (h | ⟨z', h⟩) <;> grind
+    · rintro (h | ⟨z', h⟩)
+      · by_cases z = y <;> by_cases z = x <;> grind
+      · by_cases h5 : (.send (.commit r g) z : PAtom Ag Atom Vol A) = .send μ y
+        · simp only [PAtom.send.injEq] at h5; obtain ⟨rfl, rfl⟩ := h5
+          left; simp
+        · right; refine ⟨z', ?_⟩
+          by_cases z' = y <;> by_cases z' = x <;> grind
+  · intro z r g; simp only [Agreed, mem_comm hxy]
+    have := hr r g
+    by_cases z = y <;> by_cases z = x <;> grind
+
 end Steps
+
+/-! ## Proposition (Safety) -/
+
+section Safety
+variable [LinearOrder Ag]
+
+theorem Inv2.step {s s' : PState Ag Atom Vol A} {l : PLabel Ag Vol A} (h : Inv2 S s)
+    (hs : PStep S s l s') : Inv2 S s' := by
+  obtain ⟨h1, h2⟩ := h
+  have sub : ∀ (w : Set (Ag × PVol Ag Vol A)) (q : Ag × PVol Ag Vol A → Prop),
+      (∀ z ∈ w, S.person z.1 ∨ S.operated z.1) → ∀ z ∈ {z ∈ w | q z}, S.person z.1 ∨ S.operated z.1 :=
+    fun w q h z hz => h z hz.1
+  cases hs with
+  | will hp _ =>
+    refine ⟨h1, ?_⟩
+    rintro z (rfl | hz)
+    · exact hp.imp_right (·.1)
+    · exact h2 z hz
+  | unwill _ => exact ⟨h1, fun z hz => h2 z hz.1⟩
+  | join _ _ _ =>
+    refine ⟨fun y i hi => h1 y i ?_, sub _ _ h2⟩
+    simp only [Function.update_apply] at hi; split at hi <;> simp_all
+  | meet =>
+    refine ⟨fun y i hi => h1 y i ?_, sub _ _ h2⟩
+    simp only [Function.update_apply] at hi; split at hi <;> simp_all
+  | create _ hx =>
+    refine ⟨fun y i hi => ?_, sub _ _ h2⟩
+    simp at hi
+    rcases hi with hi | ⟨rfl, rfl⟩
+    · exact h1 y i hi
+    · exact ⟨_, hx, rfl⟩
+  | communicate hxy =>
+    refine ⟨fun y i hi => h1 y i ?_, h2⟩
+    simp only [mem_comm hxy] at hi; grind
+  | @loc c w x l D N _ hf =>
+    refine ⟨fun y i hi => ?_, sub _ _ h2⟩
+    simp only [mem_upd] at hi
+    rcases hi with ⟨rfl, ⟨hi, -⟩ | hi⟩ | ⟨-, hi⟩
+    · exact h1 y i hi
+    · cases hf <;> simp at hi <;> subst hi <;> exact ⟨_, ‹_›, rfl⟩
+    · exact h1 y i hi
+
+/-- What holds in each state of a run of `𝒢^P`. -/
+structure Good (S : Sys Ag Atom Vol A) (s : PState Ag Atom Vol A) : Prop where
+  inv : ∃ H, Inv S s.conf H
+  inv2 : Inv2 S s
+  holds4 : Holds4 S s.conf
+  reach : S.Reach (sigma S s)
+
+/-- "each transition keeps the value of `σ` or changes it by a transition of `𝒢` over `P`, with
+its label."  A transition by Decide with the commit is a transition by Act. -/
+theorem Good.step (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hsuf : S.Suffice)
+    {s s' : PState Ag Atom Vol A} {l : PLabel Ag Vol A} (h : Good S s) (hs : PStep S s l s') :
+    Good S s' ∧ Matches S s l s' ∧
+      ∀ x r g, l = .loc x (.commit r g) → S.Step (sigma S s) (.act g) (sigma S s') := by
+  obtain ⟨⟨H, hi⟩, hi2, h4, hr⟩ := h
+  suffices hh : Holds4 S s'.conf ∧ Matches S s l s' ∧
+      ∀ x r g, l = .loc x (.commit r g) → S.Step (sigma S s) (.act g) (sigma S s') by
+    refine ⟨⟨hi.step wf hs, hi2.step hs, hh.1, ?_⟩, hh.2⟩
+    rcases hh.2.1 with e | ⟨l', -, h5⟩
+    · rw [e]; exact hr
+    · exact .step hr h5
+  have other : ∀ {s s' : PState Ag Atom Vol A} {l : PLabel Ag Vol A},
+      (∀ x r g, l ≠ .loc x (.commit r g)) → Holds4 S s'.conf ∧ Matches S s l s' →
+      Holds4 S s'.conf ∧ Matches S s l s' ∧
+        ∀ x r g, l = .loc x (.commit r g) → S.Step (sigma S s) (.act g) (sigma S s') :=
+    fun hn h => ⟨h.1, h.2, fun x r g e => absurd e (hn x r g)⟩
+  cases hs with
+  | will => exact other (by simp) ⟨h4, .inl rfl⟩
+  | unwill => exact other (by simp) ⟨h4, .inl rfl⟩
+  | @join c w x =>
+    refine other (by simp) (quiet (s := ⟨c, w⟩) (s' := ⟨Function.update c x _, _⟩) h4 ?_ ?_ ?_ ?_) <;>
+      dsimp only <;> intros <;> simp only [Due, Agreed, Function.update_apply] <;> grind
+  | @meet c w x y =>
+    refine other (by simp) (quiet (s := ⟨c, w⟩) (s' := ⟨Function.update c x _, _⟩) h4 ?_ ?_ ?_ ?_) <;>
+      dsimp only <;> intros <;> simp only [Due, Agreed, Function.update_apply] <;> grind
+  | @create c w g x hx hxg hne hk hp hj hnc hz hw =>
+    subst hx
+    refine other (by simp) (willing_matches wf h4 .create hxg hp (hi2.wills_ok _ hw) ?_ ?_ ?_ ?_)
+    · intro y a; simp
+    · intro y r g; simp [Due]
+    · intro y r g; simp [Agreed]
+    · intro y i; simp
+  | @communicate c w x μ y hxy hj hj' hm =>
+    refine other (by simp) (communicate_quiet h4 hxy hm ?_)
+    rintro r g hμ hb
+    simp only [PAtom.recd.injEq] at hμ
+    subst hμ
+    obtain ⟨g', h5, -⟩ := hi.busy_rec _ _ hb
+    exact hi.atts_fun _ _ _ (hi.rec_att _ _ _ h5).1 (hi.send_att _ _ _ _ hm).1 ▸ h5
+  | @loc c w x l D N hj hf hv =>
+    cases l
+    case willing i =>
+      exact other (by simp) (loc_willing wf h4 (hi2.wills_ok (x, .willing x i) (hv _ rfl)) hf)
+    case withdraw => exact other (by simp) (loc_withdraw h4 hf)
+    case attempt => exact other (by simp) (loc_attempt hΔ hi h4 hf)
+    case voteYes => exact other (by simp) (loc_voteYes hΔ hi h4 hf)
+    case abort => exact other (by simp) (loc_abort hi h4 hf)
+    case closeAbort => exact other (by simp) (loc_closeAbort hi h4 hf)
+    case closeCommit => exact other (by simp) (loc_closeCommit wf hΔ hi hi2.willing_guard h4 hf)
+    case commit r g =>
+      obtain ⟨h5, h6⟩ := loc_commit (w := w) (w' := _) wf hΔ hsuf hi hi2.willing_guard h4 hr hf
+      refine ⟨h5, .inr ⟨_, .commit, h6⟩, ?_⟩
+      intro x' r' g' e
+      simp only [PLabel.loc.injEq, Rule.commit.injEq] at e
+      obtain ⟨-, -, rfl⟩ := e
+      exact h6
+    all_goals exact other (by simp) (loc_quiet h4 hf trivial)
+
+theorem Good.initial : Good S (.initial : PState Ag Atom Vol A) := by
+  have e : sigma S (.initial : PState Ag Atom Vol A) = .initial := by
+    ext1
+    · funext x; ext a; simp [sigma, sigmaConf, PState.initial, SState.initial, PLoc.app, Due]
+    · ext z; simp [sigma, sigmaWills, PState.initial, SState.initial, Bound]
+  refine ⟨⟨_, Inv.initial⟩, ⟨?_, ?_⟩, ?_, ?_⟩
+  · simp [PState.initial]
+  · simp [PState.initial]
+  · intro x r g h; simp [PState.initial] at h
+  · rw [e]; exact .init
+
+theorem PReach.good (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hsuf : S.Suffice)
+    {s : PState Ag Atom Vol A} (h : PReach S s) : Good S s := by
+  induction h with
+  | init => exact Good.initial
+  | step _ hs ih => exact (ih.step wf hΔ hsuf hs).1
+
+/-- Proposition (Safety), of each transition: from each state of a run of `𝒢^P`, each transition
+keeps the value of `σ` or changes it by a transition of `𝒢` over `P`, with its label. -/
+theorem safety (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hsuf : S.Suffice)
+    {s s' : PState Ag Atom Vol A} {l : PLabel Ag Vol A} (h : PReach S s) (hs : PStep S s l s') :
+    S.Reach (sigma S s) ∧ Matches S s l s' ∧
+      ∀ x r g, l = .loc x (.commit r g) → S.Step (sigma S s) (.act g) (sigma S s') :=
+  have hg := h.good wf hΔ hsuf
+  ⟨hg.reach, (hg.step wf hΔ hsuf hs).2⟩
+
+end Safety
 
 end Grassroots.IVMAT

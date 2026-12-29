@@ -41,6 +41,10 @@ import Grassroots.VMAT.SocialGraph
 import Grassroots.VMAT.Coins
 import Grassroots.Calculus.Destutter
 import Grassroots.Calculus.VolitionGuarded
+import Grassroots.IVMAT.Contracts
+import Grassroots.IVMAT.Protocol
+import Grassroots.IVMAT.Invariants
+import Grassroots.IVMAT.Safety
 import Grassroots.Calculus.Examples
 import Grassroots.Calculus.ExampleRun
 import Grassroots.Digital.Examples

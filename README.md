@@ -131,6 +131,19 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 | Lemma (Conservation of Money) | `GC.conservation`; `GC.MintStep`, `GC.minted` | proved |
 | Corollary (grassroots coins are volitionally grassroots) | `GC.volitionallyGrassroots`; `GC.contained`, `GC.oblivious`, `GC.interactive`, `GC.sides`, `GC.firstInteractionsWilled` | proved |
 
+## Implementing Volition-Guarded Multiagent Atomic Transactions (IVMAT)
+
+Source: `EShapiro2/IVMAT`, commit `f1a2b1f` (2026-12-29).  Lean: `Grassroots/IVMAT/`.
+
+| Statement of the paper | Lean | State |
+|---|---|---|
+| Section 2, the runs of contracts; Definitions (Voters, Recipient), (Deliveries), (Sufficient Voters) | `Contracts.lean`: `Sys`, `Sys.WF`, `Sys.Step`, `Sys.HasDeliveries`, `Sys.Suffice` | defined |
+| Section 3, volition-guarded two-phase commit, Figure 1 and "More implications" | `Protocol.lean`: `PAtom`, `Msg`, `Fires`, `PStep` | defined |
+| Lemma (Invariants), items 1, 2 and 6 | `Invariants.lean`: `Inv`, `PReach.inv` | proved |
+| Definition (The Function sigma) | `Safety.lean`: `sigma` | defined |
+| Lemma (Invariants), items 3 and 4 | `sigmaConf_free`, `Holds4`, `PReach.good` | proved; that `c'_x` is a local state is not needed |
+| Proposition (Safety) | `safety` | proved, of each transition |
+
 ## The tables
 
 `python3 scripts/tables.py` makes the rows of the formalisation, for the paper on its validity (`EShapiro2/Lean-Grassrooots-Paper`, Section 2.3).  A row has a declaration of Lean, the sentences of the paper that it formalises, the difference between the two (none, representation, widening, narrowing or reading) and the number of the decision.  A declaration is a row if its comment has the line `Difference: <kind>.`; the comment has a quotation of each of its sentences, `Decision <n>.`, and for a theorem `Implies: <the argument that the Lean theorem implies the theorem of the paper>`.
