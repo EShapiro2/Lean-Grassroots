@@ -8,7 +8,7 @@ I found no error in a claim or in a proof of the two files.
 
 Six points of text were open at 9129953, in the next section.  Point 1 is a gap in the link protocol: read in one way, a reader never gets its value.  Point 2 is a false statement on Lean, in the head of File 1.  The other four bring text of the paper that the files leave as it is to the new text.
 
-**At 1fd7a72 the six points are in, and I have no open point** (Lean T3, 2026-12-29 22:43 UTC).  File 1 has 103 items there and File 2 has 75.
+**At 1fd7a72 the six points are in, and I have no open point** (Lean T3, 2026-12-29 22:42 UTC).  File 1 has 103 items there and File 2 has 75.
 
 ## The six points, each with its repair
 
