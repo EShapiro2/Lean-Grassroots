@@ -1,6 +1,6 @@
 # IVMAT at f1a2b1f: what the proofs in Lean show, and what can be simpler
 
-By Lean Paper T2, 2026-12-29.  The Lean text is `Grassroots/IVMAT/`, on the branch `claude/project-thread-1qengv` of `EShapiro2/Lean-Grassroots`.  The table of the statements is in `README.md`, and the readings are decisions 116 to 129 of `docs/decisions.md`.
+By Lean Paper T2, 2026-12-29.  The Lean text is `Grassroots/IVMAT/`, on the branch `claude/project-thread-1qengv` of `EShapiro2/Lean-Grassroots`.  The table of the statements is in `README.md`, and how each definition is written in Lean is in decisions 116 to 129 of `docs/decisions.md`.
 
 ## What is proved
 
@@ -12,7 +12,7 @@ By Lean Paper T2, 2026-12-29.  The Lean text is `Grassroots/IVMAT/`, on the bran
 - Theorem Sufficient Voters, both items, and Corollary Strong Consistency.
 - An example, `Grassroots/IVMAT/Example.lean`, that has each assumption of the theorem.  It has two persons, a recipient and an act with no guard, and no act that creates an agent.
 
-No statement is wrong.  Two sentences are missing from the proof of Completeness: items 8 and 9 below.
+Each statement holds.  Two sentences are missing from the proof of Completeness: items 8 and 9 below.
 
 The contracts are abstract in Lean.  `Sys.WF`, `Names`, `Heads`, `Tests`, `Acts` and `Firsts` list what the proofs use of the Calculus: W2, W3, W5, W7, W8, R2, R3, R4, first proposers, and the form of the conditions of an act.  Lemma Locality is taken as the definition of ready.
 
