@@ -54,6 +54,8 @@ open Grassroots.Digital
 #print axioms Grassroots.VMAT.GC.volitionallyGrassroots
 #print axioms Grassroots.Calculus.Examples.wf_𝒢
 #print axioms Grassroots.Calculus.Examples.setting
+#print axioms Grassroots.Calculus.Inherited.wf_inherited
+#print axioms Grassroots.Calculus.Inherited.inherited_grassroots
 #print axioms Grassroots.Calculus.Examples.acquaintance_grassroots
 #print axioms Grassroots.Calculus.Examples.friendship_grassroots
 #print axioms Grassroots.Calculus.Examples.identity_not_grassroots

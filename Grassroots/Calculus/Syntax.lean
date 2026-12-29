@@ -467,10 +467,9 @@ contract that declares a predicate of the same name."
 Difference: reading.  Decisions 10, 97. -/
 def C3 (𝒢 : Set (Contract TS)) : Prop :=
   (∀ n ∈ G.imps, n.imp.Augments n.originImp ∧ ∀ v, v ∈ n.imp.one ↔ v ∈ n.originImp.one) ∧
-  (∀ n ∈ G.imps, n.imp.Introductory → n.originContract = G.name ∧ n.originName = n.name ∧
-    n.originImp = n.imp ∧
+  (∀ n ∈ G.imps, n.imp.Introductory → n.originImp = n.imp ∧
     ∀ n' ∈ G.imps, n'.originImp = n.imp → n' = n) ∧
-  (∀ d ∈ G.decls, d.pred ≠ Pred.person → ∃ K ∈ 𝒢, K.text = d.origin ∧
+  (∀ d ∈ G.decls, d.pred ≠ Pred.person → ∃ K : Contract TS, K.text = d.origin ∧
     ∃ name, K.Declares (Pred.decl K.text name) ∧ ∃ T, d.pred = Pred.decl T name) ∧
   (∀ T T' name, G.HasPred 𝒢 (Pred.decl T name) → G.HasPred 𝒢 (Pred.decl T' name) → T = T')
 

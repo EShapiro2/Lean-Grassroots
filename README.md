@@ -51,6 +51,7 @@ The examples of the paper, as theorems (`Examples.lean`, `ExampleRun.lean`), for
 |---|---|---|
 | A type system and a world | `Examples.TS`, `Examples.W` | defined |
 | Identity, Acquaintance and Friendship (Section 1.1, Appendix A) are a set of contracts of Definition (Syntax), with the assumptions of Definition (Operational semantics) | `identity`, `acquaintance`, `friendship`, `𝒢`; `wf_𝒢`, `setting` | proved |
+| Acquaintance with its first act, and a contract that inherits that act as Encounters does, are with Identity a set of contracts of Definition (Syntax) (C3) | `Inherited.lean`: `withAcquaint`; `wf_inherited`, `inherited_grassroots` | proved |
 | Acquaintance and Friendship are syntactically grassroots; "Identity is well-formed and has no introductory implication" (Section 6.2) | `acquaintance_grassroots`, `friendship_grassroots`, `wf_identity`, `identity_not_grassroots` | proved |
 | Acquaint is introductory; Introduce is not | `acquaintI_introductory`, `introduce_not_introductory` | proved |
 | The implication with no guard of Section 3.1 "fails Volition"; "It also has no initiator" | `noGuard`; `noGuard_not_w9`, `noGuard_no_initiator`, `noGuard_not_w7` | proved |

@@ -17,10 +17,10 @@ variable {Ag Atom Vol A : Type} {S : Sys Ag Atom Vol A} [LinearOrder Ag] {M : Na
 /-- What the Calculus has of the acts, that the proof of Liveness needs.
 Difference: representation.  Decision 124. -/
 structure Acts (S : Sys Ag Atom Vol A) : Prop where
-  /-- W5: an act with no guard that is ready changes a local state.  Its head adds an atom whose
-  absence its body requires, or removes, and does not add, an atom that its body requires. -/
-  changes : ∀ g, S.guards g = ∅ → ∃ x ∈ S.parts g, ∀ s, S.cond g x s →
-    (s \ S.del g x s) ∪ S.add g x s ≠ s
+  /-- W5: an act with no guard that is ready in a state of a run changes a local state.  Its head adds
+  an atom whose absence its body requires, or removes, and does not add, an atom that its body
+  requires. -/
+  changes : ∀ g, S.guards g = ∅ → ∀ s, S.Reach s → S.Ready s.conf g → S.produce s.conf g ≠ s.conf
   /-- W7: "a guard of `g` is an initiator of its implication". -/
   guard_initiator : ∀ g, S.guards g ≠ ∅ → ∃ x ∈ S.guards g, x ∈ S.initiators g
   init_cond : ∀ g x s, x ∈ S.initiators g → S.cond g x s → S.condInit g x s

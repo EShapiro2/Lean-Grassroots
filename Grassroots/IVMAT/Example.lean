@@ -83,7 +83,7 @@ theorem heads : Heads sys del := ⟨fun _ _ _ _ => trivial, fun _ _ _ _ _ _ _ =>
 theorem acts : Acts sys where
   changes g h := by
     cases g with
-    | greet => exact ⟨0, trivial, fun s hs e => hs.2.2 (e ▸ .inr rfl)⟩
+    | greet => exact fun s _ hr e => (hr 0 trivial).2.2 ((congrFun e 0) ▸ .inr rfl)
     | befriend => simp [sys] at h
     | _ => simp [sys] at h
   guard_initiator g h := by cases g <;> simp [sys] at h ⊢

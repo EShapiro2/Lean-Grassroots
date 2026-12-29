@@ -136,10 +136,8 @@ theorem WellFormed.retext (h : G.WellFormed 𝒢) :
         have := Imp.Introductory.retext e.symm hint
         rwa [show (n.retext e ν).imp = n.imp.retext e from rfl,
           Imp.retext_cancel (e_cancel e)] at this
-      obtain ⟨h4, hn4, h5, h6⟩ := h2 n hn hint0
-      refine ⟨?_, hn4, ?_, ?_⟩
-      · show ν n.originContract = ν G.name
-        rw [h4]
+      obtain ⟨h5, h6⟩ := h2 n hn hint0
+      refine ⟨?_, ?_⟩
       · show n.originImp.retext e = n.imp.retext e
         rw [h5]
       · intro n2' hn2' heq
@@ -148,8 +146,8 @@ theorem WellFormed.retext (h : G.WellFormed 𝒢) :
     · intro d' hd' hp
       obtain ⟨d, hd, rfl⟩ := List.mem_map.1 hd'
       have hp0 : d.pred ≠ Pred.person := fun hp0 => hp ((Pred.retext_person_iff e).2 hp0)
-      obtain ⟨K, hK, hKt, name, hdec, T, hT⟩ := h3 d hd hp0
-      refine ⟨K.retext e ν, ⟨K, hK, rfl⟩, ?_, name, ?_, e T, ?_⟩
+      obtain ⟨K, hKt, name, hdec, T, hT⟩ := h3 d hd hp0
+      refine ⟨K.retext e ν, ?_, name, ?_, e T, ?_⟩
       · show e K.text = e d.origin
         rw [hKt]
       · exact (declares_retext e ν (φ := Pred.decl K.text name)).2 hdec

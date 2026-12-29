@@ -101,14 +101,14 @@ theorem commit_changes (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hs : S.Suffice) (
   have h3 := (safety wf hΔ hs h hst).2.2 x r g rfl
   intro e
   rw [e] at h3
-  generalize sigma S s = t at h3
+  have hreach : S.Reach (sigma S s) := (safety wf hΔ hs h hst).1
+  generalize sigma S s = t at h3 hreach
   have key : ∀ t', S.Step t (.act g) t' → t' ≠ t := by
     intro t' h4 e'
     cases h4 with
     | act hm =>
       by_cases hu : S.guards g = ∅
-      · obtain ⟨y, hy, hc⟩ := ha.changes g hu
-        exact hc _ (hm.ready y hy) (congrFun (congrArg SState.conf e') y)
+      · exact ha.changes g hu _ hreach hm.ready (congrArg SState.conf e')
       · obtain ⟨y, hy⟩ := Set.ne_empty_iff_nonempty.1 hu
         have := hm.willed y hy
         have e2 : {x ∈ t.wills | x.2 ≠ S.vol g} = t.wills := congrArg SState.wills e'

@@ -6,6 +6,7 @@ Source: EShapiro2/IVMAT, commit 1b3d719, sections/digital-contracts.tex, section
 sections/cvgi-correct.tex.
 -/
 import Grassroots.Calculus.Records
+import Grassroots.Calculus.Same
 import Grassroots.Calculus.Wards
 import Grassroots.Calculus.VolitionGuarded
 import Grassroots.IVMAT.Contracts
@@ -16,10 +17,39 @@ open Grassroots.Calculus
 
 variable {TS : TypeSystem} {Ag : Type} (W : World TS Ag) (𝒢 : Set (Contract TS)) (P : Set Ag)
 
+/-- The variables that are not of the implication have the value `0`. -/
+def _root_.Grassroots.Calculus.Act.Bare (a : Act TS Ag) : Prop :=
+  ∀ v, v ∉ a.imp.vars → a.val v = Tm.const (.int 0)
+
 /-- An act of `𝒢` over `P`.
 "The acts of `𝒢` over `P` are the acts of its contracts whose volition is over `P`"
-Difference: none. -/
-abbrev ActOver : Type := {a : Act TS Ag // a.IsAct W 𝒢 ∧ (a.volition W (sig 𝒢)).Over P}
+An act has the values of the universally quantified variables of its implication.  A representation of
+it in Lean has a value of each other variable too, and here that value is one constant.
+Difference: representation.  Decision 147. -/
+abbrev ActOver : Type := {a : Act TS Ag // a.IsAct W 𝒢 ∧ (a.volition W (sig 𝒢)).Over P ∧ a.Bare}
+
+/-- Each two representations of one act that are bare are equal. -/
+theorem _root_.Grassroots.Calculus.Act.Same.eq {a b : Act TS Ag} (h : a.Same b) (ha : a.Bare)
+    (hb : b.Bare) : a = b := by
+  obtain ⟨G, C, f⟩ := a
+  obtain ⟨G', C', f'⟩ := b
+  obtain ⟨rfl, rfl, h⟩ := h
+  have : f = f' := funext fun v => by
+    by_cases hv : v ∈ C.vars
+    · exact h v hv
+    · exact (ha v hv).trans (hb v hv).symm
+  rw [this]
+
+open Classical in
+/-- The bare representation of an act. -/
+noncomputable def _root_.Grassroots.Calculus.Act.bare (a : Act TS Ag) : Act TS Ag :=
+  ⟨a.contract, a.imp, fun v => if v ∈ a.imp.vars then a.val v else Tm.const (.int 0)⟩
+
+theorem _root_.Grassroots.Calculus.Act.bare_same (a : Act TS Ag) : a.Same a.bare :=
+  ⟨rfl, rfl, fun x hx => by simp [Act.bare, hx]⟩
+
+theorem _root_.Grassroots.Calculus.Act.bare_bare (a : Act TS Ag) : a.bare.Bare :=
+  fun v hv => by simp only [Act.bare] at hv ⊢; simp [hv]
 
 /-- A literal at `m` holds in the local state `s` of `m`. -/
 def LitAt (m : Ag) (s : LocalState Ag) (l : PLit Ag) : Prop :=
@@ -148,7 +178,7 @@ def dels (a : Act TS Ag) (x : Ag) (s : LocalState Ag) : Set (GAtom Ag) :=
 noncomputable def sysOf (R : Rules W 𝒢 P) : Sys P (GAtom Ag) (Volition Ag) (ActOver W 𝒢 P) where
   person x := W.person x.1
   operated x := W.operated x.1
-  undertaking b := b.pred = Pred.undertake
+  undertaking b := ∃ T, b = undertakeAtom T
   parts g := {x | x.1 ∈ g.1.participants W}
   guards g := {x | x.1 ∈ g.1.guards W}
   voters := R.voters
@@ -244,7 +274,7 @@ theorem sysOf_ready {t : State Ag} (hr : ∃ (r : Run W 𝒢 P) (n : ℕ), r.sta
   rw [locality hS r n g.1]
   constructor
   · intro h1 x hx
-    have := h1 ⟨x, g.2.2.1 hx⟩ hx
+    have := h1 ⟨x, g.2.2.1.1 hx⟩ hx
     simpa [sysOf, h.conf] using this
   · intro h1 x hx
     show ReadyAt W 𝒢 g.1 x.1 (s.conf x)
@@ -270,7 +300,7 @@ theorem sysOf_reach_run {s : SState P (GAtom Ag) (Volition Ag)} (h : (sysOf W �
     cases hstep with
     | @will c w p g h1 h2 h3 =>
       refine ⟨_, ⟨t.conf, insert (p.1, g.1.volition W (sig 𝒢)) t.wills⟩, .will ⟨g.1, g.2.1, rfl, h1⟩
-        g.2.2 (h2.imp id fun h => ⟨h.1, ?_⟩) (fun h => h3 ((hs.wills p _).2 h)),
+        g.2.2.1 (h2.imp id fun h => ⟨h.1, ?_⟩) (fun h => h3 ((hs.wills p _).2 h)),
         hs.conf, fun x i => ?_⟩
       · have h4 : (c p).Nonempty := h.2
         rw [show c p = t.conf p.1 from hs.conf p] at h4
@@ -283,8 +313,8 @@ theorem sysOf_reach_run {s : SState P (GAtom Ag) (Volition Ag)} (h : (sysOf W �
       have : (x, j) ∈ w ↔ (x.1, j) ∈ t.wills := hs.wills x j
       simp only [Set.mem_sdiff, Set.mem_singleton_iff, Prod.mk.injEq, this, Subtype.ext_iff]
     | @act s₁ g h1 =>
-      refine ⟨_, _, .act (a := g.1) ⟨g.2.1, g.2.2.1, (hrd g).1 h1.ready, fun q hq => ?_⟩, ?_, ?_⟩
-      · have hqP : q ∈ P := g.2.2.1 (Act.guards_subset (g.2.1.impIn.form hS.wf g.2.1.mem) hq)
+      refine ⟨_, _, .act (a := g.1) ⟨g.2.1, g.2.2.1.1, (hrd g).1 h1.ready, fun q hq => ?_⟩, ?_, ?_⟩
+      · have hqP : q ∈ P := g.2.2.1.1 (Act.guards_subset (g.2.1.impIn.form hS.wf g.2.1.mem) hq)
         exact (hs.wills ⟨q, hqP⟩ _).1 (h1.willed ⟨q, hqP⟩ hq)
       · intro x
         exact (congrArg (fun c => (sysOf W 𝒢 P R).produce c g x) (funext hs.conf)).trans
@@ -317,9 +347,13 @@ theorem sysOf_run_reach (r : Run W 𝒢 P) (n : ℕ) :
       obtain ⟨c, w⟩ := s
       cases hstep with
       | @will c' w' p i h1 h2 h3 h4 =>
-        obtain ⟨a, ha, rfl, hg⟩ := h1
+        obtain ⟨a, ha, rfl, hg, hbare⟩ : ∃ a : Act TS Ag, a.IsAct W 𝒢 ∧ a.volition W (sig 𝒢) = i ∧
+            p ∈ a.guards W ∧ a.Bare := by
+          obtain ⟨a, ha, h5, hg⟩ := h1
+          exact ⟨a.bare, a.bare_same.isAct hS.wf ha, (a.bare_same.volition _) ▸ h5,
+            a.bare_same.guards ▸ hg, a.bare_bare⟩
         have hpP : p ∈ P := h2.1 (Act.guards_subset (ha.impIn.form hS.wf ha.mem) hg)
-        refine ⟨_, _, .will (S := sysOf W 𝒢 P R) (p := ⟨p, hpP⟩) (g := ⟨a, ha, h2⟩) hg
+        refine ⟨_, _, .will (S := sysOf W 𝒢 P R) (p := ⟨p, hpP⟩) (g := ⟨a, ha, h2, hbare⟩) hg
           (Or.imp (id : W.person p → W.person p) (fun h => ⟨h.1, ?_⟩) h3)
           (fun h => h4 ((hs.wills ⟨p, hpP⟩ _).1 h)), hs.conf, fun x i => ?_⟩
         · rw [show c ⟨p, hpP⟩ = c' p from hs.conf _]
@@ -333,9 +367,15 @@ theorem sysOf_run_reach (r : Run W 𝒢 P) (n : ℕ) :
         have : (x, j) ∈ w ↔ (x.1, j) ∈ w' := hs.wills x j
         simp only [Set.mem_sdiff, Set.mem_singleton_iff, Prod.mk.injEq, this, Subtype.ext_iff]
       | @act _ a h1 =>
+        obtain ⟨b, hsame, hbare⟩ : ∃ b, a.Same b ∧ b.Bare := ⟨_, a.bare_same, a.bare_bare⟩
+        replace h1 := hsame.mayBeTaken hS.wf h1
+        rw [hsame.head, hsame.volition]
+        clear hsame hl
+        clear a
+        rename' b => a
         have hvo := h1.volition_over hS.wf hov hrec
-        have hm : (sysOf W 𝒢 P R).MayBeTaken ⟨c, w⟩ ⟨a, h1.isAct, hvo⟩ :=
-          ⟨(hrd ⟨a, h1.isAct, hvo⟩).2 h1.ready, fun q hq => (hs.wills q _).2 (h1.willed q.1 hq)⟩
+        have hm : (sysOf W 𝒢 P R).MayBeTaken ⟨c, w⟩ ⟨a, h1.isAct, hvo, hbare⟩ :=
+          ⟨(hrd ⟨a, h1.isAct, hvo, hbare⟩).2 h1.ready, fun q hq => (hs.wills q _).2 (h1.willed q.1 hq)⟩
         refine ⟨_, _, .act hm, ?_, ?_⟩
         · intro x
           show (sysOf W 𝒢 P R).produce c _ x = _
