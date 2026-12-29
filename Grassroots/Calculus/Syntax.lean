@@ -363,15 +363,16 @@ structure Decl (TS : TypeSystem) where
   /-- The clause, of a derived predicate. -/
   clause : Option (Clause TS) := none
 
-/-- An implication of a contract, with its name and its origin: "a name of a contract and an
-implication that it augments".
-"It has a name and each of its implications has a name, a name being a string.  Each of its
-implications has an origin, a name of a contract and an implication that it augments."
+/-- An implication of a contract, with its name and its origin.
+"It has a name and each of its implications has a name, a name being a string.  Each implication `C`
+of `G` has an origin, a name of a contract and an implication `C′` that `C` augments, with the name
+of `C′`."
 Difference: none. -/
 structure NamedImp (TS : TypeSystem) where
   name : String
   imp : Imp TS
   originContract : String
+  originName : String
   originImp : Imp TS
 
 /-- A contract: its name, its canonical text (S1), its declarations, its implications, and the
@@ -454,13 +455,15 @@ def C2 : Prop :=
   ((G.Declares Pred.person ∧ G.supers = []) ∨ (¬ G.Declares Pred.person ∧ G.supers ≠ []))
 
 /-- (C3)
-"Each of its implications has an origin, a name of a contract and an implication that it augments.
-An introductory implication is in its own origin and in the origin of no other implication.  Each
-predicate that it declares, other than `person`, has an origin, a contract that declares it."
+"Each implication `C` of `G` has an origin, a name of a contract and an implication `C′` that `C`
+augments, with the name of `C′`."  "An introductory implication is in its own origin and in the origin
+of no other implication."  "Each predicate that it declares, other than `person`, has an origin, a
+contract that declares a predicate of the same name."
 Difference: reading.  Decisions 10, 97. -/
 def C3 (𝒢 : Set (Contract TS)) : Prop :=
   (∀ n ∈ G.imps, n.imp.Augments n.originImp) ∧
-  (∀ n ∈ G.imps, n.imp.Introductory → n.originContract = G.name ∧ n.originImp = n.imp ∧
+  (∀ n ∈ G.imps, n.imp.Introductory → n.originContract = G.name ∧ n.originName = n.name ∧
+    n.originImp = n.imp ∧
     ∀ n' ∈ G.imps, n'.originImp = n.imp → n' = n) ∧
   (∀ d ∈ G.decls, d.pred ≠ Pred.person → ∃ K ∈ 𝒢, K.text = d.origin ∧
     ∃ name, K.Declares (Pred.decl K.text name) ∧ ∃ T, d.pred = Pred.decl T name)

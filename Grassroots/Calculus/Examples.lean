@@ -95,7 +95,7 @@ def unfriend : Imp TS where
   ty := fun _ => ExTy.agent
 
 /-- An implication of a contract that is its origin. -/
-def own (G name : String) (C : Imp TS) : NamedImp TS := ⟨name, C, G, C⟩
+def own (G name : String) (C : Imp TS) : NamedImp TS := ⟨name, C, G, name, C⟩
 
 /-- Identity.  "Vocabulary: `x` is a person = `person(x)`."  Its one term, Accountability, is an
 undertaking, "in the natural language only", so Identity has no implication. -/
@@ -559,7 +559,7 @@ theorem wf_acquaintance : acquaintance.WellFormed 𝒢 where
       rcases hn with rfl | rfl <;> exact Imp.Augments.refl _
     · intro n hn hi; simp [acquaintance, own] at hn
       rcases hn with rfl | rfl
-      · refine ⟨rfl, rfl, ?_⟩
+      · refine ⟨rfl, rfl, rfl, ?_⟩
         intro n' hn' he; simp [acquaintance, own] at hn'
         rcases hn' with rfl | rfl
         · rfl

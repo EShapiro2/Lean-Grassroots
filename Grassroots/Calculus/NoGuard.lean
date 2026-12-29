@@ -378,6 +378,7 @@ theorem Ready.changes_aux {c : Config Ag} (hc : ∀ p, IsLocalState (sig 𝒢) (
         · exact hcom _ h rfl rfl hp.symm _ hi (forall₂_instance_up A.args)
       · exact hk h
 
+omit hS in
 /-- `C′` of an act with no guard has no guard. -/
 theorem Act.merged_guards_nil {a : Act TS Ag} (hg : a.guards W = ∅) :
     (a.merged (sig 𝒢)).guards = [] := by
@@ -400,7 +401,7 @@ theorem Ready.changes_of_no_guard {c : Config Ag} (hc : ∀ p, IsLocalState (sig
     (hper : ∀ l ∈ (a.merged (sig 𝒢)).head, l.atom.pred ≠ Pred.person)
     (hcl : ∀ l ∈ (a.merged (sig 𝒢)).head, l.neg = true → (a.bodyLit W l).Clear (sig 𝒢)) :
     produce (sig 𝒢) c (a.head W (sig 𝒢)) ≠ c := by
-  refine Ready.changes_aux hS hc ha hr ((ha.wf.w5 (Act.merged_guards_nil hS hg)).2.imp id ?_)
+  refine Ready.changes_aux hS hc ha hr ((ha.wf.w5 (Act.merged_guards_nil hg)).2.imp id ?_)
   rintro ⟨l, hl, hn, hb, hno⟩
   exact ⟨l, hl, hn, hb, hno, hrefl l hl hn, hper l hl, hcl l hl hn⟩
 
@@ -410,7 +411,7 @@ theorem Ready.changes_of_no_guard' {c : Config Ag} (hc : ∀ p, IsLocalState (si
     (hper : ∀ l ∈ a.imp.head, l.atom.pred ≠ Pred.person)
     (hr : Ready W 𝒢 c a) (hg : a.guards W = ∅) :
     produce (sig 𝒢) c (a.head W (sig 𝒢)) ≠ c := by
-  refine Ready.changes_aux hS hc ha hr ((hw (Act.merged_guards_nil hS hg)).2.imp id ?_)
+  refine Ready.changes_aux hS hc ha hr ((hw (Act.merged_guards_nil hg)).2.imp id ?_)
   rintro ⟨l, hl, hn, hb, hno, hanon⟩
   refine ⟨l, hl, hn, hb, hno, fun hrf hi => ?_, ?_, fun hk ts n he => ?_⟩
   · obtain ⟨A, hA⟩ := bodyLit_ground (W := W) (a := a) (hanon (Or.inl hrf))
