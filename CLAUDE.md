@@ -10,3 +10,4 @@ Read `organisation/claude.md` of `EShapiro2/GLP` first, in full; every rule ther
 6. `docs/decisions.md` is the record: each decision of how a definition of a paper is written in Lean.
 7. Before each push run `sh scripts/check.sh`.  It builds the project, and fails on an incomplete proof or an added axiom.  Add each new theorem of a paper to `scripts/Axioms.lean`.
 8. Lean is `lean-toolchain`, and Mathlib is `lake-manifest.json`.  In a cloud container the network may refuse Mathlib's built files; then `lake build` builds the needed part of Mathlib from its sources, in about ten minutes.
+9. The aim of the work (Udi, 2026-12-29 11:17 UTC): "specifically, i want your work to help simplify the math, and uncover any gaps or inconsistencies; the proofs are not an end in itself, but a means to improve the paper and its math."  So report to Udi what can be simpler in a paper, and each gap and each inconsistency, with the paper's sentence.
