@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Sections 3 and 4: runs of the
 protocol, its liveness classes, correct runs with stopped agents, and what a run has done.
-Source: EShapiro2/IVMAT, commit f1a2b1f, sections/cvgi.tex and sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit aaf20a3, sections/cvgi.tex and sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Messages
 import Grassroots.IVMAT.Safety

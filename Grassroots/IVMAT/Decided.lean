@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): item (b)
 of the proof of Lemma (Termination): "An attempt that has its votes is decided, and then closed."
-Source: EShapiro2/IVMAT, commit f1a2b1f, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit aaf20a3, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Arrive
 
@@ -35,7 +35,7 @@ def Gone (r : PRun S) (n : ℕ) (y : Ag) (r₁ : Att Ag) : Prop :=
   (∃ g, (r₁, g) ∈ (r.hist n).atts) ∧ (∀ g, .recd (.att r₁ g) ∉ r.at n y) ∧
     ∀ z g, .send (.att r₁ g) y ∉ r.at n z
 
-/-- "An attempt that leaves the record of an agent is not in it later". -/
+/-- "An attempt that left the record of an agent is not in it later". -/
 theorem Gone.stays (L : Live S M Δ r T) {n m : ℕ} (hm : n ≤ m) {y : Ag} {r₁ : Att Ag}
     (h : Gone r n y r₁) : Gone r m y r₁ := by
   induction m, hm using Nat.le_induction with

@@ -68,3 +68,9 @@ In Lean the lemma is `stays`, and the definition is `Holding`.
 **8.  Completeness, the round of an act with a guard.**  The proof has that "no agent has a decline".  Propose has also `¬p:refused(N, t, _, _)` in its body, and a quiet state may have refusals.  The proof shows that there is none only for an act with no guard, and its argument holds of each act.  I propose to move the paragraph "The agent p has no refusal … So p may now propose g" before the two cases, with p the proposer of either case.
 
 **9.  Completeness, the failing round.**  Communicate requires that the receiver has undertaken 𝒢^P, by R2, and the proof does not say why each voter has.  I propose: "The conditions on p name each other voter, so each voter has undertaken 𝒢^P, by Lemma Invariants (5)."
+
+## At aaf20a3
+
+Items 1 to 9 are in the text of IVMAT at aaf20a3, or are answered by it, and the Lean proofs are of that text.  One suggestion is new.
+
+10. Propositions Liveness and Completeness use W5 of the Calculus for an act with no guard: when the act is ready and is taken, a local state changes, so `σ(r)` has a transition of it.  The proofs do not say so.  In Lean it is the field `changes` of `Acts`.  The Calculus at 0ac70ad3 has a case where W5 holds and nothing changes: a negated head atom `¬x:φ(_, 3)` of a counted predicate, where the local state has `φ(a, 5)`.

@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters):
 Proposition (Liveness in a Run with Stopped Agents) and its two corollaries.
-Source: EShapiro2/IVMAT, commit f1a2b1f, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit aaf20a3, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Unwilling
 
@@ -300,25 +300,6 @@ structure Contracts (S : Sys Ag Atom Vol A) (Δ : Ag → Set Atom) : Prop where
   tests : Nonempty (Tests S Δ)
   suffice : S.Suffice
 
-/-- After a transition that takes an act with the volition of `g`, "`g` may not be taken". -/
-theorem taken_not (L : Live S M Δ r T) (C : Contracts S Δ) {n : ℕ} {x : Ag} {r₁ : Att Ag} {g g₁ : A}
-    (hl : r.label n = some (.loc x (.commit r₁ g₁))) (hv : S.vol g₁ = S.vol g) :
-    ¬ S.MayBeTaken (sigma S (r.state (n + 1))) g := by
-  rintro ⟨h1, h2⟩
-  have hs := (safety L.wf L.hΔ C.suffice (r.reach n) (r.step n _ hl)).2.2 _ _ _ rfl
-  generalize sigma S (r.state n) = s at hs
-  generalize sigma S (r.state (n + 1)) = s' at *
-  cases hs with
-  | act =>
-    by_cases hg : S.guards g = ∅
-    · obtain ⟨y, hy, h3⟩ := C.acts.consumes g hg
-      refine h3 (s.conf y) ?_
-      have := h1 y hy
-      rw [← L.wf.vol_add _ _ hv, ← L.wf.vol_del _ _ hv]
-      exact this
-    · obtain ⟨q, hq⟩ := Set.ne_empty_iff_nonempty.1 hg
-      exact (h2 q hq).2 hv.symm
-
 /-- Proposition (Liveness in a Run with Stopped Agents), for each set `X` of acts that is as
 `Holding` has it and has each act with a transaction that is due without end: an act that is not of
 `X`, with no voter that stopped, does not stay without being taken where it may be taken. -/
@@ -535,9 +516,10 @@ theorem live_of [Finite Ag] (L : Live S M Δ r T) (C : Contracts S Δ) (hX : Hol
   obtain ⟨m, hm, hmay, hdec, hj⟩ : ∃ m, IsProposer S g m ∧ MayPropose r N₃ m g ∧
       (∀ n ≥ N₃, ∀ e y, .declined g e y ∉ r.at n m) ∧ .joined ∈ r.at N₃ m := by
     by_cases hg' : S.guards g = ∅
-    · obtain ⟨m, hm⟩ := C.acts.initiator g hg'
+    · obtain ⟨m, hm', hm⟩ : ∃ m, m = S.proposer g ∧ m ∈ S.initiators g :=
+        ⟨_, rfl, L.wf.proposer g hg'⟩
       have hv : m ∈ S.voters g := by rw [L.wf.unguarded g hg']; exact L.wf.initiators_parts g hm
-      refine ⟨m, .inr ⟨hg', hm⟩, .inl hm, fun n hn e y h => ?_, ?_⟩
+      refine ⟨m, .inr ⟨hg', hm'⟩, .inl hm, fun n hn e y h => ?_, ?_⟩
       · -- a decline is of a guard
         obtain ⟨t, h1, h2⟩ := unwilling_vote r n m e y (.inr (.inr ⟨g, h⟩))
         obtain ⟨D, N, hf', -⟩ := r.at_loc h2

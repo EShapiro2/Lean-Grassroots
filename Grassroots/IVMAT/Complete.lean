@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters):
 Proposition (Completeness), item 1 of Theorem (Sufficient Voters), and Corollary (Strong
 Consistency).
-Source: EShapiro2/IVMAT, commit f1a2b1f, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit aaf20a3, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Phases
 import Mathlib.Basic.Countable.Basic
@@ -42,31 +42,6 @@ def SameActs (ρ : ℕ → Option (SState Ag Atom Vol)) (lab : ℕ → Option (S
   (∀ n, ∃ m, acts ρ lab n <+: acts ρ' lab' m) ∧ ∀ m, ∃ n, acts ρ' lab' m <+: acts ρ lab n
 
 variable [LinearOrder Ag] {Δ : Ag → Set Atom}
-
-/-- The transition of Decide with the commit changes the value of `σ`. -/
-theorem commit_changes (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hs : S.Suffice) (ha : Acts S)
-    {s s' : PState Ag Atom Vol A} {x : Ag} {r : Att Ag} {g : A} (h : PReach S s)
-    (hst : PStep S s (.loc x (.commit r g)) s') : sigma S s' ≠ sigma S s := by
-  have h3 := (safety wf hΔ hs h hst).2.2 x r g rfl
-  intro e
-  rw [e] at h3
-  generalize sigma S s = t at h3
-  have key : ∀ t', S.Step t (.act g) t' → t' ≠ t := by
-    intro t' h4 e'
-    cases h4 with
-    | act hm =>
-      by_cases hu : S.guards g = ∅
-      · obtain ⟨y, hy, hc⟩ := ha.consumes g hu
-        have := hm.ready y hy
-        have e2 : S.produce t.conf g = t.conf := congrArg SState.conf e'
-        rw [← e2] at this
-        exact hc _ this
-      · obtain ⟨y, hy⟩ := Set.ne_empty_iff_nonempty.1 hu
-        have := hm.willed y hy
-        have e2 : {x ∈ t.wills | x.2 ≠ S.vol g} = t.wills := congrArg SState.wills e'
-        rw [← e2] at this
-        exact this.2 rfl
-  exact key _ h3 rfl
 
 theorem PRun.takes_succ (r : PRun S) (n : ℕ) :
     r.takes (n + 1) = r.takes n ++ ((r.label n).map PLabel.takes).getD [] := by
@@ -198,7 +173,7 @@ theorem Known.step (wf : S.WF) (F : Firsts S) {s s' : SState Ag Atom Vol} {l : S
         ∃ a ∈ S.produce s.conf g x, S.undertaking a := by
       intro x h1 h2
       obtain ⟨a, h3, h4⟩ := h.undertook x h1 h2
-      exact ⟨a, .inl ⟨h3, fun hd => wf.permanent g x a hd h4⟩, h4⟩
+      exact ⟨a, .inl ⟨h3, fun hd => wf.permanent g x _ a hd h4⟩, h4⟩
     refine ⟨?_, ?_⟩
     · intro z hz
       by_cases hp : S.person z.1
@@ -211,10 +186,10 @@ theorem Known.step (wf : S.WF) (F : Firsts S) {s s' : SState Ag Atom Vol} {l : S
       · exact key x h1 h3
       · by_cases hx : x ∈ S.parts g
         · rcases F.part g x _ hx (hm.ready x hx) with h4 | h4 | ⟨a, h4, -⟩
-          · obtain ⟨a, h5, h6⟩ := F.creates g x h4; exact ⟨a, .inr h5, h6⟩
+          · obtain ⟨a, h5, h6⟩ := F.creates g x h4 (s.conf x); exact ⟨a, .inr h5, h6⟩
           · exact absurd ((h.wills _ (hm.willed x h4)).resolve_left h1).2 h3
           · exact absurd ⟨a, h4⟩ h3
-        · simp only [Sys.produce, wf.add_parts g x hx, wf.del_parts g x hx] at h2
+        · simp only [Sys.produce, wf.add_parts g x _ hx, wf.del_parts g x _ hx] at h2
           simp at h2; exact absurd h2 h3
 
 theorem Known.initial : Known S .initial :=
@@ -281,7 +256,8 @@ theorem one_stage [Finite Ag] (wf : S.WF) (hh : ∀ g x s, S.cond g x s → S.co
     (ha : Acts S) (F : Firsts S) (M : Names S) (h : S.IsRun ρ lab) {V : Set (Ag × A)} (hV : V.Finite)
     (j : ℕ) (q : PConf Ag Atom Vol A) (hq : Stage S q (tot ρ j).conf) :
     ∃ q', Stage S q' (tot ρ (j + 1)).conf ∧
-      Does S (classes S q (tot ρ j).conf V) ⟨q, ∅⟩ (actAt ρ lab j) ⟨q', ∅⟩ := by
+      Does S (classes S q (tot ρ j).conf V ∪ {κ | ∃ g, ρ (j + 1) ≠ none ∧ lab j = some (.act g) ∧
+          S.guards g = ∅ ∧ κ = .propose (S.proposer g) g}) ⟨q, ∅⟩ (actAt ρ lab j) ⟨q', ∅⟩ := by
   obtain ⟨q₁, a1, a2, a3, a4⟩ := retracts M wf hq
   obtain ⟨q₂, b1, b2, b3⟩ := fails M wf ha F a1 a2 hV
   have hd := (a4.trans b3).mono (K' := classes S q (tot ρ j).conf V) (by
@@ -291,21 +267,36 @@ theorem one_stage [Finite Ag] (wf : S.WF) (hh : ∀ g x s, S.cond g x s → S.co
       rw [a1.app, ← hq.app]; exact h4)
   rcases tot_step h j with ⟨h1, h2⟩ | ⟨-, h1, l, h2, h3⟩
   · refine ⟨q₂, by rw [h2]; exact b1, ?_⟩
-    simp only [actAt, h1]; exact hd
+    simp only [actAt, h1]
+    refine hd.mono ?_
+    rintro κ (h | ⟨g, h3, -⟩)
+    · exact h
+    · exact absurd rfl h3
   · obtain ⟨s', h1⟩ := Option.ne_none_iff_exists'.1 h1
     simp only [actAt, h1, h2, Option.map_some, Option.getD_some]
     have K := Known.tot wf F h j
     generalize tot ρ j = s at *
     generalize tot ρ (j + 1) = t at *
     cases h3 with
-    | will => exact ⟨q₂, b1, hd⟩
-    | unwill => exact ⟨q₂, b1, hd⟩
+    | will =>
+      refine ⟨q₂, b1, hd.mono ?_⟩
+      rintro κ (h | ⟨g, -, h3, -⟩)
+      · exact h
+      · cases h3
+    | unwill =>
+      refine ⟨q₂, b1, hd.mono ?_⟩
+      rintro κ (h | ⟨g, -, h3, -⟩)
+      · exact h
+      · cases h3
     | @act _ g hm =>
       obtain ⟨q₃, c1, -, c3⟩ := act_stage M wf hh ha F b1 (K.willed hm.willed) hm.ready (by
         intro p r y hr
         obtain ⟨-, -, h4, -⟩ := b1.refused _ _ _ _ hr
         exact b2 _ _ _ _ hr (hm.ready y (wf.voters_parts g h4)))
-      exact ⟨q₃, c1, (hd.trans c3).mono (fun _ h => .inl h)⟩
+      exact ⟨q₃, c1, (hd.trans c3).mono (by
+        rintro κ (h | ⟨g', -, h3, h4, h5⟩)
+        · exact .inl h
+        · cases h3; exact .inr ⟨h4, h5⟩)⟩
 
 /-! ## The classes that are enabled in a quiet state -/
 
@@ -335,14 +326,14 @@ theorem enabled_quiet {q : PConf Ag Atom Vol A} {c : Ag → Set Atom} (h : Stage
     | @propose g k hp _ hg hi _ hr _ =>
       right
       refine ⟨x, g, ?_, hl.symm⟩
-      have hu : S.guards g = ∅ := by
+      have hu : S.guards g = ∅ ∧ x = S.proposer g := by
         rcases hp with hp | hp
         · rcases hg hp with h1 | ⟨r, g', h1, -⟩
           · exact absurd (Q _ h1) id
           · exact absurd (Q _ h1) id
-        · exact hp.1
+        · exact hp
       rcases hi with ⟨h1, h2⟩ | ⟨-, r, h2⟩
-      · exact ⟨hu, h1, h2, hr⟩
+      · exact ⟨hu.1, hu.2, h2, hr⟩
       · exact absurd (Q _ h2) id
     | attempt h1 => exact absurd (Q _ h1) id
     | voteYes _ _ h1 => exact absurd (Q _ h1) id
@@ -379,17 +370,18 @@ theorem enabled_quiet {q : PConf Ag Atom Vol A} {c : Ag → Set Atom} (h : Stage
 
 /-! ## Completeness -/
 
-/-- An act with no guard that is ready in each state of a suffix of `ρ` is against the correctness of
-`ρ`. -/
-theorem not_always_ready (ha : Acts S) (h : S.IsRun ρ lab) (hc : S.CorrectFor ρ lab Set.univ) {g : A}
-    (hu : S.guards g = ∅) (J : ℕ) : ∃ j ≥ J, ¬ S.Ready (tot ρ j).conf g := by
+/-- "Otherwise `g` may be taken in every state of a suffix of `ρ`.  …  So `ρ` is infinite and, being
+correct, takes `g` in that suffix." -/
+theorem not_ready_or_taken (h : S.IsRun ρ lab) (hc : S.CorrectFor ρ lab Set.univ) {g : A}
+    (hu : S.guards g = ∅) (J : ℕ) : ∃ j ≥ J, ¬ S.Ready (tot ρ j).conf g ∨
+      ρ (j + 1) ≠ none ∧ lab j = some (.act g) := by
   by_contra hno
   push Not at hno
-  have may : ∀ j ≥ J, S.MayBeTaken (tot ρ j) g := fun j hj => ⟨hno j hj, by simp [hu]⟩
+  have may : ∀ j ≥ J, S.MayBeTaken (tot ρ j) g := fun j hj => ⟨(hno j hj).1, by simp [hu]⟩
   have hclosed : ∀ n m, n ≤ m → ρ n = none → ρ m = none := fun n m hnm hn => h.closed.of_le hn hnm
   -- a state of `ρ` from which on the act is ready
   obtain ⟨k₀, h0, hk⟩ : ∃ k₀, ρ k₀ ≠ none ∧ ∀ k ≥ k₀, ρ k ≠ none → S.MayBeTaken (tot ρ k) g ∧
-      (ρ (k + 1) ≠ none → S.MayBeTaken (tot ρ (k + 1)) g) := by
+      (ρ (k + 1) ≠ none → lab k ≠ some (.act g)) := by
     by_cases hJ : ρ J = none
     · classical
       have hex : ∃ n, ρ n = none := ⟨J, hJ⟩
@@ -414,19 +406,11 @@ theorem not_always_ready (ha : Acts S) (h : S.IsRun ρ lab) (hc : S.CorrectFor �
       have h5 : k ≤ J := by
         by_contra h5; exact h2 J (by omega) hJ
       rw [← hlast J h5]; exact may J le_rfl
-    · exact ⟨J, hJ, fun k hk _ => ⟨may k hk, fun _ => may (k + 1) (by omega)⟩⟩
+    · exact ⟨J, hJ, fun k hk _ => ⟨may k hk, (hno k hk).2⟩⟩
   refine hc ⟨g, trivial, k₀, h0, fun k hkk => ⟨fun s hs => ?_, fun h1 h2 => ?_⟩⟩
   · rw [← tot_some h hs]; exact (hk k hkk (by rw [hs]; simp)).1
   · have h3 : ρ k ≠ none := fun h3 => h1 (h.closed k h3)
-    have h4 := (hk k hkk h3).2 h1
-    rcases tot_step h k with ⟨h5, -⟩ | ⟨-, -, l, h5, h6⟩
-    · exact h1 h5
-    · rw [h2] at h5; cases h5
-      obtain ⟨x, hx, hcx⟩ := ha.consumes g hu
-      generalize tot ρ k = s at *
-      generalize tot ρ (k + 1) = t at *
-      cases h6 with
-      | act hm => exact hcx _ (h4.ready x hx)
+    exact (hk k hkk h3).2 h1 h2
 
 /-- Proposition (Completeness): "For each correct run `ρ` of `𝒢` over `P`, some correct run `r` of
 `𝒢^P` over `P` is such that `σ(r)` takes the acts that `ρ` takes, in their order." -/
@@ -470,17 +454,21 @@ theorem completeness [Finite Ag] [Countable A] (wf : S.WF) (hΔ : S.HasDeliverie
     have st : ∀ j ≥ J, ∀ κ', κ' ∈ classes S (Q j).1 (tot ρ j).conf {z | f z ≤ j} → κ' = κ →
         ∃ j ≥ J, ∃ x ∈ segs j, x.1.cls S = some κ := by
       rintro j hj κ' hκ rfl
-      obtain ⟨x, hx, hx'⟩ := hL3 j (Q j) κ' hκ
+      obtain ⟨x, hx, hx'⟩ := hL3 j (Q j) κ' (.inl hκ)
       exact ⟨j + 1, by omega, x, hx, hx'⟩
     have hen' : ∀ j ≥ J, _ := fun j hj => enabled_quiet (Q j).2 (hen (j + 1) (by omega))
     rcases hen' J le_rfl with h1 | ⟨p, g, h1, rfl⟩
     · exact st J le_rfl κ (.inl h1) rfl
-    · obtain ⟨j, hj, hn⟩ := not_always_ready ha h hc h1.1 (max J (f (p, g)))
+    · obtain ⟨j, hj, hn⟩ := not_ready_or_taken h hc h1.1 (max J (f (p, g)))
       have hjJ : J ≤ j := le_trans (le_max_left _ _) hj
       rcases hen' j hjJ with h2 | ⟨p', g', h2, e⟩
       · exact st j hjJ _ (.inl h2) rfl
       · cases e
-        exact st j hjJ _ (.inr ⟨p, g, le_trans (le_max_right _ _) hj, h2, hn, rfl⟩) rfl
+        rcases hn with hn | ⟨h3, h4⟩
+        · exact st j hjJ _ (.inr ⟨p, g, le_trans (le_max_right _ _) hj, h2, hn, rfl⟩) rfl
+        · obtain ⟨x, hx, hx'⟩ := hL3 j (Q j) (.propose p g)
+            (.inr ⟨g, h3, h4, h2.1, by rw [← h2.2.1]⟩)
+          exact ⟨j + 1, by omega, x, hx, hx'⟩
   · -- the acts
     obtain ⟨t1, t2⟩ := stageRun_takes h0 hU
     obtain ⟨i1, i2⟩ := induced_acts_ex wf hΔ hs ha (stageRun h0 hU)

@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): the
 proposals and the attempts of a run, over time.  The proofs of Lemma (Termination) and Lemma
 (Attempts that Stay) use these facts.
-Source: EShapiro2/IVMAT, commit f1a2b1f, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit aaf20a3, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Decided
 
@@ -131,7 +131,7 @@ theorem PRun.count_mono (r : PRun S) {n m : ℕ} (hm : n ≤ m) {p : Ag} {K : �
           simp at h3; have := h3.1 h2; omega
         | _ => rw [PRun.at, he, mem_upd] at h3; simp_all
 
-/-- "A proposal that ends is not a proposal of its agent later, by Propose." -/
+/-- "A proposal that ended is not a proposal of its agent later, by Propose." -/
 theorem PRun.prop_back (L : Live S M Δ r T) {n m : ℕ} (hm : n ≤ m) {p : Ag} {K k a : ℕ} {g : A}
     (h : .count K ∈ r.at n p) (hk : k ≤ K) (hp : .prop k a g ∈ r.at m p) :
     ∃ a' ≤ a, .prop k a' g ∈ r.at n p := by
@@ -205,7 +205,7 @@ theorem PRun.prop_ends (L : Live S M Δ r T) {p : Ag} {k : ℕ} {g : A} (h : Act
 
 /-! ## The record -/
 
-/-- "An attempt that leaves the record of an agent is not in it later." -/
+/-- "An attempt that left the record of an agent is not in it later." -/
 theorem gone_of_left (L : Live S M Δ r T) {n : ℕ} {y : Ag} {r₁ : Att Ag} {g : A}
     (h : .recd (.att r₁ g) ∈ r.at n y) (h' : .recd (.att r₁ g) ∉ r.at (n + 1) y) :
     Gone r (n + 1) y r₁ := by

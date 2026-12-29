@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): (e) of
 the proof of Proposition (Liveness in a Run with Stopped Agents): "The act `g` comes to be ready at
 each of its voters, in the local state of the voter, and stays so."
-Source: EShapiro2/IVMAT, commit f1a2b1f, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit aaf20a3, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Delivery
 
@@ -29,7 +29,8 @@ structure Tests (S : Sys Ag Atom Vol A) (Δ : Ag → Set Atom) where
 /-- What a transition does to the atoms of the contracts at an agent. -/
 theorem app_step (L : Live S M Δ r T) (n : ℕ) (q : Ag) :
     (r.at (n + 1) q).app = (r.at n q).app ∨
-    ∃ r₁ g, (r.at (n + 1) q).app = ((r.at n q).app \ S.del g q) ∪ S.add g q ∧
+    ∃ r₁ g, (r.at (n + 1) q).app = ((r.at n q).app \ S.del g q (r.at n q).app) ∪
+        S.add g q (r.at n q).app ∧
       ((q ∈ S.voters g ∧ .busy r₁ ∈ r.at n q ∧ ∀ r₂, .busy r₂ ∉ r.at (n + 1) q) ∨
         (q ∉ S.voters g ∧ q ∈ S.parts g)) := by
   by_cases happ : (r.at (n + 1) q).app = (r.at n q).app
@@ -61,20 +62,20 @@ theorem app_step (L : Live S M Δ r T) (n : ℕ) (q : Ag) :
   · cases hf with
     | commit h1 h2 h3 =>
       refine ⟨r₁, g, ?_, .inl ⟨h1 ▸ I.atts_voter _ _ (I.rec_att _ _ _ h2).1, h3, fun r₂ h => ?_⟩⟩
-      · ext b; simp only [PRun.at, he, PLoc.app, Set.mem_ofPred_eq, mem_upd]; simp
+      · ext b; simp only [PRun.at, he, mem_app, Set.mem_union, Set.mem_sdiff, mem_upd]; simp
       · rw [PRun.at, he, mem_upd] at h
         simp at h
         exact h.2 (I.busy_unique _ _ _ h.1 h3)
   · cases hf with
     | closeVoter h1 h2 h3 h4 h5 h6 =>
       refine ⟨r₁, g, ?_, .inl ⟨h1, h6, fun r₂ h => ?_⟩⟩
-      · ext b; simp only [PRun.at, he, PLoc.app, Set.mem_ofPred_eq, mem_upd]; simp
+      · ext b; simp only [PRun.at, he, mem_app, Set.mem_union, Set.mem_sdiff, mem_upd]; simp
       · rw [PRun.at, he, mem_upd] at h
         simp at h
         exact h.2 (I.busy_unique _ _ _ h.1 h6)
     | closeRecipient h1 h2 h3 =>
       refine ⟨r₁, g, ?_, .inr ⟨h2, h1⟩⟩
-      ext b; simp only [PRun.at, he, PLoc.app, Set.mem_ofPred_eq, mem_upd]; simp
+      ext b; simp only [PRun.at, he, mem_app, Set.mem_union, Set.mem_sdiff, mem_upd]; simp
 
 /-- "An act adds deliveries at its recipients and changes no delivery at its voters", so a delivery
 stays. -/
@@ -85,8 +86,8 @@ theorem delivery_stays (L : Live S M Δ r T) {n m : ℕ} (hm : n ≤ m) {q : Ag}
   | succ m _ ih =>
     rcases app_step L m q with e | ⟨r₁, g, e, ⟨hv, -⟩ | ⟨hv, hp⟩⟩
     · rw [e]; exact ih
-    · rw [e]; exact .inl ⟨ih, fun hd => L.hΔ.voter_del g q hv a hd ha⟩
-    · rw [e, L.hΔ.recipient_del g q hp hv]; exact .inl ⟨ih, id⟩
+    · rw [e]; exact .inl ⟨ih, fun hd => L.hΔ.voter_del g q hv _ a hd ha⟩
+    · rw [e, L.hΔ.recipient_del g q _ hp hv]; exact .inl ⟨ih, id⟩
 
 section
 variable {q : Ag} (hdue : ∀ r₁ g, ¬ Ev fun n => Due (r.state n).conf q r₁ g)
@@ -111,7 +112,10 @@ theorem delivery_comes (L : Live S M Δ r T) {n : ℕ} {a : Atom} (ha : a ∈ Δ
   · obtain ⟨m, hm, -, hl⟩ := due_then hdue L h
     refine ⟨m + 1, ?_⟩
     obtain ⟨D, N, hf, he, -⟩ := r.at_loc hl
-    simp only [PRun.at, he, PLoc.app, Set.mem_ofPred_eq, mem_upd]
+    have hv : q ∉ S.voters g := fun hv => L.hΔ.voter_add g q hv _ a h1 ha
+    have h1 : a ∈ S.add g q (r.at m q).app :=
+      L.hΔ.recipient_same g q _ _ ((r.inv L n).due h).2.2.1 hv ▸ h1
+    simp only [PRun.at, he, mem_app, mem_upd]
     cases hf <;> simp [h1]
 
 /-- "So `r₀` has a state `u` in which … each transaction that is due at `q` is of an act that `q` is
@@ -170,8 +174,8 @@ theorem cond_comes (L : Live S M Δ r T) (t : Tests S Δ) {g : A} (hq : q ∈ S.
       rcases app_step L n q with e | ⟨r₁, g₁, e, ⟨-, -, h5⟩ | ⟨h5, h6⟩⟩
       · rw [e]; exact ih
       · exact absurd hb (h5 _)
-      · rw [e, L.hΔ.recipient_del g₁ q h6 h5, Set.sdiff_empty]
-        exact L.hΔ.keeps g q hq _ _ (L.hΔ.recipient_add g₁ q h6 h5) ih
+      · rw [e, L.hΔ.recipient_del g₁ q _ h6 h5, Set.sdiff_empty]
+        exact L.hΔ.keeps g q hq _ _ (L.hΔ.recipient_add g₁ q _ h6 h5) ih
 
 end
 

@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): one
 lemma, from which Lemma (Termination) and Lemma (Attempts that Stay) both follow.
-Source: EShapiro2/IVMAT, commit f1a2b1f, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit aaf20a3, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Proposals
 
@@ -14,14 +14,14 @@ namespace Grassroots.IVMAT
 variable {Ag Atom Vol A : Type} {S : Sys Ag Atom Vol A} [LinearOrder Ag] {M : Names S}
   {Δ : Ag → Set Atom} {r : PRun S} {T : Set Ag} {X : Set A}
 
-/-- A set of acts that the lemma holds of.  Both sets of the paper are such: the acts with a voter
-that `S` may hold, and the acts that `S` holds in the run.
-Difference: the two lemmas of the paper are one here.  Decision 122. -/
+/-- "Let `X` be a set of acts of `𝒢` over `P` with two properties."  Both sets of the paper are such:
+the acts with a voter that `S` may hold, and the acts that `S` holds in the run.
+Difference: none. -/
 structure Holding (r : PRun S) (T : Set Ag) (X : Set A) : Prop where
-  /-- "It has each act with a voter that is a participant of an act of the set." -/
+  /-- "It has each act with a voter that is a participant of an act of `X`." -/
   part : ∀ g g' q, g ∈ X → q ∈ S.parts g → q ∈ S.voters g' → g' ∈ X
-  /-- An act of an attempt that an agent that did not stop agreed to without end is of the set, or
-  has no voter that stopped. -/
+  /-- "If an agent that is not in `S` agreed to an attempt of an act that is not in `X` in every state
+  of a suffix of `r`, then no voter of that act is in `S`." -/
   agreed : ∀ m ∉ T, ∀ r₁ g, Ev (fun n => .busy r₁ ∈ r.at n m ∧ .recd (.att r₁ g) ∈ r.at n m) →
     g ∉ X → ∀ v ∈ S.voters g, v ∉ T
 
@@ -29,10 +29,10 @@ theorem Holding.not_mem (wf : S.WF) (hX : Holding r T X) {g g' : A} {q : Ag} (h 
     (hq : q ∈ S.voters g) (hq' : q ∈ S.voters g') : g' ∉ X :=
   fun h' => h (hX.part _ _ q h' (wf.voters_parts _ hq') hq)
 
-/-- The two statements of Lemma (Attempts that Stay), of the proposal `k` of `p`: if its act is not
-of `X`, then its attempts are finitely many; no attempt of it is in the record of an agent that did
-not stop in every state of a suffix; and it is not idle in every state of a suffix, if `p` did not
-stop. -/
+/-- The statement of Lemma (Termination), of the proposal `k` of `p`, whose act is not in `X`.  1. "The
+proposal `Z` has finitely many attempts."  2. "No attempt of `Z` is in the record of an agent that is
+not in `S` in every state of a suffix of `r`."  3. It is not idle in every state of a suffix, if `p`
+is not in `S`.  With 1 and 2, "`Z` ends" (`ends`). -/
 def Stays (r : PRun S) (T : Set Ag) (X : Set A) (k : ℕ) (p : Ag) : Prop :=
   ∀ g, ActOf r p k g → g ∉ X →
     (∃ B, ∀ n a g', ((⟨p, k, a⟩ : Att Ag), g') ∈ (r.hist n).atts → a ≤ B) ∧
@@ -114,7 +114,7 @@ theorem no_wound (L : Live S M Δ r T) {r₁ : Att Ag} {N : ℕ} (h0 : ∀ g, (r
       · exact absurd e (by simp)
       · exact (new _ _ _ hl hf).2 z hN
 
-/-- Lemma (Attempts that Stay), item 1, for the set `X`. -/
+/-- Lemma (Termination), item 1. -/
 theorem attempts_bounded [Finite Ag] (L : Live S M Δ r T) (hX : Holding r T X) {k : ℕ} {p : Ag}
     (ih : ∀ k' p', (k' < k ∨ k' = k ∧ p' < p) → Stays r T X k' p') {g : A} (hact : ActOf r p k g)
     (hg : g ∉ X) : ∃ B, ∀ n a g', ((⟨p, k, a⟩ : Att Ag), g') ∈ (r.hist n).atts → a ≤ B := by
@@ -218,8 +218,7 @@ theorem attempts_bounded [Finite Ag] (L : Live S M Δ r T) (hX : Holding r T X) 
           exact hp _ h4
     exact ⟨B, fun n b g' h => Q (max n N) (le_max_right _ _) b g' ((r.hist_mono (le_max_left _ _)).1 h)⟩
 
-/-- "It arrives at each other voter, by (a), which votes on it, by (d), and the vote arrives at `p`,
-by (a)": an attempt of voters that did not stop is not undecided for ever, if no voter has it in
+/-- "Each other voter votes on `y`, and each vote arrives at `p`, by (a)": an attempt of voters that did not stop is not undecided for ever, if no voter has it in
 its record for ever without agreeing to it for ever. -/
 theorem not_undecided [Finite Ag] (L : Live S M Δ r T) {r₁ : Att Ag} {g : A} {n₀ : ℕ}
     (hat : (r₁, g) ∈ (r.hist n₀).atts) (hT : ∀ v ∈ S.voters g, v ∉ T)
@@ -511,7 +510,7 @@ theorem free_not [Finite Ag] (L : Live S M Δ r T) (hX : Holding r T X) {k : ℕ
         case attempt => exact h2 _ (by rw [mem_upd]; exact .inl ⟨rfl, .inr (.inl (.inr (.inl rfl)))⟩)
         all_goals simp at h1; grind
 
-/-- Lemma (Attempts that Stay), for each set of acts that is as `Holding` has it. -/
+/-- Lemma (Termination). -/
 theorem stays [Finite Ag] (L : Live S M Δ r T) (hX : Holding r T X) (k : ℕ) (p : Ag) :
     Stays r T X k p := by
   induction k using Nat.strong_induction_on generalizing p with

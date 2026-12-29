@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters):
 Lemma (Invariants).
-Source: EShapiro2/IVMAT, commit f1a2b1f, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit aaf20a3, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Protocol
 
@@ -67,7 +67,7 @@ variable [LinearOrder Ag] {S : Sys Ag Atom Vol A} {c : PConf Ag Atom Vol A} {H :
 theorem IsProposer.voter (wf : S.WF) {g : A} {p : Ag} (h : IsProposer S g p) : p ∈ S.voters g := by
   rcases h with h | ⟨h, h'⟩
   · exact wf.guards_voters g h
-  · rw [wf.unguarded g h]; exact wf.initiators_parts g h'
+  · rw [wf.unguarded g h]; exact h' ▸ wf.initiators_parts g (wf.proposer g h)
 
 
 theorem mem_upd {x y : Ag} {D N : PLoc Ag Atom Vol A} {b : PAtom Ag Atom Vol A} :

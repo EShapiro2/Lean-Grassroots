@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters):
 Definition (Implementation, Correct, Complete), and the parts Correct and Liveness of the theorem
 for the sequence that a run induces.
-Source: EShapiro2/IVMAT, commit f1a2b1f, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit aaf20a3, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Liveness
 import Grassroots.Calculus.Destutter
@@ -12,7 +12,7 @@ set_option linter.unusedVariables false
 
 namespace Grassroots.IVMAT
 
-open Grassroots.Calculus (Closed once blockStart once_some once_closed blockStart_succ block_cover
+open Grassroots.Calculus (Closed block_step once blockStart once_some once_closed blockStart_succ block_cover
   once_zero)
 
 variable {Ag Atom Vol A : Type} {S : Sys Ag Atom Vol A}
@@ -94,13 +94,53 @@ theorem suffix_of_induced {k₀ : ℕ} {P : SState Ag Atom Vol → Prop} (h0 : i
   rw [show sigma S (r.state n) = sigma S (r.state m) from e]
   exact h k hk _ (by simp only [induced, once, hb, Option.map_some])
 
-/-- An act that may be taken in the value of each state of a suffix of `r` is not taken in it. -/
-theorem not_taken_of_may (L : Live S M Δ r T) (C : Contracts S Δ) {g : A}
-    (h : Ev fun n => S.MayBeTaken (sigma S (r.state n)) g) :
-    Ev fun n => S.MayBeTaken (sigma S (r.state n)) g ∧
-      ∀ x r₁, r.label n ≠ some (.loc x (.commit r₁ g)) := by
-  obtain ⟨N, h⟩ := h
-  exact ⟨N, fun n hn => ⟨h n hn, fun x r₁ hl => taken_not L C hl rfl (h (n + 1) (by omega))⟩⟩
+/-- The transition of Decide with the commit changes the value of `σ`. -/
+theorem commit_changes (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hs : S.Suffice) (ha : Acts S)
+    {s s' : PState Ag Atom Vol A} {x : Ag} {r : Att Ag} {g : A} (h : PReach S s)
+    (hst : PStep S s (.loc x (.commit r g)) s') : sigma S s' ≠ sigma S s := by
+  have h3 := (safety wf hΔ hs h hst).2.2 x r g rfl
+  intro e
+  rw [e] at h3
+  generalize sigma S s = t at h3
+  have key : ∀ t', S.Step t (.act g) t' → t' ≠ t := by
+    intro t' h4 e'
+    cases h4 with
+    | act hm =>
+      by_cases hu : S.guards g = ∅
+      · obtain ⟨y, hy, hc⟩ := ha.changes g hu
+        exact hc _ (hm.ready y hy) (congrFun (congrArg SState.conf e') y)
+      · obtain ⟨y, hy⟩ := Set.ne_empty_iff_nonempty.1 hu
+        have := hm.willed y hy
+        have e2 : {x ∈ t.wills | x.2 ≠ S.vol g} = t.wills := congrArg SState.wills e'
+        rw [← e2] at this
+        exact this.2 rfl
+  exact key _ h3 rfl
+
+/-- An act that `σ(r)` does not take in a suffix is not taken in a suffix of `r`. -/
+theorem not_taken_of_induced (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hs : S.Suffice) (ha : Acts S)
+    {g : A} {k₀ : ℕ} (h0 : induced r k₀ ≠ none)
+    (h : ∀ k ≥ k₀, induced r (k + 1) ≠ none → inducedLab r k ≠ some (.act g)) :
+    Ev fun n => ∀ x r₁, r.label n ≠ some (.loc x (.commit r₁ g)) := by
+  obtain ⟨s, h0⟩ := Option.ne_none_iff_exists'.1 h0
+  obtain ⟨m₀, hm, -⟩ := once_some h0
+  refine ⟨m₀, fun n hn x r₁ hl => ?_⟩
+  obtain ⟨k, m, hk, hb, hmn, heq⟩ := block_cover hm n hn
+  have hne := commit_changes wf hΔ hs ha (r.reach n) (r.step n _ hl)
+  have hb' := block_step hb hmn heq hne
+  refine h k hk (by simp [induced, once, hb']) ?_
+  have hex : ∃ l l', r.label n = some l ∧ InducedLabel S (r.state n).conf l l' ∧
+      S.Step (sigma S (r.state n)) l' (sigma S (r.state (n + 1))) :=
+    ⟨_, _, hl, .commit, (safety wf hΔ hs (r.reach n) (r.step n _ hl)).2.2 _ _ _ rfl⟩
+  have h1 : inducedLab r k = some hex.choose_spec.choose := by
+    simp only [inducedLab, hb']; exact dite_eq_left hex
+  obtain ⟨h2, h3, -⟩ := hex.choose_spec.choose_spec
+  rw [h1]
+  generalize hex.choose_spec.choose = l' at h3 ⊢
+  generalize hex.choose = l at h2 h3
+  rw [hl] at h2
+  cases h2
+  cases h3
+  rfl
 
 /-- Proposition (Liveness in a Run with Stopped Agents): "The sequence `σ(r)` is a run of `𝒢` over
 `P` that is correct for the acts that are free in `r`." -/
@@ -109,8 +149,9 @@ theorem liveness_in_run [Finite Ag] (L : Live S M Δ r T) (C : Contracts S Δ) :
       S.CorrectFor (induced r) (inducedLab r) {g | FreeIn r T g} := by
   refine ⟨induced_isRun L.wf L.hΔ C.suffice r, ?_⟩
   rintro ⟨g, hg, k₀, h0, h⟩
-  exact live_freeIn L C hg (not_taken_of_may L C
-    (suffix_of_induced (P := fun s => S.MayBeTaken s g) h0 fun k hk => (h k hk).1))
+  exact live_freeIn L C hg ((suffix_of_induced (P := fun s => S.MayBeTaken s g) h0
+    fun k hk => (h k hk).1).and (not_taken_of_induced L.wf L.hΔ C.suffice C.acts h0
+      fun k hk => (h k hk).2))
 
 /-- Corollary (Liveness with Stopped Agents): "The sequence `σ(r)` is correct for the acts that are
 free of `S`." -/
@@ -127,18 +168,21 @@ theorem liveness [Finite Ag] (L : Live S M Δ r ∅) (C : Contracts S Δ) :
       S.CorrectFor (induced r) (inducedLab r) Set.univ := by
   refine ⟨(liveness_in_run L C).1, ?_⟩
   rintro ⟨g, -, k₀, h0, h⟩
-  exact live_correct L C g (not_taken_of_may L C
-    (suffix_of_induced (P := fun s => S.MayBeTaken s g) h0 fun k hk => (h k hk).1))
+  exact live_correct L C g ((suffix_of_induced (P := fun s => S.MayBeTaken s g) h0
+    fun k hk => (h k hk).1).and (not_taken_of_induced L.wf L.hΔ C.suffice C.acts h0
+      fun k hk => (h k hk).2))
 
 /-! ## Strong consistency -/
 
 /-- "Then no act has a recipient, and the voters have the empty sets as deliveries." -/
 theorem strong_deliveries (wf : S.WF) (hv : ∀ g, S.voters g = S.parts g) :
     S.HasDeliveries fun _ => ∅ where
-  recipient_del g m hm hm' := absurd (hv g ▸ hm) hm'
-  recipient_add g m hm hm' := absurd (hv g ▸ hm) hm'
-  voter_add _ _ _ _ _ := id
-  voter_del _ _ _ _ _ := id
+  recipient_del g m _ hm hm' := absurd (hv g ▸ hm) hm'
+  recipient_add g m _ hm hm' := absurd (hv g ▸ hm) hm'
+  recipient_same g m _ _ hm hm' := absurd (hv g ▸ hm) hm'
+  voter_add _ _ _ _ _ _ := id
+  voter_del _ _ _ _ _ _ := id
+  voter_same g m _ s D hD := by simp [Set.subset_empty_iff.1 hD]
   keeps g m _ s D hD h := by rw [Set.subset_empty_iff.1 hD, Set.union_empty]; exact h
 
 /-- "The voters of `g` are its participants, so `g` is ready in `c`, by Lemma (Locality).  So the

@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): the
 rounds of the proof of Proposition (Completeness).
-Source: EShapiro2/IVMAT, commit f1a2b1f, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit aaf20a3, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Induced
 
@@ -71,9 +71,8 @@ def QAtom (x : Ag) : PAtom Ag Atom Vol A → Prop
   | _ => False
 
 /-- "Each atom of the protocol at an agent is of `count`, `rec`, `refused`, `met`, `started` or
-`maker`.  Each message in the record of an agent is a vote no of that agent or a retraction."  Here
-no retraction is in a record.
-Difference: reading.  Decision 126. -/
+`maker`.  Each message in the record of an agent is a vote no of that agent."
+Difference: none. -/
 def Quiet (c : PConf Ag Atom Vol A) : Prop := ∀ x b, b ∈ c x → QAtom x b
 
 /-- The atom of `willing` of an agent, if it guards the act. -/
@@ -215,7 +214,7 @@ theorem yes_step {q : PConf Ag Atom Vol A} (hq : Quiet q) {g : A} {p : Ag} {e : 
 variable (S) in
 /-- The local states that the head of `g` produces. -/
 noncomputable def made (q : PConf Ag Atom Vol A) (g : A) : PConf Ag Atom Vol A := fun x =>
-  if x ∈ S.parts g then (q x \ .app '' S.del g x) ∪ .app '' S.add g x else q x
+  if x ∈ S.parts g then (q x \ .app '' S.del g x (q x).app) ∪ .app '' S.add g x (q x).app else q x
 
 theorem Quiet.made {q : PConf Ag Atom Vol A} (hq : Quiet q) (g : A) : Quiet (made S q g) := by
   intro x b hb
@@ -253,6 +252,7 @@ theorem commit_step {q : PConf Ag Atom Vol A} (wf : S.WF) (hh : ∀ g x s, S.con
       (fun h => by rw [ep]; simp [wAt, h])
       (fun y h1 h2 => by rw [ep]; simp [h1, h2])
       (by rw [happ]; exact hh _ _ _ hc)) rfl
+  rw [happ] at h
   refine h.to ?_
   · funext x
     by_cases hxp : x = p
@@ -305,6 +305,7 @@ theorem close_step {q : PConf Ag Atom Vol A} (wf : S.WF) (hh : ∀ g x s, S.cond
     have h2 := loc_go (S := S) (c := c1) (x := z) (l := .closeCommit e g) (by rw [ez]; simp [hjz])
       (.closeVoter hv (by rw [he]; exact hzp) (by rw [ez]; simp) (by rw [ez]; simp) (by rw [ez]; simp)
         (by rw [ez]; simp) (by rw [happ]; exact hh _ _ _ (hc hv))) rfl
+    rw [happ] at h2
     rw [fin _ (by
       rw [ez]; simp only [made, hz, ite_true]
       ext b
@@ -315,8 +316,10 @@ theorem close_step {q : PConf Ag Atom Vol A} (wf : S.WF) (hh : ∀ g x s, S.cond
     exact Goes.one h2
   · have ez : c1 z = insert (.recd (.commit e g)) (q z) := by
       rw [← hc1]; simp [cConf, hzp, hzZ, hv]
+    have happ : (c1 z).app = (q z).app := by ext a; rw [ez]; simp [PLoc.app]
     have h2 := loc_go (S := S) (c := c1) (x := z) (l := .closeCommit e g) (by rw [ez]; simp [hjz])
       (.closeRecipient hz hv (by rw [ez]; simp)) rfl
+    rw [happ] at h2
     rw [fin _ (by
       rw [ez]; simp only [made, hz, ite_true]
       ext b
@@ -400,15 +403,16 @@ theorem SameBut.app {s s' : PLoc Ag Atom Vol A} (h : SameBut s s') : s'.app = s.
   Set.ext fun a => (h (.app a) trivial).symm
 
 /-- "The round of `g`", from the state in which its proposer is willing it, to the state before
-Decide, and Decide. -/
-theorem votes_go [Finite Ag] (wf : S.WF) (hh : ∀ g x s, S.cond g x s → S.condHead g x s)
+Decide, and Decide.  Its first transition is Propose of `g` by `p`. -/
+theorem votes_go' [Finite Ag] (wf : S.WF) (hh : ∀ g x s, S.cond g x s → S.condHead g x s)
     {q : PConf Ag Atom Vol A} (hq : Quiet q) {g : A} {p : Ag} (hp : IsProposer S g p)
     (hi : p ∈ S.initiators g) (hci : S.condInit g p (q p).app)
     (hc : ∀ y ∈ S.voters g, S.cond g y (q y).app)
     (hg : ∀ y ∈ S.guards g, (S.person y ∨ S.operated y) ∧ Present S y (q y))
     (hr : ∀ r y, .refused g r y ∉ q p) (hj : ∀ x ∈ S.voters g, .joined ∈ q x) :
-    ∃ q' K, Quiet q' ∧ (∀ x, x ≠ p → q' x = q x) ∧ SameBut (q p) (q' p) ∧
-      Goes S ⟨Function.update q p (q p ∪ wAt S g p), ∅⟩ []
+    ∃ q' K t, Quiet q' ∧ (∀ x, x ≠ p → q' x = q x) ∧ SameBut (q p) (q' p) ∧
+      PStep S ⟨Function.update q p (q p ∪ wAt S g p), ∅⟩ (.loc p (.propose g)) t ∧
+      Goes S t []
         ⟨yConf S q' g p ⟨p, K, 1⟩ K {y | y ∈ S.voters g ∧ y ≠ p}, ∅⟩ ∧
       PStep S ⟨yConf S q' g p ⟨p, K, 1⟩ K {y | y ∈ S.voters g ∧ y ≠ p}, ∅⟩
         (.loc p (.commit ⟨p, K, 1⟩ g)) ⟨cConf S q' g p ⟨p, K, 1⟩ ∅, ∅⟩ := by
@@ -425,7 +429,7 @@ theorem votes_go [Finite Ag] (wf : S.WF) (hh : ∀ g x s, S.cond g x s → S.con
     by_cases hx : x = p
     · subst hx; exact (h3 .joined trivial).1 (hj _ hxp)
     · rw [h2 x hx]; exact hj x hxp
-  refine ⟨q', K, h1, h2, h3, ((Goes.one h4).trans h5).trans ?_,
+  refine ⟨q', K, t, h1, h2, h3, h4, h5.trans ?_,
     commit_step (K := K) wf hh h1 hpv (by rw [happ]; exact hc p hpv) (hj' p hpv)⟩
   exact Goes.each (S := S) (s := fun Y => ⟨yConf S q' g p ⟨p, K, 1⟩ K Y, ∅⟩)
     {y | y ∈ S.voters g ∧ y ≠ p} fun Y y hy hyY =>
@@ -433,19 +437,36 @@ theorem votes_go [Finite Ag] (wf : S.WF) (hh : ∀ g x s, S.cond g x s → S.con
         (fun hyg => by rw [h2 y hy.2]; exact hg y hyg)
         (by rw [happ]; exact hc y hy.1) (hj' p hpv) (hj' y hy.1)
 
-/-- The whole round of `g`. -/
+/-- "The round of `g`", from the state in which its proposer is willing it, to the state before
+Decide, and Decide. -/
+theorem votes_go [Finite Ag] (wf : S.WF) (hh : ∀ g x s, S.cond g x s → S.condHead g x s)
+    {q : PConf Ag Atom Vol A} (hq : Quiet q) {g : A} {p : Ag} (hp : IsProposer S g p)
+    (hi : p ∈ S.initiators g) (hci : S.condInit g p (q p).app)
+    (hc : ∀ y ∈ S.voters g, S.cond g y (q y).app)
+    (hg : ∀ y ∈ S.guards g, (S.person y ∨ S.operated y) ∧ Present S y (q y))
+    (hr : ∀ r y, .refused g r y ∉ q p) (hj : ∀ x ∈ S.voters g, .joined ∈ q x) :
+    ∃ q' K, Quiet q' ∧ (∀ x, x ≠ p → q' x = q x) ∧ SameBut (q p) (q' p) ∧
+      Goes S ⟨Function.update q p (q p ∪ wAt S g p), ∅⟩ []
+        ⟨yConf S q' g p ⟨p, K, 1⟩ K {y | y ∈ S.voters g ∧ y ≠ p}, ∅⟩ ∧
+      PStep S ⟨yConf S q' g p ⟨p, K, 1⟩ K {y | y ∈ S.voters g ∧ y ≠ p}, ∅⟩
+        (.loc p (.commit ⟨p, K, 1⟩ g)) ⟨cConf S q' g p ⟨p, K, 1⟩ ∅, ∅⟩ := by
+  obtain ⟨q', K, t, h1, h2, h3, h4, h5, h6⟩ := votes_go' wf hh hq hp hi hci hc hg hr hj
+  exact ⟨q', K, h1, h2, h3, (Goes.one h4).trans h5, h6⟩
+
+/-- The whole round of `g`.  Its first transition is Propose of `g` by `p`. -/
 theorem round_go [Finite Ag] (wf : S.WF) (hh : ∀ g x s, S.cond g x s → S.condHead g x s)
     {q : PConf Ag Atom Vol A} (hq : Quiet q) {g : A} {p : Ag} (hp : IsProposer S g p)
     (hi : p ∈ S.initiators g) (hci : S.condInit g p (q p).app)
     (hc : ∀ y ∈ S.voters g, S.cond g y (q y).app)
     (hg : ∀ y ∈ S.guards g, (S.person y ∨ S.operated y) ∧ Present S y (q y))
     (hr : ∀ r y, .refused g r y ∉ q p) (hj : ∀ x ∈ S.parts g, .joined ∈ q x) :
-    ∃ q', Quiet q' ∧ (∀ x, x ≠ p → q' x = q x) ∧ SameBut (q p) (q' p) ∧
-      Goes S ⟨Function.update q p (q p ∪ wAt S g p), ∅⟩ [g] ⟨made S q' g, ∅⟩ := by
+    ∃ q' t, Quiet q' ∧ (∀ x, x ≠ p → q' x = q x) ∧ SameBut (q p) (q' p) ∧
+      PStep S ⟨Function.update q p (q p ∪ wAt S g p), ∅⟩ (.loc p (.propose g)) t ∧
+      Goes S t [g] ⟨made S q' g, ∅⟩ := by
   have hpv := hp.voter wf
   have hpp := wf.voters_parts _ hpv
-  obtain ⟨q', K, h1, h2, h3, h4, h5⟩ :=
-    votes_go wf hh hq hp hi hci hc hg hr fun x hx => hj x (wf.voters_parts _ hx)
+  obtain ⟨q', K, t, h1, h2, h3, h0, h4, h5⟩ :=
+    votes_go' wf hh hq hp hi hci hc hg hr fun x hx => hj x (wf.voters_parts _ hx)
   have happ : ∀ x, (q' x).app = (q x).app := by
     intro x
     by_cases hx : x = p
@@ -456,7 +477,7 @@ theorem round_go [Finite Ag] (wf : S.WF) (hh : ∀ g x s, S.cond g x s → S.con
     by_cases hx : x = p
     · subst hx; exact (h3 .joined trivial).1 (hj _ hxp)
     · rw [h2 x hx]; exact hj x hxp
-  refine ⟨q', h1, h2, h3, ?_⟩
+  refine ⟨q', t, h1, h2, h3, h0, ?_⟩
   have g3 := Goes.each (S := S) (s := fun Z => ⟨cConf S q' g p ⟨p, K, 1⟩ Z, ∅⟩)
     {z | z ∈ S.parts g ∧ z ≠ p} fun Z z hz hzZ =>
       close_step (e := ⟨p, K, 1⟩) wf hh h1 rfl hz.1 hz.2 hzZ
@@ -476,7 +497,7 @@ theorem round_go [Finite Ag] (wf : S.WF) (hh : ∀ g x s, S.cond g x s → S.con
 
 /-- The local states after `x` voted no on the attempt `e` of `g` by `p`, `p` aborted it, and the
 voters in `Z` closed it.
-Difference: in the paper each other voter votes; here only `x` votes.  Decision 126. -/
+Difference: none. -/
 noncomputable def fConf (S : Sys Ag Atom Vol A) (q : PConf Ag Atom Vol A) (g : A) (p : Ag) (e : Att Ag)
     (x : Ag) (Z : Set Ag) : PConf Ag Atom Vol A := fun w =>
   if w = p then q p ∪ {.refused g e x} ∪
@@ -632,7 +653,7 @@ def refuse (q : PConf Ag Atom Vol A) (g : A) (p : Ag) (e : Att Ag) (x : Ag) : PC
 
 /-- "The failing round of `p` and `g`."  Its first transition is Propose of `g` by `p`. -/
 theorem fail_go [Finite Ag] (wf : S.WF) {q : PConf Ag Atom Vol A} (hq : Quiet q) {g : A} {p x : Ag}
-    (hu : S.guards g = ∅) (hi : p ∈ S.initiators g) (hci : S.condInit g p (q p).app)
+    (hu : S.guards g = ∅) (hi : p = S.proposer g) (hci : S.condInit g p (q p).app)
     (hc : S.cond g p (q p).app) (hr : ∀ r y, .refused g r y ∉ q p) (hx : x ∈ S.voters g)
     (hcx : ¬ S.cond g x (q x).app) (hj : ∀ x ∈ S.voters g, .joined ∈ q x) :
     ∃ q' K t, Quiet q' ∧ (∀ x, x ≠ p → q' x = q x) ∧ SameBut (q p) (q' p) ∧
@@ -641,7 +662,7 @@ theorem fail_go [Finite Ag] (wf : S.WF) {q : PConf Ag Atom Vol A} (hq : Quiet q)
   have hp : IsProposer S g p := .inr ⟨hu, hi⟩
   have hpv := hp.voter wf
   have hxp : x ≠ p := fun h => hcx (h ▸ hc)
-  obtain ⟨q', K, t, h1, h2, h3, h4, h5⟩ := attempt_go (S := S) hq hp hi hci hc hr (hj p hpv)
+  obtain ⟨q', K, t, h1, h2, h3, h4, h5⟩ := attempt_go (S := S) hq hp (hi ▸ wf.proposer g hu) hci hc hr (hj p hpv)
   have e0 : Function.update q p (q p ∪ wAt S g p) = q := by simp [wAt, hu]
   rw [e0] at h4
   have hj' : ∀ x ∈ S.voters g, .joined ∈ q' x := by
@@ -655,6 +676,7 @@ theorem fail_go [Finite Ag] (wf : S.WF) {q : PConf Ag Atom Vol A} (hq : Quiet q)
     {z | z ∈ S.voters g ∧ z ≠ p} fun Z z hz hzZ =>
       fail_close (e := ⟨p, K, 1⟩) h1 rfl hxp hz.1 hz.2 hzZ (hj' p hpv) (hj' z hz.1)
   have hfin : fConf S q' g p ⟨p, K, 1⟩ x {z | z ∈ S.voters g ∧ z ≠ p} = refuse q' g p ⟨p, K, 1⟩ x := by
+    clear hi
     funext w
     ext b
     simp only [fConf, refuse]

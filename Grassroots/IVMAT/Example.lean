@@ -31,10 +31,11 @@ def sys : Sys (Fin 2) At Act Act where
   initiators | undertake x => {x} | befriend => Set.univ | tell => {0} | greet => {0}
   created _ := ∅
   starter _ := 0
+  proposer | undertake x => x | _ => 0
   vol g := g
-  add | undertake x => fun y => {a | y = x ∧ a = und} | befriend => fun _ => {friend}
-      | tell => fun y => {a | y = 1 ∧ a = note} | greet => fun _ => {done}
-  del _ _ := ∅
+  add | undertake x => fun y _ => {a | y = x ∧ a = und} | befriend => fun _ _ => {friend}
+      | tell => fun y _ => {a | y = 1 ∧ a = note} | greet => fun _ _ => {done}
+  del _ _ _ := ∅
   cond | undertake _ => fun _ s => und ∉ s | befriend => fun _ s => und ∈ s ∧ friend ∉ s
        | tell => fun y s => und ∈ s ∧ (y = 0 → friend ∈ s)
        | greet => fun _ s => und ∈ s ∧ friend ∈ s ∧ done ∉ s
@@ -51,24 +52,27 @@ theorem wf : sys.WF where
   unguarded g h := by cases g <;> simp [sys] at h ⊢
   creating g h := absurd rfl h
   initiators_parts g := by cases g <;> simp [sys]
+  proposer g h := by cases g <;> simp [sys] at h ⊢
   vol_voters g g' h := by cases (show g = g' from h); rfl
   vol_parts g g' h := by cases (show g = g' from h); rfl
   vol_add g g' h := by cases (show g = g' from h); rfl
   vol_del g g' h := rfl
-  add_parts g x h := by cases g <;> simp [sys] at h ⊢; simp [h]
-  del_parts g x h := rfl
-  permanent g x a h := absurd h id
+  add_parts g x _ h := by cases g <;> simp [sys] at h ⊢; simp [h]
+  del_parts g x _ h := rfl
+  permanent g x _ a h := absurd h id
 
 theorem deliveries : sys.HasDeliveries del where
-  recipient_del _ _ _ _ := rfl
-  recipient_add g m h h' := by cases g <;> simp [sys, del] at h h' ⊢; exact absurd h h'
-  voter_add g m h a ha := by
+  recipient_del _ _ _ _ _ := rfl
+  recipient_same g m _ _ _ _ := by cases g <;> rfl
+  recipient_add g m _ h h' := by cases g <;> simp [sys, del] at h h' ⊢; exact absurd h h'
+  voter_same g m _ _ _ _ := by cases g <;> exact ⟨rfl, rfl⟩
+  voter_add g m h _ a ha := by
     cases g <;> simp [sys, del] at h ha ⊢
     · simp [ha.2]
     · simp [ha]
     · subst h; simp at ha
     · simp [ha]
-  voter_del _ _ _ _ ha := absurd ha id
+  voter_del _ _ _ _ _ ha := absurd ha id
   keeps g m h s D hD hc := by
     have h1 : ∀ a, a ≠ note → (a ∈ s ∪ D ↔ a ∈ s) := fun a ha =>
       ⟨fun h => h.resolve_right fun h => ha (hD h), .inl⟩
@@ -77,12 +81,11 @@ theorem deliveries : sys.HasDeliveries del where
 theorem heads : Heads sys del := ⟨fun _ _ _ _ => trivial, fun _ _ _ _ _ _ _ => trivial⟩
 
 theorem acts : Acts sys where
-  consumes g h := by
+  changes g h := by
     cases g with
-    | greet => exact ⟨0, trivial, fun s hs => hs.2.2 (.inr rfl)⟩
+    | greet => exact ⟨0, trivial, fun s hs e => hs.2.2 (e ▸ .inr rfl)⟩
     | befriend => simp [sys] at h
     | _ => simp [sys] at h
-  initiator g h := by cases g <;> simp [sys] at h ⊢
   guard_initiator g h := by cases g <;> simp [sys] at h ⊢
   init_cond g x s h hc := by cases g <;> simp [sys] at hc ⊢; exact hc
   undertaken g x s h _ hc := by
@@ -109,7 +112,7 @@ theorem firsts : Firsts sys where
     | _ => simp [sys] at h
   created _ _ _ h := absurd h id
   guarded _ _ := rfl
-  creates _ _ h := absurd h id
+  creates _ _ h _ := absurd h id
   part g x s h hc := by
     cases g with
     | undertake => exact .inr (.inl h)
@@ -120,7 +123,7 @@ def names : Names sys where
   occ | friend => Set.univ | _ => ∅
   names | undertake x => {x} | _ => Set.univ
   parts g := by cases g <;> exact subset_rfl
-  add g x a h := by
+  add g x _ a h := by
     cases g <;> simp [sys] at h ⊢
     simp [h.2]
   other g x s hx hc z hz hzx := by

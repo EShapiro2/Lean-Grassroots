@@ -3,7 +3,7 @@ Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Suffici
 (Termination), Lemma (Delivery), Lemma (Attempts that Stay), and that the conditions of an act come
 to hold in the local state of each voter ((e) of the proof of Proposition Liveness in a Run with
 Stopped Agents).
-Source: EShapiro2/IVMAT, commit f1a2b1f, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit aaf20a3, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Stay
 import Grassroots.IVMAT.Refusals
@@ -87,7 +87,8 @@ theorem holding_mayHold : Holding r T {g | ¬ FreeOf S T g} where
     simp only [Set.mem_ofPred_eq, not_not] at hg
     exact hg v hv (.stop ht)
 
-/-- Lemma (Termination): "Each proposal in `r` of an act that is free of `S` ends." -/
+/-- Lemma (Termination), item 3, for the acts with a voter that `S` may hold: a proposal in `r` of an
+act that is free of `S` ends. -/
 theorem termination [Finite Ag] (L : Live S M Δ r T) {n k a : ℕ} {p : Ag} {g : A}
     (h : .prop k a g ∈ r.at n p) (hg : FreeOf S T g) : ∃ N, ∀ m ≥ N, ∀ a g', .prop k a g' ∉ r.at m p :=
   ends L (holding_mayHold (r := r)) ⟨n, a, h⟩ (by simpa using hg)

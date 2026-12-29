@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 2 (Grassroots Contracts) and
 the definitions of voters and deliveries of Sections 3 and 4.
-Source: EShapiro2/IVMAT, commit f1a2b1f, sections/digital-contracts.tex, sections/cvgi.tex and
+Source: EShapiro2/IVMAT, commit aaf20a3, sections/digital-contracts.tex, sections/cvgi.tex and
 sections/cvgi-correct.tex.
 -/
 import Mathlib.Data.Set.Finite.Basic
@@ -32,9 +32,13 @@ structure Sys (Ag Atom Vol A : Type) where
   created : A → Set Ag
   starter : A → Ag
   vol : A → Vol
-  /-- The atoms `s` with `x:s` in the head, and those with `¬x:s` in the head. -/
-  add : A → Ag → Set Atom
-  del : A → Ag → Set Atom
+  /-- "If `C` has no guard, its proposer is an initiator of `C`." -/
+  proposer : A → Ag
+  /-- The atoms that the head adds at `x`, and those that it removes there, for the local state `s`
+  of `x` in which the act is taken.  If the head has `x:a` of a counted predicate, it adds in place
+  of an atom of `s` the atom with the sum, and so they depend on `s`. -/
+  add : A → Ag → Set Atom → Set Atom
+  del : A → Ag → Set Atom → Set Atom
   /-- `B_x`: the conditions of the act on `x` hold in a local state of `x`. -/
   cond : A → Ag → Set Atom → Prop
   /-- The primitive atoms of `B_x` in which an agent other than `x` occurs hold. -/
@@ -60,6 +64,8 @@ structure WF (S : Sys Ag Atom Vol A) : Prop where
   unguarded : ∀ g, S.guards g = ∅ → S.voters g = S.parts g
   creating : ∀ g, S.created g ≠ ∅ → S.voters g = S.parts g
   initiators_parts : ∀ g, S.initiators g ⊆ S.parts g
+  /-- "If `C` has no guard, its proposer is an initiator of `C`." -/
+  proposer : ∀ g, S.guards g = ∅ → S.proposer g ∈ S.initiators g
   /-- "Two acts with the same volition have the same voters." -/
   vol_voters : ∀ g g', S.vol g = S.vol g' → S.voters g = S.voters g'
   /-- A volition is the participants with the head. -/
@@ -67,10 +73,10 @@ structure WF (S : Sys Ag Atom Vol A) : Prop where
   vol_add : ∀ g g', S.vol g = S.vol g' → S.add g = S.add g'
   vol_del : ∀ g g', S.vol g = S.vol g' → S.del g = S.del g'
   /-- Each literal of the head is at a participant. -/
-  add_parts : ∀ g x, x ∉ S.parts g → S.add g x = ∅
-  del_parts : ∀ g x, x ∉ S.parts g → S.del g x = ∅
+  add_parts : ∀ g x s, x ∉ S.parts g → S.add g x s = ∅
+  del_parts : ∀ g x s, x ∉ S.parts g → S.del g x s = ∅
   /-- No act removes an undertaking. -/
-  permanent : ∀ g x a, a ∈ S.del g x → ¬ S.undertaking a
+  permanent : ∀ g x s a, a ∈ S.del g x s → ¬ S.undertaking a
 
 /-- Two acts with one volition have one set of guards or not; a guard of either is a voter of
 both. -/
@@ -85,11 +91,17 @@ Difference: reading.  Decision 117. -/
 structure HasDeliveries (S : Sys Ag Atom Vol A) (Δ : Ag → Set Atom) : Prop where
   /-- "if `m` is a recipient of `g`, then each atom that `g` changes at `m` is a delivery at `m`,
   and `g` adds it" -/
-  recipient_del : ∀ g m, m ∈ S.parts g → m ∉ S.voters g → S.del g m = ∅
-  recipient_add : ∀ g m, m ∈ S.parts g → m ∉ S.voters g → S.add g m ⊆ Δ m
+  recipient_del : ∀ g m s, m ∈ S.parts g → m ∉ S.voters g → S.del g m s = ∅
+  recipient_add : ∀ g m s, m ∈ S.parts g → m ∉ S.voters g → S.add g m s ⊆ Δ m
+  recipient_same : ∀ g m s s', m ∈ S.parts g → m ∉ S.voters g → S.add g m s = S.add g m s'
   /-- "if `m` is a voter of `g`, then `g` changes no delivery at `m`" -/
-  voter_add : ∀ g m, m ∈ S.voters g → ∀ a ∈ S.add g m, a ∉ Δ m
-  voter_del : ∀ g m, m ∈ S.voters g → ∀ a ∈ S.del g m, a ∉ Δ m
+  voter_add : ∀ g m, m ∈ S.voters g → ∀ s, ∀ a ∈ S.add g m s, a ∉ Δ m
+  voter_del : ∀ g m, m ∈ S.voters g → ∀ s, ∀ a ∈ S.del g m s, a ∉ Δ m
+  /-- "atoms of predicates that are neither functional nor counted": a delivery is no atom that a
+  counted predicate has in place of another, so what an act changes at a voter does not depend on
+  the deliveries. -/
+  voter_same : ∀ g m, m ∈ S.voters g → ∀ s D, D ⊆ Δ m →
+    S.add g m (s ∪ D) = S.add g m s ∧ S.del g m (s ∪ D) = S.del g m s
   /-- "If also `g` is ready at `m` in a local state `s`, then it is ready at `m` in `s ∪ {d}`" -/
   keeps : ∀ g m, m ∈ S.voters g → ∀ s D, D ⊆ Δ m → S.cond g m s → S.cond g m (s ∪ D)
 
@@ -110,9 +122,10 @@ inductive SLabel (Ag Vol A : Type)
   | act (g : A)
 
 /-- `c ⊕ η`: "the local state of each `p` is `c_p` with `s` removed for each `¬p:s ∈ η`, and then
-`s` added for each `p:s ∈ η`". -/
+`s` added for each `p:s ∈ η`".  "To add the atom is to add the number, and to remove the atom is to
+subtract the number." -/
 def Sys.produce (S : Sys Ag Atom Vol A) (c : Ag → Set Atom) (g : A) : Ag → Set Atom :=
-  fun x => (c x \ S.del g x) ∪ S.add g x
+  fun x => (c x \ S.del g x (c x)) ∪ S.add g x (c x)
 
 /-- An act is ready in a configuration of a run "if and only if it is ready at each of its
 participants" (Lemma Locality).

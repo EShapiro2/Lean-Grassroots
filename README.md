@@ -136,7 +136,7 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 
 ## Implementing Volition-Guarded Multiagent Atomic Transactions (IVMAT)
 
-Source: `EShapiro2/IVMAT`, commit `f1a2b1f` (2026-12-29).  Lean: `Grassroots/IVMAT/`.
+Source: `EShapiro2/IVMAT`, commit `aaf20a3` (2026-12-29).  Lean: `Grassroots/IVMAT/`.
 
 | Statement of the paper | Lean | State |
 |---|---|---|
@@ -144,12 +144,14 @@ Source: `EShapiro2/IVMAT`, commit `f1a2b1f` (2026-12-29).  Lean: `Grassroots/IVM
 | Section 3, volition-guarded two-phase commit, Figure 1 and "More implications" | `Protocol.lean`: `PAtom`, `Msg`, `Fires`, `PStep` | defined |
 | Lemma (Invariants), items 1, 2 and 6 | `Invariants.lean`: `Inv`, `PReach.inv` | proved |
 | Definition (The Function sigma) | `Safety.lean`: `sigma` | defined |
-| Lemma (Invariants), items 3 and 4 | `sigmaConf_free`, `Holds4`, `PReach.good` | proved; that `c'_x` is a local state is not needed |
+| Lemma (Invariants), item 3 | `sigma_local` | proved from Safety |
+| Lemma (Invariants), item 4 | `sigmaConf_free`, `Holds4`, `PReach.good` | proved |
 | Proposition (Safety) | `safety`, `induced_isRun` | proved, of each transition and of the sequence `sigma(r)` |
 | Definition (Stops, Correct with Stopped Agents), the liveness classes | `Runs.lean`: `PRun`, `Cls`, `PRun.CorrectWith` | defined |
 | Lemma (Invariants), item 5 | `PRun.joined` | proved |
 | Lemma (Termination), (a) and (b) of its proof | `PRun.CorrectWith.arrives`, `decided`, `decided_gone` | proved |
-| Lemma (Termination) and Lemma (Attempts that Stay) | `Stay.lean`: `Holding`, `stays`; `termination`, `attempts_that_stay` | proved, both from the one lemma `stays` |
+| Lemma (Termination) | `Stay.lean`: `Holding`, `Stays`, `stays`, `ends`; `termination` | proved |
+| Lemma (Attempts that Stay) | `attempts_that_stay` | proved, from Lemma (Termination) |
 | Definitions (May Hold, Free), (Holds in a Run, Free in a Run) | `MayHold`, `FreeOf`, `Holds`, `FreeIn` | defined |
 | Lemma (Delivery) | `delivery` | proved |
 | Lemma (Votes Unwilling) | `votes_unwilling` | proved |
@@ -157,9 +159,10 @@ Source: `EShapiro2/IVMAT`, commit `f1a2b1f` (2026-12-29).  Lean: `Grassroots/IVM
 | Corollaries (Liveness with Stopped Agents), (Liveness) | `liveness_with_stopped`, `liveness` | proved |
 | Proposition (Completeness) | `completeness` | proved |
 | Theorem (Sufficient Voters), item 1 | `sufficient_voters` | proved |
-| Theorem (Sufficient Voters), item 2 | `insufficient_voters` | proved, with one hypothesis less |
+| Theorem (Sufficient Voters), item 2 | `insufficient_voters` | proved |
 | Corollary (Strong Consistency) | `strong_consistency_complete` | proved |
 | The assumptions have an example | `Example.example_implemented` | proved |
+| Sections 5, 6, 8 and 9: Propositions (Eventual Consistency) and (The Check), Theorem (Compilation), Corollary (Cascade) | | not in Lean |
 
 ## The tables
 

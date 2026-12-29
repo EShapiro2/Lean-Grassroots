@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): Lemma
 (Votes Unwilling).
-Source: EShapiro2/IVMAT, commit f1a2b1f, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit aaf20a3, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Conditions
 
@@ -17,12 +17,11 @@ variable {Ag Atom Vol A : Type} {S : Sys Ag Atom Vol A} [LinearOrder Ag] {M : Na
 /-- What the Calculus has of the acts, that the proof of Liveness needs.
 Difference: representation.  Decision 124. -/
 structure Acts (S : Sys Ag Atom Vol A) : Prop where
-  /-- W5: the head of an act with no guard adds an atom whose absence its body requires, or removes,
-  and does not add, an atom that its body requires. -/
-  consumes : ∀ g, S.guards g = ∅ → ∃ x ∈ S.parts g, ∀ s, ¬ S.cond g x ((s \ S.del g x) ∪ S.add g x)
-  /-- W7: "each implication has an initiator", and "a guard of `g` is an initiator of its
-  implication". -/
-  initiator : ∀ g, S.guards g = ∅ → ∃ x, x ∈ S.initiators g
+  /-- W5: an act with no guard that is ready changes a local state.  Its head adds an atom whose
+  absence its body requires, or removes, and does not add, an atom that its body requires. -/
+  changes : ∀ g, S.guards g = ∅ → ∃ x ∈ S.parts g, ∀ s, S.cond g x s →
+    (s \ S.del g x s) ∪ S.add g x s ≠ s
+  /-- W7: "a guard of `g` is an initiator of its implication". -/
   guard_initiator : ∀ g, S.guards g ≠ ∅ → ∃ x ∈ S.guards g, x ∈ S.initiators g
   init_cond : ∀ g x s, x ∈ S.initiators g → S.cond g x s → S.condInit g x s
   /-- R2: each participant of an act with no guard has undertaken a contract. -/

@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 3 (Communicating Agents):
 volition-guarded two-phase commit, the mapping of Figure 1.
-Source: EShapiro2/IVMAT, commit f1a2b1f, sections/cvgi.tex.
+Source: EShapiro2/IVMAT, commit aaf20a3, sections/cvgi.tex.
 -/
 import Grassroots.IVMAT.Contracts
 
@@ -101,7 +101,7 @@ def Knows (g : A) (x : Ag) (s : PLoc Ag Atom Vol A) : Prop :=
 /-- "Each guard of `C` is a proposer of its acts" and "If `C` has no guard, its proposer is an
 initiator of `C`." -/
 def IsProposer (g : A) (p : Ag) : Prop :=
-  p ∈ S.guards g ∨ S.guards g = ∅ ∧ p ∈ S.initiators g
+  p ∈ S.guards g ∨ S.guards g = ∅ ∧ p = S.proposer g
 
 /-- `Fires S x s l D N`: an implication of the rule `l` has a ground instance whose one agent is
 `x`, whose body holds in the local state `s` of `x`, and whose head removes `D` and adds `N`.  The
@@ -155,9 +155,9 @@ inductive Fires (x : Ag) (s : PLoc Ag Atom Vol A) :
       (x ∈ S.guards g → .willing (S.vol g) ∈ s) →
       (∀ y ∈ S.voters g, y ≠ x → .recd (.yes r g y) ∈ s) → S.condHead g x s.app →
       Fires x s (.commit r g)
-        (.app '' S.del g x ∪ {.willing (S.vol g), .recd (.att r g), .busy r,
+        (.app '' S.del g x s.app ∪ {.willing (S.vol g), .recd (.att r g), .busy r,
           .prop r.num r.try_ g} ∪ {b | ∃ y ∈ S.voters g, y ≠ x ∧ b = .recd (.yes r g y)})
-        (.app '' S.add g x ∪ {b | ∃ y ∈ S.parts g, y ≠ x ∧ b = .send (.commit r g) y})
+        (.app '' S.add g x s.app ∪ {b | ∃ y ∈ S.parts g, y ≠ x ∧ b = .send (.commit r g) y})
   | abortNo {g r y} : r.by_ = x → .recd (.att r g) ∈ s → .busy r ∈ s →
       .prop r.num r.try_ g ∈ s → .recd (.no r g y) ∈ s →
       Fires x s (.abort r g)
@@ -182,10 +182,10 @@ inductive Fires (x : Ag) (s : PLoc Ag Atom Vol A) :
   | closeVoter {g r} : x ∈ S.voters g → x ≠ r.by_ → .recd (.commit r g) ∈ s → .recd (.att r g) ∈ s →
       .recd (.yes r g x) ∈ s → .busy r ∈ s → S.condHead g x s.app →
       Fires x s (.closeCommit r g)
-        (.app '' S.del g x ∪ {.willing (S.vol g), .recd (.att r g), .recd (.yes r g x), .busy r,
-          .recd (.commit r g), .recd (.wound r x)}) (.app '' S.add g x)
+        (.app '' S.del g x s.app ∪ {.willing (S.vol g), .recd (.att r g), .recd (.yes r g x), .busy r,
+          .recd (.commit r g), .recd (.wound r x)}) (.app '' S.add g x s.app)
   | closeRecipient {g r} : x ∈ S.parts g → x ∉ S.voters g → .recd (.commit r g) ∈ s →
-      Fires x s (.closeCommit r g) (.app '' S.del g x ∪ {.recd (.commit r g)}) (.app '' S.add g x)
+      Fires x s (.closeCommit r g) (.app '' S.del g x s.app ∪ {.recd (.commit r g)}) (.app '' S.add g x s.app)
   | closeAbort {g r} : x ∈ S.voters g → x ≠ r.by_ → .recd (.abort r) ∈ s → .recd (.att r g) ∈ s →
       .recd (.yes r g x) ∈ s → .busy r ∈ s →
       Fires x s (.closeAbort r)

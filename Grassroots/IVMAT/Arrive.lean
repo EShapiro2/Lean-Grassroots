@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): item 5
 of Lemma (Invariants), and items (a) and (b) of the proof of Lemma (Termination).
-Source: EShapiro2/IVMAT, commit f1a2b1f, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit aaf20a3, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Runs
 
@@ -19,7 +19,7 @@ structure Names (S : Sys Ag Atom Vol A) where
   occ : Atom → Set Ag
   names : Vol → Set Ag
   parts : ∀ g, S.parts g ⊆ names (S.vol g)
-  add : ∀ g x a, a ∈ S.add g x → occ a ⊆ names (S.vol g)
+  add : ∀ g x s a, a ∈ S.add g x s → occ a ⊆ names (S.vol g)
   /-- "So an agent at which `B°_x` holds records each other agent of the act." -/
   other : ∀ g x s, x ∈ S.guards g → S.condOther g x s → ∀ z ∈ names (S.vol g), z ≠ x →
     z ∈ S.unnamed g x ∨ z ∈ S.created g ∨ ∃ a ∈ s, z ∈ occ a
@@ -49,7 +49,9 @@ def Names.agents (M : Names S) : PAtom Ag Atom Vol A → Set Ag
   | _ => ∅
 
 /-- Lemma (Invariants), item 5: "If `c_x` is not empty, then `x` has undertaken `𝒢^P`, and so has
-each agent that occurs in an atom of `c_x`." -/
+each other agent that occurs in an atom of `c_x` or in a primitive atom that is true at `x`."  The
+agents of a primitive atom that is true at `x` occur in an atom of `c_x`, by `Names.other` and
+`Names.init`. -/
 def AllJoined (M : Names S) (c : PConf Ag Atom Vol A) : Prop :=
   ∀ x b, b ∈ c x → .joined ∈ c x ∧ ∀ z ∈ M.agents b, .joined ∈ c z
 
@@ -96,7 +98,7 @@ theorem fires_agents (wf : S.WF) (h : Inv S c H) (K : Msgs S c H) (J : AllJoined
         · rcases hi with hi | hi
           · obtain ⟨a, h1, h2⟩ := M.init g x _ hp'.1 hi.1 hi.2 z hz hzx
             exact (J _ _ h1).2 z h2
-          · exact absurd hp'.2 hi.1
+          · exact absurd (hp'.2 ▸ wf.proposer _ hp'.1) hi.1
     · exact absurd hz id
   | attempt hp =>
     refine ⟨by simp, ?_⟩
@@ -135,7 +137,7 @@ theorem fires_agents (wf : S.WF) (h : Inv S c H) (K : Msgs S c H) (J : AllJoined
   | commit _ h1 =>
     refine ⟨by simp, ?_⟩
     rintro b (⟨a, ha, rfl⟩ | ⟨y, hy, -, rfl⟩) z hz
-    · exact attn h1 z (M.add _ _ _ ha hz)
+    · exact attn h1 z (M.add _ _ _ _ ha hz)
     · rcases hz with hz | rfl
       · exact attn h1 z hz
       · exact attn h1 _ (M.parts _ hy)
@@ -168,11 +170,11 @@ theorem fires_agents (wf : S.WF) (h : Inv S c H) (K : Msgs S c H) (J : AllJoined
   | closeVoter _ _ h1 =>
     refine ⟨by simp, ?_⟩
     rintro b ⟨a, ha, rfl⟩ z hz
-    exact (J _ _ h1).2 z (M.add _ _ _ ha hz)
+    exact (J _ _ h1).2 z (M.add _ _ _ _ ha hz)
   | closeRecipient _ _ h1 =>
     refine ⟨by simp, ?_⟩
     rintro b ⟨a, ha, rfl⟩ z hz
-    exact (J _ _ h1).2 z (M.add _ _ _ ha hz)
+    exact (J _ _ h1).2 z (M.add _ _ _ _ ha hz)
   | closeAbort => simp
   | closeAbortFree => simp
   | closeAbortVoted => simp
@@ -415,8 +417,8 @@ theorem PRun.heads (wf : S.WF) {Δ : Ag → Set Atom} (hΔ : S.HasDeliveries Δ)
             · exact .inr hb
           have uniq := h.busy_unique x r₁
           have key : ((∀ a, PAtom.app a ∉ D) ∧ ∀ a, PAtom.app a ∉ N) ∨
-              ∃ r' g', x ∈ S.parts g' ∧ x ∉ S.voters g' ∧ D = .app '' S.del g' x ∪
-                {.recd (.commit r' g')} ∧ N = .app '' S.add g' x := by
+              ∃ r' g', x ∈ S.parts g' ∧ x ∉ S.voters g' ∧ D = .app '' S.del g' x (r.at n x).app ∪
+                {.recd (.commit r' g')} ∧ N = .app '' S.add g' x (r.at n x).app := by
             cases hf
             case closeRecipient => exact .inr ⟨_, _, ‹_›, ‹_›, rfl, rfl⟩
             all_goals left; simp at hbD ⊢ <;> grind
@@ -424,9 +426,9 @@ theorem PRun.heads (wf : S.WF) {Δ : Ag → Set Atom} (hΔ : S.HasDeliveries Δ)
           · exfalso; apply happ
             ext a
             simp [PLoc.app, he', k1 a, k2 a]
-          · refine ⟨S.add g' x, hΔ.recipient_add g' x k1 k2, ?_⟩
+          · refine ⟨_, hΔ.recipient_add g' x (r.at n x).app k1 k2, ?_⟩
             ext a
-            simp [PLoc.app, he', hΔ.recipient_del g' x k1 k2]
+            simp [mem_app, he', hΔ.recipient_del g' x _ k1 k2]
         obtain ⟨D, hD, he⟩ := this
         rw [he]
         exact hH.keeps g x (h.rec_att _ _ _ hatt0).2.1 _ _ hD h0

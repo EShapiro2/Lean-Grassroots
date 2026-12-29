@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): the
 three parts of a stage of the run of the proof of Proposition (Completeness).
-Source: EShapiro2/IVMAT, commit f1a2b1f, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit aaf20a3, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Stages
 
@@ -31,7 +31,7 @@ structure Firsts (S : Sys Ag Atom Vol A) : Prop where
   created : ∀ g z s, z ∈ S.created g → S.cond g z s → ¬ S.person z ∧ ∀ a ∈ s, ¬ S.undertaking a
   /-- "So one guard `y` of `C` starts `z`": an act that creates an agent has a guard. -/
   guarded : ∀ g, S.guards g = ∅ → S.created g = ∅
-  creates : ∀ g z, z ∈ S.created g → ∃ a ∈ S.add g z, S.undertaking a
+  creates : ∀ g z, z ∈ S.created g → ∀ s, ∃ a ∈ S.add g z s, S.undertaking a
   /-- R2 and R4: "Each participant of `g` that `g` does not create has an undertaking of a contract
   of `𝒢` …, or guards `g`." -/
   part : ∀ g x s, x ∈ S.parts g → S.cond g x s →
@@ -163,7 +163,7 @@ def Still (S : Sys Ag Atom Vol A) (q : PConf Ag Atom Vol A) (c : Ag → Set Atom
 
 /-- "An agent `p` may now propose an act `g` with no guard in a quiet state." -/
 def MayNow (S : Sys Ag Atom Vol A) (q : PConf Ag Atom Vol A) (p : Ag) (g : A) : Prop :=
-  S.guards g = ∅ ∧ p ∈ S.initiators g ∧ S.condInit g p (q p).app ∧ ∀ r y, .refused g r y ∉ q p
+  S.guards g = ∅ ∧ p = S.proposer g ∧ S.condInit g p (q p).app ∧ ∀ r y, .refused g r y ∉ q p
 
 section
 variable {q : PConf Ag Atom Vol A} {c : Ag → Set Atom} (M : Names S)
@@ -293,7 +293,7 @@ theorem fail_stage [Finite Ag] (wf : S.WF) (ha : Acts S) (F : Firsts S) (h : Sta
       (∀ p' g' r y, .refused g' r y ∈ q' p' → .refused g' r y ∈ q p' ∨ p' = p ∧ g' = g) ∧
       Does S {.propose p g} ⟨q, ∅⟩ [] ⟨q', ∅⟩ := by
   obtain ⟨hu, hi, hci, hr⟩ := hm
-  have hc := F.init g p _ hu hi hci
+  have hc := F.init g p _ hu (hi ▸ wf.proposer g hu) hci
   have hvp := wf.unguarded g hu
   obtain ⟨x, hx, hcx⟩ : ∃ x ∈ S.voters g, ¬ S.cond g x (c x) := by
     rw [hvp]; unfold Sys.Ready at hn; push Not at hn; exact hn
@@ -303,9 +303,9 @@ theorem fail_stage [Finite Ag] (wf : S.WF) (ha : Acts S) (F : Firsts S) (h : Sta
     intro z hz
     by_cases hzp : z = p
     · subst hzp
-      obtain ⟨a, ha⟩ := ha.undertaken g z _ hu hi hc
+      obtain ⟨a, ha⟩ := ha.undertaken g z _ hu (hi ▸ wf.proposer g hu) hc
       exact (J z _ ha).1
-    · obtain ⟨a, h1, h2⟩ := M.init g p _ hu hi hci z (M.parts g (wf.voters_parts g hz)) hzp
+    · obtain ⟨a, h1, h2⟩ := M.init g p _ hu (hi ▸ wf.proposer g hu) hci z (M.parts g (wf.voters_parts g hz)) hzp
       exact (J p _ h1).2 z h2
   obtain ⟨q', K, t, h1, h2, h3, h4, h5⟩ := fail_go (S := S) wf h.quiet hu hi hci hc hr hx hcx hj
   have hxp : x ≠ p := by rintro rfl; exact hcx hc
@@ -415,18 +415,18 @@ theorem made_other {g : A} {x : Ag} {b : PAtom Ag Atom Vol A} (hb : ∀ a, b ≠
     b ∈ made S q g x ↔ b ∈ q x := by
   unfold made
   split
-  · have h1 : b ∉ PAtom.app '' S.del g x := by rintro ⟨a, -, rfl⟩; exact hb a rfl
-    have h2 : b ∉ PAtom.app '' S.add g x := by rintro ⟨a, -, rfl⟩; exact hb a rfl
+  · have h1 : b ∉ PAtom.app '' S.del g x (q x).app := by rintro ⟨a, -, rfl⟩; exact hb a rfl
+    have h2 : b ∉ PAtom.app '' S.add g x (q x).app := by rintro ⟨a, -, rfl⟩; exact hb a rfl
     simp only [Set.mem_union, Set.mem_sdiff, h1, h2, not_false_eq_true, and_true, or_false]
   · rfl
 
 omit M in
 theorem made_app (wf : S.WF) (g : A) (x : Ag) :
-    (made S q g x).app = ((q x).app \ S.del g x) ∪ S.add g x := by
+    (made S q g x).app = ((q x).app \ S.del g x (q x).app) ∪ S.add g x (q x).app := by
   unfold made
   split
-  · ext a; simp [PLoc.app]
-  · rw [wf.add_parts g x ‹_›, wf.del_parts g x ‹_›]; simp
+  · ext a; simp [mem_app]
+  · rw [wf.add_parts g x _ ‹_›, wf.del_parts g x _ ‹_›]; simp
 
 omit M in
 /-- What the meetings of `y`, and the start of the agents that `g` creates, add. -/
@@ -535,10 +535,10 @@ theorem proposer [Finite Ag] (wf : S.WF) (ha : Acts S) (F : Firsts S) (h : Stage
       (∀ x, x ∉ S.parts g → q₁ x = q x) ∧
       Goes S ⟨q, ∅⟩ [] ⟨Function.update q₁ p (q₁ p ∪ wAt S g p), ∅⟩ := by
   by_cases hu : S.guards g = ∅
-  · obtain ⟨p, hi⟩ := ha.initiator g hu
+  · obtain ⟨p, hp, hi⟩ : ∃ p, p = S.proposer g ∧ p ∈ S.initiators g := ⟨_, rfl, wf.proposer g hu⟩
     have hcr : ∀ z, z ∉ S.created g := by
       rw [F.guarded g hu]; exact fun _ => id
-    refine ⟨p, q, .inr ⟨hu, hi⟩, hi, h.quiet, fun _ _ _ => .rfl, fun _ h => h, fun x hx => absurd hx (hcr x), fun _ _ => rfl, ?_⟩
+    refine ⟨p, q, .inr ⟨hu, hp⟩, hi, h.quiet, fun _ _ _ => .rfl, fun _ h => h, fun x hx => absurd hx (hcr x), fun _ _ => rfl, ?_⟩
     have : Function.update q p (q p ∪ wAt S g p) = q := by simp [wAt, hu]
     rw [this]; exact .refl _
   · obtain ⟨y, hy, hi, hstart, hun⟩ := F.first g hu
@@ -582,7 +582,7 @@ theorem act_stage [Finite Ag] (wf : S.WF) (hh : ∀ g x s, S.cond g x s → S.co
     (hn : ∀ p r y, .refused g r y ∉ q p) :
     ∃ q', Stage S q' (S.produce c g) ∧
       (∀ p g' r y, .refused g' r y ∈ q' p → .refused g' r y ∈ q p) ∧
-      Does S ∅ ⟨q, ∅⟩ [g] ⟨q', ∅⟩ := by
+      Does S {κ | S.guards g = ∅ ∧ κ = .propose (S.proposer g) g} ⟨q, ∅⟩ [g] ⟨q', ∅⟩ := by
   have hc : ∀ y ∈ S.voters g, S.cond g y (c y) := fun y hy => hr y (wf.voters_parts g hy)
   obtain ⟨p, q₁, h1, h2, h3, h4, h5, h6, h7, h8⟩ := proposer M wf ha F h w hc
   have happ : ∀ x, (q₁ x).app = c x := by
@@ -594,7 +594,7 @@ theorem act_stage [Finite Ag] (wf : S.WF) (hh : ∀ g x s, S.cond g x s → S.co
     · exact h6 x h9
     · exact h5 x (h.joined wf M ((w.guards x h9).imp id And.right))
     · exact h5 x (h.joined wf M (.inr ⟨a, h9⟩))
-  obtain ⟨q', k1, k2, k3, k4⟩ := round_go (S := S) wf hh h3 h1 h2
+  obtain ⟨q', t, k1, k2, k3, k0, k4⟩ := round_go (S := S) wf hh h3 h1 h2
     (by rw [happ]; exact ha.init_cond g p _ h2 (hc p hpv)) (fun y hy => by rw [happ]; exact hc y hy)
     (fun y hy => w.present happ hy) (fun r y hh => hn p r y ((h4 p (.refused g r y) trivial).1 hh)) hj
   have same : ∀ x b, (match b with | .count _ => False | _ => True) → (b ∈ q' x ↔ b ∈ q₁ x) := by
@@ -607,8 +607,8 @@ theorem act_stage [Finite Ag] (wf : S.WF) (hh : ∀ g x s, S.cond g x s → S.co
     intro x b hb
     rw [made_other (by rintro a rfl; exact hb), same x b (by cases b <;> simp at hb ⊢),
       h4 x b (by cases b <;> simp at hb ⊢)]
-  have hd := h8.trans k4
-  refine ⟨made S q' g, ⟨hd.reach h.reach, k1.made g, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, Does.of hd⟩
+  have hd := h8.trans ((Goes.one k0).trans k4)
+  refine ⟨made S q' g, ⟨hd.reach h.reach, k1.made g, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, ((Does.of h8).trans ((Does.one k0).trans (.of k4))).mono ?_⟩
   · intro x
     rw [made_app wf, show (q' x).app = c x by
       rw [← happ]; ext a; exact same x (.app a) trivial]; rfl
@@ -620,15 +620,15 @@ theorem act_stage [Finite Ag] (wf : S.WF) (hh : ∀ g x s, S.cond g x s → S.co
     · exfalso
       have key : (S.produce c g x).Nonempty := by
         have keep : ∀ a ∈ c x, S.undertaking a → (S.produce c g x).Nonempty := fun a h9 h10 =>
-          ⟨a, .inl ⟨h9, fun hd => wf.permanent g x a hd h10⟩⟩
+          ⟨a, .inl ⟨h9, fun hd => wf.permanent g x _ a hd h10⟩⟩
         rcases F.part g x _ hxp (hr x hxp) with h9 | h9 | ⟨a, h9, h10⟩
-        · obtain ⟨a, h9, -⟩ := F.creates g x h9; exact ⟨a, .inr h9⟩
+        · obtain ⟨a, h9, -⟩ := F.creates g x h9 (c x); exact ⟨a, .inr h9⟩
         · obtain ⟨a, h9, h10⟩ := w.undertook x hx ((w.guards x h9).resolve_left hx).2
           exact keep a h9 h10
         · exact keep a h9 h10
       rw [hx'] at key; exact Set.not_nonempty_empty key
     · have e1 : S.produce c g x = c x := by
-        simp [Sys.produce, wf.add_parts g x hxp, wf.del_parts g x hxp]
+        simp [Sys.produce, wf.add_parts g x _ hxp, wf.del_parts g x _ hxp]
       rw [e1] at hx'
       have e2 : x ≠ p := by rintro rfl; exact hxp (wf.voters_parts g hpv)
       simp only [made, hxp, ite_false, k2 x e2, h7 x hxp, h.empty x hx hx']
@@ -642,6 +642,10 @@ theorem act_stage [Finite Ag] (wf : S.WF) (hh : ∀ g x s, S.cond g x s → S.co
     exact ⟨a1, (hmade _ _ trivial).2 a2⟩
   · exact h.finite.subset fun z hz => (hmade _ _ trivial).1 hz
   · intro p' g' r y hh; exact (hmade _ _ trivial).1 hh
+  · rintro κ ⟨hu, rfl⟩
+    rcases h1 with h1 | ⟨-, rfl⟩
+    · rw [hu] at h1; exact absurd h1 id
+    · exact .inr (.inl rfl)
 
 end
 

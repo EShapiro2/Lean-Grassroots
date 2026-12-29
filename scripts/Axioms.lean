@@ -90,3 +90,4 @@ open Grassroots.IVMAT
 #print axioms insufficient_voters
 #print axioms strong_consistency_complete
 #print axioms Grassroots.IVMAT.Example.example_implemented
+#print axioms Grassroots.IVMAT.sigma_local
