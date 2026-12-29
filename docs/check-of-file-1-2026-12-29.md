@@ -79,3 +79,7 @@ Both the text and Lean are of clauses without guards.  Lean has no wildcard type
 ## maGLP in Lean
 
 `Grassroots/GLP/OriginalMaGLP.lean` has item 11, with the original Reduce, and the theorems of items 27 and 28.  It was written after the first version of this check, on the same day.  That no reader is assigned twice in a run is `AInv.once`.
+
+## The repaired file
+
+I compared file 1 at GLP-ICLP-2026 e35f374 with 32e9f17.  Items 11, 26, 28, 54, 64 and 94 are changed, and no other.  Each has its repair, and the new sentences are right, by hand.  So I have no open correction to file 1.  Still not checked: the claim of item 5 on every guard of the catalogue, and the program of item 30.
