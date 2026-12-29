@@ -132,7 +132,7 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 
 ## GLP, IGLP and TGLP
 
-Sources: `EShapiro2/GLP-ICLP-2026`, commit `23f5421`; `EShapiro2/CGLP` (IGLP), commit `f0baae5`; `EShapiro2/Moded-Types` (TGLP), commit `95fb7ab`.  Lean: `Grassroots/GLP/`; decisions 114 to 131.  Some statements fail as the papers have them: the examples are in `Faults.lean` and `TypingFaults.lean`.
+Sources: `EShapiro2/GLP-ICLP-2026`, commit `23f5421`; `EShapiro2/CGLP` (IGLP), commit `f0baae5`; `EShapiro2/Moded-Types` (TGLP), commit `95fb7ab`.  Lean: `Grassroots/GLP/`; decisions 114 to 132.  Some statements fail as the papers have them: the examples are in `Faults.lean` and `TypingFaults.lean`.
 
 | Statement of the paper | Lean | State |
 |---|---|---|
@@ -159,7 +159,7 @@ Sources: `EShapiro2/GLP-ICLP-2026`, commit `23f5421`; `EShapiro2/CGLP` (IGLP), c
 | TGLP, the type automaton, Definitions (Well-Typed Clause), (Well-Typed Clause with Subtyping), (Conformance) | `Typing.lean`: `TypeSys`, `HasT`, `ClauseT`, `Conf` | defined, as one judgement |
 | TGLP, Lemma (Well-Typing Preservation) | `typing_preservation` | proved |
 | TGLP, Theorem (Soundness of Well-Typing) | `soundness` | proved, with exact types |
-| TGLP, Corollary (Extension to Subtyping) | `value_soundness` | proved of the values of the writers of the initial goal, with one more condition |
+| TGLP, Corollary (Extension to Subtyping) | `TypingSub.lean`: `soundness_subtyping`; `value_soundness` | proved, with one more condition, that mode inversions occur at most once per path |
 | | `Faults.subtyping_unsound` | the statement as it is: an example against it |
 
 ## The tables

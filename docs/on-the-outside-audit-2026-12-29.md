@@ -46,6 +46,8 @@ drop(a).
 
 I said that item 104 holds.  I still think that the theorem is true, by hand.  The proof as written does not show it.  Condition 4 stands, and the audit prefers it too.
 
+**Later the same day:** the result of item 104 is in Lean, `soundness_subtyping`, for the values of writers and readers, with condition 4 also on the initial goal.  It is of the marked Reduce.  Its proof is not that of item 104: each occurrence of a variable has a state of its own, and each occurrence in the outcome is between the state of the variable and the dual of the state of its pair.  A pending assignment is apart, since no writer in its term has a value.
+
 ## 4. madGLP, items 52 to 83: most is right, and I missed five
 
 1. **After Start a run can stop.**  Two transitions are of one class if they have the same agent, goal and clause.  A Fail or a Suspend has no clause, so by this reading it has no class, and a run may stop with `person` at the head of the queue and a goal behind it that can be reduced.  Right, by hand.  The repair: a class for each agent and goal, for Reduce, Suspend and Fail alike.

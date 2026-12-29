@@ -115,3 +115,4 @@ open Grassroots.Digital
 #print axioms Grassroots.GLP.maglp_so_preservation
 #print axioms Grassroots.GLP.maglp_deduction
 #print axioms Grassroots.GLP.Faults.union_repeats
+#print axioms Grassroots.GLP.soundness_subtyping
