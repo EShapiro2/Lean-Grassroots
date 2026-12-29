@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 2.1 (Facts and Parametric Acts), and of Section 2.2 the
 contract that is its own full text.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit edf61ff5, sections/01a-english.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0ac70ad3, sections/01a-english.tex.
 -/
 import Grassroots.Calculus.Syntax
 

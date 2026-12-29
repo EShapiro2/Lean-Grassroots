@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 1 (the definition of a grassroots contract), Section 5,
 Definition (Activity), and Corollary (Grassroots contracts) with its proof of Appendix A.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit edf61ff5,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0ac70ad3,
 main.tex, sections/01d-grassroots.tex and sections/appendix-grassroots-proofs.tex.
 -/
 import Grassroots.Calculus.Interleaving
@@ -30,8 +30,8 @@ agent undertakes the terms of a contract of `𝒢`".
 Difference: reading.  Decision 21. -/
 def InProjection (W : World TS Ag) (𝒢 : Set (Contract TS)) (G : Contract TS) (a : Act TS Ag) :
     Prop :=
-  (a.contract = G ∨ G.IsSuper 𝒢 a.contract) ∨ (∃ l ∈ a.head W, G.HasPred 𝒢 l.atom.pred) ∨
-    (a.created W).Nonempty ∨ ∃ p, ∃ K ∈ 𝒢, a.Undertakes W p K.text
+  (a.contract = G ∨ G.IsSuper 𝒢 a.contract) ∨ (∃ l ∈ a.head W (sig 𝒢), G.HasPred 𝒢 l.atom.pred) ∨
+    (a.created W).Nonempty ∨ ∃ p, ∃ K ∈ 𝒢, a.Undertakes W (sig 𝒢) p K.text
 
 open Classical in
 /-- The act, if the projection on `G` has it. -/
@@ -174,58 +174,11 @@ section
 variable (hS : ContractSet.WellFormed 𝒢)
 include hS
 
-/-- A person undertakes the terms of a contract by an act of that contract. -/
-theorem Step.undertaken_act {s s' : State Ag} {l : Label TS Ag} (h : Step W 𝒢 P s l s')
-    {G : Contract TS} (hG : G ∈ 𝒢) {p : Ag} (pers : W.person p)
-    (hu' : Undertaken s'.conf p G.text) (hu : ¬ Undertaken s.conf p G.text) :
-    ∃ a, l = .act a ∧ a.contract = G ∧ p ∈ a.participants W := by
-  cases h with
-  | will => exact absurd hu' hu
-  | unwill => exact absurd hu' hu
-  | @act s a h =>
-    have hund : a.Undertakes W p G.text := by
-      rcases hu' with ⟨h1, -⟩ | h1
-      · exact absurd h1 hu
-      · exact h1
-    refine ⟨a, rfl, ?_, Act.head_agent_mem hund⟩
-    have hform := h.isAct.impIn.form hS h.isAct.mem
-    have hnc : p ∉ a.created W := fun hc => (h.ready.r3 p hc).1 pers
-    have hg : p ∈ a.guards W := by
-      by_contra hng
-      exact ((h.ready.r4 p G.text hund G hG rfl).2 hng hnc).1 pers
-    obtain ⟨x, hxg, hxp⟩ := hg
-    obtain ⟨hl, hhl, hlit⟩ := Act.mem_head.1 hund
-    simp only [Act.headLit, undertakeAtom, Lit.mk.injEq, Atom.mk.injEq] at hlit
-    obtain ⟨hneg, hag, hpred, hargs⟩ := hlit
-    have hagents : hl.agent ∈ a.imp.agents := Or.inl ⟨hl, hhl, rfl⟩
-    have hx : hl.agent = x :=
-      Act.agent_inj hform h.isAct.wellTyped h.isAct.proper hagents (hform.2.1 x hxg)
-        (hag.trans hxp.symm)
-    rcases h.isAct.impIn with himp | ⟨n, hn, himp⟩
-    · rw [himp] at hhl
-      simp only [Contract.impliedUndertaking, List.mem_singleton] at hhl
-      subst hhl
-      simp only [Contract.undLit, undertakeAtom, textTm, List.map_cons, List.map_nil, Tm.bind,
-        List.cons.injEq, and_true] at hargs
-      apply hS.s1 _ h.isAct.mem _ hG
-      simpa [Tm.bind] using hargs
-    · exfalso
-      rw [himp] at hhl
-      rcases Contract.mem_withUndertakings_head.1 hhl with hin | ⟨x', hx', -, T, -, rfl⟩
-      · have hc4 := ((hS.wf _ h.isAct.mem).c4 n hn hl hin hneg).2 hpred
-        apply hc4.2.1
-        rw [hx]
-        rw [himp] at hxg
-        exact hxg
-      · apply hnc
-        refine ⟨x', ?_, hag⟩
-        rw [himp]
-        exact Contract.withUndertakings_creates.2 hx'
-
-/-- A person that has undertaken `G` in a run was a participant of an act of `G` that the run
-took. -/
-theorem Run.undertaken_act (r : Run W 𝒢 P) {G : Contract TS} (hG : G ∈ 𝒢) {p : Ag}
-    (pers : W.person p) (n : ℕ) (hu : Undertaken (r.state n).conf p G.text) :
+/-- In a run whose acts are implied undertakings, an agent that has undertaken `G` was a participant
+of an act of `G` that the run took. -/
+theorem Run.undertaken_act (r : Run W 𝒢 P) {G : Contract TS} (hG : G ∈ 𝒢)
+    (hr : ∀ m a, r.Takes m a → IsUndertaking 𝒢 a) {p : Ag} (n : ℕ)
+    (hu : Undertaken (r.state n).conf p G.text) :
     ∃ m, m < n ∧ ∃ a, r.Takes m a ∧ a.contract = G ∧ p ∈ a.participants W := by
   induction n with
   | zero =>
@@ -240,8 +193,21 @@ theorem Run.undertaken_act (r : Run W 𝒢 P) {G : Contract TS} (hG : G ∈ 𝒢
         rw [(r.stop n hl).1] at hu
         exact absurd hu hun
       | some l =>
-        obtain ⟨a, rfl, ha, hp⟩ := (r.step n l hl).undertaken_act hS hG pers hu hun
-        exact ⟨n, by omega, a, hl, ha, hp⟩
+        have hstep := r.step n l hl
+        cases l with
+        | will q i => exact absurd (by rw [Undertaken, hstep.conf_eq (by simp)] at hu; exact hu) hun
+        | unwill q i =>
+          exact absurd (by rw [Undertaken, hstep.conf_eq (by simp)] at hu; exact hu) hun
+        | act a =>
+          obtain ⟨K, hK, q, rfl⟩ := hr n a hl
+          refine ⟨n, by omega, _, hl, ?_⟩
+          rw [hstep.mayBeTaken.2, Undertaken, undertakeAct_head hS] at hu
+          rcases (produce_undertake hS).1 hu with h | ⟨rfl, h⟩
+          · exact absurd h hun
+          · refine ⟨hS.s1 K hK G hG ?_, by rw [undertakeAct_participants]; rfl⟩
+            simp only [undertakeAtom, textTm, Atom.mk.injEq, List.cons.injEq, Tm.const.injEq,
+              Const.text.injEq, and_true, true_and] at h
+            exact h.symm
 
 /-! ## Corollary (Grassroots contracts) -/
 
@@ -253,7 +219,7 @@ theorem exists_activity {G : Contract TS} (hG : G ∈ 𝒢) (hfin : P.Finite)
     ∃ s, IsActivity W 𝒢 G P s ∧ ∀ p ∈ P, Participant W G s p := by
   classical
   have key : ∀ F : Finset Ag, (∀ p ∈ F, p ∈ P) →
-      ∃ s', Reach W 𝒢 P State.initial s' ∧ ∀ p ∈ F, Undertaken s'.conf p G.text := by
+      ∃ s', ReachBy (IsUndertaking 𝒢) W 𝒢 P State.initial s' ∧ ∀ p ∈ F, Undertaken s'.conf p G.text := by
     intro F
     induction F using Finset.induction_on with
     | empty => exact fun _ => ⟨State.initial, Relation.ReflTransGen.refl, by simp⟩
@@ -268,19 +234,20 @@ theorem exists_activity {G : Contract TS} (hG : G ∈ 𝒢) (hfin : P.Finite)
       · exact hu2
       · exact hg.undertaken (hu1 p hp)
   obtain ⟨s', hreach, hu⟩ := key hfin.toFinset (fun p hp => hfin.mem_toFinset.1 hp)
-  obtain ⟨r1, L, -, hend, hL, hst, -, -⟩ :=
-    (Run.empty W 𝒢 P).exists_reach (L := 0) rfl (fun m hm => absurd hm (Nat.not_lt_zero m)) hreach
-  obtain ⟨r2, ⟨n, hn, -, hstate⟩, hcorr⟩ := extension r1 ⟨L, hend⟩
+  obtain ⟨r1, L, -, hend, hL, hst, -, -, htk⟩ :=
+    (Run.empty W 𝒢 P).exists_reachBy (L := 0) rfl (fun m hm => absurd hm (Nat.not_lt_zero m)) hreach
+  obtain ⟨r2, ⟨n, hn, hlab, hstate⟩, hcorr⟩ := extension hS r1 ⟨L, hend⟩
   have hLn : L ≤ n := by
     by_contra hlt
     exact hL n (by omega) hn
   refine ⟨_, ⟨r2, hcorr, rfl⟩, ?_⟩
   intro p hp
-  have hund : Undertaken (r2.state n).conf p G.text := by
-    rw [← hstate n (Nat.le_refl n), (r1.after_stop hend n hLn).1, hst]
+  have hund : Undertaken (r1.state n).conf p G.text := by
+    rw [(r1.after_stop hend n hLn).1, hst]
     exact hu p (hfin.mem_toFinset.2 hp)
-  obtain ⟨m, -, a, hta, ha, hpa⟩ := r2.undertaken_act hS hG (hpers p hp) n hund
-  exact ⟨_, a, projection_takes r2 hta (Or.inl ha), ha, hpa⟩
+  obtain ⟨m, hm, a, hta, ha, hpa⟩ :=
+    r1.undertaken_act hS hG (fun m a h => htk m (Nat.zero_le m) a h) n hund
+  exact ⟨_, a, projection_takes r2 ((hlab m hm).symm.trans hta) (Or.inl ha), ha, hpa⟩
 
 variable (hdisj : ∀ p, p ∈ P → p ∉ P')
 include hdisj
@@ -336,31 +303,13 @@ theorem activity_meet {G : Contract TS} (hG : G ∈ 𝒢) (hsg : G.Syntactically
   -- the prefix of the interleaving of the runs that has the acts of the two activities
   obtain ⟨M, hM⟩ := exists_bound_of_subseq_finite (sel := actSel W 𝒢 G) (l := R.label)
     (by rw [hJ]; exact J.seq_finite hfin hfin')
-  have hU : ∀ m a, R.Takes m a → a.participants W ⊆ P ∨ a.participants W ⊆ P' := by
-    intro m a h
-    subst hR
-    exact participants_one_side hS hdisj ((I.run hS hdisj).mayBeTaken h)
-  have hrec : ∀ n, (R.truncate M).label n = none →
-      ¬ Records (((R.truncate M).state n).conf p) q ∧
-        ¬ Records (((R.truncate M).state n).conf q) p := by
-    intro n _
-    constructor
-    · intro hrc
-      have := records hS R P (min n M)
-        (fun m _ a ha => (hU m a ha).imp id (fun h x hx hxP => hdisj x hxP (h hx))) p hpP q hrc
-      exact hdisj q this hqP'
-    · intro hrc
-      have := records hS R P' (min n M)
-        (fun m _ a ha => (hU m a ha).symm.imp id (fun h x hx hxP' => hdisj x (h hx) hxP'))
-        q hqP' p hrc
-      exact hdisj p hpP this
   have hpq : p ≠ q := by
     rintro rfl
     exact hdisj p hpP hqP'
   have hfin0 : (R.truncate M).Finite := ⟨M, by simp [Run.truncate]⟩
   -- by item 2 it is a prefix of a correct run in which `p` and `q` meet
   obtain ⟨r2, ⟨n, hn, hlab, -⟩, hcorr, na, a, htake, hgp, hgq, hmem, hsup, -, -⟩ :=
-    grassroots_item2 hS (R.truncate M) hfin0 (Or.inl hpP) (Or.inr hqP') pp pq hpq hrec hG hsg
+    grassroots_item2 hS (R.truncate M) hfin0 (Or.inl hpP) (Or.inr hqP') pp pq hpq hG hsg
   have hsup' : a.contract = G ∨ G.IsSuper 𝒢 a.contract := hsup.imp id (fun h => ⟨hmem, h⟩)
   refine ⟨projection W 𝒢 G r2.speechActs, ⟨r2, hcorr, rfl⟩, ?_, ?_⟩
   · have hagree : ∀ m, m < min n M → R.label m = r2.label m := by

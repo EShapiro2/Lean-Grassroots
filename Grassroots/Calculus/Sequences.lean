@@ -2,7 +2,7 @@
 Sequences, finite or infinite: the subsequence that a selection keeps, and interleavings.
 They serve Definition (Activity) and Corollary (Grassroots contracts) of the Grassroots Contracts
 Calculus, Section 5.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit edf61ff5,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0ac70ad3,
 sections/01d-grassroots.tex and sections/appendix-grassroots-proofs.tex.
 -/
 import Mathlib.Data.Set.Finite.Basic

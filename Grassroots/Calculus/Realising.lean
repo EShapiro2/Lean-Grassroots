@@ -2,7 +2,7 @@
 Grassroots Contracts Calculus, Section 3.3 (Realising the Grassroots Language): Definition
 (Implication of an act, act of an implication), Definition (The two maps), Proposition (A
 contract and its implications).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit edf61ff5, sections/01b2-realising.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0ac70ad3, sections/01b2-realising.tex.
 -/
 import Grassroots.Calculus.Language
 

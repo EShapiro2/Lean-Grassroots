@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 5 and Appendix A: interleavings, and item 1 of Theorem
 (Grassroots).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit edf61ff5,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0ac70ad3,
 sections/01d-grassroots.tex and sections/appendix-grassroots-proofs.tex.
 -/
 import Grassroots.Calculus.Records
@@ -13,14 +13,6 @@ variable {TS : TypeSystem} {Ag : Type} {W : World TS Ag} {𝒢 : Set (Contract T
   {P P' : Set Ag}
 
 /-! ## Acts depend on the local states of their participants -/
-
-theorem trueAt_congr {S : Sig} {c d : Config Ag} {p : Ag} (h : c p = d p)
-    (s : Atom (Tm (Option Ag))) : TrueAt W S c p s ↔ TrueAt W S d p s := by
-  simp only [TrueAt, model, h]
-
-theorem produce_congr {c d : Config Ag} {h : List (GLit Ag)} {p : Ag} (e : c p = d p) :
-    produce c h p = produce d h p := by
-  simp only [produce, e]
 
 /-- "An act … may be taken according to the local states" of its participants. -/
 theorem Ready.congr {c d : Config Ag} {a : Act TS Ag} (hcd : ∀ p ∈ a.participants W, c p = d p)
@@ -93,20 +85,21 @@ theorem MayBeTaken.of_join_left {s t : State Ag} {a : Act TS Ag}
     exact absurd (ht.wills _ h1).1 (hdisj q hq')
 
 /-- A transition over `P` is a transition over `P ∪ P'`, with a state over `P'` added. -/
-theorem Step.join_left {s s' t : State Ag} {l : Label TS Ag} (h : Step W 𝒢 P s l s')
+theorem Step.join_left (hS : ContractSet.WellFormed 𝒢) {s s' t : State Ag} {l : Label TS Ag} (h : Step W 𝒢 P s l s')
     (hs : s.IsOver W 𝒢 P) (ht : t.IsOver W 𝒢 P') :
     Step W 𝒢 (P ∪ P') (s.join t) l (s'.join t) := by
   cases h with
-  | @will c w p i hv ho hp hpers hn =>
+  | @will c w p i hv ho hp hn =>
     have e : (State.join ⟨c, insert (p, i) w⟩ t) =
         ⟨(State.join ⟨c, w⟩ t).conf, insert (p, i) (State.join ⟨c, w⟩ t).wills⟩ := by
       simp only [State.join, Set.insert_union]
     rw [e]
     refine Step.will hv ⟨fun x hx => Or.inl (ho.1 hx), fun l hl t' ht' q hq =>
-      Or.inl (ho.2 l hl t' ht' q hq)⟩ hp hpers ?_
-    rintro (h1 | h1)
-    · exact hn h1
-    · exact hdisj p (ho.1 hp) (ht.wills _ h1).1
+      Or.inl (ho.2 l hl t' ht' q hq)⟩ (hp.imp id (And.imp id fun h1 (h2 : c p ∪ t.conf p = ∅) =>
+        h1 (Set.union_empty_iff.1 h2).1)) ?_
+    · rintro (h1 | h1)
+      · exact hn h1
+      · exact hdisj p (ho.1 (hv.mem_parts hS)) (ht.wills _ h1).1
   | @unwill c w p i hm =>
     have hnt : (p, i) ∉ t.wills := fun h1 => hdisj p (hs.wills _ hm).1 (ht.wills _ h1).1
     have e : (State.join ⟨c, w \ {(p, i)}⟩ t) =
@@ -125,23 +118,23 @@ theorem Step.join_left {s s' t : State Ag} {l : Label TS Ag} (h : Step W 𝒢 P 
     exact Step.unwill (Or.inl hm)
   | @act s a hm =>
     have hm' := hm.join_left hdisj ht
-    have e : (State.join ⟨produce s.conf (a.head W), {x ∈ s.wills | x.2 ≠ a.volition W}⟩ t) =
-        ⟨produce (s.join t).conf (a.head W),
-          {x ∈ (s.join t).wills | x.2 ≠ a.volition W}⟩ := by
+    have e : (State.join ⟨produce (sig 𝒢) s.conf (a.head W (sig 𝒢)), {x ∈ s.wills | x.2 ≠ a.volition W (sig 𝒢)}⟩ t) =
+        ⟨produce (sig 𝒢) (s.join t).conf (a.head W (sig 𝒢)),
+          {x ∈ (s.join t).wills | x.2 ≠ a.volition W (sig 𝒢)}⟩ := by
       simp only [State.join]
       congr 1
       · funext p
         by_cases hp : p ∈ a.participants W
         · have h1 : t.conf p = ∅ := ht.outside p (hdisj p (hm.parts hp))
           rw [h1, Set.union_empty]
-          exact produce_congr (by rw [h1, Set.union_empty])
+          exact produce_congr _ (by rw [h1, Set.union_empty])
         · rw [produce_of_not_participant hp, produce_of_not_participant hp]
       · ext x
         constructor
         · rintro (⟨h1, h2⟩ | h1)
           · exact ⟨Or.inl h1, h2⟩
           · refine ⟨Or.inr h1, fun h2 => ?_⟩
-            have h3 := (ht.wills _ h1).2.2.2.2
+            have h3 := (ht.wills _ h1).2.2.1.mem_parts hS
             rw [h2] at h3
             exact hdisj _ (hm.parts h3) (ht.wills _ h1).1
         · rintro ⟨h1 | h1, h2⟩
@@ -200,13 +193,13 @@ def run (hS : ContractSet.WellFormed 𝒢) (hdisj : ∀ p, p ∈ P → p ∉ P')
         show Step W 𝒢 (P ∪ P') ((r.state (I.f m)).join (r'.state (I.f' m))) l
           ((r.state (I.f (m + 1))).join (r'.state (I.f' (m + 1))))
         rw [h1, h2]
-        exact (r.step _ l hl).join_left hdisj (r.isOver hS _) (r'.isOver hS _)
+        exact (r.step _ l hl).join_left hdisj hS (r.isOver hS _) (r'.isOver hS _)
       | true =>
         obtain ⟨-, h1, h2⟩ := I.right m hside
         show Step W 𝒢 (P ∪ P') ((r.state (I.f m)).join (r'.state (I.f' m))) l
           ((r.state (I.f (m + 1))).join (r'.state (I.f' (m + 1))))
         rw [h1, h2, State.join_comm, State.join_comm (r.state (I.f m)), Set.union_comm]
-        exact (r'.step _ l hl).join_left (fun p hp hp' => hdisj p hp' hp) (r'.isOver hS _)
+        exact (r'.step _ l hl).join_left (fun p hp hp' => hdisj p hp' hp) hS (r'.isOver hS _)
           (r.isOver hS _)
   stop := by
     intro m hl
@@ -269,15 +262,6 @@ end Interleaving
 
 /-! ## The transitions of one run in a sequence -/
 
-theorem Run.after_stop {P : Set Ag} (r : Run W 𝒢 P) {j : ℕ} (h : r.label j = none) :
-    ∀ k, j ≤ k → r.state k = r.state j ∧ r.label k = none := by
-  intro k hk
-  induction k, hk using Nat.le_induction with
-  | base => exact ⟨rfl, h⟩
-  | succ k _ ih =>
-    obtain ⟨h1, h2⟩ := r.stop k ih.2
-    exact ⟨h1.trans ih.1, h2⟩
-
 /-- A sequence that has the transitions of a run `r`, in their order, among its own: if a
 volition is enabled in each state of `r` along a suffix of the sequence, and the sequence takes
 no act with it there, then `r` is not correct. -/
@@ -286,8 +270,8 @@ theorem not_correct_of_sequence {P : Set Ag} (r : Run W 𝒢 P) (f : ℕ → ℕ
     (hstep : ∀ m, f m ≤ f (m + 1) ∧ f (m + 1) ≤ f m + 1)
     (hadv : ∀ m, f (m + 1) = f m + 1 → label m = r.label (f m))
     (hfair : ∀ k, r.label k ≠ none → ∃ m, k < f m)
-    {i : Volition Ag} {n : ℕ} (hen : ∀ m, n ≤ m → Enabled W 𝒢 P (r.state (f m)) i)
-    (hno : ∀ m, n ≤ m → ∀ a, label m = some (.act a) → a.volition W ≠ i) : ¬ r.Correct := by
+    {g : Act TS Ag} {n : ℕ} (hen : ∀ m, n ≤ m → MayBeTaken W 𝒢 P (r.state (f m)) g)
+    (hno : ∀ m, n ≤ m → ∀ a, label m = some (.act a) → ¬ g.Same a) : ¬ r.Correct := by
   have hmono : ∀ m m', m ≤ m' → f m ≤ f m' := by
     intro m m' h
     induction m', h using Nat.le_induction with
@@ -324,8 +308,9 @@ theorem not_correct_of_sequence {P : Set Ag} (r : Run W 𝒢 P) (f : ℕ → ℕ
           have := hb m (Nat.le_trans hm1 hm)
           omega)
         exact ⟨m0, Nat.le_trans hm1 hm0, hc⟩
-  refine fun hcorr => hcorr ⟨i, f n, ?_, ?_⟩
-  · intro k hk
+  intro hcorr
+  have hen' : ∀ k, f n ≤ k → MayBeTaken W 𝒢 P (r.state k) g := by
+    intro k hk
     by_cases hex : ∃ m, n ≤ m ∧ k ≤ f m
     · obtain ⟨m1, hm1, hk1⟩ := hex
       rcases Nat.eq_or_lt_of_le hk1 with h | h
@@ -345,7 +330,7 @@ theorem not_correct_of_sequence {P : Set Ag} (r : Run W 𝒢 P) (f : ℕ → ℕ
       have hlt := hex m0 hm0
       rw [(r.after_stop hlab k (Nat.le_of_lt hlt)).1]
       exact hen m0 hm0
-  · intro k hk a hta hvol
+  · obtain ⟨k, hk, a, hta, hvol⟩ := hcorr g (f n) hen'
     have hne : r.label k ≠ none := by rw [hta]; simp
     obtain ⟨m1, hm1⟩ := hfair k hne
     have hn1 : n ≤ m1 := by
@@ -398,8 +383,8 @@ theorem participants_one_side {r : Run W 𝒢 P} {r' : Run W 𝒢 P'} {k k' : �
       exact ⟨_, hq, h.parts (Act.guards_subset hform hq)⟩
   obtain ⟨q, hq, hqs⟩ := hg
   rcases h.willed q hq with hw | hw
-  · exact hdisj p1 ((hs.wills _ hw).2.2.2.1.1 hp1) hp1P'
-  · exact hdisj p2 hp2P ((ht.wills _ hw).2.2.2.1.1 hp2)
+  · exact hdisj p1 ((hs.wills _ hw).2.2.2.1 hp1) hp1P'
+  · exact hdisj p2 hp2P ((ht.wills _ hw).2.2.2.1 hp2)
 
 /-- Theorem (Grassroots), item 1.  "Every interleaving of a correct run of `𝒢` over `P` and a
 correct run of `𝒢` over `P'` is a correct run of `𝒢` over `P ∪ P'`."  `P` and `P'` are
@@ -411,30 +396,19 @@ of `𝒢` over `P ∪ P'`.  `hS` is that `𝒢` is a well-formed set of contract
 and `P'` are disjoint. -/
 theorem grassroots_item1 {r : Run W 𝒢 P} {r' : Run W 𝒢 P'} (I : Interleaving r r')
     (hr : r.Correct) (hr' : r'.Correct) : (I.run hS hdisj).Correct := by
-  rintro ⟨i, n, hen, hno⟩
+  intro g n hen
+  by_contra hno
+  push Not at hno
   have hdisj' : ∀ p, p ∈ P' → p ∉ P := fun p hp hp' => hdisj p hp' hp
-  obtain ⟨a0, ha0, hm0⟩ := hen n (Nat.le_refl _)
-  rcases participants_one_side hS hdisj hm0 with hside | hside
+  rcases participants_one_side hS hdisj (hen n (Nat.le_refl _)) with hside | hside
   · refine not_correct_of_sequence r I.f I.label I.f_step (fun m h => I.label_of_f_advance h)
-      I.fair (i := i) (n := n) ?_ hno hr
-    intro m hm
-    obtain ⟨a, ha, hma⟩ := hen m hm
-    have hparts : a.participants W ⊆ P := by
-      have : a.participants W = a0.participants W :=
-        congrArg Volition.parts (ha.trans ha0.symm)
-      rw [this]; exact hside
-    exact ⟨a, ha, hma.of_join_left hdisj hS hparts (r'.isOver hS _)⟩
+      I.fair (g := g) (n := n) (fun m hm => ?_) hno hr
+    exact (hen m hm).of_join_left hdisj hS hside (r'.isOver hS _)
   · refine not_correct_of_sequence r' I.f' I.label I.f'_step
-      (fun m h => I.label_of_f'_advance h) I.fair' (i := i) (n := n) ?_ hno hr'
-    intro m hm
-    obtain ⟨a, ha, hma⟩ := hen m hm
-    have hparts : a.participants W ⊆ P' := by
-      have : a.participants W = a0.participants W :=
-        congrArg Volition.parts (ha.trans ha0.symm)
-      rw [this]; exact hside
-    have hma' : MayBeTaken W 𝒢 (P' ∪ P) ((r'.state (I.f' m)).join (r.state (I.f m))) a := by
-      rw [State.join_comm, Set.union_comm]; exact hma
-    exact ⟨a, ha, hma'.of_join_left hdisj' hS hparts (r.isOver hS _)⟩
+      (fun m h => I.label_of_f'_advance h) I.fair' (g := g) (n := n) (fun m hm => ?_) hno hr'
+    have hma' : MayBeTaken W 𝒢 (P' ∪ P) ((r'.state (I.f' m)).join (r.state (I.f m))) g := by
+      rw [State.join_comm, Set.union_comm]; exact hen m hm
+    exact hma'.of_join_left hdisj' hS hside (r.isOver hS _)
 
 end
 

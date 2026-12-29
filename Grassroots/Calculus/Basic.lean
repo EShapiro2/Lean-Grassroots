@@ -735,6 +735,12 @@ theorem IsAct.of_injective (hS : ContractSet.WellFormed 𝒢) (hG : a.contract �
   exact ⟨hG, hC, ht, fun x hx y hy ox oy hne heq => absurd heq (h x hx y hy ox oy hne),
     by rw [he]; exact hwf, by rw [he]; exact fun _ => Iff.rfl⟩
 
+/-- An agent for which a volition may be willed is a participant of its acts. -/
+theorem _root_.Grassroots.Calculus.GuardsVolition.mem_parts (hS : ContractSet.WellFormed 𝒢) {p : Ag}
+    {i : Volition Ag} (h : GuardsVolition W 𝒢 p i) : p ∈ i.parts := by
+  obtain ⟨a, ha, rfl, hg⟩ := h
+  exact guards_subset (ha.impIn.form hS ha.mem) hg
+
 end Act
 
 /-! ## Configurations -/
@@ -795,6 +801,59 @@ theorem produce_of_not_participant {c : Config Ag} {a : Act TS Ag} {p : Ag}
 theorem produce_congr {c d : Config Ag} (h : List (GLit Ag)) {p : Ag} (hp : c p = d p) :
     produce S c h p = produce S d h p := by
   simp only [produce, hp]
+
+/-- The atoms of a predicate in the local state that a head produces depend on the atoms of that
+predicate in the local state before. -/
+theorem produce_congr_pred {c d : Config Ag} (h : List (GLit Ag)) {p : Ag} {A : GAtom Ag}
+    (hcd : ∀ B : GAtom Ag, B.pred = A.pred → (B ∈ c p ↔ B ∈ d p)) :
+    A ∈ produce S c h p ↔ A ∈ produce S d h p := by
+  have key : ∀ {c d : Config Ag}, (∀ B : GAtom Ag, B.pred = A.pred → (B ∈ c p ↔ B ∈ d p)) →
+      ∀ B : GAtom Ag, B.pred = A.pred → B ∈ remove S h p (c p) → B ∈ remove S h p (d p) := by
+    rintro c d hcd B hB (⟨h1, h2⟩ | ⟨l, h1, h2, h3, D, hD, n, m, h4, h5, rfl⟩)
+    · exact Or.inl ⟨(hcd B hB).1 h1, h2⟩
+    · exact Or.inr ⟨l, h1, h2, h3, D, (hcd D hB).1 hD, n, m, h4, h5, rfl⟩
+  have hrem : ∀ B : GAtom Ag, B.pred = A.pred →
+      (B ∈ remove S h p (c p) ↔ B ∈ remove S h p (d p)) := fun B hB =>
+    ⟨key hcd B hB, key (fun B hB => (hcd B hB).symm) B hB⟩
+  have key2 : ∀ {s t : LocalState Ag}, (∀ B : GAtom Ag, B.pred = A.pred → (B ∈ s ↔ B ∈ t)) →
+      A ∈ add S h p s → A ∈ add S h p t := by
+    rintro s t hst (⟨h1, h2⟩ | ⟨l, h1, h2, h3, h4, h5⟩ | ⟨l, h1, h2, h3, D, hD, n, m, h4, h5⟩)
+    · exact Or.inl ⟨(hst A rfl).1 h1, h2⟩
+    · refine Or.inr (Or.inl ⟨l, h1, h2, h3, h4, fun hc B hB n m hcn => ?_⟩)
+      exact h5 hc B ((hst B (hcn.2.1.trans (by rw [h4]; rfl))).2 hB) n m hcn
+    · refine Or.inr (Or.inr ⟨l, h1, h2, h3, D, (hst D ?_).1 hD, n, m, h4, h5⟩)
+      rw [h5]; rfl
+  exact ⟨key2 hrem, key2 (fun B hB => (hrem B hB).symm)⟩
+
+/-- The local state that a head produces, of the atoms of a predicate that is not counted, or that no
+literal of the head at the agent has. -/
+theorem mem_produce_iff {c : Config Ag} {h : List (GLit Ag)} {p : Ag} {A : GAtom Ag}
+    (hc : ∀ l ∈ h, l.agent = p → l.atom.pred = A.pred → ¬ S.counted A.pred) :
+    A ∈ produce S c h p ↔ (A ∈ c p ∧ ∀ l ∈ h, l.neg = true → l.agent = p →
+      ¬ Atom.IsInstance l.atom A) ∨ (⟨false, p, A.up⟩ : GLit Ag) ∈ h := by
+  have hno : ∀ l ∈ h, l.agent = p → ∀ B : GAtom Ag, B.pred = A.pred → ∀ n m,
+      ¬ CountsAt S l.atom B n m := fun l hl hag B hB n m hcn =>
+    hc l hl hag (hcn.2.1.symm.trans hB) (hB ▸ hcn.2.1 ▸ hcn.1)
+  have hrem : A ∈ remove S h p (c p) ↔ A ∈ c p ∧ ∀ l ∈ h, l.neg = true → l.agent = p →
+      ¬ Atom.IsInstance l.atom A := by
+    constructor
+    · rintro (⟨h1, h2⟩ | ⟨l, h1, -, h2, B, -, n, m, h3, -, rfl⟩)
+      · exact ⟨h1, fun l hl hn hag => (h2 l hl hn hag).1⟩
+      · exact absurd h3 (hno l h1 h2 B rfl n m)
+    · rintro ⟨h1, h2⟩
+      exact Or.inl ⟨h1, fun l hl hn hag => ⟨h2 l hl hn hag, hno l hl hag A rfl⟩⟩
+  constructor
+  · rintro (⟨h1, -⟩ | ⟨l, h1, h2, h3, h4, -⟩ | ⟨l, h1, -, h2, B, -, n, m, h3, rfl⟩)
+    · exact Or.inl (hrem.1 h1)
+    · right
+      obtain ⟨n, q, s⟩ := l
+      simp only at h2 h3 h4
+      subst h2 h3 h4
+      exact h1
+    · exact absurd h3 (hno l h1 h2 B rfl n m)
+  · rintro (h1 | h1)
+    · exact Or.inl ⟨hrem.2 h1, fun l hl _ hag => hno l hl hag A rfl⟩
+    · exact Or.inr (Or.inl ⟨_, h1, rfl, rfl, rfl, fun hcA => absurd hcA (hc _ h1 rfl rfl)⟩)
 
 /-- An agent that occurs in an atom with another last argument occurs in the atom. -/
 theorem Atom.setLast_occurs {A : GAtom Ag} {m : ℤ} {t : Tm Ag} (ht : t ∈ (A.setLast m).args) {q : Ag}

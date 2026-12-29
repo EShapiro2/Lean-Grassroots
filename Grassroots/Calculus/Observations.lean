@@ -133,6 +133,15 @@ theorem local_state {p : Ag} {n n' : ℕ} (hn : n < n')
 
 end Run
 
+theorem Run.after_stop {P : Set Ag} (r : Run W 𝒢 P) {j : ℕ} (h : r.label j = none) :
+    ∀ k, j ≤ k → r.state k = r.state j ∧ r.label k = none := by
+  intro k hk
+  induction k, hk using Nat.le_induction with
+  | base => exact ⟨rfl, h⟩
+  | succ k _ ih =>
+    obtain ⟨h1, h2⟩ := r.stop k ih.2
+    exact ⟨h1.trans ih.1, h2⟩
+
 /-! ## Observation (Consent) -/
 
 /-- Observation (Consent).  "Let a run of `𝒢` over `P` take an act with a participant `p`.  If
