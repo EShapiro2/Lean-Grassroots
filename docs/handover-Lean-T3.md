@@ -27,5 +27,5 @@ Next, in this order:
 1. Done in Lean: `Original.lean`, `OriginalDGLP.lean`, `OriginalMaGLP.lean` (decisions 133 to 136), all with the original Reduce.
 2. File 1 of GLP T24, now 8c8037b: right by hand, `docs/check-of-file-1-2026-12-29.md`, and items 11, 27 and 28 with the changed Reduce in `docs/both-ends-2026-12-29.md`.
 3. The finding of GLP T24 on madGLP is right: σ ∪ τ is not enough. Two repairs: maGLP's Reduce keeps some readers (file 1), or madGLP joins the two ends of a pair (mine, `docs/both-ends-2026-12-29.md`, 30,000 runs pass). Udi is asked which one. If he approves the join, GLP T24 needs the text of Globalize, Localize, `gone` and the steps of the mapping. If he approves the changed Reduce, bring `OriginalMaGLP.lean` to it: use `moves` with the assignments that are not kept, on the body and the terms of the kept ones.
-4. Check file 2, GLP-ICLP-2026 062067c, `file-2-marked-items.md`, 61 items: madGLP, its mapping, its grassroots proof, and Extension to Subtyping (item 61, by `soundness_subtyping`). See if it has the gap of section 5 of `docs/both-ends-2026-12-29.md`.
+4. Done: file 2, GLP-ICLP-2026 062067c, `docs/check-of-file-2-2026-12-29.md`. One gap, in item 46, with its repair. Check the repaired file when its commit comes by mail.
 5. When a repair is approved in a paper, bring the Lean text to it.
