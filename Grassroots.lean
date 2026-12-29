@@ -17,16 +17,9 @@ import Grassroots.Calculus.Projections
 import Grassroots.Calculus.Wards
 import Grassroots.Calculus.Language
 import Grassroots.Calculus.Realising
-import Grassroots.Digital.Contracts
-import Grassroots.Digital.Acts
-import Grassroots.Digital.Facts
-import Grassroots.Digital.Appoint
-import Grassroots.Digital.Projection
-import Grassroots.Digital.Realisation
 import Grassroots.Digital.Retext
 import Grassroots.Digital.RetextSemantics
 import Grassroots.Digital.RetextSetting
-import Grassroots.Digital.DigitalG
 import Grassroots.Digital.Renaming
 import Grassroots.VMAT.Transactions
 import Grassroots.VMAT.TransitionSystems
@@ -41,6 +34,7 @@ import Grassroots.VMAT.SocialGraph
 import Grassroots.VMAT.Coins
 import Grassroots.Calculus.Destutter
 import Grassroots.Calculus.VolitionGuarded
+import Grassroots.Calculus.NoGuard
 import Grassroots.IVMAT.Contracts
 import Grassroots.IVMAT.Protocol
 import Grassroots.IVMAT.Invariants
@@ -65,4 +59,3 @@ import Grassroots.IVMAT.Insufficient
 import Grassroots.IVMAT.Example
 import Grassroots.Calculus.Examples
 import Grassroots.Calculus.ExampleRun
-import Grassroots.Digital.Examples

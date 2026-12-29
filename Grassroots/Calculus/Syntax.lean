@@ -138,10 +138,28 @@ Difference: none. -/
 def W4 (S : Sig) : Prop :=
   ∀ l ∈ C.body, S.computable l.atom.pred → ∀ t ∈ l.atom.args, ¬ t.Occurs none
 
+/-- An atom of a head is an instance of an atom of a body, which may have the anonymous variable:
+each occurrence of the anonymous variable has a term in its place. -/
+def InstanceOf (s : Atom (Tm Var)) (s' : Atom (Tm (Option Var))) : Prop :=
+  s'.pred = s.pred ∧ List.Forall₂ Tm.IsInstance s'.args s.args
+
+/-- Two atoms of a head have a common instance.
+Difference: reading.  Decision 130. -/
+def CommonInstance (s s' : Atom (Tm Var)) : Prop :=
+  s.pred = s'.pred ∧
+    ∃ f f' : Var → Tm Var, s.args.map (Tm.bind f) = s'.args.map (Tm.bind f')
+
 /-- (W5) No guard.
-"No guard.  If `Q` is empty, each agent of `C` has a literal in `H`."
-Difference: none. -/
-def W5 : Prop := C.guards = [] → ∀ x ∈ C.agents, ∃ l ∈ C.head, l.agent = x
+"No guard.  If `Q` is empty, each agent of `C` has a literal in `H`, and `H` has an atom `x:s` with
+`¬x:s′` in `B`, `s` an instance of `s′`, or a literal `¬x:s` with `x:s` in `B` and no atom at `x`
+that has a common instance with `s`."
+Difference: reading.  Decision 130. -/
+def W5 : Prop := C.guards = [] →
+  (∀ x ∈ C.agents, ∃ l ∈ C.head, l.agent = x) ∧
+  ((∃ l ∈ C.head, l.neg = false ∧ ∃ b ∈ C.body, b.neg = true ∧ b.agent = l.agent ∧
+      InstanceOf l.atom b.atom) ∨
+    (∃ l ∈ C.head, l.neg = true ∧ ({ l with neg := false } : HLit).toBody ∈ C.body ∧
+      ∀ l' ∈ C.head, l'.neg = false → l'.agent = l.agent → ¬ CommonInstance l.atom l'.atom))
 
 /-- (W6) Guard.
 "Guard.  If `Q` is not empty, each variable of `H` is of an answer type."

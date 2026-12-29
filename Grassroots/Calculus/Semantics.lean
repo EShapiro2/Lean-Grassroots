@@ -236,7 +236,6 @@ structure Ready (W : World TS Ag) (𝒢 : Set (Contract TS)) (c : Config Ag) (a 
     Prop where
   /-- (R1) -/
   body : Holds W (sig 𝒢) c (a.body W)
-  changes : ∀ l ∈ a.head W, Changes c l
   /-- (R2) -/
   r2 : ∀ p ∈ a.participants W, Undertaken c p a.contract.text ∨ a.Undertakes W p a.contract.text
   /-- (R3) -/

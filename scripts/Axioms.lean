@@ -25,13 +25,7 @@ open Grassroots.Calculus
 #print axioms runs_and_activities
 #print axioms wards
 open Grassroots.Digital
-#print axioms Sphere.projection_represented
-#print axioms Sphere.projection_ready
-#print axioms Sphere.digital_realisation
 #print axioms Setting.pull
-#print axioms Sphere.projection_represented_mu
-#print axioms Sphere.projection_ready_mu
-#print axioms Sphere.digital_realisation_mu
 #print axioms Grassroots.VMAT.TransSys.extension
 #print axioms Grassroots.VMAT.closureSet_union
 #print axioms Grassroots.VMAT.closureSet_mono
@@ -50,6 +44,7 @@ open Grassroots.Digital
 #print axioms Grassroots.VMAT.volitional_coalescence
 #print axioms Grassroots.Calculus.volition_guarded_safe
 #print axioms Grassroots.Calculus.volition_guarded_correct
+#print axioms Grassroots.Calculus.Ready.changes_of_no_guard
 #print axioms Grassroots.VMAT.Protocol.interactive_of_extend
 #print axioms Grassroots.VMAT.will_and_take
 #print axioms Grassroots.VMAT.SG.graph_step
@@ -75,13 +70,6 @@ open Grassroots.Digital
 #print axioms Grassroots.Calculus.Examples.badRun_not_correct
 #print axioms Grassroots.Calculus.Examples.conf_s11
 #print axioms Grassroots.Calculus.Examples.conf_s20
-#print axioms Grassroots.Digital.Sphere.IsAppointOf.signers
-#print axioms Grassroots.Digital.Sphere.signers_two
-#print axioms Grassroots.Digital.Examples.valid
-#print axioms Grassroots.Digital.Examples.appoint_appoints
-#print axioms Grassroots.Digital.Examples.appoint_ready
-#print axioms Grassroots.Digital.Examples.appoint_signers
-#print axioms Grassroots.Digital.Examples.acquaint_signers
 #print axioms Grassroots.Digital.mu_run
 #print axioms Grassroots.Digital.mu_run_onto
 open Grassroots.IVMAT

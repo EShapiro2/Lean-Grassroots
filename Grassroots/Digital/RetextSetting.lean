@@ -123,10 +123,32 @@ theorem WellFormed.retext (h : C.WellFormed S) : (C.retext e).WellFormed S' wher
     obtain ⟨t0, ht0, rfl⟩ := List.mem_map.1 ht
     exact h.w4 l0 hl0 ((hS.computable _).1 hc) t0 ht0 (Tm.occurs_retext.1 ho)
   w5 := by
-    intro hg x hx
-    rw [retext_agents] at hx
-    obtain ⟨l, hl, ha⟩ := h.w5 hg x hx
-    exact ⟨Lit.retext e l, List.mem_map_of_mem hl, ha⟩
+    intro hg
+    obtain ⟨h1, h2⟩ := h.w5 hg
+    refine ⟨fun x hx => ?_, h2.imp ?_ ?_⟩
+    · rw [retext_agents] at hx
+      obtain ⟨l, hl, ha⟩ := h1 x hx
+      exact ⟨Lit.retext e l, List.mem_map_of_mem hl, ha⟩
+    · rintro ⟨l, hl, hn, b, hb, hbn, hba, hp, hin⟩
+      refine ⟨Lit.retext e l, List.mem_map_of_mem hl, hn, Lit.retext e b, List.mem_map_of_mem hb,
+        hbn, hba, congrArg (Pred.retext e) hp, ?_⟩
+      simp only [Lit.retext, Atom.retext, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
+      exact hin.imp (fun _ _ h => h.retext e)
+    · rintro ⟨l, hl, hn, hb, hno⟩
+      refine ⟨Lit.retext e l, List.mem_map_of_mem hl, hn, ?_, ?_⟩
+      · have h2 : ({ Lit.retext e l with neg := false } : HLit).toBody =
+            Lit.retext e ({ l with neg := false } : HLit).toBody :=
+          Lit.toBody_retext e { l with neg := false }
+        rw [h2]
+        exact List.mem_map_of_mem hb
+      · intro l' hl' hn' ha' hco
+        obtain ⟨l0, hl0, rfl⟩ := List.mem_map.1 hl'
+        refine hno l0 hl0 hn' ha' ⟨(Pred.retext_eq_iff e).1 hco.1, ?_⟩
+        obtain ⟨f, f', hff⟩ := hco.2
+        refine ⟨fun v => Tm.retext e.symm (f v), fun v => Tm.retext e.symm (f' v), ?_⟩
+        have := congrArg (List.map (Tm.retext e.symm)) hff
+        simpa [Lit.retext, Atom.retext, Function.comp_def, Tm.retext_bind, Tm.retext_cancel]
+          using this
   w6 := by
     intro hg x hx
     rw [retext_headVars] at hx

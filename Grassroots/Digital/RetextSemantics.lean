@@ -356,11 +356,6 @@ theorem Ready.retext {c : Config Ag} {a : Act TS Ag} (h : Ready (W.pull e) 𝒢 
   body := by
     rw [Act.retext_body]
     exact (holds_retext e (sig_retext e ν 𝒢) c _).2 h.body
-  changes := by
-    rw [Act.retext_head]
-    intro l hl
-    obtain ⟨l0, hl0, rfl⟩ := List.mem_map.1 hl
-    exact (changes_retext e c l0).2 (h.changes l0 hl0)
   r2 := by
     intro p hp
     rw [Act.retext_participants] at hp

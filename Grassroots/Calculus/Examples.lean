@@ -698,6 +698,9 @@ theorem deliver_edge : deliver.Edge daoSig "Alice" "Bob" :=
   ⟨agents_deliver.2 (by simp), agents_deliver.2 (by simp), by decide, _, deliver_listed, _,
     List.mem_cons_self, Tm.Occurs.leaf⟩
 
+theorem isInstance_leaf (v : Var) : Tm.IsInstance (Tm.leaf (some v)) (Tm.leaf v) := by
+  simpa [Tm.map] using Tm.isInstance_map_some (Tm.leaf v)
+
 /-- Deliver proposal of DAO:3 is well-formed. -/
 theorem wf_deliver : deliver.WellFormed daoSig where
   form := ⟨by simp [deliver], by intro x hx; simp [deliver] at hx, by
@@ -712,7 +715,11 @@ theorem wf_deliver : deliver.WellFormed daoSig where
   w3 := fun _ _ _ hf => hf.elim
   w4 := fun _ _ hc => hc.elim
   w5 := by
-    intro _ x hx
+    refine fun _ => ⟨fun x hx => ?_, Or.inl ⟨_, List.mem_cons_self, rfl,
+      ⟨true, "Alice", ⟨delivered, [Tm.leaf (some "Prop"), Tm.leaf (some "Delos"),
+        Tm.leaf (some "Bob")]⟩⟩, by simp [deliver], rfl, rfl, rfl,
+      .cons (isInstance_leaf "Prop") (.cons (isInstance_leaf "Delos")
+        (.cons (isInstance_leaf "Bob") .nil))⟩⟩
     rw [agents_deliver] at hx
     rcases hx with rfl | rfl <;> simp [deliver]
   w6 := fun h => absurd rfl h

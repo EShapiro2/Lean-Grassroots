@@ -6,7 +6,7 @@ Check: `sh scripts/check.sh`.
 
 ## Grassroots Contracts Calculus
 
-Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `edf61ff5` (2026-12-22).  Lean: `Grassroots/Calculus/`.
+Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `edf61ff5` (2026-12-22).  R1, W5 and Proposition (Volition-guarded transactions) with its machine states are of commit `48c7f75` (2026-12-29).  Lean: `Grassroots/Calculus/`.
 
 | Statement of the paper | Lean | State |
 |---|---|---|
@@ -16,7 +16,8 @@ Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `edf61ff5` (2026-1
 | Observation (First act) | `first_act` | proved |
 | Lemma (Functional predicates) | `MayBeTaken.produce_isLocalState`, `Run.isOver` | proved |
 | Observation (Persons) | `persons` | proved |
-| The induced transactions, `R`, `∼`, `S(P)`, `𝓕`, the agent configurations of a run | `VolitionGuarded.lean`: `InducesT`, `vgSpec`, `sameVol`, `localStates`, `vgProtocol`, `acfg`, `Run.agentConfigs`; `Destutter.lean`: `once` | defined |
+| W5 of `48c7f75`: a ready act with no guard changes the configuration, which is not in the paper | `NoGuard.lean`: `Ready.changes_of_no_guard` | proved, for a head that removes no `person` and no atom `φ(p)` of `p` with `φ` reflexive |
+| The induced transactions, `R`, `∼`, `S(P)`, `𝓕`, the agent configurations of a run | `VolitionGuarded.lean`: `MState`, `InducesT`, `vgSpec`, `sameVol`, `localStates`, `vgProtocol`, `Run.past`, `acfg`, `Run.agentConfigs`; `Destutter.lean`: `once` | defined |
 | Proposition (Volition-guarded transactions) | `volition_guarded_safe`, `volition_guarded_correct` | proved |
 | Section 2.1, facts and parametric acts | `Language.lean`: `Phrase`, `Vocabulary`, `Fact`, `Effect`, `Condition`, `PAct` | defined |
 | Section 2.2, the contract that is its own full text | `Language.lean`: `OAct`, `FullText` | defined |
@@ -62,6 +63,8 @@ The examples of the paper, as theorems (`Examples.lean`, `ExampleRun.lean`), for
 
 Source: `EShapiro2/DigitalRealisation-of-Grassroots-Contracts`, commit `3d22ca37` (2026-12-21).  Lean: `Grassroots/Digital/`.
 
+The paper has replaced this text.  The rows below, except the last one of the first table, are proved at commit `8bfe102` of this repo, of the Calculus at `edf61ff5`.  Their files do not compile with R1 of `48c7f75`, and the build leaves them out (`docs/decisions.md`, 132).
+
 The theorem is in two steps (`docs/decisions.md`, 25 and 39 to 43).  First, Section 3 of any set of contracts `𝒢'`, with `𝒢'` and Digital Proxy as `𝒢^D` (`Sphere.projection_represented`, `Sphere.projection_ready`, `Sphere.digital_realisation`).  Then `𝒢'` is the set of the contracts Digital `G`, each with a canonical text of its own, and the map `μ` carries the run to a run of `𝒢`.
 
 | Statement of the paper | Lean | State |
@@ -74,7 +77,7 @@ The theorem is in two steps (`docs/decisions.md`, 25 and 39 to 43).  First, Sect
 | Lemma (Projection) (1) | `Sphere.projection_represented_mu` | proved |
 | Lemma (Projection) (2) | `Sphere.projection_ready_mu` | proved |
 | Theorem (Digital realisation) | `Sphere.digital_realisation_mu` | proved |
-| Theorem (Digital realisation), of the paper at `73fef94` | `Renaming.lean`: `mu_run`; the converse, which is not in the paper: `mu_run_onto` | proved, of the Calculus at `edf61ff5` |
+| Theorem (Digital realisation), of the paper at `73fef94` | `Renaming.lean`: `mu_run`; the converse, which is not in the paper: `mu_run_onto` | proved, of the Calculus at `edf61ff5` with R1 and W5 of `48c7f75` |
 
 The example of the paper, as theorems (`Digital/Examples.lean`):
 

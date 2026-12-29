@@ -214,7 +214,7 @@ theorem wardAct_ready {c : Config Ag} (hgP : (sig 𝒢).primitive hg) (hknU : kn
     (hup : Undertaken c p G.text) (hug : Undertaken c g G.text) (huq : Undertaken c q G.text)
     (hrp : ¬ Records (c p) q) (hrq : ¬ Records (c q) p) :
     Ready W 𝒢 c (wardAct G kn hg p g q) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
   · intro l hl
     rw [wardAct_body] at hl
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
@@ -222,14 +222,6 @@ theorem wardAct_ready {c : Config Ag} (hgP : (sig 𝒢).primitive hg) (hknU : kn
     · exact ⟨fun _ => trueAt_atom hgP hA, fun h => by cases h⟩
     · exact ⟨fun _ => trueAt_person pg, fun h => by cases h⟩
     · exact ⟨fun _ => trueAt_person pq, fun h => by cases h⟩
-  · intro l hl
-    rw [wardAct_head] at hl
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
-    rcases hl with rfl | rfl
-    · exact ⟨fun _ hm => hrp ⟨_, hm, _, List.mem_singleton_self _, Tm.occurs_leaf.2 rfl⟩,
-        fun h => by cases h⟩
-    · exact ⟨fun _ hm => hrq ⟨_, hm, _, List.mem_singleton_self _, Tm.occurs_leaf.2 rfl⟩,
-        fun h => by cases h⟩
   · intro x hx
     rcases wardAct_participants.1 hx with rfl | rfl | rfl
     · exact Or.inl hup
@@ -372,7 +364,7 @@ theorem wardsAct_ready {c : Config Ag} (hgP : (sig 𝒢).primitive hg)
     (hup : Undertaken c p G.text) (huq : Undertaken c q G.text) (hug : Undertaken c g G.text)
     (hug' : Undertaken c g' G.text) (hrp : ¬ Records (c p) q) (hrq : ¬ Records (c q) p) :
     Ready W 𝒢 c (wardsAct G kn hg p q g g') := by
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
   · intro l hl
     rw [wardsAct_body] at hl
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
@@ -383,14 +375,6 @@ theorem wardsAct_ready {c : Config Ag} (hgP : (sig 𝒢).primitive hg)
     · exact ⟨fun _ => trueAt_person pg', fun h => by cases h⟩
     · exact ⟨fun _ => trueAt_atom hknP hk, fun h => by cases h⟩
     · exact ⟨fun _ => trueAt_atom hknP hk', fun h => by cases h⟩
-  · intro l hl
-    rw [wardsAct_head] at hl
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
-    rcases hl with rfl | rfl
-    · exact ⟨fun _ hm => hrp ⟨_, hm, _, List.mem_singleton_self _, Tm.occurs_leaf.2 rfl⟩,
-        fun h => by cases h⟩
-    · exact ⟨fun _ hm => hrq ⟨_, hm, _, List.mem_singleton_self _, Tm.occurs_leaf.2 rfl⟩,
-        fun h => by cases h⟩
   · intro x hx
     rcases wardsAct_participants.1 hx with rfl | rfl | rfl | rfl
     · exact Or.inl hup

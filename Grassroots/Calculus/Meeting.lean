@@ -218,7 +218,7 @@ and has not undertaken `K`. -/
 theorem undertakeAct_ready {K : Contract TS} (hK : K ∈ 𝒢) {c : Config Ag} {p : Ag}
     (pers : W.person p) (hsup : ∀ T ∈ K.supers, Undertaken c p T)
     (hnot : ¬ Undertaken c p K.text) : Ready W 𝒢 c (undertakeAct K p) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
   · intro l hl
     rw [undertakeAct_body, List.mem_cons, List.mem_map] at hl
     rcases hl with rfl | ⟨T, hT, rfl⟩
@@ -228,10 +228,6 @@ theorem undertakeAct_ready {K : Contract TS} (hK : K ∈ 𝒢) {c : Config Ag} {
         List.Forall₂.cons ?_ List.Forall₂.nil⟩, fun h => by cases h⟩
       have := Tm.isInstance_map_some (textTm T : Tm Ag)
       simpa [textTm, Tm.map] using this
-  · intro l hl
-    rw [undertakeAct_head, List.mem_singleton] at hl
-    subst hl
-    exact ⟨fun _ => hnot, fun h => by cases h⟩
   · intro p' hp'
     rw [undertakeAct_participants] at hp'
     cases hp'
@@ -469,32 +465,13 @@ theorem introAct_facts {K : Contract TS} (hK : K ∈ 𝒢) {n : NamedImp TS} (hn
         · rw [hvy]; exact pq
       exact Or.inl ⟨Or.inl rfl, ⟨Pred.person, []⟩, Or.inr (Or.inr ⟨this, rfl, rfl⟩), rfl,
         List.Forall₂.nil⟩
-    refine ⟨?_, ?_, ?_, ?_, ?_⟩
+    refine ⟨?_, ?_, ?_, ?_⟩
     · intro l hl
       obtain ⟨b, hb', rfl⟩ := Act.mem_body.1 hl
       have hb'' : b ∈ n.imp.body := hb'
       rcases (hbody b).1 hb'' with rfl | rfl
       · exact ⟨fun _ => hpers x (Or.inl rfl), fun h => by cases h⟩
       · exact ⟨fun _ => hpers y (Or.inr rfl), fun h => by cases h⟩
-    · intro l hl
-      obtain ⟨l0, hl0, rfl⟩ := Act.mem_head.1 hl
-      have hl0' := (hhead l0).1 hl0
-      refine ⟨fun _ hmem => ?_, fun h => ?_⟩
-      · have hmem' : (⟨l0.atom.pred, l0.atom.args.map
-            (Tm.bind (introAct W K n.imp x y p q).val)⟩ : GAtom Ag) ∈
-            c (W.agentOf ((introAct W K n.imp x y p q).val l0.agent)) := hmem
-        rcases (hag l0.agent).1 (Or.inl ⟨l0, hl0', rfl⟩) with hx | hy
-        · obtain ⟨t, ht, ho⟩ := hhx l0 hl0' hx
-          rw [hx, hvx] at hmem'
-          exact hrpq ⟨_, hmem', _, List.mem_map_of_mem ht,
-            Tm.occurs_bind.2 ⟨y, ho, by rw [hvy]; simp⟩⟩
-        · obtain ⟨t, ht, ho⟩ := hhy l0 hl0' hy
-          rw [hy, hvy] at hmem'
-          exact hrqp ⟨_, hmem', _, List.mem_map_of_mem ht,
-            Tm.occurs_bind.2 ⟨x, ho, by rw [hvx]; simp⟩⟩
-      · have h' : l0.neg = true := h
-        rw [hpos l0 hl0'] at h'
-        cases h'
     · intro p' hp'
       rcases (hparts p').1 hp' with rfl | rfl
       · exact Or.inl hup

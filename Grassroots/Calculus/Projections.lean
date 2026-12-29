@@ -176,14 +176,10 @@ theorem Ready.of_partEq {a : Act TS Ag} (ha : a.IsAct W 𝒢) {c c' : Config Ag}
     · exact hpe _ A (Or.inl (hA ▸ h))
     · exact hpe _ A (Or.inr (hA.trans h))
     · exact ⟨fun h1 => absurd (hA.trans h) (hc _ A h1), fun h1 => absurd (hA.trans h) (hc' _ A h1)⟩
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
   · intro l hl
     refine ⟨fun hneg => TrueAt.congr (hbody l hl) ((hr.body l hl).1 hneg), fun hneg ht => ?_⟩
     exact (hr.body l hl).2 hneg (TrueAt.congr (fun A hA => (hbody l hl A hA).symm) ht)
-  · intro l hl
-    have hiff := hpe l.agent l.atom (Act.head_pred hS ha hl)
-    obtain ⟨h1, h2⟩ := hr.changes l hl
-    exact ⟨fun hneg hm => h1 hneg (hiff.2 hm), fun hneg => hiff.1 (h2 hneg)⟩
   · intro p hp
     exact (hr.r2 p hp).imp hpe.undertaken id
   · intro p hp
@@ -817,7 +813,7 @@ theorem correct_of_mState (r : Run W 𝒢 P) (hst : ∀ n, r.state n = mState W 
       exact confSeq_undertaken hS hacts (mach_fst_mono W s hn) (hU0 p hp)
     refine ⟨⟨a0.contract, a.imp, a.val⟩, hv, rfl, H a0 a hmt0.isAct hmt.isAct hv.symm hg0 hg, hg,
       hmt.parts, ?_⟩
-    refine ⟨hr.body, hr.changes, fun p hp => Or.inl (hU p hp), ?_, ?_⟩
+    refine ⟨hr.body, fun p hp => Or.inl (hU p hp), ?_, ?_⟩
     · rintro p ⟨x, hc, -⟩
       exact absurd hg hc.1
     · intro p T hu K hK hT

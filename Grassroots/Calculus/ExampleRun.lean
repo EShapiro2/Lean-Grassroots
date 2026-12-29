@@ -188,19 +188,13 @@ theorem no_created {a : Act TS ℕ} (h : ∀ v, ¬ a.imp.Creates v) : a.created 
 theorem acqAct_ready {c : Config ℕ} {x y : ℕ} (hx : W.person x) (hy : W.person y)
     (h1 : gAtom knows y ∉ c x) (h2 : gAtom knows x ∉ c y) (ux : Undertaken c x TA)
     (uy : Undertaken c y TA) : Ready W 𝒢 c (acqAct x y) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
   · intro l hl
     rw [acqAct_body] at hl
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
     rcases hl with rfl | rfl
     · exact holds_pers hx
     · exact holds_pers hy
-  · intro l hl
-    rw [acqAct_head] at hl
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
-    rcases hl with rfl | rfl
-    · exact ⟨fun _ => h1, fun h => by cases h⟩
-    · exact ⟨fun _ => h2, fun h => by cases h⟩
   · intro z hz
     rw [acqAct_parts] at hz
     rcases hz with rfl | rfl
@@ -216,7 +210,7 @@ theorem befAct_ready {c : Config ℕ} {x y : ℕ} (hx : W.person x) (hy : W.pers
     (k1 : gAtom knows y ∈ c x) (k2 : gAtom knows x ∈ c y)
     (h1 : gAtom friend y ∉ c x) (h2 : gAtom friend x ∉ c y) (ux : Undertaken c x TF)
     (uy : Undertaken c y TF) : Ready W 𝒢 c (befAct x y) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
   · intro l hl
     rw [befAct_body] at hl
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
@@ -227,12 +221,6 @@ theorem befAct_ready {c : Config ℕ} {x y : ℕ} (hx : W.person x) (hy : W.pers
     · exact holds_pers hy
     · exact holds_pos prim_knows k1
     · exact holds_pos prim_knows k2
-  · intro l hl
-    rw [befAct_head] at hl
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
-    rcases hl with rfl | rfl
-    · exact ⟨fun _ => h1, fun h => by cases h⟩
-    · exact ⟨fun _ => h2, fun h => by cases h⟩
   · intro z hz
     rw [befAct_parts] at hz
     rcases hz with rfl | rfl
@@ -247,7 +235,7 @@ theorem befAct_ready {c : Config ℕ} {x y : ℕ} (hx : W.person x) (hy : W.pers
 theorem unfAct_ready {c : Config ℕ} {x y : ℕ} (hx : W.person x) (hy : W.person y)
     (h1 : gAtom friend y ∈ c x) (h2 : gAtom friend x ∈ c y) (ux : Undertaken c x TF)
     (uy : Undertaken c y TF) : Ready W 𝒢 c (unfAct x y) := by
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
   · intro l hl
     rw [unfAct_body] at hl
     simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
@@ -256,12 +244,6 @@ theorem unfAct_ready {c : Config ℕ} {x y : ℕ} (hx : W.person x) (hy : W.pers
     · exact holds_pers hy
     · exact holds_pos prim_friend h1
     · exact holds_pos prim_friend h2
-  · intro l hl
-    rw [unfAct_head] at hl
-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
-    rcases hl with rfl | rfl
-    · exact ⟨fun h => Bool.noConfusion h, fun _ => h1⟩
-    · exact ⟨fun h => Bool.noConfusion h, fun _ => h2⟩
   · intro z hz
     rw [unfAct_parts] at hz
     rcases hz with rfl | rfl

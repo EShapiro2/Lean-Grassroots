@@ -29,16 +29,12 @@ theorem Ready.congr {c d : Config Ag} {a : Act TS Ag} (hcd : ∀ p ∈ a.partici
     intro p hp T hT
     show undertakeAtom T ∈ d p
     rw [← hcd p hp]; exact hT
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
   · intro l hl
     obtain ⟨b, hb, rfl⟩ := Act.mem_body.1 hl
     have hp : (a.bodyLit W b).agent ∈ a.participants W := ⟨b.agent, Or.inr ⟨b, hb, rfl⟩, rfl⟩
     have := h.body _ hl
     rw [trueAt_congr (hcd _ hp)] at this
-    exact this
-  · intro l hl
-    have := h.changes l hl
-    simp only [Changes, hcd _ (Act.head_agent_mem hl)] at this
     exact this
   · intro p hp
     rcases h.r2 p hp with h1 | h1

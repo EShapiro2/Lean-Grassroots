@@ -364,13 +364,9 @@ theorem Ready.perm {c : Config Ag} {a : Act TS Ag} (ha : a.IsAct W 𝒢) (h : Re
     Ready W 𝒢 (permConf σ c) (a.perm σ) := by
   have hf := ha.impIn.form hS ha.mem
   have ht := ha.wellTyped
-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
+  refine ⟨?_, ?_, ?_, ?_⟩
   · rw [Act.perm_body σ hf ht]
     exact (holds_perm σ hσ c _).2 h.body
-  · rw [Act.perm_head σ hf ht]
-    intro l hl
-    obtain ⟨l0, hl0, rfl⟩ := List.mem_map.1 hl
-    exact (changes_perm σ c l0).2 (h.changes l0 hl0)
   · intro p' hp'
     rw [Act.perm_participants σ hf ht] at hp'
     obtain ⟨p, hp, rfl⟩ := hp'
