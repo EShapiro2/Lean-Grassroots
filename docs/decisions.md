@@ -16,7 +16,7 @@ Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1
 7. A contract is written as a member of a set of contracts.  It has its canonical text, and the canonical texts of all its supercontracts, `G₁, …, Gₖ`.
 8. Two conditions are added, which the paper has implicitly: no contract is a supercontract of itself, and a contract declares a predicate once.
 9. C1: "with its variables renamed" is by a one-to-one renaming.
-10. C3: the origin of a declared predicate is the canonical text of a contract that declares a predicate of that name.  Until 2026-12-29 22:55 UTC that contract had to be in `𝒢`, which the paper does not say.
+10. C3: the origin of a declared predicate is the canonical text of a contract that declares a predicate of that name.  Until 2026-12-29 22:49 UTC that contract had to be in `𝒢`, which the paper does not say.
 
 ## Calculus, Definition (Operational semantics)
 
@@ -141,7 +141,7 @@ Decisions 93 to 104 are of definitions that Lean T1 and Lean T2 wrote before; th
 94. The signature (`Sig`) has the primitive, computable, reflexive, persistent, functional and counted predicates, and the clause of each derived one.  `sig 𝒢` is the signature of a set of contracts.  The constraints on the declarations are in `DeclForm`.  The universally quantified variables of an implication are those of its head, body and guards.
 95. The graph of an implication.  An edge (`Edge`) is of two agents `u ≠ v`.  Two agents are connected by the reflexive and transitive closure of the symmetric relation of the edges.  A component has a guard if each agent of it is connected to a guard or to an agent that the implication creates.
 96. C2: `person` is declared primitive, and neither reflexive, functional nor counted.  That it has no arguments is not stated in Lean.  It is in `model`, which adds the atom of `person` with no argument.
-97. C3: each implication of a contract augments the implication of its origin, with the same pairs of variables possibly one (`Imp.one`).  "An introductory implication is in its own origin": it is the implication of its origin.  Until 2026-12-29 22:55 UTC Lean also had in C3 that the contract of that origin has the name of the contract itself, which the paper does not say.  So a contract that inherits Acquaint was not well-formed in Lean (found by ChatGPT, Grassroots-Audit pull request 355).  `wf_inherited` proves that Acquaintance and a contract that inherits Acquaint are a set of contracts.
+97. C3: each implication of a contract augments the implication of its origin, with the same pairs of variables possibly one (`Imp.one`).  "An introductory implication is in its own origin": it is the implication of its origin.  Until 2026-12-29 22:49 UTC Lean also had in C3 that the contract of that origin has the name of the contract itself, which the paper does not say.  So a contract that inherits Acquaint was not well-formed in Lean (found by ChatGPT, Grassroots-Audit pull request 355).  `wf_inherited` proves that Acquaintance and a contract that inherits Acquaint are a set of contracts.
 98. C4: a term `t` of the type contract is the canonical text of a contract of `𝒢` or a variable of the type contract.  No literal of a head is of `person`, negated or not.
 99. `SyntacticallyGrassroots` does not include that the contract is well-formed; a statement that needs both assumes both.
 100. The implied undertaking has a variable named `x` of the type of the agents.  Its name and its origin are not in Lean; `ImpIn` is of the implications.
