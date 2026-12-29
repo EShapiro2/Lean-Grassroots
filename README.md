@@ -74,6 +74,7 @@ The theorem is in two steps (`docs/decisions.md`, 25 and 39 to 43).  First, Sect
 | Lemma (Projection) (1) | `Sphere.projection_represented_mu` | proved |
 | Lemma (Projection) (2) | `Sphere.projection_ready_mu` | proved |
 | Theorem (Digital realisation) | `Sphere.digital_realisation_mu` | proved |
+| Theorem (Digital realisation), of the paper at `73fef94` | `Renaming.lean`: `mu_run`; the converse, which is not in the paper: `mu_run_onto` | proved, of the Calculus at `edf61ff5` |
 
 The example of the paper, as theorems (`Digital/Examples.lean`):
 

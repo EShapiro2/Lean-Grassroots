@@ -27,6 +27,7 @@ import Grassroots.Digital.Retext
 import Grassroots.Digital.RetextSemantics
 import Grassroots.Digital.RetextSetting
 import Grassroots.Digital.DigitalG
+import Grassroots.Digital.Renaming
 import Grassroots.VMAT.Transactions
 import Grassroots.VMAT.TransitionSystems
 import Grassroots.VMAT.Closure

@@ -82,3 +82,5 @@ open Grassroots.Digital
 #print axioms Grassroots.Digital.Examples.appoint_ready
 #print axioms Grassroots.Digital.Examples.appoint_signers
 #print axioms Grassroots.Digital.Examples.acquaint_signers
+#print axioms Grassroots.Digital.mu_run
+#print axioms Grassroots.Digital.mu_run_onto
