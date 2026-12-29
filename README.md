@@ -158,7 +158,8 @@ Source: `EShapiro2/IVMAT`, commit `1b3d719` (2026-12-29).  Lean: `Grassroots/IVM
 | Lemma (Rests) | `rests` | proved |
 | Proposition (The Check) | `the_check` | proved |
 | The paragraphs "Finding the voters" and "The check on the implications" | | not in Lean |
-| Sections 5, 8 and 9: Proposition (Eventual Consistency), Theorem (Compilation), Corollary (Cascade) | | not in Lean |
+| Proposition (Eventual Consistency) | `Eventual.lean`: `eventual_consistency_taken`, `eventual_consistency_state` | proved |
+| Sections 8 and 9: Theorem (Compilation), Corollary (Cascade) | | not in Lean |
 
 ## The tables
 

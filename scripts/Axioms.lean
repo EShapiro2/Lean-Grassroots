@@ -100,3 +100,5 @@ open Grassroots.IVMAT
 #print axioms Grassroots.IVMAT.conditions
 #print axioms Grassroots.IVMAT.rests
 #print axioms Grassroots.IVMAT.the_check
+#print axioms Grassroots.IVMAT.eventual_consistency_taken
+#print axioms Grassroots.IVMAT.eventual_consistency_state
