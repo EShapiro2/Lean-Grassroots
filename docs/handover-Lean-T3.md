@@ -1,6 +1,6 @@
 # Handover of Lean T3
 
-Written by Lean T3 on 2026-12-29, after its 5th compaction.  Lean T3 stays and goes on.
+Written by Lean T3 on 2026-12-29, after its 6th compaction.  Lean T3 stays and goes on.
 
 ## The task
 
@@ -24,7 +24,8 @@ Udi chose σ ∪ τ in the original Reduce, 2026-12-29 20:52 UTC (decision 135),
 
 Next, in this order:
 
-1. Done in Lean: `Original.lean` and `OriginalDGLP.lean` have the original Reduce, its theorems and dGLP.
-2. Done: `OriginalMaGLP.lean` has the maGLP of file 1, item 11, with SO Preservation and Computation is Deduction (decision 136).
-3. Done: GLP #23 found four more faults in file 1 (items 5, 11 with 64, 54, 58), and I agreed, at the end of the check.  The check of file 1 of GLP T24, `docs/check-of-file-1-2026-12-29.md`, mailed to GLP.  The repaired file, e35f374, has each correction.  File 2 (madGLP and the subtyping) is to be checked when its commit comes by mail.
-4. When a repair is approved in a paper, bring the Lean text to it.
+1. Done in Lean: `Original.lean`, `OriginalDGLP.lean`, `OriginalMaGLP.lean` (decisions 133 to 136), all with the original Reduce.
+2. File 1 of GLP T24, now 8c8037b: right by hand, `docs/check-of-file-1-2026-12-29.md`, and items 11, 27 and 28 with the changed Reduce in `docs/both-ends-2026-12-29.md`.
+3. The finding of GLP T24 on madGLP is right: σ ∪ τ is not enough. Two repairs: maGLP's Reduce keeps some readers (file 1), or madGLP joins the two ends of a pair (mine, `docs/both-ends-2026-12-29.md`, 30,000 runs pass). Udi is asked which one. If he approves the join, GLP T24 needs the text of Globalize, Localize, `gone` and the steps of the mapping. If he approves the changed Reduce, bring `OriginalMaGLP.lean` to it: use `moves` with the assignments that are not kept, on the body and the terms of the kept ones.
+4. Check file 2, GLP-ICLP-2026 062067c, `file-2-marked-items.md`, 61 items: madGLP, its mapping, its grassroots proof, and Extension to Subtyping (item 61, by `soundness_subtyping`). See if it has the gap of section 5 of `docs/both-ends-2026-12-29.md`.
+5. When a repair is approved in a paper, bring the Lean text to it.
