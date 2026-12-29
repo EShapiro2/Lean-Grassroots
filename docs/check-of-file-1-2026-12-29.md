@@ -83,3 +83,17 @@ Both the text and Lean are of clauses without guards.  Lean has no wildcard type
 ## The repaired file
 
 I compared file 1 at GLP-ICLP-2026 e35f374 with 32e9f17.  Items 11, 26, 28, 54, 64 and 94 are changed, and no other.  Each has its repair, and the new sentences are right, by hand.  So I have no open correction to file 1.  Still not checked: the claim of item 5 on every guard of the catalogue, and the program of item 30.
+
+## The four points of GLP #23, 2026-12-29 21:30 UTC
+
+All four are right.  I missed them: I had read items 54 and 58 for clauses without guards, item 11 for proper runs only, and I had not checked item 5.  So "right" above, for items 54 and 58, holds of clauses without guards.  This part is by hand, from the catalogue of guards of GLP-ICLP-2026 and the papers at e35f374.
+
+1. **Item 5, `widowed_reader`.**  Right, and part b is needed for more than monotonicity: with `R? := 5` pending the reader is not widowed, since its value is on the way.  I checked each other guard of the catalogue.  The success of each is kept by every readers substitution, but for `unknown`, `when_idle` and `widowed_reader`.  This includes `otherwise`, if a time guard or a widowed guard that has not succeeded suspends, as the catalogue has it, and does not fail.  See point 4.
+2. **Items 11 and 64, the third component.**  Right.  Let V_p be the set.
+   - Say that V_p is finite.  𝒱_p is infinite, so a fresh variable always exists.  Without this a state of S(P) may have no Reduce.
+   - The variables of the unit clauses of the defined guards are also outside V_p, and are added to it.
+   - Every run is then proper.  By induction, each variable of 𝒱̂_p that occurs in a configuration, or occurred before, is in V_p, with its pair: only p introduces variables of 𝒱̂_p, and Communicate and Cold-call only move terms.
+   - So the word "proper", and its definition in item 14, may go from maGLP: items 13, 14, 16, 27, 28, 69 and 70 are then of every run.  The Lean theorems cover this: each new variable of `AStep` is one that is in no goal and in no assignment of the run so far, and the variables outside V_p are such.
+   - **Oblivious**: V_p is part of the state of p, and only transactions of p read it or change it.  So in an interleaving of a run of P and a run of P′ the state of p is still a state of the run of P, and the proof of item 29 holds as it is.  **Contained**: V_p has no agent in it.  **Interactive**: the Cold-call needs one more condition at q, a writer N″ outside V_q, and it exists since V_q is finite.  The relation ∼ does not name the variables, so a class is enabled in the same states as before.
+3. **Item 54, the unit clauses.**  Right, with the subscript (a, i).
+4. **Item 58, the five guards.**  Right.  One more thing: IGLP, `concurrent-glp.tex`, has that a guard "suspends if it does not succeed but some instance of it under a readers substitution would succeed", and fails if no such instance exists.  By this `wait(5)` fails before its time, and the goal goes to F and not to S.  The catalogue has that it suspends.  So the sentence of IGLP is also to except the five guards, and the case "In F" is false for them as well.  The lemma without the five guards has neither case.  File 2 needs the same condition where it uses the lemma for madGLP.

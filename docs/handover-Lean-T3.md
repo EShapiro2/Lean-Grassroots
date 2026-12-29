@@ -26,5 +26,5 @@ Next, in this order:
 
 1. Done in Lean: `Original.lean` and `OriginalDGLP.lean` have the original Reduce, its theorems and dGLP.
 2. Done: `OriginalMaGLP.lean` has the maGLP of file 1, item 11, with SO Preservation and Computation is Deduction (decision 136).
-3. Done: the check of file 1 of GLP T24, `docs/check-of-file-1-2026-12-29.md`, mailed to GLP.  The repaired file, e35f374, has each correction.  File 2 (madGLP and the subtyping) is to be checked when its commit comes by mail.
+3. Done: GLP #23 found four more faults in file 1 (items 5, 11 with 64, 54, 58), and I agreed, at the end of the check.  The check of file 1 of GLP T24, `docs/check-of-file-1-2026-12-29.md`, mailed to GLP.  The repaired file, e35f374, has each correction.  File 2 (madGLP and the subtyping) is to be checked when its commit comes by mail.
 4. When a repair is approved in a paper, bring the Lean text to it.
