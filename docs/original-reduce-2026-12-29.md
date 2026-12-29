@@ -77,9 +77,19 @@ SO Preservation, Computation is Deduction, dGLP implements cGLP for acyclic runs
 
 The others do not depend on the rule.  Corrections A to D, and the audit's, stand.
 
-## The choice that remains
+## The choice
+
+Udi chose σ ∪ τ, 2026-12-29 20:52 UTC: "ok, so do it".
 
 - **σ ∪ τ in the original rule**, all else of it kept: items 39 and 68 stand as sets of assignments, and madGLP can be proved.  The answers of the audit's example stay `yes` alone.  Some programs in which a value waits get one more answer.
 - **σ ∘ τ as it is**: items 39 and 68 must compose, and the theorem that madGLP implements maGLP, and what rests on it, must be given up or restricted.
 
-I recommend the first.
+I recommended the first.
+
+## Where σ ∘ τ is in the papers
+
+- GLP, `sections/glp.tex`, Definition (cGLP Transition System), Reduce; `sections/appendix-proofs.tex`, the case Reduce of the proof of Computation is Deduction.
+- IGLP, `sections/concurrent-glp.tex`: the same definition; Lemma (Disjoint Substitution Commutativity) and the proposition after it, which compose the substitutions of several reductions, and with a union need no commutativity.  `sections/dglp.tex`: the implementation mapping, `σ_r = τ₁ ∘ … ∘ τₖ`, and Remark (No Occurs Check).
+- TGLP, `sections/glp.tex`: the same definition, in an older form; `sections/glp-semantics.tex`: the case Reduce.
+
+The transitions of dGLP and of madGLP do not have σ ∘ τ, so they stay.

@@ -132,7 +132,7 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 
 ## GLP, IGLP and TGLP
 
-Sources: `EShapiro2/GLP-ICLP-2026`, commit `23f5421`; `EShapiro2/CGLP` (IGLP), commit `f0baae5`; `EShapiro2/Moded-Types` (TGLP), commit `95fb7ab`.  Lean: `Grassroots/GLP/`; decisions 114 to 134.  Some statements fail as the papers have them: the examples are in `Faults.lean` and `TypingFaults.lean`.
+Sources: `EShapiro2/GLP-ICLP-2026`, commit `23f5421`; `EShapiro2/CGLP` (IGLP), commit `f0baae5`; `EShapiro2/Moded-Types` (TGLP), commit `95fb7ab`.  Lean: `Grassroots/GLP/`; decisions 114 to 135.  Some statements fail as the papers have them: the examples are in `Faults.lean` and `TypingFaults.lean`.
 
 | Statement of the paper | Lean | State |
 |---|---|---|
