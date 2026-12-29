@@ -130,6 +130,29 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 | Lemma (Conservation of Money) | `GC.conservation`; `GC.MintStep`, `GC.minted` | proved |
 | Corollary (grassroots coins are volitionally grassroots) | `GC.volitionallyGrassroots`; `GC.contained`, `GC.oblivious`, `GC.interactive`, `GC.sides`, `GC.firstInteractionsWilled` | proved |
 
+## GLP, IGLP and TGLP
+
+Sources: `EShapiro2/GLP-ICLP-2026`, commit `23f5421`; `EShapiro2/CGLP` (IGLP), commit `f0baae5`; `EShapiro2/Moded-Types` (TGLP), commit `95fb7ab`.  Lean: `Grassroots/GLP/`; decisions 114 to 126.  Some statements fail as the papers have them: the examples are in `Faults.lean` and `TypingFaults.lean`.
+
+| Statement of the paper | Lean | State |
+|---|---|---|
+| GLP, variables, terms, assignments, Definition (Term Matching) | `Terms.lean`: `Var`, `Term`, `Asg`, `tmatch` | defined |
+| The result of term matching unifies, and is most general | `tmatch_unifies`, `tmatch_most_general` | proved |
+| GLP, Definition (cGLP Transition System) | `Semantics.lean`: `Reduce`, `Communicate`, `Reach` | defined, Reduce corrected |
+| GLP, Proposition (SO Preservation) | `so_preservation` | proved, with the clause renamed apart from the configuration |
+| | `Faults.so_preservation_fails_apart_from_goal` | the statement as it is: an example against it |
+| GLP, Proposition (Monotonicity) | `matching_monotone` | proved of term matching |
+| | `Faults.monotonicity_fails`, `Faults.first_clause_changes` | the statement as it is: examples against it |
+| GLP, "A variable occurs in at most one term `σ` assigns" | `Faults.composition_repeats` | an example against it, with `σ ∘ τ` |
+| IGLP, Lemma (Disjoint Substitution Commutativity) | `Faults.composition_not_commutative` | an example against it |
+| IGLP, dGLP, Reduce | `Faults.dglp_loses_value` | an example where the formula loses a value |
+| IGLP, Definition (Reduction Suspension and Failure) | `Faults.ground_suspension_fails` | an example against it |
+| TGLP, the type automaton, Definitions (Well-Typed Clause), (Well-Typed Clause with Subtyping), (Conformance) | `Typing.lean`: `TypeSys`, `HasT`, `ClauseT`, `Conf` | defined, as one judgement |
+| TGLP, Lemma (Well-Typing Preservation) | `typing_preservation` | proved |
+| TGLP, Theorem (Soundness of Well-Typing) | `soundness` | proved, with exact types |
+| TGLP, Corollary (Extension to Subtyping) | `value_soundness` | proved of the values of the writers of the initial goal, with one more condition |
+| | `Faults.subtyping_unsound` | the statement as it is: an example against it |
+
 ## The tables
 
 `python3 scripts/tables.py` makes the rows of the formalisation, for the paper on its validity (`EShapiro2/Lean-Grassrooots-Paper`, Section 2.3).  A row has a declaration of Lean, the sentences of the paper that it formalises, the difference between the two (none, representation, widening, narrowing or reading) and the number of the decision.  A declaration is a row if its comment has the line `Difference: <kind>.`; the comment has a quotation of each of its sentences, `Decision <n>.`, and for a theorem `Implies: <the argument that the Lean theorem implies the theorem of the paper>`.
