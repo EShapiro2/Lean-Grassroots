@@ -6,6 +6,7 @@ Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0ac70ad3, main.tex,
 sections/01b-contract-object.tex, sections/appendix-languages.tex, sections/01f-implementation.tex.
 -/
 import Grassroots.Calculus.Wards
+import Grassroots.Calculus.NoGuard
 
 namespace Grassroots.Calculus.Examples
 
@@ -33,7 +34,9 @@ def TS : TypeSystem where
   contract τ := τ = ExTy.contract
   agent := ExTy.agent
   agent_over := rfl
+  agent_answer := trivial
   over_includes _ h := h
+  count _ := False
 
 /-! ## Identity, Acquaintance and Friendship -/
 
@@ -50,11 +53,11 @@ def friend : Pred := Pred.decl TF "friend"
 /-- The negated body literal `¬x:φ(y)`. -/
 def nbAtom (φ : Pred) (x y : Var) : BLit := ⟨true, x, ⟨φ, [Tm.leaf (some y)]⟩⟩
 /-- The negated head literal `¬x:φ(y)`. -/
-def nhAtom (φ : Pred) (x y : Var) : HLit := ⟨true, x, ⟨φ, [Tm.leaf y]⟩⟩
+def nhAtom (φ : Pred) (x y : Var) : HLit := ⟨true, x, ⟨φ, [Tm.leaf (some y)]⟩⟩
 
 /-- Acquaint of Acquaintance:1:
 "`Alice:knows(Bob), Bob:knows(Alice) ← Alice:person, Bob:person` guarded by `Alice, Bob`." -/
-def acquaintI : Imp TS := acquaint TS knows
+def acquaintI : Imp TS := acquaint TS knows []
 
 /-- Introduce of Acquaintance:2: "Alice may introduce Carol to Bob, with the consent of Bob,
 provided Alice is a person, Bob is a person, Carol is a person, Alice and Bob know each other and
@@ -63,9 +66,9 @@ Alice knows Carol."  "After `x` introduces `z` to `y`: `y` knows `z`."  By Defin
 `Bob:knows(Carol) ← Alice:person, Bob:person, Carol:person, Alice:knows(Bob), Bob:knows(Alice),
 Alice:knows(Carol)` guarded by `Alice, Bob`. -/
 def introduce : Imp TS where
-  head := [hAtom knows "Bob" "Carol"]
+  head := [aAtom knows "Bob" "Carol"]
   body := [Imp.personLit "Alice", Imp.personLit "Bob", Imp.personLit "Carol",
-    bAtom knows "Alice" "Bob", bAtom knows "Bob" "Alice", bAtom knows "Alice" "Carol"]
+    aAtom knows "Alice" "Bob", aAtom knows "Bob" "Alice", aAtom knows "Alice" "Carol"]
   guards := ["Alice", "Bob"]
   ty := fun _ => ExTy.agent
 
@@ -75,9 +78,9 @@ which requires that `x` and `y` are not friends: `x` and `y` are friends."  Its 
 `Alice:friend(Bob), Bob:friend(Alice) ← ¬Alice:friend(Bob), ¬Bob:friend(Alice), Alice:person,
 Bob:person, Alice:knows(Bob), Bob:knows(Alice)` guarded by `Alice, Bob`. -/
 def befriend : Imp TS where
-  head := [hAtom friend "Alice" "Bob", hAtom friend "Bob" "Alice"]
+  head := [aAtom friend "Alice" "Bob", aAtom friend "Bob" "Alice"]
   body := [nbAtom friend "Alice" "Bob", nbAtom friend "Bob" "Alice", Imp.personLit "Alice",
-    Imp.personLit "Bob", bAtom knows "Alice" "Bob", bAtom knows "Bob" "Alice"]
+    Imp.personLit "Bob", aAtom knows "Alice" "Bob", aAtom knows "Bob" "Alice"]
   guards := ["Alice", "Bob"]
   ty := fun _ => ExTy.agent
 
@@ -86,8 +89,8 @@ def befriend : Imp TS where
 Bob:friend(Alice)` guarded by `Alice`." -/
 def unfriend : Imp TS where
   head := [nhAtom friend "Alice" "Bob", nhAtom friend "Bob" "Alice"]
-  body := [Imp.personLit "Alice", Imp.personLit "Bob", bAtom friend "Alice" "Bob",
-    bAtom friend "Bob" "Alice"]
+  body := [Imp.personLit "Alice", Imp.personLit "Bob", aAtom friend "Alice" "Bob",
+    aAtom friend "Bob" "Alice"]
   guards := ["Alice"]
   ty := fun _ => ExTy.agent
 
@@ -99,7 +102,7 @@ undertaking, "in the natural language only", so Identity has no implication. -/
 def identity : Contract TS where
   name := "Identity"
   text := TI
-  decls := [⟨Pred.person, false, false, false, false, TI⟩]
+  decls := [⟨Pred.person, false, false, false, false, TI, false, none⟩]
   imps := []
   supers := []
 
@@ -107,7 +110,7 @@ def identity : Contract TS where
 def acquaintance : Contract TS where
   name := "Acquaintance"
   text := TA
-  decls := [⟨knows, false, true, false, false, TA⟩]
+  decls := [⟨knows, false, true, false, false, TA, false, none⟩]
   imps := [own "Acquaintance" "Acquaint" acquaintI, own "Acquaintance" "Introduce" introduce]
   supers := [TI]
 
@@ -116,7 +119,7 @@ Identity. -/
 def friendship : Contract TS where
   name := "Friendship"
   text := TF
-  decls := [⟨friend, false, false, false, false, TF⟩]
+  decls := [⟨friend, false, false, false, false, TF, false, none⟩]
   imps := [own "Friendship" "Befriend" befriend, own "Friendship" "Unfriend" unfriend]
   supers := [TA, TI]
 
@@ -139,8 +142,8 @@ theorem prim_iff (φ : Pred) : (sig 𝒢).primitive φ ↔
   · rintro (h | h | rfl | rfl)
     · exact Or.inl h
     · exact Or.inr (Or.inl h)
-    · exact Or.inr (Or.inr ⟨acquaintance, Or.inr (Or.inl rfl), _, List.mem_singleton_self _, rfl, rfl⟩)
-    · exact Or.inr (Or.inr ⟨friendship, Or.inr (Or.inr rfl), _, List.mem_singleton_self _, rfl, rfl⟩)
+    · exact Or.inr (Or.inr ⟨acquaintance, Or.inr (Or.inl rfl), _, List.mem_singleton_self _, rfl, rfl, rfl⟩)
+    · exact Or.inr (Or.inr ⟨friendship, Or.inr (Or.inr rfl), _, List.mem_singleton_self _, rfl, rfl, rfl⟩)
 
 theorem not_comp (φ : Pred) : ¬ (sig 𝒢).computable φ := by
   simp only [sig, mem_𝒢]
@@ -148,6 +151,16 @@ theorem not_comp (φ : Pred) : ¬ (sig 𝒢).computable φ := by
     simp [identity, acquaintance, friendship] at hd <;> subst hd <;> simp at hc
 
 theorem not_func (φ : Pred) : ¬ (sig 𝒢).functional φ := by
+  simp only [sig, mem_𝒢]
+  rintro ⟨G, rfl | rfl | rfl, d, hd, -, hc⟩ <;>
+    simp [identity, acquaintance, friendship] at hd <;> subst hd <;> simp at hc
+
+theorem not_counted (φ : Pred) : ¬ (sig 𝒢).counted φ := by
+  simp only [sig, mem_𝒢]
+  rintro ⟨G, rfl | rfl | rfl, d, hd, -, hc⟩ <;>
+    simp [identity, acquaintance, friendship] at hd <;> subst hd <;> simp at hc
+
+theorem no_clause (φ : Pred) (cl : Clause TS) : ¬ (sig 𝒢).clause φ cl := by
   simp only [sig, mem_𝒢]
   rintro ⟨G, rfl | rfl | rfl, d, hd, -, hc⟩ <;>
     simp [identity, acquaintance, friendship] at hd <;> subst hd <;> simp at hc
@@ -176,150 +189,188 @@ theorem prim_person : (sig 𝒢).primitive Pred.person := Or.inl rfl
 /-! ## The implications are well-formed -/
 
 theorem agents_acquaintI {x : Var} : x ∈ acquaintI.agents ↔ x = "Alice" ∨ x = "Bob" := by
-  simp only [Imp.agents, acquaintI, acquaint, hAtom, Imp.personLit, Set.mem_ofPred_eq]
+  simp only [Imp.agents, acquaintI, acquaint, knImp, aAtom, Imp.personLit, Set.mem_ofPred_eq]
   constructor
   · rintro (⟨l, hl, rfl⟩ | ⟨l, hl, rfl⟩) <;> simp at hl <;> rcases hl with rfl | rfl <;> simp
   · rintro (rfl | rfl) <;> simp
 
 theorem agents_introduce {x : Var} :
     x ∈ introduce.agents ↔ x = "Alice" ∨ x = "Bob" ∨ x = "Carol" := by
-  simp only [Imp.agents, introduce, hAtom, bAtom, Imp.personLit, Set.mem_ofPred_eq]
+  simp only [Imp.agents, introduce, aAtom, aAtom, Imp.personLit, Set.mem_ofPred_eq]
   constructor
   · rintro (⟨l, hl, rfl⟩ | ⟨l, hl, rfl⟩) <;> simp at hl <;> rcases hl with rfl | rfl | rfl | rfl | rfl | rfl <;> simp
   · rintro (rfl | rfl | rfl) <;> simp
 
 theorem agents_befriend {x : Var} : x ∈ befriend.agents ↔ x = "Alice" ∨ x = "Bob" := by
-  simp only [Imp.agents, befriend, hAtom, bAtom, nbAtom, Imp.personLit, Set.mem_ofPred_eq]
+  simp only [Imp.agents, befriend, aAtom, aAtom, nbAtom, Imp.personLit, Set.mem_ofPred_eq]
   constructor
   · rintro (⟨l, hl, rfl⟩ | ⟨l, hl, rfl⟩) <;> simp at hl <;> rcases hl with rfl | rfl | rfl | rfl | rfl | rfl <;> simp
   · rintro (rfl | rfl) <;> simp
 
 theorem agents_unfriend {x : Var} : x ∈ unfriend.agents ↔ x = "Alice" ∨ x = "Bob" := by
-  simp only [Imp.agents, unfriend, nhAtom, bAtom, Imp.personLit, Set.mem_ofPred_eq]
+  simp only [Imp.agents, unfriend, nhAtom, aAtom, Imp.personLit, Set.mem_ofPred_eq]
   constructor
   · rintro (⟨l, hl, rfl⟩ | ⟨l, hl, rfl⟩) <;> simp at hl <;> rcases hl with rfl | rfl | rfl | rfl <;> simp
   · rintro (rfl | rfl) <;> simp
 
 
 theorem vars_acquaintI {v : Var} (h : v ∈ acquaintI.vars) : v = "Alice" ∨ v = "Bob" := by
-  simp [Imp.vars, Imp.headVars, Imp.bodyVars, acquaintI, acquaintI, acquaint, hAtom, bAtom, nbAtom, nhAtom, Imp.personLit] at h
+  simp [Imp.vars, Imp.headVars, Imp.bodyVars, acquaintI, acquaintI, acquaint, knImp, aAtom, aAtom, nbAtom, nhAtom, Imp.personLit] at h
   tauto
 
 theorem headVars_acquaintI {v : Var} (h : v = "Alice" ∨ v = "Bob") (hne : v ≠ "Alice") : v ∈ acquaintI.headVars := by
-  simp [Imp.headVars, acquaintI, acquaintI, acquaint, hAtom, bAtom, nbAtom, nhAtom, Imp.personLit]
+  simp [Imp.headVars, acquaintI, acquaintI, acquaint, knImp, aAtom, aAtom, nbAtom, nhAtom, Imp.personLit]
   tauto
 
 theorem not_creates_acquaintI (x : Var) : ¬ acquaintI.Creates x := by
   rintro ⟨-, ha, -, hb⟩
   apply hb
   rw [agents_acquaintI] at ha
-  simp [Imp.bodyVars, acquaintI, acquaintI, acquaint, hAtom, bAtom, nbAtom, nhAtom, Imp.personLit]
+  simp [Imp.bodyVars, acquaintI, acquaintI, acquaint, knImp, aAtom, aAtom, nbAtom, nhAtom, Imp.personLit]
   tauto
 
-theorem initiator_acquaintI : acquaintI.Initiator (sig 𝒢) "Alice" :=
-  ⟨agents_acquaintI.2 (by simp), fun _ hv hne =>
-    .head (by simp [acquaintI, acquaintI, acquaint, hAtom, bAtom, nbAtom, nhAtom, Imp.personLit]) (headVars_acquaintI (vars_acquaintI hv) hne)⟩
-
 theorem vars_introduce {v : Var} (h : v ∈ introduce.vars) : v = "Alice" ∨ v = "Bob" ∨ v = "Carol" := by
-  simp [Imp.vars, Imp.headVars, Imp.bodyVars, introduce, acquaintI, acquaint, hAtom, bAtom, nbAtom, nhAtom, Imp.personLit] at h
+  simp [Imp.vars, Imp.headVars, Imp.bodyVars, introduce, acquaintI, acquaint, knImp, aAtom, aAtom, nbAtom, nhAtom, Imp.personLit] at h
   tauto
 
 theorem headVars_introduce {v : Var} (h : v = "Alice" ∨ v = "Bob" ∨ v = "Carol") (hne : v ≠ "Alice") : v ∈ introduce.headVars := by
-  simp [Imp.headVars, introduce, acquaintI, acquaint, hAtom, bAtom, nbAtom, nhAtom, Imp.personLit]
+  simp [Imp.headVars, introduce, acquaintI, acquaint, knImp, aAtom, aAtom, nbAtom, nhAtom, Imp.personLit]
   tauto
 
 theorem not_creates_introduce (x : Var) : ¬ introduce.Creates x := by
   rintro ⟨-, ha, -, hb⟩
   apply hb
   rw [agents_introduce] at ha
-  simp [Imp.bodyVars, introduce, acquaintI, acquaint, hAtom, bAtom, nbAtom, nhAtom, Imp.personLit]
+  simp [Imp.bodyVars, introduce, acquaintI, acquaint, knImp, aAtom, aAtom, nbAtom, nhAtom, Imp.personLit]
   tauto
 
-theorem initiator_introduce : introduce.Initiator (sig 𝒢) "Alice" :=
-  ⟨agents_introduce.2 (by simp), fun _ hv hne =>
-    .head (by simp [introduce, acquaintI, acquaint, hAtom, bAtom, nbAtom, nhAtom, Imp.personLit]) (headVars_introduce (vars_introduce hv) hne)⟩
-
 theorem vars_befriend {v : Var} (h : v ∈ befriend.vars) : v = "Alice" ∨ v = "Bob" := by
-  simp [Imp.vars, Imp.headVars, Imp.bodyVars, befriend, acquaintI, acquaint, hAtom, bAtom, nbAtom, nhAtom, Imp.personLit] at h
+  simp [Imp.vars, Imp.headVars, Imp.bodyVars, befriend, acquaintI, acquaint, knImp, aAtom, aAtom, nbAtom, nhAtom, Imp.personLit] at h
   tauto
 
 theorem headVars_befriend {v : Var} (h : v = "Alice" ∨ v = "Bob") (hne : v ≠ "Alice") : v ∈ befriend.headVars := by
-  simp [Imp.headVars, befriend, acquaintI, acquaint, hAtom, bAtom, nbAtom, nhAtom, Imp.personLit]
+  simp [Imp.headVars, befriend, acquaintI, acquaint, knImp, aAtom, aAtom, nbAtom, nhAtom, Imp.personLit]
   tauto
 
 theorem not_creates_befriend (x : Var) : ¬ befriend.Creates x := by
   rintro ⟨-, ha, -, hb⟩
   apply hb
   rw [agents_befriend] at ha
-  simp [Imp.bodyVars, befriend, acquaintI, acquaint, hAtom, bAtom, nbAtom, nhAtom, Imp.personLit]
+  simp [Imp.bodyVars, befriend, acquaintI, acquaint, knImp, aAtom, aAtom, nbAtom, nhAtom, Imp.personLit]
   tauto
 
-theorem initiator_befriend : befriend.Initiator (sig 𝒢) "Alice" :=
-  ⟨agents_befriend.2 (by simp), fun _ hv hne =>
-    .head (by simp [befriend, acquaintI, acquaint, hAtom, bAtom, nbAtom, nhAtom, Imp.personLit]) (headVars_befriend (vars_befriend hv) hne)⟩
-
 theorem vars_unfriend {v : Var} (h : v ∈ unfriend.vars) : v = "Alice" ∨ v = "Bob" := by
-  simp [Imp.vars, Imp.headVars, Imp.bodyVars, unfriend, acquaintI, acquaint, hAtom, bAtom, nbAtom, nhAtom, Imp.personLit] at h
+  simp [Imp.vars, Imp.headVars, Imp.bodyVars, unfriend, acquaintI, acquaint, knImp, aAtom, aAtom, nbAtom, nhAtom, Imp.personLit] at h
   tauto
 
 theorem headVars_unfriend {v : Var} (h : v = "Alice" ∨ v = "Bob") (hne : v ≠ "Alice") : v ∈ unfriend.headVars := by
-  simp [Imp.headVars, unfriend, acquaintI, acquaint, hAtom, bAtom, nbAtom, nhAtom, Imp.personLit]
+  simp [Imp.headVars, unfriend, acquaintI, acquaint, knImp, aAtom, aAtom, nbAtom, nhAtom, Imp.personLit]
   tauto
 
 theorem not_creates_unfriend (x : Var) : ¬ unfriend.Creates x := by
   rintro ⟨-, ha, -, hb⟩
   apply hb
   rw [agents_unfriend] at ha
-  simp [Imp.bodyVars, unfriend, acquaintI, acquaint, hAtom, bAtom, nbAtom, nhAtom, Imp.personLit]
+  simp [Imp.bodyVars, unfriend, acquaintI, acquaint, knImp, aAtom, aAtom, nbAtom, nhAtom, Imp.personLit]
   tauto
 
-theorem initiator_unfriend : unfriend.Initiator (sig 𝒢) "Alice" :=
-  ⟨agents_unfriend.2 (by simp), fun _ hv hne =>
-    .head (by simp [unfriend, acquaintI, acquaint, hAtom, bAtom, nbAtom, nhAtom, Imp.personLit]) (headVars_unfriend (vars_unfriend hv) hne)⟩
+theorem _root_.Grassroots.Calculus.Imp.Augments.refl (C : Imp TS) : C.Augments C :=
+  ⟨fun _ h => h, fun _ h => h, fun _ h => h, fun _ _ => Iff.rfl⟩
+
+theorem initiator_acquaintI : acquaintI.Initiator (sig 𝒢) "Alice" := by
+  refine ⟨agents_acquaintI.2 (by simp), fun v hv hne => ?_⟩
+  exact .head (by simp [acquaintI, acquaint, knImp]) (headVars_acquaintI (vars_acquaintI hv) hne)
+    (Or.inr (Or.inr ⟨acquaintI, ⟨_, _, acquaint_introductory knows []⟩, Imp.Augments.refl _,
+      agents_acquaintI.2 (vars_acquaintI hv)⟩))
+
+theorem initiator_introduce : introduce.Initiator (sig 𝒢) "Alice" := by
+  refine ⟨agents_introduce.2 (by simp), fun v hv hne => ?_⟩
+  rcases vars_introduce hv with rfl | rfl | rfl
+  · exact absurd rfl hne
+  · exact .body (l := aAtom knows "Alice" "Bob") ⟨by simp [introduce], rfl, rfl, prim_knows⟩
+      List.mem_cons_self Tm.Occurs.leaf
+  · exact .body (l := aAtom knows "Alice" "Carol") ⟨by simp [introduce], rfl, rfl, prim_knows⟩
+      List.mem_cons_self Tm.Occurs.leaf
+
+theorem initiator_befriend : befriend.Initiator (sig 𝒢) "Alice" := by
+  refine ⟨agents_befriend.2 (by simp), fun v hv hne => ?_⟩
+  obtain rfl := (vars_befriend hv).resolve_left hne
+  exact .body (l := aAtom knows "Alice" "Bob") ⟨by simp [befriend], rfl, rfl, prim_knows⟩
+      List.mem_cons_self Tm.Occurs.leaf
+
+theorem initiator_unfriend : unfriend.Initiator (sig 𝒢) "Alice" := by
+  refine ⟨agents_unfriend.2 (by simp), fun v hv hne => ?_⟩
+  obtain rfl := (vars_unfriend hv).resolve_left hne
+  exact .body (l := aAtom friend "Alice" "Bob") ⟨by simp [unfriend], rfl, rfl, prim_friend⟩
+      List.mem_cons_self Tm.Occurs.leaf
+
+/-- An implication of 𝒢 is typed: no predicate is counted, and `knows` has one argument, a variable
+over agents. -/
+theorem typed_of {C : Imp TS} (h : ∀ l, l ∈ C.head ∨ l ∈ C.body → l.atom.pred = knows →
+    ∃ v, l.atom.args = [Tm.leaf (some v)] ∧ C.ty v = ExTy.agent) : C.Typed (sig 𝒢) := by
+  refine fun l hl => ⟨fun hc => absurd hc (not_counted _), fun hr => ?_⟩
+  obtain ⟨v, h1, h2⟩ := h l hl ((refl_iff _).1 hr)
+  refine ⟨_, h1, fun w hw => ?_⟩
+  cases hw
+  exact h2
 
 theorem wf_acquaintI : acquaintI.WellFormed (sig 𝒢) where
-  form := ⟨by simp [acquaintI, acquaint], by
-    intro x hx; simp [acquaintI, acquaint] at hx; rw [agents_acquaintI]; exact hx, fun _ _ => rfl⟩
+  form := ⟨by simp [acquaintI, acquaint, knImp], by
+    intro x hx; simp [acquaintI, acquaint, knImp] at hx; rw [agents_acquaintI]; exact hx, fun _ _ => rfl, by
+    intro l hl _ t ht; simp [acquaintI, acquaint, knImp, aAtom, nhAtom] at hl
+    rcases hl with rfl | rfl <;> simp at ht <;> subst ht <;> simp⟩
+  typed := typed_of (by
+    intro l hl hp
+    simp [acquaintI, acquaint, knImp, aAtom, nhAtom, aAtom, nbAtom, Imp.personLit] at hl
+    rcases hl with hl | hl <;> (try rcases hl with rfl | rfl | rfl | rfl | rfl | rfl) <;>
+      first | exact ⟨_, rfl, rfl⟩ | (simp [knows, friend] at hp))
   w1 := by
-    refine ⟨?_, ?_, ?_⟩ <;> intro l hl <;> simp [acquaintI, acquaint, hAtom] at hl <;>
+    refine ⟨?_, ?_, ?_⟩ <;> intro l hl <;> simp [acquaintI, acquaint, knImp, aAtom] at hl <;>
       rcases hl with rfl | rfl <;> simp [prim_iff, refl_iff, pers_iff, knows]
   w2 := by
-    intro l hl hn; simp [acquaintI, acquaint, hAtom] at hl; rcases hl with rfl | rfl <;> simp at hn
-  w3 := fun _ _ _ hf => absurd hf (not_func _)
-  w4 := fun _ _ hc => absurd hc (not_comp _)
-  w5 := fun h => by simp [acquaintI, acquaint] at h
+    intro l hl hn _; simp [acquaintI, acquaint, knImp, aAtom] at hl; rcases hl with rfl | rfl <;> simp at hn
+  w3 := ⟨fun _ _ _ hf => absurd hf (not_func _), fun _ _ _ _ _ _ _ hc => absurd hc (not_counted _)⟩
+  w4 := ⟨fun _ _ hc => absurd hc (not_comp _), fun _ _ _ hc => absurd hc (no_clause _ _)⟩
+  w5 := fun h => by simp [acquaintI, acquaint, knImp] at h
   w6 := fun _ _ _ => trivial
-  w7 := ⟨⟨_, initiator_acquaintI⟩, fun _ => ⟨"Alice", by simp [acquaintI, acquaint],
+  w7 := ⟨⟨_, initiator_acquaintI⟩, fun _ => ⟨"Alice", by simp [acquaintI, acquaint, knImp],
     initiator_acquaintI⟩⟩
   w8 := by
     intro l hl _ t ht v hv _
     left
-    simp [acquaintI, acquaint, hAtom] at hl
+    simp [acquaintI, acquaint, knImp, aAtom] at hl
     rcases hl with rfl | rfl <;> simp at ht <;> subst ht <;> simp at hv <;> subst hv <;>
       rw [agents_acquaintI] <;> simp
   w9 := by
     right
     intro u hu
     rw [agents_acquaintI] at hu
-    exact ⟨u, .refl, Or.inl (by simpa [acquaintI, acquaint] using hu)⟩
+    exact ⟨u, .refl, Or.inl (by simpa [acquaintI, acquaint, knImp] using hu)⟩
 
 theorem wf_introduce : introduce.WellFormed (sig 𝒢) where
   form := ⟨by simp [introduce], by
-    intro x hx; simp [introduce] at hx; rw [agents_introduce]; tauto, fun _ _ => rfl⟩
+    intro x hx; simp [introduce] at hx; rw [agents_introduce]; tauto, fun _ _ => rfl, by
+    intro l hl _ t ht; simp [introduce, acquaint, knImp, aAtom, nhAtom] at hl
+    subst hl; simp at ht; subst ht; simp⟩
+  typed := typed_of (by
+    intro l hl hp
+    simp [introduce, acquaint, knImp, aAtom, nhAtom, aAtom, nbAtom, Imp.personLit] at hl
+    rcases hl with hl | hl <;> (try rcases hl with rfl | rfl | rfl | rfl | rfl | rfl) <;>
+      first | exact ⟨_, rfl, rfl⟩ | (simp [knows, friend] at hp))
   w1 := by
-    refine ⟨?_, ?_, ?_⟩ <;> intro l hl <;> simp [introduce, hAtom] at hl <;>
+    refine ⟨?_, ?_, ?_⟩ <;> intro l hl <;> simp [introduce, aAtom] at hl <;>
       subst hl <;> simp [prim_iff, refl_iff, pers_iff, knows]
   w2 := by
-    intro l hl hn; simp [introduce, hAtom] at hl; subst hl; simp at hn
-  w3 := fun _ _ _ hf => absurd hf (not_func _)
-  w4 := fun _ _ hc => absurd hc (not_comp _)
+    intro l hl hn; simp [introduce, aAtom] at hl; subst hl; simp at hn
+  w3 := ⟨fun _ _ _ hf => absurd hf (not_func _), fun _ _ _ _ _ _ _ hc => absurd hc (not_counted _)⟩
+  w4 := ⟨fun _ _ hc => absurd hc (not_comp _), fun _ _ _ hc => absurd hc (no_clause _ _)⟩
   w5 := fun h => by simp [introduce] at h
   w6 := fun _ _ _ => trivial
   w7 := ⟨⟨_, initiator_introduce⟩, fun _ => ⟨"Alice", by simp [introduce], initiator_introduce⟩⟩
   w8 := by
     intro l hl _ t ht v hv _
     left
-    simp [introduce, hAtom] at hl
+    simp [introduce, aAtom] at hl
     subst hl
     simp at ht; subst ht; simp at hv; subst hv
     rw [agents_introduce]; simp
@@ -331,26 +382,33 @@ theorem wf_introduce : introduce.WellFormed (sig 𝒢) where
     · exact ⟨_, .refl, Or.inl (by simp [introduce])⟩
     · exact ⟨_, .refl, Or.inl (by simp [introduce])⟩
     · refine ⟨"Alice", .single (Or.inr ⟨agents_introduce.2 (by simp), agents_introduce.2 (by simp),
-        by decide, bAtom knows "Alice" "Carol", ⟨by simp [introduce], rfl, rfl, prim_knows⟩, _,
+        by decide, aAtom knows "Alice" "Carol", ⟨by simp [introduce], rfl, rfl, prim_knows⟩, _,
         List.mem_singleton_self _, Tm.Occurs.leaf⟩), Or.inl (by simp [introduce])⟩
 
 theorem wf_befriend : befriend.WellFormed (sig 𝒢) where
   form := ⟨by simp [befriend], by
-    intro x hx; simp [befriend] at hx; rw [agents_befriend]; exact hx, fun _ _ => rfl⟩
+    intro x hx; simp [befriend] at hx; rw [agents_befriend]; exact hx, fun _ _ => rfl, by
+    intro l hl _ t ht; simp [befriend, acquaint, knImp, aAtom, nhAtom] at hl
+    rcases hl with rfl | rfl <;> simp at ht <;> subst ht <;> simp⟩
+  typed := typed_of (by
+    intro l hl hp
+    simp [befriend, acquaint, knImp, aAtom, nhAtom, aAtom, nbAtom, Imp.personLit] at hl
+    rcases hl with hl | hl <;> (try rcases hl with rfl | rfl | rfl | rfl | rfl | rfl) <;>
+      first | exact ⟨_, rfl, rfl⟩ | (simp [knows, friend] at hp))
   w1 := by
-    refine ⟨?_, ?_, ?_⟩ <;> intro l hl <;> simp [befriend, hAtom] at hl <;>
+    refine ⟨?_, ?_, ?_⟩ <;> intro l hl <;> simp [befriend, aAtom] at hl <;>
       rcases hl with rfl | rfl <;> simp [prim_iff, refl_iff, pers_iff, knows, friend, TA, TF]
   w2 := by
-    intro l hl hn; simp [befriend, hAtom] at hl; rcases hl with rfl | rfl <;> simp at hn
-  w3 := fun _ _ _ hf => absurd hf (not_func _)
-  w4 := fun _ _ hc => absurd hc (not_comp _)
+    intro l hl hn; simp [befriend, aAtom] at hl; rcases hl with rfl | rfl <;> simp at hn
+  w3 := ⟨fun _ _ _ hf => absurd hf (not_func _), fun _ _ _ _ _ _ _ hc => absurd hc (not_counted _)⟩
+  w4 := ⟨fun _ _ hc => absurd hc (not_comp _), fun _ _ _ hc => absurd hc (no_clause _ _)⟩
   w5 := fun h => by simp [befriend] at h
   w6 := fun _ _ _ => trivial
   w7 := ⟨⟨_, initiator_befriend⟩, fun _ => ⟨"Alice", by simp [befriend], initiator_befriend⟩⟩
   w8 := by
     intro l hl _ t ht v hv _
     left
-    simp [befriend, hAtom] at hl
+    simp [befriend, aAtom] at hl
     rcases hl with rfl | rfl <;> simp at ht <;> subst ht <;> simp at hv <;> subst hv <;>
       rw [agents_befriend] <;> simp
   w9 := by
@@ -363,15 +421,22 @@ theorem wf_befriend : befriend.WellFormed (sig 𝒢) where
 well-formed. -/
 theorem wf_unfriend : unfriend.WellFormed (sig 𝒢) where
   form := ⟨by simp [unfriend], by
-    intro x hx; simp [unfriend] at hx; rw [agents_unfriend]; exact Or.inl hx, fun _ _ => rfl⟩
+    intro x hx; simp [unfriend] at hx; rw [agents_unfriend]; exact Or.inl hx, fun _ _ => rfl, by
+    intro l hl _ t ht; simp [unfriend, acquaint, knImp, aAtom, nhAtom] at hl
+    rcases hl with rfl | rfl <;> simp at ht <;> subst ht <;> simp⟩
+  typed := typed_of (by
+    intro l hl hp
+    simp [unfriend, acquaint, knImp, aAtom, nhAtom, aAtom, nbAtom, Imp.personLit] at hl
+    rcases hl with hl | hl <;> (try rcases hl with rfl | rfl | rfl | rfl | rfl | rfl) <;>
+      first | exact ⟨_, rfl, rfl⟩ | (simp [knows, friend] at hp))
   w1 := by
     refine ⟨?_, ?_, ?_⟩ <;> intro l hl <;> simp [unfriend, nhAtom] at hl <;>
       rcases hl with rfl | rfl <;> simp [prim_iff, refl_iff, pers_iff, knows, friend, TA, TF]
   w2 := by
-    intro l hl _; simp [unfriend, nhAtom] at hl
-    rcases hl with rfl | rfl <;> simp [unfriend, Lit.toBody, Tm.map, bAtom]
-  w3 := fun _ _ _ hf => absurd hf (not_func _)
-  w4 := fun _ _ hc => absurd hc (not_comp _)
+    intro l hl _ _; simp [unfriend, nhAtom] at hl
+    rcases hl with rfl | rfl <;> simp [unfriend, aAtom]
+  w3 := ⟨fun _ _ _ hf => absurd hf (not_func _), fun _ _ _ _ _ _ _ hc => absurd hc (not_counted _)⟩
+  w4 := ⟨fun _ _ hc => absurd hc (not_comp _), fun _ _ _ hc => absurd hc (no_clause _ _)⟩
   w5 := fun h => by simp [unfriend] at h
   w6 := fun _ _ _ => trivial
   w7 := ⟨⟨_, initiator_unfriend⟩, fun _ => ⟨"Alice", by simp [unfriend], initiator_unfriend⟩⟩
@@ -386,14 +451,14 @@ theorem wf_unfriend : unfriend.WellFormed (sig 𝒢) where
     rcases hu with rfl | rfl
     · exact ⟨_, .refl, Or.inl (by simp [unfriend])⟩
     · refine ⟨"Alice", .single (Or.inr ⟨agents_unfriend.2 (by simp), agents_unfriend.2 (by simp),
-        by decide, bAtom friend "Alice" "Bob", ⟨by simp [unfriend], rfl, rfl, prim_friend⟩, _,
+        by decide, aAtom friend "Alice" "Bob", ⟨by simp [unfriend], rfl, rfl, prim_friend⟩, _,
         List.mem_singleton_self _, Tm.Occurs.leaf⟩), Or.inl (by simp [unfriend])⟩
 
 /-! ## Introductory implications -/
 
 /-- "Acquaint is introductory." -/
 theorem acquaintI_introductory : acquaintI.Introductory :=
-  ⟨_, _, acquaint_introductory knows⟩
+  ⟨_, _, acquaint_introductory knows []⟩
 
 theorem not_introductory_of_body {C : Imp TS} {l : BLit} (hl : l ∈ C.body)
     (hp : l.atom.pred ≠ Pred.person) : ¬ C.Introductory := by
@@ -402,40 +467,37 @@ theorem not_introductory_of_body {C : Imp TS} {l : BLit} (hl : l ∈ C.body)
 
 /-- Introduce is not introductory: its body has `Alice:knows(Bob)`. -/
 theorem introduce_not_introductory : ¬ introduce.Introductory :=
-  not_introductory_of_body (l := bAtom knows "Alice" "Bob") (by simp [introduce]) (by simp [bAtom, knows])
+  not_introductory_of_body (l := aAtom knows "Alice" "Bob") (by simp [introduce]) (by simp [aAtom, knows])
 
 theorem befriend_not_introductory : ¬ befriend.Introductory :=
-  not_introductory_of_body (l := bAtom knows "Alice" "Bob") (by simp [befriend]) (by simp [bAtom, knows])
+  not_introductory_of_body (l := aAtom knows "Alice" "Bob") (by simp [befriend]) (by simp [aAtom, knows])
 
 theorem unfriend_not_introductory : ¬ unfriend.Introductory :=
-  not_introductory_of_body (l := bAtom friend "Alice" "Bob") (by simp [unfriend]) (by simp [bAtom, friend])
+  not_introductory_of_body (l := aAtom friend "Alice" "Bob") (by simp [unfriend]) (by simp [aAtom, friend])
 
 /-! ## The three contracts are well-formed -/
 
 theorem head_acquaintI {l : HLit} (h : l ∈ acquaintI.head) : l.atom.pred = knows ∧ l.neg = false := by
-  simp [acquaintI, acquaint, hAtom] at h; rcases h with rfl | rfl <;> simp
+  simp [acquaintI, acquaint, knImp, aAtom] at h; rcases h with rfl | rfl <;> simp
 theorem head_introduce {l : HLit} (h : l ∈ introduce.head) : l.atom.pred = knows ∧ l.neg = false := by
-  simp [introduce, hAtom] at h; subst h; simp
+  simp [introduce, aAtom] at h; subst h; simp
 theorem head_befriend {l : HLit} (h : l ∈ befriend.head) : l.atom.pred = friend ∧ l.neg = false := by
-  simp [befriend, hAtom] at h; rcases h with rfl | rfl <;> simp
+  simp [befriend, aAtom] at h; rcases h with rfl | rfl <;> simp
 theorem head_unfriend {l : HLit} (h : l ∈ unfriend.head) : l.atom.pred = friend ∧ l.neg = true := by
   simp [unfriend, nhAtom] at h; rcases h with rfl | rfl <;> simp
 
 theorem body_acquaintI {l : BLit} (h : l ∈ acquaintI.body) : l.atom.pred = Pred.person := by
-  simp [acquaintI, acquaint, Imp.personLit] at h; rcases h with rfl | rfl <;> simp
+  simp [acquaintI, acquaint, knImp, Imp.personLit] at h; rcases h with rfl | rfl <;> simp
 theorem body_introduce {l : BLit} (h : l ∈ introduce.body) :
     l.atom.pred = Pred.person ∨ l.atom.pred = knows := by
-  simp [introduce, bAtom, Imp.personLit] at h; rcases h with rfl | rfl | rfl | rfl | rfl | rfl <;> simp
+  simp [introduce, aAtom, Imp.personLit] at h; rcases h with rfl | rfl | rfl | rfl | rfl | rfl <;> simp
 theorem body_befriend {l : BLit} (h : l ∈ befriend.body) :
     l.atom.pred = Pred.person ∨ l.atom.pred = knows ∨ l.atom.pred = friend := by
-  simp [befriend, bAtom, nbAtom, Imp.personLit] at h
+  simp [befriend, aAtom, nbAtom, Imp.personLit] at h
   rcases h with rfl | rfl | rfl | rfl | rfl | rfl <;> simp
 theorem body_unfriend {l : BLit} (h : l ∈ unfriend.body) :
     l.atom.pred = Pred.person ∨ l.atom.pred = friend := by
-  simp [unfriend, bAtom, Imp.personLit] at h; rcases h with rfl | rfl | rfl | rfl <;> simp
-
-theorem augments_refl (C : Imp TS) : C.Augments C :=
-  ⟨fun _ h => h, fun _ h => h, fun _ h => h, fun _ _ => Iff.rfl⟩
+  simp [unfriend, aAtom, Imp.personLit] at h; rcases h with rfl | rfl | rfl | rfl <;> simp
 
 theorem acq_person : acquaintance.HasPred 𝒢 Pred.person :=
   Or.inr ⟨identity, ⟨mem_𝒢.2 (Or.inl rfl), by simp [acquaintance, identity]⟩, _,
@@ -452,13 +514,14 @@ theorem fr_friend : friendship.Declares friend := ⟨_, List.mem_singleton_self 
 theorem acquaintI_ne_introduce : introduce ≠ acquaintI := by
   intro h
   have := congrArg (fun C : Imp TS => C.head.length) h
-  simp [introduce, acquaintI, acquaint] at this
+  simp [introduce, acquaintI, acquaint, knImp] at this
 
 /-- "Identity is well-formed." -/
 theorem wf_identity : identity.WellFormed 𝒢 where
   imps := by intro n hn; simp [identity] at hn
   decls := by simp [Contract.DeclForm, identity]
-  c1 := by constructor <;> intro n hn <;> simp [identity] at hn
+  clauses := by simp [identity]
+  c1 := by simp [Contract.C1, identity]
   c2 := by simp [Contract.C2, identity, Contract.Declares]
   c3 := by
     refine ⟨?_, ?_, ?_⟩
@@ -474,8 +537,9 @@ theorem wf_acquaintance : acquaintance.WellFormed 𝒢 where
     · exact wf_acquaintI
     · exact wf_introduce
   decls := by simp [Contract.DeclForm, acquaintance, knows]
+  clauses := by simp [acquaintance]
   c1 := by
-    constructor
+    refine ⟨?_, by simp [acquaintance], ?_⟩
     · intro n hn; simp [acquaintance, own] at hn
       rcases hn with rfl | rfl
       · exact ⟨fun l hl => Or.inl (Or.inl ((head_acquaintI hl).1 ▸ acq_knows)),
@@ -492,7 +556,7 @@ theorem wf_acquaintance : acquaintance.WellFormed 𝒢 where
   c3 := by
     refine ⟨?_, ?_, ?_⟩
     · intro n hn; simp [acquaintance, own] at hn
-      rcases hn with rfl | rfl <;> exact augments_refl _
+      rcases hn with rfl | rfl <;> exact Imp.Augments.refl _
     · intro n hn hi; simp [acquaintance, own] at hn
       rcases hn with rfl | rfl
       · refine ⟨rfl, rfl, ?_⟩
@@ -516,8 +580,9 @@ theorem wf_friendship : friendship.WellFormed 𝒢 where
     · exact wf_befriend
     · exact wf_unfriend
   decls := by simp [Contract.DeclForm, friendship, friend]
+  clauses := by simp [friendship]
   c1 := by
-    constructor
+    refine ⟨?_, by simp [friendship], ?_⟩
     · intro n hn; simp [friendship, own] at hn
       rcases hn with rfl | rfl
       · refine ⟨fun l hl => Or.inl (Or.inl ((head_befriend hl).1 ▸ fr_friend)), fun l hl => ?_⟩
@@ -537,7 +602,7 @@ theorem wf_friendship : friendship.WellFormed 𝒢 where
   c3 := by
     refine ⟨?_, ?_, ?_⟩
     · intro n hn; simp [friendship, own] at hn
-      rcases hn with rfl | rfl <;> exact augments_refl _
+      rcases hn with rfl | rfl <;> exact Imp.Augments.refl _
     · intro n hn hi; simp [friendship, own] at hn
       rcases hn with rfl | rfl
       · exact absurd hi befriend_not_introductory
@@ -602,7 +667,7 @@ def noGuard : Imp TS := { acquaintI with guards := [] }
 
 theorem noGuard_no_atom {u v : Var} : ¬ noGuard.InPrimBodyAtomOf (sig 𝒢) u v := by
   rintro ⟨l, ⟨hl, -⟩, t, ht, -⟩
-  simp [noGuard, acquaintI, acquaint, Imp.personLit] at hl
+  simp [noGuard, acquaintI, acquaint, knImp, Imp.personLit] at hl
   rcases hl with rfl | rfl <;> simp at ht
 
 theorem noGuard_connected {u v : Var} (h : noGuard.Connected (sig 𝒢) u v) : u = v := by
@@ -636,7 +701,7 @@ theorem noGuard_no_initiator (x : Var) : ¬ noGuard.Initiator (sig 𝒢) x := by
   rintro ⟨hx, h⟩
   have hA : "Alice" ∈ noGuard.vars := Or.inl (Or.inl ⟨_, List.mem_cons_self, Or.inl rfl⟩)
   have hB : "Bob" ∈ noGuard.vars :=
-    Or.inl (Or.inl ⟨hAtom knows "Bob" "Alice", by simp [noGuard, acquaintI, acquaint], Or.inl rfl⟩)
+    Or.inl (Or.inl ⟨aAtom knows "Bob" "Alice", by simp [noGuard, acquaintI, acquaint, knImp], Or.inl rfl⟩)
   rcases noGuard_agents.1 hx with rfl | rfl
   · exact noGuard_not_given (h "Bob" hB (by decide))
   · exact noGuard_not_given (h "Alice" hA (by decide))
@@ -651,26 +716,32 @@ def listed : Pred := Pred.decl "DAO" "listed"
 def delivered : Pred := Pred.decl "DAO" "delivered"
 
 /-- The declarations of the four predicates of Deliver proposal, each primitive. -/
-def daoSig : Sig where
+def daoSig : Sig TS where
   primitive φ := φ = steward ∨ φ = proposal ∨ φ = listed ∨ φ = delivered
   computable _ := False
   reflexive _ := False
   persistent _ := False
   functional _ := False
+  counted _ := False
+  clause _ _ := False
 
-/-- "Deliver proposal of DAO:3 is an implication with no guard":
-`Alice:delivered(Prop, Delos, Bob), Bob:proposal(Prop, Delos) ← Alice:steward(Delos),
-Alice:proposal(Prop, Delos), Alice:listed(Bob, Delos), ¬Alice:delivered(Prop, Delos, Bob),
-¬Bob:proposal(Prop, Delos)`. -/
+/-- "The implications of the two parametric acts of Section 2.1 are:"
+`Alice:delivered(Prop, Delos, Bob), Bob:proposal(Prop, Delos, Alice) ← Alice:steward(Delos),
+Alice:proposal(Prop, Delos, Alice), Alice:listed(Bob, Delos), ¬Alice:delivered(Prop, Delos, Bob),
+¬Bob:proposal(Prop, Delos, Alice)`, with no guard. -/
 def deliver : Imp TS where
-  head := [⟨false, "Alice", ⟨delivered, [Tm.leaf "Prop", Tm.leaf "Delos", Tm.leaf "Bob"]⟩⟩,
-    ⟨false, "Bob", ⟨proposal, [Tm.leaf "Prop", Tm.leaf "Delos"]⟩⟩]
+  head := [⟨false, "Alice", ⟨delivered, [Tm.leaf (some "Prop"), Tm.leaf (some "Delos"),
+      Tm.leaf (some "Bob")]⟩⟩,
+    ⟨false, "Bob", ⟨proposal, [Tm.leaf (some "Prop"), Tm.leaf (some "Delos"),
+      Tm.leaf (some "Alice")]⟩⟩]
   body := [⟨false, "Alice", ⟨steward, [Tm.leaf (some "Delos")]⟩⟩,
-    ⟨false, "Alice", ⟨proposal, [Tm.leaf (some "Prop"), Tm.leaf (some "Delos")]⟩⟩,
+    ⟨false, "Alice", ⟨proposal, [Tm.leaf (some "Prop"), Tm.leaf (some "Delos"),
+      Tm.leaf (some "Alice")]⟩⟩,
     ⟨false, "Alice", ⟨listed, [Tm.leaf (some "Bob"), Tm.leaf (some "Delos")]⟩⟩,
     ⟨true, "Alice", ⟨delivered, [Tm.leaf (some "Prop"), Tm.leaf (some "Delos"),
       Tm.leaf (some "Bob")]⟩⟩,
-    ⟨true, "Bob", ⟨proposal, [Tm.leaf (some "Prop"), Tm.leaf (some "Delos")]⟩⟩]
+    ⟨true, "Bob", ⟨proposal, [Tm.leaf (some "Prop"), Tm.leaf (some "Delos"),
+      Tm.leaf (some "Alice")]⟩⟩]
   guards := []
   ty := fun v => if v = "Alice" ∨ v = "Bob" then ExTy.agent else ExTy.data
 
@@ -691,35 +762,37 @@ theorem deliver_listed : deliver.PrimBodyAtom daoSig "Alice"
   ⟨by simp [deliver], rfl, rfl, by simp [daoSig]⟩
 
 theorem deliver_proposal : deliver.PrimBodyAtom daoSig "Alice"
-    ⟨false, "Alice", ⟨proposal, [Tm.leaf (some "Prop"), Tm.leaf (some "Delos")]⟩⟩ :=
+    ⟨false, "Alice", ⟨proposal, [Tm.leaf (some "Prop"), Tm.leaf (some "Delos"),
+      Tm.leaf (some "Alice")]⟩⟩ :=
   ⟨by simp [deliver], rfl, rfl, by simp [daoSig]⟩
 
 theorem deliver_edge : deliver.Edge daoSig "Alice" "Bob" :=
   ⟨agents_deliver.2 (by simp), agents_deliver.2 (by simp), by decide, _, deliver_listed, _,
     List.mem_cons_self, Tm.Occurs.leaf⟩
 
-theorem isInstance_leaf (v : Var) : Tm.IsInstance (Tm.leaf (some v)) (Tm.leaf v) := by
-  simpa [Tm.map] using Tm.isInstance_map_some (Tm.leaf v)
-
 /-- Deliver proposal of DAO:3 is well-formed. -/
 theorem wf_deliver : deliver.WellFormed daoSig where
   form := ⟨by simp [deliver], by intro x hx; simp [deliver] at hx, by
     intro x hx; rw [agents_deliver] at hx
     show (if x = "Alice" ∨ x = "Bob" then ExTy.agent else ExTy.data) = ExTy.agent
-    simp [hx]⟩
+    simp [hx], by
+    intro l hl _ t ht; simp [deliver] at hl
+    rcases hl with rfl | rfl <;> simp at ht <;> rcases ht with rfl | rfl | rfl <;> simp⟩
+  typed := fun _ _ => ⟨fun h => h.elim, fun h => h.elim⟩
   w1 := by
     refine ⟨?_, ?_, ?_⟩ <;> intro l hl <;> simp [deliver] at hl <;>
       rcases hl with rfl | rfl <;> simp [daoSig]
   w2 := by
-    intro l hl hn; simp [deliver] at hl; rcases hl with rfl | rfl <;> simp at hn
-  w3 := fun _ _ _ hf => hf.elim
-  w4 := fun _ _ hc => hc.elim
+    intro l hl hn _; simp [deliver] at hl; rcases hl with rfl | rfl <;> simp at hn
+  w3 := ⟨fun _ _ _ hf => hf.elim, fun _ _ _ _ _ _ _ hc => hc.elim⟩
+  w4 := ⟨fun _ _ hc => hc.elim, fun _ _ _ hc => hc.elim⟩
   w5 := by
     refine fun _ => ⟨fun x hx => ?_, Or.inl ⟨_, List.mem_cons_self, rfl,
       ⟨true, "Alice", ⟨delivered, [Tm.leaf (some "Prop"), Tm.leaf (some "Delos"),
         Tm.leaf (some "Bob")]⟩⟩, by simp [deliver], rfl, rfl, rfl,
-      .cons (isInstance_leaf "Prop") (.cons (isInstance_leaf "Delos")
-        (.cons (isInstance_leaf "Bob") .nil))⟩⟩
+      [Tm.leaf "Prop", Tm.leaf "Delos", Tm.leaf "Bob"], by simp [Tm.map],
+      by simpa [Tm.map] using forall₂_instance_up [Tm.leaf "Prop", Tm.leaf "Delos",
+        (Tm.leaf "Bob" : Tm Var)]⟩⟩
     rw [agents_deliver] at hx
     rcases hx with rfl | rfl <;> simp [deliver]
   w6 := fun h => absurd rfl h
@@ -750,15 +823,24 @@ theorem wf_deliver : deliver.WellFormed daoSig where
 
 /-! ## A world -/
 
-/-- The agents are the natural numbers, and the persons the even numbers.  No predicate is
+/-- The agents are the natural numbers, and the persons the even numbers.
+The agents 1, 5, 9, … are operated.  No predicate is
 computable. -/
 def W : World TS ℕ where
   person n := n % 2 = 0
   countable := inferInstance
+  operated n := n % 4 = 1
+  disjoint p h h' := by omega
   persons_infinite := Set.infinite_of_injective_forall_mem (f := fun n : ℕ => 2 * n)
     (fun a b h => by have : 2 * a = 2 * b := h; omega) (fun n => by simp)
-  others_infinite := Set.infinite_of_injective_forall_mem (f := fun n : ℕ => 2 * n + 1)
-    (fun a b h => by have : 2 * a + 1 = 2 * b + 1 := h; omega) (fun n => by simp)
+  operated_infinite := Set.infinite_of_injective_forall_mem (f := fun n : ℕ => 4 * n + 1)
+    (fun a b h => by have : 4 * a + 1 = 4 * b + 1 := h; omega)
+    (fun n => by show (4 * n + 1) % 4 = 1; omega)
+  others_infinite := Set.infinite_of_injective_forall_mem (f := fun n : ℕ => 4 * n + 3)
+    (fun a b h => by have : 4 * a + 3 = 4 * b + 3 := h; omega)
+    (fun n => by
+      show ¬ (4 * n + 3) % 2 = 0 ∧ ¬ (4 * n + 3) % 4 = 1
+      omega)
   hasType t τ := match τ with
     | ExTy.agent => ∃ p, t = Tm.leaf p
     | ExTy.contract => ∃ G ∈ 𝒢, t = textTm G.text
@@ -776,13 +858,86 @@ def W : World TS ℕ where
     | agent => exact ⟨Tm.leaf 0, 0, rfl⟩
     | contract => exact ⟨textTm identity.text, identity, mem_𝒢.2 (Or.inl rfl), rfl⟩
     | data => exact ⟨Tm.const (Const.str ""), "", rfl⟩
-  compTrue _ _ := False
+  count_val _ h := h.elim
+  compTrue _ _ _ := False
 
 /-- The assumptions of Definition (Operational semantics) hold of the world and of Identity,
 Acquaintance and Friendship. -/
 theorem setting : Setting W 𝒢 where
   wf := wf_𝒢
   contract_values := by rintro τ rfl t; rfl
-  comp_functional := fun _ _ _ hc => absurd hc (not_comp _)
+  comp_local := fun _ _ _ _ _ _ _ _ => Iff.rfl
+  comp_functional := fun _ _ _ _ hc => absurd hc (not_comp _)
+
+/-! ## A derived predicate -/
+
+/-- "let `points` be primitive and `further` computable, and let `beyond` be derived, with the clause
+`x:beyond(y) ← x:points(z), x:further(z, y)`." -/
+def beyondClause {TS : TypeSystem} : Clause TS where
+  self := "x"
+  params := ["y"]
+  body := [⟨Pred.decl "" "points", [Tm.leaf (some "z")]⟩,
+    ⟨Pred.decl "" "further", [Tm.leaf (some "z"), Tm.leaf (some "y")]⟩]
+  ty := fun _ => TS.agent
+
+/-- The clause is well-formed. -/
+theorem beyondClause_wf {TS : TypeSystem} {S : Sig TS} (h1 : S.primitive (Pred.decl "" "points"))
+    (h2 : ¬ S.computable (Pred.decl "" "points")) (h3 : S.computable (Pred.decl "" "further")) :
+    (beyondClause : Clause TS).WellFormed S where
+  nonempty := by simp [beyondClause]
+  distinct := by simp [beyondClause]
+  over := TS.agent_over
+  atoms := by
+    intro s hs; simp [beyondClause] at hs
+    rcases hs with rfl | rfl
+    · exact Or.inl h1
+    · exact Or.inr h3
+  computable := by
+    intro s hs hc t ht; simp [beyondClause] at hs
+    rcases hs with rfl | rfl
+    · exact absurd hc h2
+    · simp at ht; rcases ht with rfl | rfl <;> simp
+  bound := by
+    intro s hs t ht v hv
+    have hv' : v = "z" ∨ v = "y" := by
+      simp [beyondClause] at hs
+      rcases hs with rfl | rfl <;> simp at ht
+      · subst ht; simp at hv; exact Or.inl hv
+      · rcases ht with rfl | rfl <;> simp at hv
+        · exact Or.inl hv
+        · exact Or.inr hv
+    rcases hv' with rfl | rfl
+    · exact Or.inr (Or.inr ⟨_, List.mem_cons_self, h1, _, List.mem_cons_self, by simp⟩)
+    · exact Or.inr (Or.inl (by simp [beyondClause]))
+
+/-- "Then `¬Alice:beyond(Bob)` holds if Alice points to no agent that is further from her than Bob",
+with `p` for Alice and `q` for Bob. -/
+theorem not_beyond {TS : TypeSystem} {Ag : Type} {W : World TS Ag} {S : Sig TS}
+    (h1 : ¬ S.computable (Pred.decl "" "points")) (h2 : ¬ S.primitive (Pred.decl "" "further"))
+    (h3 : ¬ S.primitive (Pred.decl "" "beyond")) (h4 : ¬ S.computable (Pred.decl "" "beyond"))
+    (h5 : ∀ cl, S.clause (Pred.decl "" "beyond") cl → cl = beyondClause)
+    {c : Config Ag} {p q : Ag}
+    (h : ∀ z : Ag, TrueAt W S c p ⟨Pred.decl "" "points", [Tm.leaf (some z)]⟩ →
+      ¬ W.compTrue p (c p) ⟨Pred.decl "" "further", [Tm.leaf z, Tm.leaf q]⟩) :
+    ¬ TrueAt W S c p ⟨Pred.decl "" "beyond", [Tm.leaf (some q)]⟩ := by
+  rintro ((⟨h6, -⟩ | ⟨h6, -⟩) | ⟨cl, hcl, g, hg, -, hi, hb⟩)
+  · exact h3 h6
+  · exact h4 h6
+  · obtain rfl := h5 cl hcl
+    obtain ⟨z, hz⟩ := (W.over_iff _ TS.agent_over _).1 (hg "z")
+    have hy : g "y" = Tm.leaf q := by
+      cases hi with
+      | cons h _ =>
+        exact Tm.IsInstance.eq_of_some (t := Tm.leaf q) (by simpa [Tm.map] using h)
+    have b1 := hb _ List.mem_cons_self
+    have b2 := hb _ (List.mem_cons_of_mem _ List.mem_cons_self)
+    simp only [Atom.at, List.map_cons, List.map_nil, Tm.bind_leaf, bodyVal, hz, hy] at b1 b2
+    refine h z (Or.inl (by simpa [Tm.map] using b1)) ?_
+    rcases b2 with ⟨h6, -⟩ | ⟨-, a, ha, h6⟩
+    · exact absurd h6 h2
+    · have : a = ⟨Pred.decl "" "further", [Tm.leaf z, Tm.leaf q]⟩ := by
+        apply Atom.up_injective
+        rw [← ha]; simp [Atom.up, Tm.map]
+      exact this ▸ h6
 
 end Grassroots.Calculus.Examples
