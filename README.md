@@ -6,7 +6,7 @@ Check: `sh scripts/check.sh`.
 
 ## Grassroots Contracts Calculus
 
-Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `29b5f61d` (2026-12-29).  Lean: `Grassroots/Calculus/`.  Section 4 is not in Lean.
+Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `29b5f61d` (2026-12-29).  Lean: `Grassroots/Calculus/`.  Section 4.2 is not in Lean.
 
 | Statement of the paper | Lean | State |
 |---|---|---|
@@ -27,7 +27,10 @@ Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `29b5f61d` (2026-1
 | Definition (The two maps) | `Lexicon.lam`, `Lexicon.eps` | defined, `λ` on the full text |
 | Proposition (A contract and its implications) | `Lexicon.eps_lam`, `Lexicon.lam_eps`, `Lexicon.equivalent_iff` | proved, with the additions of an act read as in file 114 of the paper's repo, which is not yet in the paper |
 | Observation (The set of the contracts) | `Lexicon.set_of_contracts` | proved |
-| Section 4, Definition (Operations on well-formed contracts), Proposition (The operations produce syntactically grassroots contracts), Definitions (Inheritance), (Grassroots contracts inheritance graph), (Operations of a contract), Proposition (The operations commute) | | not yet |
+| Section 4.1, Definition (Operations on well-formed contracts) | `Operations.lean`: `Contract.Defined`, `Adding`, `Augmenting`, `Lifting`, `Including`, `Union`; `subcontract_keep` | defined, with the clauses as in decision 153 |
+| Proposition (The operations produce syntactically grassroots contracts) | `operations_keep` | proved |
+| Definitions (Inheritance), (Grassroots contracts inheritance graph) | `Contract.Inherits`, `InheritanceGraph`; `Contract.Inherits.grassroots` | defined; a contract that inherits from grassroots contracts is grassroots, proved |
+| Section 4.2, Definition (Operations of a contract), Proposition (The operations commute) | | not yet |
 | Section 3.3, translation, plain text, writing, canonical text | | not in Lean; the canonical text is given |
 | Section 5, interleaving | `Interleaving`, `Interleaving.run` | defined |
 | Section 1, a grassroots contract | `Contract.Grassroots` | defined |

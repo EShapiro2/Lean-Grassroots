@@ -1,5 +1,6 @@
 name = "LeanGrassroots"
 defaultTargets = ["Grassroots"]
+allowNonModules = true
 
 [leanOptions]
 autoImplicit = false

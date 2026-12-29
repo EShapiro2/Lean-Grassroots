@@ -71,6 +71,9 @@ open Grassroots.Digital
 #print axioms Grassroots.Calculus.Examples.badRun_not_correct
 #print axioms Grassroots.Calculus.Examples.conf_s11
 #print axioms Grassroots.Calculus.Examples.conf_s20
+#print axioms Grassroots.Calculus.operations_keep
+#print axioms Grassroots.Calculus.subcontract_keep
+#print axioms Grassroots.Calculus.Contract.Inherits.grassroots
 #print axioms Grassroots.Digital.mu_run
 #print axioms Grassroots.Digital.mu_run_onto
 #print axioms Grassroots.Digital.digital_realisation

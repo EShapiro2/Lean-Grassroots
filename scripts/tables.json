@@ -12,14 +12,10 @@
         "Grassroots/Calculus"
       ],
       "not_formalised": {
-        "def:english-sentences": "Section 4 and the syntax of a contract of Section 2.2: not yet in Lean",
-        "def:full-text": "Section 4 and the syntax of a contract of Section 2.2: not yet in Lean",
-        "def:algebra": "Section 4 and the syntax of a contract of Section 2.2: not yet in Lean",
-        "prop:keep": "Section 4 and the syntax of a contract of Section 2.2: not yet in Lean",
-        "def:inheritance": "Section 4 and the syntax of a contract of Section 2.2: not yet in Lean",
-        "def:graph": "Section 4 and the syntax of a contract of Section 2.2: not yet in Lean",
-        "def:english-operations": "Section 4 and the syntax of a contract of Section 2.2: not yet in Lean",
-        "prop:commute": "Section 4 and the syntax of a contract of Section 2.2: not yet in Lean",
+        "def:english-sentences": "Section 4.2 and the syntax of a contract of Section 2.2: not yet in Lean",
+        "def:full-text": "Section 4.2 and the syntax of a contract of Section 2.2: not yet in Lean",
+        "def:english-operations": "Section 4.2 and the syntax of a contract of Section 2.2: not yet in Lean",
+        "prop:commute": "Section 4.2 and the syntax of a contract of Section 2.2: not yet in Lean",
         "def:contract-language": "the grammar of a contract, of Section 2.2: not yet in Lean",
         "def:canonical": "the canonical text is given, by decision 48"
       },

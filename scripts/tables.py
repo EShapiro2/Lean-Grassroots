@@ -41,8 +41,10 @@ MIN_WORDS = 3
 
 
 def git_show(repo, commit, path):
-    return subprocess.run(["git", "-C", repo, "show", f"{commit}:{path}"], check=True,
+    text = subprocess.run(["git", "-C", repo, "show", f"{commit}:{path}"], check=True,
                           capture_output=True, text=True).stdout
+    return re.sub(r"\\(?:nimrod|udi)\{(?:[^{}]|\{(?:[^{}]|\{[^{}]*\})*\})*\}",
+                  lambda m: re.sub(r"[^\n]", " ", m.group()), text)     # a comment of an author, not the paper
 
 
 def git_head(repo):
