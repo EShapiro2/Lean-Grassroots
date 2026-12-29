@@ -57,6 +57,12 @@ import Grassroots.IVMAT.Conditions
 import Grassroots.IVMAT.Unwilling
 import Grassroots.IVMAT.Liveness
 import Grassroots.IVMAT.Induced
+import Grassroots.IVMAT.Rounds
+import Grassroots.IVMAT.Stages
+import Grassroots.IVMAT.Phases
+import Grassroots.IVMAT.Complete
+import Grassroots.IVMAT.Insufficient
+import Grassroots.IVMAT.Example
 import Grassroots.Calculus.Examples
 import Grassroots.Calculus.ExampleRun
 import Grassroots.Digital.Examples

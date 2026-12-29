@@ -33,6 +33,11 @@ theorem stage_reach [Finite Ag] (wf : S.WF) (hh : ∀ g x s, S.cond g x s → S.
         fun p r y => h2 p g r y
       exact ⟨q', k1, fun p g r y hx => h2 _ _ _ _ (k2 _ _ _ _ hx)⟩
 
+theorem Sys.Step.ready {s t : SState Ag Atom Vol} {g : A} (h : S.Step s (.act g) t) :
+    S.Ready s.conf g := by
+  cases h with
+  | act hm => exact hm.ready
+
 /-- If a transition of a run changes the value of `σ` by Decide with the commit of an act that is
 not ready in that value, then the sequence that the run induces is not a run of `𝒢`. -/
 theorem not_run (r : PRun S) {n : ℕ} {x : Ag} {r₁ : Att Ag} {g : A}
@@ -51,14 +56,13 @@ theorem not_run (r : PRun S) {n : ℕ} {x : Ag} {r₁ : Att Ag} {g : A}
   split at h5
   · rename_i hex
     obtain ⟨h6, h7, h8⟩ := hex.choose_spec.choose_spec
-    generalize hex.choose_spec.choose = l' at h7 h8
-    generalize hex.choose = l₀ at h6 h7
-    rw [hl] at h6; cases h6
-    cases h7
-    generalize sigma S (r.state n) = s at *
-    generalize sigma S (r.state (n + 1)) = t at *
-    cases h8 with
-    | act hm => exact hr hm.ready
+    have key : ∀ l₀ l', some (.loc x (.commit r₁ g)) = some l₀ →
+        InducedLabel S (r.state n).conf l₀ l' →
+        S.Step (sigma S (r.state n)) l' (sigma S (r.state (n + 1))) → False := by
+      rintro l₀ l' e h7 h8
+      cases e; cases h7
+      exact hr h8.ready
+    exact key _ _ (hl.symm.trans h6) h7 h8
   · exact absurd h5 (by simp)
 
 theorem sigma_quiet {q : PConf Ag Atom Vol A} (hd : ∀ x r g, ¬ Due q x r g) (x : Ag) :

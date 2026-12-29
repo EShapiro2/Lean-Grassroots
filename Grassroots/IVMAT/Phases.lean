@@ -121,7 +121,7 @@ theorem PRun.extend (r : PRun S) {n : ℕ} {l : PLabel Ag Vol A} {s' : PState Ag
     · simp [show ¬ k + 1 < n by omega, show k + 1 ≠ n by omega, show ¬ k ≤ n by omega,
         show ¬ k + 1 ≤ n by omega]
   · intro k hk
-    beta_reduce
+    show (if k < n then r.label k else if k = n then some l else none) ≠ none
     split
     · exact h2 k ‹_›
     · simp [show k = n by omega]

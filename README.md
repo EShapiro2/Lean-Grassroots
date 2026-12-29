@@ -152,8 +152,11 @@ Source: `EShapiro2/IVMAT`, commit `f1a2b1f` (2026-12-29).  Lean: `Grassroots/IVM
 | Lemma (Votes Unwilling) | `votes_unwilling` | proved |
 | Proposition (Liveness in a Run with Stopped Agents) | `liveness_in_run` | proved |
 | Corollaries (Liveness with Stopped Agents), (Liveness) | `liveness_with_stopped`, `liveness` | proved |
-| Corollary (Strong Consistency) | `strong_consistency` | proved, without Complete |
-| Proposition (Completeness), Theorem (Sufficient Voters) | | not in Lean yet; item 1 of the theorem is proved without Complete |
+| Proposition (Completeness) | `completeness` | proved |
+| Theorem (Sufficient Voters), item 1 | `sufficient_voters` | proved |
+| Theorem (Sufficient Voters), item 2 | `insufficient_voters` | proved, with one hypothesis less |
+| Corollary (Strong Consistency) | `strong_consistency_complete` | proved |
+| The assumptions have an example | `Example.example_implemented` | proved |
 
 ## The tables
 

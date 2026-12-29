@@ -97,3 +97,8 @@ open Grassroots.IVMAT
 #print axioms liveness_with_stopped
 #print axioms liveness
 #print axioms strong_consistency
+#print axioms completeness
+#print axioms sufficient_voters
+#print axioms insufficient_voters
+#print axioms strong_consistency_complete
+#print axioms Grassroots.IVMAT.Example.example_implemented

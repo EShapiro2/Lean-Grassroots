@@ -1,6 +1,6 @@
 # IVMAT at f1a2b1f: what the proofs in Lean show, and what can be simpler
 
-By Lean Paper T2, 2026-12-29.  The Lean text is `Grassroots/IVMAT/`, on the branch `claude/project-thread-1qengv` of `EShapiro2/Lean-Grassroots`.  The table of the statements is in `README.md`, and the readings are decisions 116 to 125 of `docs/decisions.md`.
+By Lean Paper T2, 2026-12-29.  The Lean text is `Grassroots/IVMAT/`, on the branch `claude/project-thread-1qengv` of `EShapiro2/Lean-Grassroots`.  The table of the statements is in `README.md`, and the readings are decisions 116 to 129 of `docs/decisions.md`.
 
 ## What is proved
 
@@ -8,11 +8,13 @@ By Lean Paper T2, 2026-12-29.  The Lean text is `Grassroots/IVMAT/`, on the bran
 - Proposition Safety, of each run.
 - Lemmas Termination, Delivery, Votes Unwilling and Attempts that Stay.
 - Proposition Liveness in a Run with Stopped Agents, and its two corollaries.
-- Corollary Strong Consistency and item 1 of Theorem Sufficient Voters, both without Complete.
+- Proposition Completeness.
+- Theorem Sufficient Voters, both items, and Corollary Strong Consistency.
+- An example, `Grassroots/IVMAT/Example.lean`, that has each assumption of the theorem.  It has two persons, a recipient and an act with no guard, and no act that creates an agent.
 
-No gap was found in these statements.  Proposition Completeness and item 2 of the theorem are not in Lean yet.
+No statement is wrong.  Two sentences are missing from the proof of Completeness: items 8 and 9 below.
 
-The contracts are abstract in Lean.  `Sys.WF`, `Names`, `Heads`, `Tests` and `Acts` list what the proofs use of the Calculus: W2, W3, W5, W7, W8, R2, and the form of the conditions of an act.  Lemma Locality is taken as the definition of ready.
+The contracts are abstract in Lean.  `Sys.WF`, `Names`, `Heads`, `Tests`, `Acts` and `Firsts` list what the proofs use of the Calculus: W2, W3, W5, W7, W8, R2, R3, R4, first proposers, and the form of the conditions of an act.  Lemma Locality is taken as the definition of ready.
 
 ## What can be simpler
 
@@ -50,3 +52,19 @@ In Lean the lemma is `stays`, and the definition is `Holding`.
 **4.  Item 1 of Definition The Function σ needs no order of transactions.**  I propose: "c'_x is the local state of x without the atoms that the transactions due at x remove, and with those that they add."  The words "the same for each order" then go.
 
 **5.  Proof of Termination, (a).**  The sentence "So μ is not in the record of y" can go, by the new R1 of the Calculus.  "An agent has a message to send to an agent at most once" stays: the proofs use that an attempt that left a record does not come back.
+
+**6.  Theorem Sufficient Voters, item 2, needs no more hypothesis.**  It has "a first proposer whose conditions name each recipient of the implication".  Each first proposer is such.  By its definition its conditions name each other agent z, or z is a guard.  A recipient is not a voter, so it is not a guard.  I propose to cut the first sentence of item 2, and "such" in its proof.  The text before the theorem has already that each implication with a guard has a first proposer.  In Lean this is `insufficient_voters`.
+
+**7.  In the failing round one voter may vote.**  The votes of the others are not needed.  I propose this text for the second and third paragraphs of the round.
+
+> By Propose p adds a proposal of g.  The body of Propose has B_p, so p attempts the proposal; let e be the attempt.  The act g has no guard, so its voters are its participants.  It is not ready in c', so B_x does not hold in c'_x for a voter x, and x is not p.  The conditions on p name each other voter, so each voter has undertaken 𝒢^P, by Lemma Invariants (5).  The attempt is communicated to x, which votes no, and the vote is communicated to p.  So p takes Decide of e with the abort.  The attempt and then the abort are communicated to each other voter, and the abort to x.  Each takes Close of it.
+
+- Then no vote is left to remove from the record of p.
+- Each vote no in a quiet state has its refusal at the proposer, so no retraction stays in a record.  The words "or a retraction" of the definition of quiet then go.
+- The failing round then uses neither Safety nor that the voters suffice.
+
+## What is missing
+
+**8.  Completeness, the round of an act with a guard.**  The proof has that "no agent has a decline".  Propose has also `¬p:refused(N, t, _, _)` in its body, and a quiet state may have refusals.  The proof shows that there is none only for an act with no guard, and its argument holds of each act.  I propose to move the paragraph "The agent p has no refusal … So p may now propose g" before the two cases, with p the proposer of either case.
+
+**9.  Completeness, the failing round.**  Communicate requires that the receiver has undertaken 𝒢^P, by R2, and the proof does not say why each voter has.  I propose: "The conditions on p name each other voter, so each voter has undertaken 𝒢^P, by Lemma Invariants (5)."
