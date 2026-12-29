@@ -167,7 +167,7 @@ def compW (σ τ : Asg) : Asg :=
 
 /-- "A variable occurs in at most one term `σ` assigns" (proof of SO Preservation).  It fails for
 `σ′ = σ ∘ τ`: with `X? := f(Y?)` and then `Y? := g(Z?)`, `Z?` is in the terms of `X?` and of `Y?`.
-It holds for the union.
+In the union it is once.
 Difference: none.  Decision 118. -/
 theorem composition_repeats :
     compR [(1, app "f" [R 2])] [(2, app "g" [R 3])] =
@@ -175,6 +175,48 @@ theorem composition_repeats :
     occA (.r 3) (compR [(1, app "f" [R 2])] [(2, app "g" [R 3])]) = 2 ∧
     occA (.r 3) ([(1, app "f" [R 2])] ++ [(2, app "g" [R 3])]) = 1 := by
   refine ⟨by decide, by decide, by decide⟩
+
+/-- `mk(f(Z?)) :- q(Z).  cp(V, V?).` -/
+def cpP : List Clause :=
+  [⟨app "mk" [app "f" [R 0]], [app "q" [W 0]]⟩, ⟨app "cp" [W 0, R 0], []⟩]
+
+/-- With the union too, `σ` may have a variable in two terms, one of an assignment that was
+communicated: the goal `mk(X), cp(X?, W)` gives `X? := f(Z?)` and then `W? := f(Z?)`.  So "a variable
+occurs in at most one term `σ` assigns" holds of the assignments yet to be communicated (`InvL`), and
+"assignments that jointly satisfy SO" does not hold of `σ`.
+Difference: none.  Decision 118. -/
+theorem union_repeats : ∃ c, (∀ C ∈ cpP, C.SO) ∧ GoalSO [app "mk" [W 1], app "cp" [R 1, W 2]] ∧
+    Reach cpP ⟨[app "mk" [W 1], app "cp" [R 1, W 2]], []⟩ c ∧ occA (.r 3) c.sub = 2 := by
+  refine ⟨⟨[app "q" [W 3]], [(1, app "f" [R 3]), (2, app "f" [R 3])]⟩, ?_, ?_, ?_, by decide⟩
+  · intro C hC v
+    simp [cpP] at hC
+    rcases hC with rfl | rfl <;> cases v <;> simp [Clause.occ, app, Term.occ, occs] <;> split <;> simp
+  · intro v; cases v <;> simp [app, Term.occ, occs] <;> grind
+  · have r₁ : Reduce cpP ⟨[app "mk" [W 1], app "cp" [R 1, W 2]], []⟩
+        ⟨[app "q" [W 3], app "cp" [R 1, W 2]], [(1, app "f" [R 3])]⟩ := by
+      refine Reduce.mk [] [app "cp" [R 1, W 2]] (app "mk" [W 1]) [] [] _
+        ⟨app "mk" [app "f" [R 0]], [app "q" [W 0]]⟩ (· + 3)
+        ⟨[(1, app "f" [R 3])], []⟩ rfl (by simp) (by intro i j h; simpa using h) ?_ rfl
+      intro v hv
+      cases v <;> rename_i k <;>
+        simp [Clause.occ, Clause.ren, app, Term.bind, renV, Term.occ, occs] at hv <;> subst hv <;>
+        decide
+    have r₂ : Communicate ⟨[app "q" [W 3], app "cp" [R 1, W 2]], [(1, app "f" [R 3])]⟩
+        ⟨[app "q" [W 3], app "cp" [app "f" [R 3], W 2]], [(1, app "f" [R 3])]⟩ :=
+      Communicate.mk _ _ 1 (app "f" [R 3]) (by simp) (by decide)
+    have r₃ : Reduce cpP ⟨[app "q" [W 3], app "cp" [app "f" [R 3], W 2]], [(1, app "f" [R 3])]⟩
+        ⟨[app "q" [W 3]], [(1, app "f" [R 3]), (2, app "f" [R 3])]⟩ := by
+      refine Reduce.mk [app "q" [W 3]] [] (app "cp" [app "f" [R 3], W 2]) [(1, app "f" [R 3])]
+        [⟨app "mk" [app "f" [R 0]], [app "q" [W 0]]⟩] [] ⟨app "cp" [W 0, R 0], []⟩ (· + 4)
+        ⟨[(2, R 4)], [(4, app "f" [R 3])]⟩ rfl ?_ (by intro i j h; simpa using h) ?_ rfl
+      · intro C hC ρ'
+        simp at hC; subst hC
+        simp [Clause.ren, app, Term.bind, tmatch]
+      · intro v hv
+        cases v <;> rename_i k <;>
+          simp [Clause.occ, Clause.ren, app, Term.bind, renV, Term.occ, occs] at hv <;> subst hv <;>
+          decide
+    exact .reduce (.communicate (.reduce .init r₁) r₂) r₃
 
 /-- IGLP, Lemma (Disjoint Substitution Commutativity): "Let `σ̂₁` and `σ̂₂` be writers substitutions
 produced by two cGLP Reduce transitions on distinct goals `A₁` and `A₂` in the same run.  Then `σ̂₁`

@@ -152,6 +152,7 @@ Sources: `EShapiro2/GLP-ICLP-2026`, commit `23f5421`; `EShapiro2/CGLP` (IGLP), c
 | IGLP, Lemma (`τ` is Correct), Liveness | `dglp_progress`, `dglp_waiting` | proved in part: a goal at the head of the queue has a transition, and no suspended or failed goal can be reduced; that each goal of the queue comes to its head is not in Lean |
 | | `Faults.monotonicity_fails`, `Faults.first_clause_changes` | the statement as it is: examples against it |
 | GLP, "A variable occurs in at most one term `σ` assigns" | `Faults.composition_repeats` | an example against it, with `σ ∘ τ` |
+| the same, with the union | `Faults.union_repeats` | an example against it: it holds of the assignments yet to be communicated |
 | IGLP, Lemma (Disjoint Substitution Commutativity) | `Faults.composition_not_commutative` | an example against it |
 | IGLP, dGLP, Reduce | `Faults.dglp_loses_value` | an example where the formula loses a value |
 | IGLP, Definition (Reduction Suspension and Failure) | `Faults.ground_suspension_fails` | an example against it |

@@ -114,3 +114,4 @@ open Grassroots.Digital
 #print axioms Grassroots.GLP.MStep.lift
 #print axioms Grassroots.GLP.maglp_so_preservation
 #print axioms Grassroots.GLP.maglp_deduction
+#print axioms Grassroots.GLP.Faults.union_repeats
