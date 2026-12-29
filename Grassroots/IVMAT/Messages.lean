@@ -46,6 +46,8 @@ structure Msgs (S : Sys Ag Atom Vol A) (c : PConf Ag Atom Vol A) (H : Hist Ag A)
     ∃ g, (r, g) ∈ H.atts ∧ y ∈ S.guards g ∧ y ≠ r.by_
   own : ∀ x r y, .recd (.wound r y) ∈ c x → x = y ∨ x = r.by_
   wound_send : ∀ x r y z, .send (.wound r y) z ∈ c x → z = r.by_
+  wounded : ∀ r g y, (r, g) ∈ H.atts → r ∉ H.com → r ∉ H.abt → .recd (.wound r y) ∈ c y → y ≠ r.by_ →
+    .send (.wound r y) r.by_ ∈ c y ∨ .recd (.wound r y) ∈ c r.by_
 
 variable [LinearOrder Ag] {S : Sys Ag Atom Vol A} {c : PConf Ag Atom Vol A} {H : Hist Ag A}
 
@@ -95,6 +97,8 @@ macro "msg_tac" h:ident K:ident x:ident : tactic => `(tactic| (
     have k0 := ($K).own; have k1 := ($K).wound_send; clear $K $h; intros; (try simp only [Hist.next, mem_upd] at *); (try simp at *); first | done | grind (branches := 25) | skip
   case' wound_send =>
     have k0 := ($K).wound_send; clear $K $h; intros; (try simp only [Hist.next, mem_upd] at *); (try simp at *); first | done | grind (branches := 25) | skip
+  case' wounded =>
+    have k0 := ($K).wounded; have k1 := ($K).undecided; have k2 := ($h).atts_fun; have k3 := ($h).rec_att; have k4 := ($h).busy_unique; have k5 := ($h).abort_rec; have k6 := ($h).commit_rec; have k7 := ($K).wound_rec; clear $K $h; intros; (try simp only [Hist.next, mem_upd] at *); (try simp at *); first | done | grind (branches := 25) | skip
   ))
 
 set_option maxHeartbeats 0 in
@@ -289,6 +293,8 @@ theorem Msgs.communicate (K : Msgs S c H) (h : Inv S c H) {x y : Ag} (hxy : x �
     have k0 := K.own; have k1 := K.wound_send; clear K h; intros; (try simp only [mem_comm hxy] at *); grind (branches := 25)
   case wound_send =>
     have k0 := K.wound_send; clear K h; intros; (try simp only [mem_comm hxy] at *); grind (branches := 25)
+  case wounded =>
+    have k0 := K.wounded; have k1 := K.wound_send; clear K h; intros; (try simp only [mem_comm hxy] at *); grind (branches := 25)
 
 /-- Atoms of other kinds may be added. -/
 theorem Msgs.other (K : Msgs S c H) {c' : PConf Ag Atom Vol A}
@@ -315,6 +321,7 @@ theorem Msgs.other (K : Msgs S c H) {c' : PConf Ag Atom Vol A}
   · exact K.unwilling_send
   · exact K.own
   · exact K.wound_send
+  · exact K.wounded
 
 theorem Msgs.loc (wf : S.WF) (h : Inv S c H) (K : Msgs S c H) {x : Ag} {l : Rule Ag Vol A}
     {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) l D N) :
