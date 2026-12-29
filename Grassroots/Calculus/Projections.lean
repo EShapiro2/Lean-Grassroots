@@ -163,8 +163,8 @@ theorem Act.head_undertake {a : Act TS Ag} (ha : a.IsAct W 𝒢) {l : GLit Ag} (
       rcases ht with ⟨K, hK, rfl⟩ | ⟨v, rfl, hv⟩
       · refine ⟨K, hK, ?_⟩
         simp [Act.bodyLit, hargs, hpred, undertakeAtom, textTm]
-      · have hty := ha.wellTyped v (Act.occurs_vars (Or.inl hh) (t := Tm.leaf (some v)) (by simp [hargs])
-          (by simp))
+      · have hty := ha.wellTyped v (himp ▸ Act.occurs_vars (Or.inl hh) (t := Tm.leaf (some v)) (by simp [hargs])
+          (v := v) (by simp))
         rw [himp] at hty
         obtain ⟨K, hK, hval⟩ := (hS.contract_values _ hv _).1 hty
         refine ⟨K, hK, ?_⟩
@@ -264,8 +264,8 @@ theorem Act.undertakes_of_nonempty (hW : ContractSet.WellFormed 𝒢) {a : Act T
       exact h hne
     rcases hr.r2 p hp with hu | hu
     · exact absurd ⟨_, hu⟩ h
-    · refine ⟨_, (mem_produce_iff (fun _ _ _ _ => sig_not_counted_undertake hW)).2 (Or.inr ?_)⟩
-      simpa [Atom.up, undertakeAtom, textTm, Tm.map] using hu
+    · refine ⟨a.contract.text, (mem_produce_iff (fun _ _ _ _ => sig_not_counted_undertake hW)).2 (Or.inr ?_)⟩
+      simpa [Act.Undertakes, Atom.up, undertakeAtom, textTm, Tm.map] using hu
 
 omit hS in
 /-- In a run, an agent with a local state that is not empty has undertaken a contract, and an agent
@@ -390,11 +390,11 @@ end
 noncomputable def confSeq (W : World TS Ag) (S : Sig TS) (s : ℕ → Option (Act TS Ag)) : ℕ → Config Ag
   | 0 => fun _ => ∅
   | k + 1 => match s k with
-    | some a => produce (confSeq W S s k) (a.head W S)
+    | some a => produce S (confSeq W S s k) (a.head W S)
     | none => confSeq W S s k
 
 theorem confSeq_some {S : Sig TS} {s : ℕ → Option (Act TS Ag)} {k : ℕ} {a : Act TS Ag} (h : s k = some a) :
-    confSeq W S s (k + 1) = produce (confSeq W S s k) (a.head W S) := by
+    confSeq W S s (k + 1) = produce S (confSeq W S s k) (a.head W S) := by
   simp [confSeq, h]
 
 theorem confSeq_none {S : Sig TS} {s : ℕ → Option (Act TS Ag)} {k : ℕ} (h : s k = none) :
@@ -892,7 +892,7 @@ theorem correct_of_mState (r : Run W 𝒢 P) (hst : ∀ n, r.state n = mState W 
   intro g n0 hen
   by_contra hno
   push Not at hno
-  obtain ⟨n1, hn1, hz1⟩ := exists_zero W (sig 𝒢) s n0
+  obtain ⟨n1, hn1, hz1⟩ := exists_zero W s n0
   -- "In a state of the suffix in which every `W_p` is empty, an act that may be taken has no guard."
   have hg0 : g.imp.guards = [] := by
     by_contra hne
