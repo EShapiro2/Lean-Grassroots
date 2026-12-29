@@ -152,3 +152,18 @@ def run(title, qp, show=()):
 run("my program of 19:54 UTC", (("mk", "X", "Y?", "D"), ("y", "D?", "Y", "Go")))
 run("y waits a few steps more", (("mk", "X", "Y?", "D"), ("y", "D3?", "Y", "Go"),
      ("s", "D2?", "D3"), ("s", "D1?", "D2"), ("s", "D?", "D1")), ("no",))
+
+print("== the smallest example")
+k = [(("k", "go", ("f", "T"), "early"), ()), (("k", "go", "W", "U?"), (("e", "W?", "U"),)),
+     (("e", ("f", "a"), "yes"), ()), (("e", ("f", "T"), "no"), ())]
+p = [(("p", ("f", "Y?"), "G?"), (("p1", "Y", "G"),)), (("p1", "Y?", "G?"), (("p2", "Y", "G"),)),
+     (("p2", "Y?", "G?"), (("p3", "Y", "G"),)), (("p3", "a", "go"), ())]
+gs = (("global_send", "X?", "r(p,1)"), ("global_send", "Go?", "r(p,2)"))
+goal = (("p", "X", "Go"),)
+for queue in (goal + gs, gs + goal):      # the paper does not fix this order
+    ans = madglp(p + k, queue, (), (("k", "Goq?", "Xq?", "Z"),), (("r(p,1)", "Xq"), ("r(p,2)", "Goq")), "Z")
+    print("madGLP", sorted(ans))
+whole = goal + (("k", "Go?", "X?", "Z"),)
+print("maGLP, sigma o tau", maglp(p + k, whole, True, "Z"))
+print("maGLP, sigma u tau", maglp(p + k, whole, False, "Z"))
+for i, l in enumerate(ans["no"], 1): print(i, l)
