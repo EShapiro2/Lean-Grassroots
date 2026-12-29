@@ -94,3 +94,9 @@ open Grassroots.IVMAT
 #print axioms strong_consistency_complete
 #print axioms Grassroots.IVMAT.Example.example_implemented
 #print axioms Grassroots.IVMAT.sigma_local
+#print axioms Grassroots.IVMAT.locality
+#print axioms Grassroots.IVMAT.sysOf_reach_run
+#print axioms Grassroots.IVMAT.sysOf_run_reach
+#print axioms Grassroots.IVMAT.conditions
+#print axioms Grassroots.IVMAT.rests
+#print axioms Grassroots.IVMAT.the_check

@@ -1,0 +1,562 @@
+/-
+Implementing Volition-Guarded Multiagent Atomic Transactions, Section 6 (A Check of the Contracts):
+Definitions (Requires, Forbids, Plain), (Rests On) and (Check of the Voters), Lemmas (Conditions) and
+(Rests), and Proposition (The Check).
+Source: EShapiro2/IVMAT, commit 1b3d719, sections/check.tex and sections/proofs.tex.
+-/
+import Mathlib.Data.Set.Finite.Lattice
+import Grassroots.IVMAT.OfCalculus
+
+namespace Grassroots.IVMAT
+
+open Grassroots.Calculus
+
+variable {TS : TypeSystem} {Ag : Type} (W : World TS Ag) (𝒢 : Set (Contract TS)) (P : Set Ag)
+
+/-- An atom of an act, with the anonymous variable. -/
+abbrev PatAtom (Ag : Type) := Atom (Tm (Option Ag))
+
+/-! ## What an act requires and forbids -/
+
+/-- "The atoms of `m` are `person`, if `m` is a person, and `φ(m)` for each reflexive predicate `φ`."
+Difference: none. -/
+def AtomOf (m : Ag) (b : GAtom Ag) : Prop :=
+  ((sig 𝒢).reflexive b.pred ∧ b.args = [Tm.leaf m]) ∨
+    (W.person m ∧ b.pred = Pred.person ∧ b.args = [])
+
+/-- "The act `g` adds an atom `s` at `m` if its head has `m:s`"
+Difference: none. -/
+def AddsAt (a : Act TS Ag) (m : Ag) (b : GAtom Ag) : Prop :=
+  (⟨false, m, b.up⟩ : GLit Ag) ∈ a.head W (sig 𝒢)
+
+/-- "and removes `s` at `m` if `s` is a ground instance of an atom `s′` with `¬m:s′` in its head."
+Difference: none. -/
+def RemovesAt (a : Act TS Ag) (m : Ag) (b : GAtom Ag) : Prop :=
+  ∃ l ∈ a.head W (sig 𝒢), l.neg = true ∧ l.agent = m ∧ Atom.IsInstance l.atom b
+
+/-- "`m` undertakes `G` by an act if the head of the act has `m:undertake(T_G)`", for some contract
+`G` of `𝒢`. -/
+def UndertakesOne (a : Act TS Ag) (m : Ag) : Prop :=
+  ∃ K ∈ 𝒢, a.Undertakes W (sig 𝒢) m K.text
+
+/-- "The act `g` requires at `m`:" "each primitive atom `s` with `m:s` in the body of `g`;"
+"the undertaking of each of the following contracts that `m` does not undertake by `g`: the contract
+`G`, and each supercontract of a contract that `m` undertakes by `g`; and" "the undertaking of `G`, if
+`m` undertakes a contract by `g` and neither guards `g` nor is created by it."
+Difference: none. -/
+def Requires (a : Act TS Ag) (m : Ag) (s : PatAtom Ag) : Prop :=
+  m ∈ a.participants W ∧
+  (((sig 𝒢).primitive s.pred ∧ (⟨false, m, s⟩ : PLit Ag) ∈ a.body W) ∨
+   (∃ T, s = undertakeAtom T ∧ ¬ a.Undertakes W (sig 𝒢) m T ∧
+      (T = a.contract.text ∨ ∃ K ∈ 𝒢, a.Undertakes W (sig 𝒢) m K.text ∧ T ∈ K.supers)) ∨
+   (s = undertakeAtom a.contract.text ∧ UndertakesOne W 𝒢 a m ∧ m ∉ a.guards W ∧ m ∉ a.created W))
+
+/-- "The act `g` forbids at `m`:" "each primitive atom `s` with `¬m:s` in the body of `g`;" "each
+undertaking, if `g` creates `m`; and" "the atom `person`, if `g` creates `m`, or if `m` undertakes a
+contract by `g` and does not guard `g`."
+Difference: none. -/
+def Forbids (a : Act TS Ag) (m : Ag) (s : PatAtom Ag) : Prop :=
+  m ∈ a.participants W ∧
+  (((sig 𝒢).primitive s.pred ∧ (⟨true, m, s⟩ : PLit Ag) ∈ a.body W) ∨
+   (m ∈ a.created W ∧ ∃ T, s = undertakeAtom T) ∨
+   (s = personAtom ∧ (m ∈ a.created W ∨ (UndertakesOne W 𝒢 a m ∧ m ∉ a.guards W))))
+
+/-- A primitive atom is true in `s′`, "the set `s` with the atoms of `m`".
+"A primitive atom is true in `s′` as in a model of the Calculus."
+Difference: none. -/
+def TrueWith (m : Ag) (s : LocalState Ag) (u : PatAtom Ag) : Prop :=
+  TrueIn (sig 𝒢) (model W (sig 𝒢) (fun _ => s) m) u
+
+/-- "The set `s` meets the conditions of `g` at `m` if each atom that `g` requires at `m` is true in
+`s′`, and no atom that `g` forbids at `m` is true in `s′`."
+Difference: none. -/
+def Meets (a : Act TS Ag) (m : Ag) (s : LocalState Ag) : Prop :=
+  (∀ u, Requires W 𝒢 a m u → TrueWith W 𝒢 m s u) ∧ (∀ u, Forbids W 𝒢 a m u → ¬ TrueWith W 𝒢 m s u)
+
+/-- "Each literal of a computable or of a derived predicate of the body of `g` at `m` holds in `s`."
+Each other literal of a body is of a primitive predicate. -/
+def OthersHold (a : Act TS Ag) (m : Ag) (s : LocalState Ag) : Prop :=
+  ∀ l ∈ a.body W, l.agent = m → ¬ (sig 𝒢).primitive l.atom.pred → LitAt W 𝒢 m s l
+
+/-- "A computable predicate depends on a predicate `φ` if one of its atoms is true at an agent in one
+of two local states that differ only in atoms of `φ`, and is not true there in the other."
+Difference: widening.  Decision 144. -/
+def DependsOn (ψ φ : Pred) : Prop :=
+  (sig 𝒢).computable ψ ∧ ∃ (p : Ag) (s s' : LocalState Ag) (b : GAtom Ag), b.pred = ψ ∧
+    (∀ d : GAtom Ag, d.pred ≠ φ → (d ∈ s ↔ d ∈ s')) ∧ W.compTrue p s b ∧ ¬ W.compTrue p s' b
+
+/-- "The act `g` derives from a predicate `φ` at `m` if the body of `g` has at `m` a literal of one of
+two kinds.  The first is of a computable predicate that depends on `φ`.  The second is of a derived
+predicate whose clause has an atom of `φ` or of such a computable predicate."
+Difference: none. -/
+def DerivesFrom (a : Act TS Ag) (m : Ag) (φ : Pred) : Prop :=
+  ∃ l ∈ a.body W, l.agent = m ∧ (DependsOn W 𝒢 l.atom.pred φ ∨
+    ∃ cl, (sig 𝒢).clause l.atom.pred cl ∧ ∃ s ∈ cl.body, s.pred = φ ∨ DependsOn W 𝒢 s.pred φ)
+
+/-- "The act `g` is plain at `m` if four hold.  The body of `g` has no literal of a computable or of a
+derived predicate at `m`.  No atom that `g` forbids at `m` is `person`, or has an atom of `m` as an
+instance.  The act `g` does not create `m`, and adds no undertaking at `m`."
+Difference: none. -/
+structure Plain (a : Act TS Ag) (m : Ag) : Prop where
+  primitive : ∀ l ∈ a.body W, l.agent = m → (sig 𝒢).primitive l.atom.pred
+  forbids : ∀ u, Forbids W 𝒢 a m u → u ≠ personAtom ∧
+    ∀ b, AtomOf W 𝒢 m b → ¬ Atom.IsInstance u b
+  created : m ∉ a.created W
+  undertakes : ∀ T, ¬ a.Undertakes W (sig 𝒢) m T
+
+section
+variable {W 𝒢 P} (hS : ContractSet.WellFormed 𝒢)
+include hS
+
+theorem trueWith_iff {m : Ag} {s : LocalState Ag} {u : PatAtom Ag} (h : (sig 𝒢).primitive u.pred) :
+    TrueAt W (sig 𝒢) (fun _ => s) m u ↔ TrueWith W 𝒢 m s u := trueAt_primitive hS h
+
+theorem trueWith_undertake {m : Ag} {s : LocalState Ag} {T : String} :
+    TrueWith W 𝒢 m s (undertakeAtom T) ↔ undertakeAtom T ∈ s := by
+  rw [← trueWith_iff hS (sig_primitive_undertake), trueAt_undertake hS]
+  rfl
+
+theorem trueWith_person {m : Ag} {s : LocalState Ag} :
+    TrueWith W 𝒢 m s personAtom ↔ TrueAt W (sig 𝒢) (fun _ => s) m personAtom :=
+  (trueWith_iff hS (u := personAtom) sig_primitive_person).symm
+
+/-- Lemma (Conditions).
+"The act `g` is ready at `m` in `s` if and only if two hold.  The local state `s` meets the conditions
+of `g` at `m`.  Each literal of a computable or of a derived predicate of the body of `g` at `m` holds
+in `s`."
+Difference: none. -/
+theorem conditions {a : Act TS Ag} {m : Ag} (hm : m ∈ a.participants W) {s : LocalState Ag} :
+    ReadyAt W 𝒢 a m s ↔ Meets W 𝒢 a m s ∧ OthersHold W 𝒢 a m s := by
+  constructor
+  · intro h
+    refine ⟨⟨?_, ?_⟩, fun l hl hag _ => h.body l hl hag⟩
+    · rintro u ⟨-, ⟨h1, h2⟩ | ⟨T, rfl, h1, h2⟩ | ⟨rfl, ⟨K, hK, h1⟩, h2, h3⟩⟩
+      · exact (trueWith_iff hS h1).1 ((h.body _ h2 rfl).1 rfl)
+      · refine (trueWith_undertake hS).2 ?_
+        rcases h2 with rfl | ⟨K, hK, h2, h3⟩
+        · exact h.r2.resolve_right h1
+        · exact ((h.r4 K hK h2).1 T h3).resolve_right h1
+      · exact (trueWith_undertake hS).2 ((h.r4 K hK h1).2 h2 h3).2
+    · rintro u ⟨-, ⟨h1, h2⟩ | ⟨h1, T, rfl⟩ | ⟨rfl, h1⟩⟩ ht
+      · exact (h.body _ h2 rfl).2 rfl ((trueWith_iff hS h1).2 ht)
+      · exact (h.r3 h1).2 T ((trueWith_undertake hS).1 ht)
+      · have hpm := (trueWith_person hS).1 ht
+        by_cases hc : m ∈ a.created W
+        · exact (h.r3 hc).1 hpm
+        · obtain ⟨⟨K, hK, h2⟩, h3⟩ := h1.resolve_left hc
+          exact ((h.r4 K hK h2).2 h3 hc).1 hpm
+  · rintro ⟨⟨h1, h2⟩, h3⟩
+    refine ⟨?_, ?_, fun hc => ⟨fun hpm => ?_, fun T hT => ?_⟩, fun K hK hu => ⟨fun T' hT' => ?_,
+      fun hg hc => ⟨fun hpm => ?_, ?_⟩⟩⟩
+    · rintro l hl rfl
+      by_cases hpr : (sig 𝒢).primitive l.atom.pred
+      · obtain ⟨n, q, u⟩ := l
+        refine ⟨?_, ?_⟩
+        · rintro rfl
+          exact (trueWith_iff hS hpr).2 (h1 u ⟨hm, .inl ⟨hpr, hl⟩⟩)
+        · rintro rfl ht
+          exact h2 u ⟨hm, .inl ⟨hpr, hl⟩⟩ ((trueWith_iff hS hpr).1 ht)
+      · exact h3 l hl rfl hpr
+    · by_cases hu : a.Undertakes W (sig 𝒢) m a.contract.text
+      · exact .inr hu
+      · exact .inl ((trueWith_undertake hS).1 (h1 _ ⟨hm, .inr (.inl ⟨_, rfl, hu, .inl rfl⟩)⟩))
+    · exact h2 _ ⟨hm, .inr (.inr ⟨rfl, .inl hc⟩)⟩ ((trueWith_person hS).2 hpm)
+    · exact h2 _ ⟨hm, .inr (.inl ⟨hc, T, rfl⟩)⟩ ((trueWith_undertake hS).2 hT)
+    · by_cases hu' : a.Undertakes W (sig 𝒢) m T'
+      · exact .inr hu'
+      · exact .inl ((trueWith_undertake hS).1
+          (h1 _ ⟨hm, .inr (.inl ⟨_, rfl, hu', .inr ⟨K, hK, hu, hT'⟩⟩)⟩))
+    · exact h2 _ ⟨hm, .inr (.inr ⟨rfl, .inr ⟨⟨K, hK, hu⟩, hg⟩⟩)⟩ ((trueWith_person hS).2 hpm)
+    · exact (trueWith_undertake hS).1 (h1 _ ⟨hm, .inr (.inr ⟨rfl, ⟨K, hK, hu⟩, hg, hc⟩)⟩)
+
+end
+
+/-! ## An atom that rests on another -/
+
+/-- `v` at `m` rests directly on `u` at `q`; `x` is the pair `(m, v)` and `y` the pair `(q, u)`.
+The agents are of `P`, by decision 145.
+"Let `u` and `v` be ground primitive atoms, and `q` and `m` agents, with `v` neither `person` nor an
+atom of `m`, and neither `u` nor `v` of a counted predicate.  Let each act of `𝒢` over `P` that adds
+`v` at `m` require `u` at `q` or add `u` at `q`, and let each act that removes `u` at `q` remove `v` at
+`m` and not add it there.  Then `v` at `m` rests directly on `u` at `q`."
+Difference: none. -/
+structure RestsDirectly (x y : P × GAtom Ag) : Prop where
+  primitive : (sig 𝒢).primitive x.2.pred ∧ (sig 𝒢).primitive y.2.pred
+  not_person : x.2 ≠ personAtom
+  not_atomOf : ¬ AtomOf W 𝒢 x.1 x.2
+  counted : ¬ (sig 𝒢).counted x.2.pred ∧ ¬ (sig 𝒢).counted y.2.pred
+  adds : ∀ g : ActOver W 𝒢 P, AddsAt W 𝒢 g.1 x.1 x.2 →
+    Requires W 𝒢 g.1 y.1 y.2.up ∨ AddsAt W 𝒢 g.1 y.1 y.2
+  removes : ∀ g : ActOver W 𝒢 P, RemovesAt W 𝒢 g.1 y.1 y.2 →
+    RemovesAt W 𝒢 g.1 x.1 x.2 ∧ ¬ AddsAt W 𝒢 g.1 x.1 x.2
+
+/-- "The relation rests on is the reflexive and transitive closure of the relation rests directly
+on."
+Difference: none. -/
+def Rests : P × GAtom Ag → P × GAtom Ag → Prop :=
+  Relation.ReflTransGen (RestsDirectly W 𝒢 P)
+
+section
+variable {W 𝒢 P} (hS : ContractSet.WellFormed 𝒢)
+
+/-- The model of `m` with the local state `s`. -/
+abbrev modelAt (W : World TS Ag) (𝒢 : Set (Contract TS)) (m : Ag) (s : LocalState Ag) :
+    Set (GAtom Ag) := model W (sig 𝒢) (fun _ => s) m
+
+theorem mem_modelAt {m : Ag} {s : LocalState Ag} {b : GAtom Ag} :
+    b ∈ modelAt W 𝒢 m s ↔ b ∈ s ∨ AtomOf W 𝒢 m b := Iff.rfl
+
+/-- A ground atom of a predicate that is not counted is true if it is in the model. -/
+theorem trueWith_up {m : Ag} {s : LocalState Ag} {b : GAtom Ag} (hc : ¬ (sig 𝒢).counted b.pred) :
+    TrueWith W 𝒢 m s b.up ↔ b ∈ modelAt W 𝒢 m s := by
+  constructor
+  · rintro (⟨b', h, hi⟩ | ⟨h, -⟩)
+    · exact hi.eq_of_up ▸ h
+    · exact absurd h hc
+  · exact fun h => .inl ⟨b, h, Atom.isInstance_up b⟩
+
+/-- An atom with an instance in the model is true. -/
+theorem trueWith_of_mem {m : Ag} {s : LocalState Ag} {u : PatAtom Ag} {b : GAtom Ag}
+    (h : b ∈ modelAt W 𝒢 m s) (hi : Atom.IsInstance u b) : TrueWith W 𝒢 m s u := .inl ⟨b, h, hi⟩
+
+/-- The atoms of a predicate that is not counted after an act. -/
+theorem mem_newState {a : Act TS Ag} {x : Ag} {s : LocalState Ag} {b : GAtom Ag}
+    (hc : ¬ (sig 𝒢).counted b.pred) :
+    b ∈ newState W 𝒢 a x s ↔ (b ∈ s ∧ ¬ RemovesAt W 𝒢 a x b) ∨ AddsAt W 𝒢 a x b := by
+  rw [newState, mem_produce_iff (fun _ _ _ _ => hc)]
+  simp only [RemovesAt, AddsAt]
+  push Not
+  exact Iff.rfl
+
+include hS
+
+/-- Lemma (Rests), of one step. -/
+theorem rests_directly (R : Rules W 𝒢 P) {s : SState P (GAtom Ag) (Volition Ag)}
+    (h : (sysOf W 𝒢 P R).Reach s) {x y : P × GAtom Ag} (hxy : RestsDirectly W 𝒢 P x y)
+    (hv : x.2 ∈ s.conf x.1) :
+    y.2 ∈ modelAt W 𝒢 y.1 (s.conf y.1) := by
+  induction h with
+  | init => exact absurd hv (by simp [SState.initial])
+  | @step t l t' h hstep ih =>
+    cases hstep with
+    | will => exact ih hv
+    | unwill => exact ih hv
+    | @act _ g hg =>
+      have e : ∀ z : P, (sysOf W 𝒢 P R).produce t.conf g z = newState W 𝒢 g.1 z.1 (t.conf z) :=
+        fun z => newState_eq g.1 z.1 (t.conf z)
+      replace hv : x.2 ∈ newState W 𝒢 g.1 x.1 (t.conf x.1) := (e x.1) ▸ hv
+      show y.2 ∈ modelAt W 𝒢 y.1 ((sysOf W 𝒢 P R).produce t.conf g y.1)
+      rw [e, mem_modelAt]
+      rw [mem_newState hxy.counted.1] at hv
+      rw [mem_newState hxy.counted.2]
+      have hnr : ¬ RemovesAt W 𝒢 g.1 y.1 y.2 := by
+        intro hr
+        obtain ⟨h1, h2⟩ := hxy.removes g hr
+        exact hv.elim (fun h => h.2 h1) h2
+      have hkeep : y.2 ∈ modelAt W 𝒢 y.1 (t.conf y.1) →
+          ((y.2 ∈ t.conf y.1 ∧ ¬ RemovesAt W 𝒢 g.1 y.1 y.2) ∨ AddsAt W 𝒢 g.1 y.1 y.2) ∨
+            AtomOf W 𝒢 y.1 y.2 := fun h => h.imp (fun h => .inl ⟨h, hnr⟩) id
+      rcases hv with ⟨hv, -⟩ | hv
+      · exact hkeep (ih hv)
+      · rcases hxy.adds g hv with hr | ha
+        · have hready : ReadyAt W 𝒢 g.1 y.1 (t.conf y.1) := hg.ready y.1 hr.1
+          exact hkeep ((trueWith_up hxy.counted.2).1
+            (((conditions hS hr.1).1 hready).1.1 _ hr))
+        · exact .inl (.inr ha)
+
+/-- Lemma (Rests).
+"Let `v` at `m` rest on `u` at `q`, and let `c` be a configuration of a run of `𝒢` over `P`."  "If
+`v ∈ c_m` then `u` is true at `q` in `c`."
+Difference: none. -/
+theorem rests (R : Rules W 𝒢 P) {s : SState P (GAtom Ag) (Volition Ag)}
+    (h : (sysOf W 𝒢 P R).Reach s) {x y : P × GAtom Ag} (hxy : Rests W 𝒢 P x y)
+    (hv : x.2 ∈ s.conf x.1) : y.2 ∈ modelAt W 𝒢 y.1 (s.conf y.1) := by
+  induction hxy with
+  | refl => exact .inl hv
+  | @tail b c hb hbc ih =>
+    exact rests_directly hS R h hbc (ih.resolve_right hbc.not_atomOf)
+
+end
+
+/-! ## The check of the voters -/
+
+variable {W 𝒢 P} in
+/-- "The act `g` passes at a voter `m` of `g` if:" "`g` neither adds nor removes a delivery at `m`;"
+"no delivery at `m` is an instance of an atom that `g` forbids at `m`; and" "no delivery at `m` is of a
+predicate that `g` derives from at `m`."
+Difference: none. -/
+structure PassesVoter (Δ : P → Set (GAtom Ag)) (g : ActOver W 𝒢 P) (m : P) : Prop where
+  changes : ∀ d ∈ Δ m, ¬ AddsAt W 𝒢 g.1 m d ∧ ¬ RemovesAt W 𝒢 g.1 m d
+  forbids : ∀ d ∈ Δ m, ∀ u, Forbids W 𝒢 g.1 m u → ¬ Atom.IsInstance u d
+  derives : ∀ d ∈ Δ m, ¬ DerivesFrom W 𝒢 g.1 m d.pred
+
+variable {W 𝒢 P} in
+/-- "The act `g` passes at a recipient `m` of `g` if:" "`g` is plain at `m`;" "`g` removes no atom at
+`m`, and each atom that `g` adds at `m` is a delivery at `m`;" "each atom that `g` requires at `m` has an
+instance `u` such that `v` at `m′` rests on `u` at `m`, for a voter `m′` of `g` and a ground atom `v`
+that `g` requires at `m′`; and" "each atom `u` that `g` forbids at `m` is ground, and `u` at `m` rests on
+`v` at `m′`, for a voter `m′` of `g` and an instance `v` of an atom that `g` forbids at `m′`."
+Difference: none. -/
+structure PassesRecipient (V : ActOver W 𝒢 P → Set P) (Δ : P → Set (GAtom Ag)) (g : ActOver W 𝒢 P)
+    (m : P) : Prop where
+  plain : Plain W 𝒢 g.1 m
+  removes : ∀ b, ¬ RemovesAt W 𝒢 g.1 m b
+  adds : ∀ b, AddsAt W 𝒢 g.1 m b → b ∈ Δ m
+  requires : ∀ s, Requires W 𝒢 g.1 m s → ∃ u, Atom.IsInstance s u ∧
+    ∃ m' ∈ V g, ∃ v, Requires W 𝒢 g.1 m' v.up ∧ Rests W 𝒢 P (m', v) (m, u)
+  forbids : ∀ s, Forbids W 𝒢 g.1 m s → ∃ u : GAtom Ag, s = u.up ∧
+    ∃ m' ∈ V g, ∃ v f, Forbids W 𝒢 g.1 m' f ∧ Atom.IsInstance f v ∧ Rests W 𝒢 P (m, u) (m', v)
+
+variable {W 𝒢 P} in
+/-- "For each agent `m` let `Δ_m` be a set of ground primitive atoms of predicates that are neither
+functional nor counted, the deliveries at `m`."  "The voters with the deliveries pass the check if each
+act of `𝒢` over `P` passes at each of its participants."
+Difference: none. -/
+structure PassCheck (V : ActOver W 𝒢 P → Set P) (Δ : P → Set (GAtom Ag)) : Prop where
+  deliveries : ∀ m, ∀ d ∈ Δ m, (sig 𝒢).primitive d.pred ∧ ¬ (sig 𝒢).functional d.pred ∧
+    ¬ (sig 𝒢).counted d.pred
+  voter : ∀ g m, m ∈ V g → PassesVoter Δ g m
+  recipient : ∀ (g : ActOver W 𝒢 P) (m : P), m.1 ∈ g.1.participants W → m ∉ V g →
+    PassesRecipient V Δ g m
+
+section
+variable {W 𝒢 P}
+
+theorem Tm.exists_instance (t : Tm (Option Ag)) : ∃ u, Tm.IsInstance t u := by
+  refine ⟨_, Tm.map (fun o => o.elim (Sum.inr (Tm.const (.int 0))) Sum.inl) t, ?_, rfl⟩
+  rw [Tm.map_map]
+  conv_lhs => rw [← Tm.map_id t]
+  congr 1
+  funext o
+  cases o <;> rfl
+
+/-- Each atom has a ground instance. -/
+theorem Atom.exists_instance (s : PatAtom Ag) : ∃ b, Atom.IsInstance s b := by
+  choose f hf using fun t : Tm (Option Ag) => Tm.exists_instance t
+  exact ⟨⟨s.pred, s.args.map f⟩, rfl,
+    List.forall₂_map_right_iff.2 (List.forall₂_same.2 fun t _ => hf t)⟩
+
+theorem TrueIn.mono {S : Sig TS} {M M' : Set (GAtom Ag)} (h : M ⊆ M') {u : PatAtom Ag}
+    (hu : TrueIn S M u) : TrueIn S M' u :=
+  hu.imp (fun ⟨b, hb, hi⟩ => ⟨b, h hb, hi⟩) (fun ⟨hc, b, hb, hr⟩ => ⟨hc, b, h hb, hr⟩)
+
+theorem trueIn_congr_pred {S : Sig TS} {M M' : Set (GAtom Ag)} {u : PatAtom Ag}
+    (h : ∀ b : GAtom Ag, b.pred = u.pred → (b ∈ M ↔ b ∈ M')) : TrueIn S M u ↔ TrueIn S M' u := by
+  refine or_congr ⟨?_, ?_⟩ (and_congr_right fun _ => ⟨?_, ?_⟩)
+  · exact fun ⟨b, hb, hi⟩ => ⟨b, (h b hi.1.symm).1 hb, hi⟩
+  · exact fun ⟨b, hb, hi⟩ => ⟨b, (h b hi.1.symm).2 hb, hi⟩
+  · exact fun ⟨b, hb, hi, hr⟩ => ⟨b, (h b hi.symm).1 hb, hi, hr⟩
+  · exact fun ⟨b, hb, hi, hr⟩ => ⟨b, (h b hi.symm).2 hb, hi, hr⟩
+
+/-- An atom of `ψ` that depends on no predicate of `D` keeps its truth with `D` added, for `D` of
+finitely many predicates. -/
+theorem compTrue_union_list {ψ : Pred} (hψ : (sig 𝒢).computable ψ) {p : Ag} {b : GAtom Ag}
+    (hb : b.pred = ψ) (F : List Pred) : ∀ (s D : LocalState Ag),
+    (∀ d ∈ D, ¬ DependsOn W 𝒢 ψ d.pred) → (∀ d ∈ D, d.pred ∈ F) →
+    (W.compTrue p (s ∪ D) b ↔ W.compTrue p s b) := by
+  induction F with
+  | nil =>
+    intro s D _ h
+    have : D = ∅ := Set.eq_empty_iff_forall_notMem.2 fun d hd => absurd (h d hd) (by simp)
+    rw [this, Set.union_empty]
+  | cons φ F ih =>
+    intro s D h1 h2
+    have h3 := ih s {d ∈ D | d.pred ≠ φ} (fun d hd => h1 d hd.1)
+      (fun d hd => (List.mem_cons.1 (h2 d hd.1)).resolve_left hd.2)
+    refine Iff.trans ?_ h3
+    by_cases hφ : ∃ d ∈ D, d.pred = φ
+    · obtain ⟨d, hd, rfl⟩ := hφ
+      have hno := h1 d hd
+      have hdiff : ∀ e : GAtom Ag, e.pred ≠ d.pred →
+          (e ∈ s ∪ D ↔ e ∈ s ∪ {e ∈ D | e.pred ≠ d.pred}) := by
+        intro e he
+        simp [he]
+      constructor
+      · intro h
+        by_contra h'
+        exact hno ⟨hψ, p, _, _, b, hb, hdiff, h, h'⟩
+      · intro h
+        by_contra h'
+        exact hno ⟨hψ, p, _, _, b, hb, fun e he => (hdiff e he).symm, h, h'⟩
+    · have : {d ∈ D | d.pred ≠ φ} = D := Set.ext fun d =>
+        ⟨And.left, fun hd => ⟨hd, fun h => hφ ⟨d, hd, h⟩⟩⟩
+      rw [this]
+
+/-- A contract has finitely many predicates of its own and of its supercontracts. -/
+theorem hasPred_finite (hS : ContractSet.WellFormed 𝒢) (G : Contract TS) :
+    {φ | G.HasPred 𝒢 φ}.Finite := by
+  have hd : ∀ K : Contract TS, {φ | K.Declares φ}.Finite := fun K =>
+    ((List.finite_toSet K.decls).image (fun d => d.pred)).subset
+      fun φ ⟨d, h1, h2⟩ => ⟨d, h1, h2⟩
+  have hs : {K | G.IsSuper 𝒢 K}.Finite :=
+    Set.Finite.of_finite_image ((List.finite_toSet G.supers).subset
+      (fun T ⟨K, h, e⟩ => e ▸ h.2 : (fun K : Contract TS => K.text) '' {K | G.IsSuper 𝒢 K} ⊆ _))
+      (fun K h K' h' e => hS.s1 K h.1 K' h'.1 e)
+  refine ((hd G).union (hs.biUnion fun K _ => hd K)).subset ?_
+  rintro φ (h | ⟨K, h1, h2⟩)
+  · exact .inl h
+  · exact .inr (Set.mem_biUnion h1 h2)
+
+variable (hS : Setting W 𝒢)
+include hS
+
+/-- An atom of `ψ` that depends on no predicate of `D` keeps its truth with `D` added. -/
+theorem compTrue_union {ψ : Pred} (hψ : (sig 𝒢).computable ψ) {p : Ag} {b : GAtom Ag}
+    (hb : b.pred = ψ) {s D : LocalState Ag} (h : ∀ d ∈ D, ¬ DependsOn W 𝒢 ψ d.pred) :
+    W.compTrue p (s ∪ D) b ↔ W.compTrue p s b := by
+  obtain ⟨G, hG, d, hd, hdp, hdc⟩ := hψ
+  have hψ : (sig 𝒢).computable ψ := ⟨G, hG, d, hd, hdp, hdc⟩
+  have hF := hasPred_finite hS.wf G
+  refine (hS.comp_local G hG p b (s ∪ D) (s ∪ {e ∈ D | G.HasPred 𝒢 e.pred})
+    ⟨d, hd, hdp.trans hb.symm, hdc⟩ (fun e he => by simp [he])).trans ?_
+  exact compTrue_union_list hψ hb hF.toFinset.toList s _ (fun e he => h e he.1)
+    (fun e he => by simpa using he.2)
+
+/-- A literal of a computable or of a derived predicate of an act that derives from no predicate of `D`
+keeps its truth with `D` added. -/
+theorem litAt_union {a : Act TS Ag} {m : Ag} {s D : LocalState Ag}
+    (h : ∀ d ∈ D, ¬ DerivesFrom W 𝒢 a m d.pred) {l : PLit Ag} (hl : l ∈ a.body W) (hag : l.agent = m)
+    (hn : ¬ (sig 𝒢).primitive l.atom.pred) : LitAt W 𝒢 m (s ∪ D) l ↔ LitAt W 𝒢 m s l := by
+  have key : TrueAt W (sig 𝒢) (fun _ => s ∪ D) m l.atom ↔
+      TrueAt W (sig 𝒢) (fun _ => s) m l.atom := by
+    refine or_congr (or_congr (iff_of_false (fun h => hn h.1) (fun h => hn h.1))
+      (and_congr_right fun hc => exists_congr fun b => and_congr_right fun hb => ?_))
+      (exists_congr fun cl => and_congr_right fun hcl => exists_congr fun g => and_congr_right fun _ =>
+        and_congr_right fun _ => and_congr_right fun _ => forall₂_congr fun u hu => ?_)
+    · have e : b.pred = l.atom.pred := by rw [hb]; rfl
+      exact compTrue_union hS hc e fun d hd hdep => h d hd ⟨l, hl, hag, .inl hdep⟩
+    · refine or_congr (and_congr_right fun _ => trueIn_congr_pred ?_)
+        (and_congr_right fun hc => exists_congr fun b => and_congr_right fun hb => ?_)
+      · intro b hb
+        have hb : b.pred = u.pred := hb
+        have : b ∉ D := fun hd => h b hd ⟨l, hl, hag, .inr ⟨cl, hcl, u, hu, .inl hb.symm⟩⟩
+        simp only [model, Set.mem_ofPred_eq, Set.mem_union, this, or_false]
+      · have e : b.pred = u.pred := (congrArg (fun x : PatAtom Ag => x.pred) hb).symm
+        exact compTrue_union hS hc e fun d hd hdep => h d hd ⟨l, hl, hag, .inr ⟨cl, hcl, u, hu, .inr hdep⟩⟩
+  simp only [LitAt, key]
+
+/-- An act that is ready at a voter stays ready with deliveries added. -/
+theorem PassesVoter.keeps {Δ : P → Set (GAtom Ag)} {g : ActOver W 𝒢 P} {m : P}
+    (h : PassesVoter Δ g m) (hc : ∀ d ∈ Δ m, ¬ (sig 𝒢).counted d.pred)
+    (hm : m.1 ∈ g.1.participants W) {s D : LocalState Ag} (hD : D ⊆ Δ m)
+    (hr : ReadyAt W 𝒢 g.1 m s) : ReadyAt W 𝒢 g.1 m (s ∪ D) := by
+  obtain ⟨⟨h1, h2⟩, h3⟩ := (conditions hS.wf hm).1 hr
+  refine (conditions hS.wf hm).2 ⟨⟨fun u hu => ?_, fun u hu ht => ?_⟩, fun l hl hag hn => ?_⟩
+  · exact TrueIn.mono (M := modelAt W 𝒢 m s) (fun b hb => Or.imp .inl id hb) (h1 u hu)
+  · refine h2 u hu (ht.imp ?_ ?_)
+    · rintro ⟨b, (hb | hb) | hb, hi⟩
+      · exact ⟨b, .inl hb, hi⟩
+      · exact absurd hi (h.forbids b (hD hb) u hu)
+      · exact ⟨b, .inr hb, hi⟩
+    · rintro ⟨hcu, b, (hb | hb) | hb, hi, hr⟩
+      · exact ⟨hcu, b, .inl hb, hi, hr⟩
+      · exact absurd (show (sig 𝒢).counted b.pred from hi ▸ hcu) (hc b (hD hb))
+      · exact ⟨hcu, b, .inr hb, hi, hr⟩
+  · exact (litAt_union hS (fun d hd => h.derives d (hD hd)) hl hag hn).2 (h3 l hl hag hn)
+
+/-- Proposition (The Check).
+"Let the voters pass the check with the deliveries."  "The voters have the deliveries, and they
+suffice."
+Difference: none. -/
+theorem the_check (R : Rules W 𝒢 P) {Δ : P → Set (GAtom Ag)} (h : PassCheck R.voters Δ)
+    (hv : ∀ g, ∀ m ∈ R.voters g, m.1 ∈ g.1.participants W) :
+    ((sysOf W 𝒢 P R).HasDeliveries Δ ∧
+      ∀ g m, m ∈ R.voters g → ∀ s D, D ⊆ Δ m → ∀ l ∈ g.1.body W, l.agent = m.1 →
+        ¬ (sig 𝒢).primitive l.atom.pred → (LitAt W 𝒢 m (s ∪ D) l ↔ LitAt W 𝒢 m s l)) ∧
+    (sysOf W 𝒢 P R).Suffice := by
+  -- what an act changes at a recipient
+  have hrec : ∀ (g : ActOver W 𝒢 P) (m : P), m.1 ∈ g.1.participants W → m ∉ R.voters g →
+      ∀ s b, b ∈ newState W 𝒢 g.1 m s ↔ b ∈ s ∨ AddsAt W 𝒢 g.1 m b := by
+    intro g m hm hmv s b
+    have hp := h.recipient g m hm hmv
+    have hno : ∀ l ∈ g.1.head W (sig 𝒢), l.neg = true → l.agent = m.1 → False := by
+      intro l hl hn hag
+      obtain ⟨b, hb⟩ := Atom.exists_instance l.atom
+      exact hp.removes b ⟨l, hl, hn, hag, hb⟩
+    rw [newState, mem_produce_iff]
+    · exact or_congr (and_iff_left fun l hl hn hag => (hno l hl hn hag).elim) Iff.rfl
+    · intro l hl hag hpr
+      cases hn : l.neg with
+      | true => exact (hno l hl hn hag).elim
+      | false =>
+        obtain ⟨A, hA⟩ := Act.head_ground hS.wf g.2.1 hl hn
+        have : AddsAt W 𝒢 g.1 m A := by
+          obtain ⟨n, q, u⟩ := l
+          simp only at hn hag hA
+          subst hn hag hA
+          exact hl
+        rw [← hpr, hA]
+        exact (h.deliveries m A (hp.adds A this)).2.2
+  have hadd : ∀ (g : ActOver W 𝒢 P) (m : P), m.1 ∈ g.1.participants W → m ∉ R.voters g →
+      ∀ s, adds W 𝒢 g.1 m s = {b | AddsAt W 𝒢 g.1 m b} := by
+    intro g m hm hmv s
+    ext b
+    have hd := fun hb => (h.deliveries m b ((h.recipient g m hm hmv).adds b hb)).2.2
+    constructor
+    · rintro (⟨-, h1⟩ | ⟨-, h1, h2⟩)
+      · exact h1
+      · exact ((hrec g m hm hmv s b).1 h1).resolve_left h2
+    · exact fun hb => .inl ⟨hd hb, hb⟩
+  refine ⟨⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩, ?_⟩
+  · intro g m s hm hmv
+    refine Set.eq_empty_iff_forall_notMem.2 fun b hb => ?_
+    rcases hb with ⟨-, h1⟩ | ⟨-, h1, h2⟩
+    · exact (h.recipient g m hm hmv).removes b h1
+    · exact h2 ((hrec g m hm hmv s b).2 (.inl h1))
+  · intro g m s hm hmv b hb
+    exact (h.recipient g m hm hmv).adds b ((Set.ext_iff.1 (hadd g m hm hmv s) b).1 hb)
+  · intro g m s s' hm hmv
+    exact (hadd g m hm hmv s).trans (hadd g m hm hmv s').symm
+  · intro g m hm s b hb hd
+    rcases hb with ⟨-, h1⟩ | ⟨h1, -⟩
+    · exact ((h.voter g m hm).changes b hd).1 h1
+    · exact (h.deliveries m b hd).2.2 h1
+  · intro g m hm s b hb hd
+    rcases hb with ⟨-, h1⟩ | ⟨h1, -⟩
+    · exact ((h.voter g m hm).changes b hd).2 h1
+    · exact (h.deliveries m b hd).2.2 h1
+  · intro g m hm s D hD
+    have h1 : ∀ b : GAtom Ag, (sig 𝒢).counted b.pred → (b ∈ s ∪ D ↔ b ∈ s) := fun b hb =>
+      or_iff_left fun hd => (h.deliveries m b (hD hd)).2.2 hb
+    have h2 : ∀ b : GAtom Ag, (sig 𝒢).counted b.pred →
+        (b ∈ newState W 𝒢 g.1 m (s ∪ D) ↔ b ∈ newState W 𝒢 g.1 m s) := fun b hb =>
+      produce_congr_pred _ fun B hB => h1 B (hB ▸ hb)
+    constructor
+    · ext b
+      exact or_congr Iff.rfl (and_congr_right fun hb => by rw [h1 b hb, h2 b hb])
+    · ext b
+      exact or_congr Iff.rfl (and_congr_right fun hb => by rw [h1 b hb, h2 b hb])
+  · intro g m hm s D hD hr
+    exact (h.voter g m hm).keeps hS (fun d hd => (h.deliveries m d hd).2.2) (hv g m hm) hD hr
+  · intro g m hm s D hD l hl hag hn
+    exact litAt_union hS (fun d hd => (h.voter g m hm).derives d (hD hd)) hl hag hn
+  · intro s hs g _ hr q hq
+    by_cases hqv : q ∈ R.voters g
+    · exact hr q hqv
+    have hp := h.recipient g q hq hqv
+    have hmeets : ∀ m ∈ R.voters g, Meets W 𝒢 g.1 m (s.conf m) := fun m hm =>
+      ((conditions hS.wf (hv g m hm)).1 (hr m hm)).1
+    refine (conditions hS.wf hq).2 ⟨⟨fun u hu => ?_, fun u hu ht => ?_⟩, fun l hl hag hn =>
+      absurd (hp.plain.primitive l hl hag) hn⟩
+    · obtain ⟨b, hb, m, hm, v, hv, hrest⟩ := hp.requires u hu
+      rcases hrest.cases_head with e | ⟨y, h1, -⟩
+      · exact absurd (by have e : m = q := congrArg Prod.fst e; exact e ▸ hm) hqv
+      · have h2 := (trueWith_up h1.counted.1).1 ((hmeets m hm).1 _ hv)
+        exact trueWith_of_mem (rests hS.wf R hs hrest (h2.resolve_right h1.not_atomOf)) hb
+    · obtain ⟨b, rfl, m, hm, v, f, hf, hi, hrest⟩ := hp.forbids u hu
+      rcases hrest.cases_head with e | ⟨y, h1, -⟩
+      · exact hqv (by have e : q = m := congrArg Prod.fst e; exact e ▸ hm)
+      · have h2 := (trueWith_up h1.counted.1).1 ht
+        exact (hmeets m hm).2 f hf
+          (trueWith_of_mem (rests hS.wf R hs hrest (h2.resolve_right h1.not_atomOf)) hi)
+
+omit hS in
+/-- "The voters pass the check, with no deliveries, if each participant of each act is a voter of
+it." -/
+theorem passCheck_all {V : ActOver W 𝒢 P → Set P} (h : ∀ g, ∀ m : P, m.1 ∈ g.1.participants W → m ∈ V g) :
+    PassCheck V (fun _ => ∅) :=
+  ⟨by simp, fun _ _ _ => ⟨by simp, by simp, by simp⟩, fun g m hm hv => absurd (h g m hm) hv⟩
+
+end
+
+end Grassroots.IVMAT

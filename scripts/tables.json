@@ -6,7 +6,7 @@
       "title": "Grassroots Contracts Calculus",
       "repo": "EShapiro2/GCC-Grassroots-Contracts-Calculus",
       "dir": "gcc-grassroots-contracts-calculus",
-      "commit": "7055551f",
+      "commit": "29b5f61d",
       "main": "main.tex",
       "lean": [
         "Grassroots/Calculus"
@@ -59,6 +59,14 @@
         {
           "quote": "Let `𝒢` be as in Definition",
           "reason": "It names the arguments of the definition."
+        },
+        {
+          "quote": "The algorithm then determines this",
+          "reason": "Computability is not in Lean: `World.compTrue` is a relation."
+        },
+        {
+          "quote": "Let `T` be a contract in the grassroots language.",
+          "reason": "It names the argument of the definition."
         }
       ]
     },
@@ -67,7 +75,7 @@
       "title": "Grassroots Contracts: The Digital Sphere",
       "repo": "EShapiro2/DigitalRealisation-of-Grassroots-Contracts",
       "dir": "digitalrealisation-of-grassroots-contracts",
-      "commit": "272835f",
+      "commit": "eadb478",
       "main": "main.tex",
       "lean": [
         "Grassroots/Digital/Retext.lean",

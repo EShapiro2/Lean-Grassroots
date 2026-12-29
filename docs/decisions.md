@@ -64,7 +64,7 @@ Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1
 
 44. A phrase is a list of words and places.  A name is a variable, by Section 3.3.  A fact has the name of an agent in its first place and a name in each other place.  In a condition, `any` is in place of a name of a place other than the first.
 45. A parametric act has the type of each of its names, which the names line of its contract declares.
-46. The origin of an act of a full text is the name of a contract and the act as that contract has it, with the name of the act (`OAct`).  The additions of the act are not written: they are the conditions, the agents and the effects that its origin does not have, as in file 114 of the Calculus repo.  With the additions as the words of 7055551f have them, two contracts with one set of implications may have two full texts.
+46. The origin of an act of a full text is the name of a contract and the act as that contract has it, with the name of the act (`OAct`).  The additions of the act are not written: "An act and its origin determine its additions" (the Calculus at 29b5f61d).
 47. The vocabulary with its atoms is `Lexicon`.  The places of a phrase are numbered, and place 0 is of the agent.  It has the phrases of the vocabulary of `T`, the phrases of the contracts that `T` is a subcontract of, and `x has undertaken c`.  "With the places of the phrase as its variables": each place other than the first occurs in an argument of the atom.  "No two of these atoms have a common instance" is of terms in the places, with one term in the first place of both.
 48. `λ` is written of the full text of `T` (`Lexicon.lam`), with the canonical text of `T` given.  The plain text, the writings and the canonical text as the first writing are not in Lean.  The full text has the name of the contract.  `ε(G)` is with the vocabulary.
 49. "`G` that declares the predicates of the vocabulary and no other": the list of the declarations of `G` is that of the vocabulary.  The equalities of Proposition (A contract and its implications) are of lists as they are written.  The Lean statements do not assume that `G` is well-formed.
@@ -187,9 +187,9 @@ Decisions 93 to 104 are of definitions that Lean T1 and Lean T2 wrote before; th
 132. By decision 131 the files of the digital paper at 3d22ca37 do not compile: `Acts`, `Appoint`, `Contracts`, `DigitalG`, `Examples`, `Facts`, `Projection` and `Realisation` of `Grassroots/Digital/`.  Their theorem uses the old R1.  `Grassroots.lean` does not import them.  They compile at 8bfe102.  The paper has replaced their text, and the new theorem is `mu_run` of `Renaming.lean` (Lean Paper T2, 2026-12-29).
 133. IVMAT at aaf20a3.  What an act adds and removes at an agent depends on the local state there (`Sys.add`, `Sys.del`), since an act that adds an atom of a counted predicate adds in its place the atom with the sum.  By the form of the deliveries it does not depend on them at a voter (`HasDeliveries.voter_same`), and at a recipient it does not depend on the local state (`recipient_same`).  An act with no guard has one proposer (`Sys.proposer`), as in the paper.  An act with no guard may be ready again after it is taken, so correctness is used with both of its conditions.  `Sys` has no form of the predicates, so item 3 of Lemma (Invariants) is of each property that the local states of the runs of `𝒢` have (`sigma_local`) (Lean Paper T2, 2026-12-29).
 
-## The Calculus at 7055551f
+## The Calculus at 29b5f61d
 
-Decisions 134 to 141 are of 0ac70ad3 and 7055551f (Lean Paper T2, 2026-12-29).
+Decisions 134 to 141 are of 0ac70ad3, 7055551f and 29b5f61d (Lean Paper T2, 2026-12-29).
 
 134. A derived predicate has its clause in its declaration (`Decl.clause`, `Clause`).  An atom is true at `p` if it is primitive or computable and true there (`TrueBase`), or if it is derived and the body of its clause is true at `p` with some well-typed values (`TrueDerived`).  A clause has atoms of primitive and computable predicates only.
 135. `Imp.Typed` has what the proofs use of "Terms, atoms, implications and clauses are typed": the last argument of a counted predicate is a positive integer or a variable of such a type, and the argument of a reflexive predicate, if it is a variable, is a variable over agents.
@@ -200,6 +200,12 @@ Decisions 134 to 141 are of 0ac70ad3 and 7055551f (Lean Paper T2, 2026-12-29).
 140. The literals of a head and of a body are of one type (`BLit`, `HLit`).  `Imp.Form` keeps the anonymous variable out of the atoms of a head that are not negated.
 141. Observation (The set of the contracts): a contract in the grassroots language is given by its name, its canonical text, its vocabulary, its full text and the contracts that it is a subcontract of (`Text`).
 
-## The Digital Sphere at 272835f
+## The Digital Sphere at eadb478
 
 142. Definition (Correct digital realisation).  A transition is its two states, its label and that it is one of the three rules (`Trans`).  `ν` carries a run to a run (`Carries`) if at each index the two both have a transition or both have none, and that of the second is `ν` of that of the first.  "One-to-one onto" is that each run of `ℋ` is carried to one run of `𝒢`, and that each run of `𝒢` is of one run of `ℋ`.  "The correct runs onto the correct runs" is that a run is correct if and only if its image is.  The theorem is `digital_realisation`, for a set `𝒢` with `Setting`; `mu_run` and `mu_run_onto` need no hypothesis on `𝒢` and hold of each `P`.  The world of `𝒢^D` has the agents, the persons and the operated agents of that of `𝒢` (decision 42).  Definitions (Digital `X`) and (Transaction of an act) are not in Lean.
+
+## IVMAT at 1b3d719, over the contracts of the Calculus
+
+143. `sysOf` is the system (`Sys`) of the acts of `𝒢` over `P` of the Calculus: its agents are those of `P`, and an act is ready at `x` in a local state if `B_x` holds in it (`ReadyAt`).  An atom of a counted predicate whose number changes is removed, and the atom with the new number is added.  `sysOf_run_reach` and `sysOf_reach_run` prove that the states that the system reaches are the states of the runs of `𝒢` over `P`.  `Rules` has what the protocol has in addition, of which Section 6 uses the voters.
+144. A computable predicate depends on a predicate (`DependsOn`) by two sets of ground atoms, and in the paper by two local states.  `World.compTrue` is of each set of ground atoms.  An algorithm on local states has a value on each infinite set `s`: that which it has on each finite subset of `s` that includes some finite `F`, if there is one.  With it, the predicate depends in Lean on the predicates on which it depends in the paper.
+145. In Definition (Rests On) the agents `q` and `m` are of `P`, as each agent of Sections 3 to 9 of IVMAT is.

@@ -6,7 +6,7 @@ Check: `sh scripts/check.sh`.
 
 ## Grassroots Contracts Calculus
 
-Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `7055551f` (2026-12-29).  Lean: `Grassroots/Calculus/`.  Section 4 is not in Lean.
+Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `29b5f61d` (2026-12-29).  Lean: `Grassroots/Calculus/`.  Section 4 is not in Lean.
 
 | Statement of the paper | Lean | State |
 |---|---|---|
@@ -63,7 +63,7 @@ The examples of the paper, as theorems (`Examples.lean`, `ExampleRun.lean`), for
 
 ## Digital Realisation of Grassroots Contracts
 
-Source: `EShapiro2/DigitalRealisation-of-Grassroots-Contracts`, commit `272835f` (2026-12-29).  Lean: `Grassroots/Digital/`.
+Source: `EShapiro2/DigitalRealisation-of-Grassroots-Contracts`, commit `eadb478` (2026-12-29).  Lean: `Grassroots/Digital/`.
 
 | Statement of the paper | Lean | State |
 |---|---|---|
@@ -125,7 +125,7 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 
 ## Implementing Volition-Guarded Multiagent Atomic Transactions (IVMAT)
 
-Source: `EShapiro2/IVMAT`, commit `aaf20a3` (2026-12-29).  Lean: `Grassroots/IVMAT/`.
+Source: `EShapiro2/IVMAT`, commit `1b3d719` (2026-12-29).  Lean: `Grassroots/IVMAT/`.
 
 | Statement of the paper | Lean | State |
 |---|---|---|
@@ -151,7 +151,14 @@ Source: `EShapiro2/IVMAT`, commit `aaf20a3` (2026-12-29).  Lean: `Grassroots/IVM
 | Theorem (Sufficient Voters), item 2 | `insufficient_voters` | proved |
 | Corollary (Strong Consistency) | `strong_consistency_complete` | proved |
 | The assumptions have an example | `Example.example_implemented` | proved |
-| Sections 5, 6, 8 and 9: Propositions (Eventual Consistency) and (The Check), Theorem (Compilation), Corollary (Cascade) | | not in Lean |
+| Section 2 over the Calculus: the acts of `𝒢` over `P` as a system, with the states of the runs of `𝒢` over `P` | `OfCalculus.lean`: `sysOf`, `sysOf_reach_run`, `sysOf_run_reach` | proved |
+| Lemma (Locality) | `locality` | proved, over the Calculus |
+| Definitions (Requires, Forbids, Plain), (Rests On), (Check of the Voters) | `Check.lean`: `Requires`, `Forbids`, `DerivesFrom`, `Plain`, `Rests`, `PassCheck` | defined |
+| Lemma (Conditions) | `conditions` | proved |
+| Lemma (Rests) | `rests` | proved |
+| Proposition (The Check) | `the_check` | proved |
+| The paragraphs "Finding the voters" and "The check on the implications" | | not in Lean |
+| Sections 5, 8 and 9: Proposition (Eventual Consistency), Theorem (Compilation), Corollary (Cascade) | | not in Lean |
 
 ## The tables
 

@@ -58,5 +58,7 @@ import Grassroots.IVMAT.Phases
 import Grassroots.IVMAT.Complete
 import Grassroots.IVMAT.Insufficient
 import Grassroots.IVMAT.Example
+import Grassroots.IVMAT.OfCalculus
+import Grassroots.IVMAT.Check
 import Grassroots.Calculus.Examples
 import Grassroots.Calculus.ExampleRun

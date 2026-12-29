@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 2.1 (Facts and Parametric Acts), and of Section 2.2 the full
 text of a contract.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 7055551f, sections/01a-english.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 29b5f61d, sections/01a-english.tex.
 -/
 import Grassroots.Calculus.Syntax
 
@@ -96,9 +96,9 @@ structure PAct (TS : TypeSystem) where
   body : ActBody TS
 
 /-- An act of a full text, with its origin: "Each act of the full text of `T` has an origin, a
-contract and the act as that contract has it".  The contract is by its name.  The additions of the act,
-"the conditions, the agents and the effects that citations added to it", are here those that its origin
-does not have.
+contract and the act as that contract has it".  The contract is by its name.  "The
+additions of an act are those of its conditions, its agents and its effects that its origin does not
+have."  So the act and its origin determine them, and they are not written.
 Difference: reading.  Decision 46. -/
 structure OAct (TS : TypeSystem) where
   act : PAct TS
