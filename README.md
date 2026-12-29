@@ -132,7 +132,7 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 
 ## GLP, IGLP and TGLP
 
-Sources: `EShapiro2/GLP-ICLP-2026`, commit `23f5421`; `EShapiro2/CGLP` (IGLP), commit `f0baae5`; `EShapiro2/Moded-Types` (TGLP), commit `95fb7ab`.  Lean: `Grassroots/GLP/`; decisions 114 to 126.  Some statements fail as the papers have them: the examples are in `Faults.lean` and `TypingFaults.lean`.
+Sources: `EShapiro2/GLP-ICLP-2026`, commit `23f5421`; `EShapiro2/CGLP` (IGLP), commit `f0baae5`; `EShapiro2/Moded-Types` (TGLP), commit `95fb7ab`.  Lean: `Grassroots/GLP/`; decisions 114 to 131.  Some statements fail as the papers have them: the examples are in `Faults.lean` and `TypingFaults.lean`.
 
 | Statement of the paper | Lean | State |
 |---|---|---|
@@ -141,7 +141,15 @@ Sources: `EShapiro2/GLP-ICLP-2026`, commit `23f5421`; `EShapiro2/CGLP` (IGLP), c
 | GLP, Definition (cGLP Transition System) | `Semantics.lean`: `Reduce`, `Communicate`, `Reach` | defined, Reduce corrected |
 | GLP, Proposition (SO Preservation) | `so_preservation` | proved, with the clause renamed apart from the configuration |
 | | `Faults.so_preservation_fails_apart_from_goal` | the statement as it is: an example against it |
-| GLP, Proposition (Monotonicity) | `matching_monotone` | proved of term matching |
+| GLP, Proposition (Monotonicity) | `matching_monotone`, `monotonicity` | proved, with "can reduce with `C`" read as "matches the head of `C`"; Reduce has no acyclicity condition |
+| GLP, "the terms of a cGLP run are finite" | `communicate_terminates` | proved without acyclicity: from each configuration of a run, the number of Communicate transitions in a row is bounded |
+| GLP, Proposition (cGLP Computation is Deduction) | `computation_is_deduction`, `solution_of_acyclic` | proved, for each solution of the assignments of the run; they have one if they are acyclic |
+| GLP, Definition (Multiagent GLP) | `MaGLP.lean`: `MConf`, `MStep`, `MReach` | defined, with the person and the network as unit goals |
+| GLP, Proposition (maGLP SO Preservation) | `maglp_so_preservation` | proved, of all agents together |
+| GLP, Proposition (maGLP Computation is Deduction) | `maglp_deduction` | proved |
+| IGLP, Definition (dGLP Transition System) | `DGLP.lean`: `DConf`, `DStep`, `DReach` | defined, Reduce corrected |
+| IGLP, Lemma (`τ` is Correct), Image | `dglp_image` | proved, of each run, acyclic or not |
+| IGLP, Lemma (`τ` is Correct), Liveness | `dglp_progress`, `dglp_waiting` | proved in part: a goal at the head of the queue has a transition, and no suspended or failed goal can be reduced; that each goal of the queue comes to its head is not in Lean |
 | | `Faults.monotonicity_fails`, `Faults.first_clause_changes` | the statement as it is: examples against it |
 | GLP, "A variable occurs in at most one term `σ` assigns" | `Faults.composition_repeats` | an example against it, with `σ ∘ τ` |
 | IGLP, Lemma (Disjoint Substitution Commutativity) | `Faults.composition_not_commutative` | an example against it |

@@ -45,6 +45,9 @@ import Grassroots.Calculus.ExampleRun
 import Grassroots.Digital.Examples
 import Grassroots.GLP.Terms
 import Grassroots.GLP.Semantics
+import Grassroots.GLP.Deduction
+import Grassroots.GLP.DGLP
+import Grassroots.GLP.MaGLP
 import Grassroots.GLP.Faults
 import Grassroots.GLP.Typing
 import Grassroots.GLP.TypingFaults

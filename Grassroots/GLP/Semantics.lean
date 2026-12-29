@@ -172,8 +172,8 @@ theorem NotWriter.bind {s : Asg} (hs : ∀ p ∈ s, p.2.NotWriter) {t : Term} (h
 /-- The invariant of a run.  The assignments are in two parts, those whose reader is yet to be
 replaced and the others.  Each variable occurs at most once in the goal and in the terms of the
 first part, taken together; no reader of the second part occurs there, and no assigned writer. -/
-structure Inv (c : Config) : Prop where
-  parts : ∃ live dead : Asg, (∀ p, p ∈ c.sub ↔ p ∈ live ∨ p ∈ dead) ∧
+structure InvL (c : Config) (live : Asg) : Prop where
+  parts : ∃ dead : Asg, (∀ p, p ∈ c.sub ↔ p ∈ live ∨ p ∈ dead) ∧
     (∀ v, occA v live ≤ occA v c.sub) ∧
     (∀ v, occs v c.goals + occA v live ≤ 1) ∧
     (∀ p ∈ dead, occs (.r p.1) c.goals + occA (.r p.1) live = 0) ∧
@@ -181,21 +181,28 @@ structure Inv (c : Config) : Prop where
   once : ∀ n, doms n c.sub ≤ 1
   nonwriter : ∀ p ∈ c.sub, p.2.NotWriter
 
+/-- The invariant, for some first part. -/
+def Inv (c : Config) : Prop := ∃ live, InvL c live
+
 theorem Inv.init {G : List Term} (h : GoalSO G) : Inv ⟨G, []⟩ :=
-  ⟨⟨[], [], by simp, by simp, fun v => by simpa [occA] using h v,
+  ⟨[], ⟨[], by simp, by simp, fun v => by simpa [occA] using h v,
     by simp, by simp [doms]⟩,
     by simp [doms], by simp⟩
 
-theorem Inv.communicate {c c' : Config} (i : Inv c) (s : Communicate c c') : Inv c' := by
-  obtain ⟨G, σ, n, T, hT, hn⟩ := s
-  obtain ⟨⟨live, dead, hp, hsub, h1, h2, h3⟩, ho, hw⟩ := i
+/-- An assignment whose reader occurs in the goal is of the first part. -/
+theorem InvL.mem_live {G : List Term} {σ live : Asg} {n : Nat} {T : Term} (i : InvL ⟨G, σ⟩ live)
+    (hT : (n, T) ∈ σ) (hn : occs (.r n) G ≠ 0) : (n, T) ∈ live := by
+  obtain ⟨⟨dead, hp, _, _, h2, _⟩, _, _⟩ := i
+  rcases (hp _).1 hT with h | h
+  · exact h
+  · have := h2 _ h; simp only at this; omega
+
+/-- Communicate takes its assignment out of the first part. -/
+theorem InvL.communicate_at {G : List Term} {σ l₁ l₂ : Asg} {n : Nat} {T : Term}
+    (hn : occs (.r n) G ≠ 0) (i : InvL ⟨G, σ⟩ (l₁ ++ (n, T) :: l₂)) :
+    InvL ⟨G.map (Term.bind (Asg.onR [(n, T)])), σ⟩ (l₁ ++ l₂) := by
+  obtain ⟨⟨dead, hp, hsub, h1, h2, h3⟩, ho, hw⟩ := i
   simp only at *
-  -- the assignment is of the first part
-  have hl : (n, T) ∈ live := by
-    rcases (hp _).1 hT with h | h
-    · exact h
-    · have := h2 _ h; simp only at this; omega
-  obtain ⟨l₁, l₂, rfl⟩ := List.append_of_mem hl
   have cr : ∀ v, cross v (fun k => occs (.r k) G) [(n, T)] ≤ T.occ v := by
     intro v
     have a := h1 (.r n)
@@ -216,7 +223,7 @@ theorem Inv.communicate {c c' : Config} (i : Inv c) (s : Communicate c c') : Inv
         simp only [cross, z] at this
         simp only [List.map, occs, ih]; omega
     exact this G
-  refine ⟨⟨l₁ ++ l₂, (n, T) :: dead, ?_, ?_, ?_, ?_, ?_⟩, ho, hw⟩
+  refine ⟨⟨(n, T) :: dead, ?_, ?_, ?_, ?_, ?_⟩, ho, hw⟩
   · intro p; rw [hp p]; simp only [List.mem_append, List.mem_cons]; grind
   · intro v; have := hsub v; simp only [occA_append, occA] at this ⊢; omega
   · intro v; have := h1 v; have := oG v; simp only [occA_append, occA] at *; omega
@@ -226,12 +233,23 @@ theorem Inv.communicate {c c' : Config} (i : Inv c) (s : Communicate c c') : Inv
     · have := h2 _ h; have := oG (.r p.1); simp only [occA_append, occA] at *; omega
   · intro k hk; have := h3 k hk; have := oG (.w k); simp only [occA_append, occA] at *; omega
 
-theorem Inv.reduce {P : List Clause} (hP : ∀ C ∈ P, C.SO) {c c' : Config} (i : Inv c)
-    (s : Reduce P c c') : Inv c' := by
+theorem InvL.communicate {c c' : Config} {live : Asg} (i : InvL c live) (s : Communicate c c') :
+    ∃ live', InvL c' live' ∧ live.length = live'.length + 1 := by
+  obtain ⟨G, σ, n, T, hT, hn⟩ := s
+  obtain ⟨l₁, l₂, rfl⟩ := List.append_of_mem (i.mem_live hT hn)
+  exact ⟨l₁ ++ l₂, i.communicate_at hn, by simp; omega⟩
+
+theorem Inv.communicate {c c' : Config} (i : Inv c) (s : Communicate c c') : Inv c' := by
+  obtain ⟨_, i⟩ := i; obtain ⟨l, i, _⟩ := i.communicate s; exact ⟨l, i⟩
+
+/-- Reduce adds its assignments to the first part. -/
+theorem InvL.reduce {P : List Clause} (hP : ∀ C ∈ P, C.SO) {c c' : Config} {live : Asg}
+    (i : InvL c live) (s : Reduce P c c') :
+    ∃ new, c'.sub = c.sub ++ new ∧ InvL c' (live ++ new) := by
   obtain ⟨G₁, G₂, A, σ, P₁, P₂, C, ρ, m, eP, _, inj, fr, hm⟩ := s
   have so : (C.ren ρ).SO := (hP C (by simp [eP])).ren inj
   generalize C.ren ρ = C at so fr hm ⊢
-  obtain ⟨⟨live, dead, hp, hsub, h1, h2, h3⟩, ho, hw⟩ := i
+  obtain ⟨⟨dead, hp, hsub, h1, h2, h3⟩, ho, hw⟩ := i
   have M := Match.of_tmatch hm
   generalize m.goal = g at M ⊢
   generalize m.head = h at M ⊢
@@ -262,7 +280,7 @@ theorem Inv.reduce {P : List Clause} (hP : ∀ C ∈ P, C.SO) {c c' : Config} (i
   have domg : ∀ n, doms n g ≠ 0 → A.occ (.w n) = 1 ∧ doms n g = 1 ∧ occA (.w n) h = 0 := by
     intro n hn
     have a := M.dom_le n; have := h1 (.w n); omega
-  refine ⟨⟨live ++ g.close h, dead, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_⟩
+  refine ⟨g.close h, rfl, ⟨dead, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_⟩
   · intro p; simp only [List.mem_append, hp p]; grind
   · intro v; have := hsub v; simp only [occA_append]; omega
   · intro v
@@ -304,6 +322,10 @@ theorem Inv.reduce {P : List Clause} (hP : ∀ C ∈ P, C.SO) {c c' : Config} (i
       obtain ⟨q, hq, rfl⟩ := hp
       exact NotWriter.bind M.notWriter.2 (M.notWriter.1 q hq)
 
+theorem Inv.reduce {P : List Clause} (hP : ∀ C ∈ P, C.SO) {c c' : Config} (i : Inv c)
+    (s : Reduce P c c') : Inv c' := by
+  obtain ⟨_, i⟩ := i; obtain ⟨_, _, i⟩ := i.reduce hP s; exact ⟨_, i⟩
+
 theorem Inv.reach {P : List Clause} (hP : ∀ C ∈ P, C.SO) {G₀ : List Term} (h₀ : GoalSO G₀)
     {c : Config} (r : Reach P ⟨G₀, []⟩ c) : Inv c := by
   induction r with
@@ -317,7 +339,7 @@ pair does; the reductions need not be acyclic.
 Difference: widening.  Decision 117. -/
 theorem so_preservation {P : List Clause} (hP : ∀ C ∈ P, C.SO) {G₀ : List Term}
     (h₀ : GoalSO G₀) {c : Config} (r : Reach P ⟨G₀, []⟩ c) : GoalSO c.goals := by
-  obtain ⟨⟨live, dead, _, _, h, _, _⟩, _, _⟩ := Inv.reach hP h₀ r
+  obtain ⟨live, ⟨dead, _, _, h, _, _⟩, _, _⟩ := Inv.reach hP h₀ r
   intro v; have := h v; omega
 
 /-- The readers of a configuration are assigned at most once each, and no term is a writer: `σ` is
@@ -325,7 +347,8 @@ a readers substitution. -/
 theorem sub_functional {P : List Clause} (hP : ∀ C ∈ P, C.SO) {G₀ : List Term}
     (h₀ : GoalSO G₀) {c : Config} (r : Reach P ⟨G₀, []⟩ c) :
     (∀ n, doms n c.sub ≤ 1) ∧ ∀ p ∈ c.sub, p.2.NotWriter :=
-  ⟨(Inv.reach hP h₀ r).once, (Inv.reach hP h₀ r).nonwriter⟩
+  let ⟨_, i⟩ := Inv.reach hP h₀ r
+  ⟨i.once, i.nonwriter⟩
 
 /-! ### Monotonicity -/
 
