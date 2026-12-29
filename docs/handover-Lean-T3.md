@@ -10,7 +10,7 @@ Udi, 2026-12-29 14:37 UTC: "can you have a separate thread, to check and prove G
 
 The branch is `claude/project-thread-d0aytd` of `EShapiro2/Lean-Grassroots`; it is not merged to main.  The papers were read at GLP-ICLP-2026 23f5421, CGLP (IGLP) d04bfa4, Moded-Types (TGLP) 95fb7ab.
 
-- `Grassroots/GLP/`: `Terms`, `Semantics`, `Deduction`, `DGLP`, `MaGLP`, `Typing`, `Faults`, `TypingFaults`, `TypingSub`, `Original`, `OriginalDGLP`.  `README.md` has the table; `docs/decisions.md`, 114 to 135.  `sh scripts/check.sh` passed with 122 statements.
+- `Grassroots/GLP/`: `Terms`, `Semantics`, `Deduction`, `DGLP`, `MaGLP`, `Typing`, `Faults`, `TypingFaults`, `TypingSub`, `Original`, `OriginalDGLP`, `OriginalMaGLP`.  `README.md` has the table; `docs/decisions.md`, 114 to 136.  `sh scripts/check.sh` passed with 127 statements.
 - First findings, items 1 to 14: `docs/findings-GLP-IGLP-TGLP-2026-12-29.md`, mailed at 14:59 UTC.
 - The sentence of each repair, corrections to items 3, 9, 10 and 14, and new items 15 to 24: `docs/repairs-GLP-IGLP-TGLP-2026-12-29.md`.  GLP #21 asked for the sentences at 15:05 UTC; GLP T24 writes the marked items.
 
@@ -25,6 +25,6 @@ Udi chose σ ∪ τ in the original Reduce, 2026-12-29 20:52 UTC (decision 135),
 Next, in this order:
 
 1. Done in Lean: `Original.lean` and `OriginalDGLP.lean` have the original Reduce, its theorems and dGLP.
-2. The maGLP of item 46, with Start and with deduction for each agent from `M` alone.  `MStep.reduce` states Reduce on the whole list of goals, so the owner of the reduced goal is not fixed when two splits agree; the new text is to state it on the one goal.
+2. Done: `OriginalMaGLP.lean` has the maGLP of file 1, item 11, with SO Preservation and Computation is Deduction (decision 136).
 3. Done: the check of file 1 of GLP T24, `docs/check-of-file-1-2026-12-29.md`, mailed to GLP.  File 2 (madGLP and the subtyping) is to be checked when its commit comes by mail.
 4. When a repair is approved in a paper, bring the Lean text to it.

@@ -162,6 +162,8 @@ Sources: `EShapiro2/GLP-ICLP-2026`, commit `23f5421`; `EShapiro2/CGLP` (IGLP), c
 | TGLP, Corollary (Extension to Subtyping) | `TypingSub.lean`: `soundness_subtyping`; `value_soundness` | proved, with one more condition, that mode inversions occur at most once per path |
 | GLP, the Reduce of Definition (cGLP Transition System) as the paper has it, with `σ ∘ τ` and with `σ ∪ τ`; Propositions (SO Preservation), (cGLP Computation is Deduction); TGLP, Corollary (Extension to Subtyping) | `Original.lean`: `OReduce`, `original_so_preservation`, `original_computation_is_deduction`, `original_solution`, `original_soundness_subtyping` | proved, for both |
 | IGLP, Lemma (τ is Correct), "Image", with the Reduce of the GLP paper | `OriginalDGLP.lean`: `original_dglp_image` | proved for acyclic runs, with `σ ∘ τ` and with `σ ∪ τ` |
+| GLP, Definition (Multiagent GLP) as rewritten, with Start, Reduce, Communicate, Cold-call and Input, and with the Reduce of the paper | `OriginalMaGLP.lean`: `MA`, `AStep`, `AReach` | defined, with fewer conditions on Input |
+| GLP, Propositions (maGLP SO Preservation), (maGLP Computation is Deduction), as rewritten | `original_maglp_so_preservation`, `original_maglp_deduction`, `original_maglp_solution` | proved, the second for each agent, from the clauses of `M` |
 | | `Faults.subtyping_unsound` | the statement as it is: an example against it |
 
 ## The tables

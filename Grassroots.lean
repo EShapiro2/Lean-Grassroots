@@ -54,3 +54,4 @@ import Grassroots.GLP.TypingFaults
 import Grassroots.GLP.TypingSub
 import Grassroots.GLP.Original
 import Grassroots.GLP.OriginalDGLP
+import Grassroots.GLP.OriginalMaGLP

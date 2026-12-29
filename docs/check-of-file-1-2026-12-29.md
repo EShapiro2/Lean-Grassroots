@@ -2,7 +2,7 @@
 
 Lean T3, 2026-12-29.  The file is `docs/pending-2026-12-29/lean-findings/file-1-marked-items.md` of GLP-ICLP-2026 at 32e9f17, 99 items.  I read all of it.
 
-Lean is this repo at df73692.  "By hand" is a check of mine that no machine did.  The two examples were run: `python3 -I docs/check-of-file-1-2026-12-29.py`.
+Lean is this repo at df73692, and `OriginalMaGLP.lean` for items 27 and 28.  "By hand" is a check of mine that no machine did.  The two examples were run: `python3 -I docs/check-of-file-1-2026-12-29.py`.
 
 ## Result
 
@@ -61,8 +61,8 @@ I propose to add to Cold-call "and N'? does not occur in T".
 |---|---|---|---|
 | 23 Computation is Deduction | right | `original_computation_is_deduction` | Lean is for every solution of σₙ, so also for σₙ⋆ |
 | 24 SO Preservation | right | `original_so_preservation` | Lean states the goals.  Claims (1) and (2) of the text are the invariant of the proof in Lean for the marked Reduce |
-| 27 maGLP SO Preservation | right, by hand | `maglp_so_preservation` | Lean is of the marked Reduce, and has not Start, Cold-call and Input as item 11 has them |
-| 28 maGLP Computation is Deduction | right with the sentence above, by hand | `maglp_deduction` | the same |
+| 27 maGLP SO Preservation | right | `original_maglp_so_preservation` | Lean has Input with fewer conditions on `T` |
+| 28 maGLP Computation is Deduction | right with the sentence above | `original_maglp_deduction` | Lean is for every solution of σᵣ, and from any configuration of the run, so also from the one after Start p |
 | 58 τ is Correct, Image | right | `original_dglp_image` | Lean has the goals up to order, B before R, a renaming apart, and no identifiers |
 | 58 τ is Correct, Liveness | right, by hand | none for this Reduce | `dglp_waiting` and `dglp_progress` are of the marked Reduce, and Lean has not that each goal of the queue comes to its head |
 | 94 Well-Typing Preservation | right | `typing_preservation` with condition 4, `original_soundness_subtyping` | see below |
@@ -76,6 +76,6 @@ Two remarks on item 94:
 
 Both the text and Lean are of clauses without guards.  Lean has no wildcard type.
 
-## Next in Lean
+## maGLP in Lean
 
-maGLP, from the text of item 11, with the original Reduce.
+`Grassroots/GLP/OriginalMaGLP.lean` has item 11, with the original Reduce, and the theorems of items 27 and 28.  It was written after the first version of this check, on the same day.  That no reader is assigned twice in a run is `AInv.once`.
