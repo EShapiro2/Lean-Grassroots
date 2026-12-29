@@ -45,7 +45,7 @@ In Lean the lemma is `stays`, and the definition is `Holding`.
 
 **2.  "Correct for" can be shorter.**  An act that is taken may not be taken in the next state, as Section 2 shows by W5.  So an act that may be taken in every state of a suffix is not taken in it.  I propose: "A run of 𝒢 over P is correct for a set of acts if it has no suffix in every state of which one act of the set may be taken."  In Lean this is `not_taken_of_may`.
 
-**3.  Lemma Invariants, item 3, can go.**  Safety gives that c'_x is a local state: the value of σ is a state of a run of 𝒢, by its induction.  I propose to keep the first paragraph of the proof of (3) and (4), on the order of the transactions, and to cut the last one, on functional predicates.
+**3.  Lemma Invariants, item 3, can go.**  By Safety c'_x is a local state: the value of σ is a state of a run of 𝒢, by its induction.  I propose to keep the first paragraph of the proof of (3) and (4), on the order of the transactions, and to cut the last one, on functional predicates.
 
 **4.  Item 1 of Definition The Function σ needs no order of transactions.**  I propose: "c'_x is the local state of x without the atoms that the transactions due at x remove, and with those that they add."  The words "the same for each order" then go.
 
