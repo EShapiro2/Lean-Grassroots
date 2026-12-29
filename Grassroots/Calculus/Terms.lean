@@ -33,7 +33,7 @@ inductive Const
 * `Tm (Option Var)`: a term of a body; the leaf `none` is the anonymous variable.
 * `Tm Ag`: a ground term; its leaves are agents.
 * `Tm (Option Ag)`: a term of the body of a ground instance.
-"With `f` a functor and `φ` a predicate, of arity `k`:" "term `t ::= x | _ | constant | f(t₁, …,
+"With `f` a functor and `φ` the name of a predicate, of arity `k`:" "term `t ::= x | _ | constant | f(t₁, …,
 tₖ)` atom `s ::= φ(t₁, …, tₖ)` agent literal `ℓ ::= x:s | ¬x:s` implication `C ::= H ← B` guarded
 by `Q`"
 Difference: representation.  Decision 93. -/
@@ -223,8 +223,8 @@ end Tm
 
 /-- A predicate.  `person` and `undertake` are of every set of contracts.  By S3, each other
 predicate that a contract declares is a pair of the canonical text of that contract and a name.
-"Each predicate that a contract of `𝒢` declares, other than `person`, is a pair of the canonical
-text of that contract and a name."
+"Each predicate that a contract `G` of `𝒢` declares, other than `person`, is a pair of the canonical
+text of `G` and the name of the predicate."
 Difference: representation.  Decision 93. -/
 inductive Pred
   | person

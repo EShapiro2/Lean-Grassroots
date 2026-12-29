@@ -14,10 +14,8 @@ variable {TS : TypeSystem} {Ag : Type}
 
 /-! ## The definition -/
 
-/-- A transition of `𝒢` over `P`.
-"A transition of `𝒢` over `P` is between two states of `𝒢` over `P`, by one of three rules, with its
-label on the arrow:" (the Calculus)
-Difference: representation.  Decision 104. -/
+/-- A transition of `𝒢` over `P`: its two states, its label, and that it is by one of the three rules of
+the Calculus. -/
 @[ext] structure Trans (W : World TS Ag) (𝒢 : Set (Contract TS)) (P : Set Ag) where
   src : State Ag
   label : Label TS Ag
@@ -70,6 +68,7 @@ end Definition
 
 /-- `𝒢^D`, the contracts Digital `G` for `G ∈ 𝒢`: each `G` with the `T` that `μ` carries to `T′` for
 each canonical text `T′`, and the name that `ν` carries to `n` for each name `n` of a contract.
+"Let `T` be the canonical text of Digital `G` and `T′` the canonical text of `G`, for `G ∈ 𝒢`."
 "The set `𝒢^D` has the contracts Digital `G` for `G ∈ 𝒢`"
 Difference: representation.  Decisions 39, 40, 41. -/
 def digitalSet (μ ν : String ≃ String) (𝒢 : Set (Contract TS)) : Set (Contract TS) :=

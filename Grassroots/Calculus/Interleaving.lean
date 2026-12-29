@@ -14,7 +14,7 @@ variable {TS : TypeSystem} {Ag : Type} {W : World TS Ag} {𝒢 : Set (Contract T
 
 /-! ## Acts depend on the local states of their participants -/
 
-/-- "An act … may be taken according to the local states" of its participants. -/
+/-- Whether an act is ready depends on the local states of its participants. -/
 theorem Ready.congr {c d : Config Ag} {a : Act TS Ag} (hcd : ∀ p ∈ a.participants W, c p = d p)
     (h : Ready W 𝒢 c a) : Ready W 𝒢 d a := by
   have hu : ∀ p ∈ a.participants W, ∀ T, Undertaken c p T → Undertaken d p T := by

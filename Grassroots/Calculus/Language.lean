@@ -18,8 +18,8 @@ structure Phrase where
 def Phrase.places (ph : Phrase) : ℕ := ph.items.count none
 
 /-- What is in a place of a fact other than the first.
-"a phrase with a name or a constant, of the type of the place, in each of its places.  It may have
-`any` in a place other than the first."
+"It may have 'any' in a place other than the first."  "A name is a word with a type, and a constant is a
+number or a word, with a type."
 Difference: none. -/
 inductive Filler
   | name (v : Var)
@@ -38,9 +38,8 @@ structure Fact where
 /-- The fact has a filler "in each of its places". -/
 def Fact.Full (f : Fact) : Prop := f.rest.length + 1 = f.phrase.places
 
-/-- What declares a phrase `s` derived: "A phrase `s` is declared derived by '`s` if `S`', with `S` a
-list of phrases of the vocabulary that are not derived, with variables or `any` in their places, each
-with the first place of `s` as its first."  `vars` is the variables of the places of `s`.
+/-- What declares a phrase `s` derived.  "with `S` a list of phrases of the vocabulary that are not
+derived, with variables or"  "in their places, each with the first place of `s` as its first."  `vars` is the variables of the places of `s`.
 Difference: representation.  Decision 44. -/
 structure DerivedBy (TS : TypeSystem) where
   vars : List Var
@@ -62,17 +61,17 @@ structure Vocabulary (TS : TypeSystem) where
   computable : Phrase → Bool
   derived : Phrase → Option (DerivedBy TS)
 
-/-- "An effect is `s` or `no longer s`, with `s` a fact, without `any` in an effect `s`."
+/-- "A condition is `s` or 'not `s`', and an effect is `s` or 'no longer `s`', with `s` a fact, without 'any'
+in an effect `s`."
 Difference: none. -/
 structure Effect where
   noLonger : Bool
   fact : Fact
 
-/-- "Without `any` in an effect `s`." -/
+/-- An effect `s` has no `any`. -/
 def Effect.Form (e : Effect) : Prop := e.noLonger = false → Filler.any ∉ e.fact.rest
 
-/-- "A condition is `s` or `not s`."
-Difference: none. -/
+/-- A condition is `s` or 'not `s`'. -/
 structure Condition where
   neg : Bool
   fact : Fact
@@ -86,7 +85,7 @@ structure ActBody (TS : TypeSystem) where
   effects : List Effect
   conditions : List Condition
   ty : Var → TS.Ty
-  /-- "Two names of agents are possibly one if the names line declares them so." -/
+  /-- "Two names of agents of an act of `T` are possibly one if the names line declares them so" -/
   one : List (Var × Var) := []
 
 /-- "A sentence '`N`: `P` may jointly `E`, provided `K`.' is a parametric act over a vocabulary if `N`

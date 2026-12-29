@@ -410,7 +410,8 @@ def run(cfg, p, repos, outdir):
                     not_found.append((d, piece))
                     continue
                 best = [h for h in hits if paper.sentences[paper.words[h][1]]["env"] is not None] or hits
-                h = best[0]
+                # words that two sentences have (without their formulas) are of the first in no row yet
+                h = next((h for h in best if paper.words[h][1] not in covered), best[0])
                 for s in sorted({paper.words[h + j][1] for j in range(len(ws))}):
                     if s not in sents:
                         sents.append(s)
@@ -445,7 +446,8 @@ def run(cfg, p, repos, outdir):
                 not_found.append((dict(file="scripts/tables.json", line=0, name="sentences_not_formalised"), piece))
                 continue
             best = [h for h in hits if paper.sentences[paper.words[h][1]]["env"] is not None] or hits
-            ss = sorted({paper.words[best[0] + j][1] for j in range(len(ws))})
+            h = next((h for h in best if paper.words[h][1] not in covered), best[0])
+            ss = sorted({paper.words[h + j][1] for j in range(len(ws))})
             covered.update(ss)
             left.append((ss, x["reason"]))
     uncovered = []

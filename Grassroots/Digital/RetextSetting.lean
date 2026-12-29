@@ -125,8 +125,8 @@ theorem WellFormed.retext (h : G.WellFormed 𝒢) :
       rw [hd, ne_eq, hs]
       exact h2
   c3 := by
-    obtain ⟨h1, h2, h3⟩ := h.c3
-    refine ⟨?_, ?_, ?_⟩
+    obtain ⟨h1, h2, h3, h5⟩ := h.c3
+    refine ⟨?_, ?_, ?_, ?_⟩
     · intro n' hn'
       obtain ⟨n, hn, rfl⟩ := List.mem_map.1 hn'
       exact ⟨(h1 n hn).1.retext e, (h1 n hn).2⟩
@@ -156,6 +156,14 @@ theorem WellFormed.retext (h : G.WellFormed 𝒢) :
       · show d.pred.retext e = _
         rw [hT]
         rfl
+    · intro T T' name hT hT'
+      have back : ∀ T, (G.retext e ν).HasPred (Contract.retext e ν '' 𝒢) (Pred.decl T name) →
+          G.HasPred 𝒢 (Pred.decl (e.symm T) name) := by
+        intro T h
+        have := h.retext e.symm ν.symm
+        rwa [Contract.retext_cancel (e_cancel e) (e_cancel ν),
+          Contract.image_retext_cancel (e_cancel e) (e_cancel ν)] at this
+      exact e.symm.injective (h5 _ _ name (back T hT) (back T' hT'))
   c4 := by
     intro n' hn' l' hl'
     obtain ⟨n, hn, rfl⟩ := List.mem_map.1 hn'

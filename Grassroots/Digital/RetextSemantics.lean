@@ -17,7 +17,10 @@ variable {TS : TypeSystem} {Ag : Type}
 /-! ## The world -/
 
 /-- The world in which a term `t` is a well-typed value if `e(t)` is, and a computable atom `s` is
-true of an agent in a local state if `e(s)` is in `e` of that local state. -/
+true of an agent in a local state if `e(s)` is in `e` of that local state.
+"We consider computable predicates such that a computable atom `s` is true of an agent in a local state
+if and only if `μ(s)` is true of the agent in `μ` of that local state."
+Difference: representation.  Decision 42. -/
 def World.pull (W : World TS Ag) (e : String ≃ String) : World TS Ag :=
   { W with
     hasType := fun t τ => W.hasType (t.retext e) τ
@@ -69,7 +72,10 @@ theorem World.pull_pull (W : World TS Ag) (e : String ≃ String) :
 
 /-! ## Acts -/
 
-/-- An act with `f(T)` for each canonical text `T`. -/
+/-- An act with `f(T)` for each canonical text `T`.
+"For an act `g` of Digital `G`, `μ(g)` is the ground instance of `g` with `μ(s)` for each atom `s`, taken
+with `G`."
+Difference: representation.  Decision 40. -/
 def Act.retext (f ν : String → String) (a : Act TS Ag) : Act TS Ag :=
   ⟨a.contract.retext f ν, a.imp.retext f, fun x => (a.val x).retext f⟩
 

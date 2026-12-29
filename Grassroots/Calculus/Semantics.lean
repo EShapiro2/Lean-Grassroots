@@ -199,8 +199,7 @@ structure IsAct (𝒢 : Set (Contract TS)) : Prop where
     ∃ x, a.imp.Creates x ∧ a.val x = t
 
 /-- The two are one act: they are of one contract and one implication, with the same value of each
-universally quantified variable.
-Difference: representation.  Decision 137. -/
+universally quantified variable.  By decision 137. -/
 def Same (a b : Act TS Ag) : Prop :=
   a.contract = b.contract ∧ a.imp = b.imp ∧ ∀ x ∈ a.imp.vars, a.val x = b.val x
 

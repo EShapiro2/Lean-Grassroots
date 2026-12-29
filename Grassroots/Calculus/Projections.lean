@@ -86,8 +86,7 @@ theorem Contract.HasPred.of_declares {G K : Contract TS} (hG : G ∈ 𝒢) (hK :
     subst this
     exact Contract.HasPred.of_super hS hG hK' hφ
 
-/-- "Whether R1 … depends on the part of the configuration at `G` only.  …  An atom of a reflexive
-predicate does not depend on the configuration, and a computable atom depends on the atoms of the
+/-- "The atom `φ(p)` of a reflexive predicate `φ` is true at `p` in each configuration, and a computable atom depends on the atoms of the
 predicates of `G` only.  By C1 a derived atom of a predicate of `G` is true by atoms of these
 predicates." -/
 theorem TrueAt.partEq {G : Contract TS} (hG : G ∈ 𝒢) {c c' : Config Ag} (hpe : PartEq 𝒢 G c c')
@@ -815,8 +814,8 @@ variable (hW : ContractSet.WellFormed 𝒢)
       (W.person q ∨ W.operated q ∧ confSeq W (sig 𝒢) s k q ≠ ∅) ∧ (a.volition W (sig 𝒢)).Over P)
 include hW hgood
 
-/-- "So `x` is ready in `c` …  So its volition is over `P`, and it may be taken after a Will of
-its volition for each of its guards.  Taking it empties every `W_p`." -/
+/-- "`x` may be taken after a Will of its volition for each of its guards.  Taking it empties every
+`W_p`." -/
 theorem mStep (n : ℕ) (l : Label TS Ag) (hl : mLabel W (sig 𝒢) s n = some l) :
     Step W 𝒢 P (mState W (sig 𝒢) s n) l (mState W (sig 𝒢) s (n + 1)) := by
   rcases hm : mach W s n with ⟨k, j⟩

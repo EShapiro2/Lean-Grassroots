@@ -98,7 +98,7 @@ def unfriend : Imp TS where
 def own (G name : String) (C : Imp TS) : NamedImp TS := ⟨name, C, G, name, C⟩
 
 /-- Identity.  "Vocabulary: `x` is a person = `person(x)`."  Its one term, Accountability, is an
-undertaking, "in the natural language only", so Identity has no implication. -/
+undertaking, in the natural language, so Identity has no implication. -/
 def identity : Contract TS where
   name := "Identity"
   text := TI
@@ -417,8 +417,7 @@ theorem wf_befriend : befriend.WellFormed (sig 𝒢) where
     rw [agents_befriend] at hu
     exact ⟨u, .refl, Or.inl (by simpa [befriend] using hu)⟩
 
-/-- "The typed implication that specifies these acts is Unfriend of Friendship:2": it is
-well-formed. -/
+/-- Unfriend of Friendship:2 is well-formed. -/
 theorem wf_unfriend : unfriend.WellFormed (sig 𝒢) where
   form := ⟨by simp [unfriend], by
     intro x hx; simp [unfriend] at hx; rw [agents_unfriend]; exact Or.inl hx, fun _ _ => rfl, by
@@ -456,7 +455,7 @@ theorem wf_unfriend : unfriend.WellFormed (sig 𝒢) where
 
 /-! ## Introductory implications -/
 
-/-- "Acquaint is introductory." -/
+/-- Acquaint is introductory. -/
 theorem acquaintI_introductory : acquaintI.Introductory :=
   ⟨_, _, acquaint_introductory knows []⟩
 
@@ -516,7 +515,26 @@ theorem acquaintI_ne_introduce : introduce ≠ acquaintI := by
   have := congrArg (fun C : Imp TS => C.head.length) h
   simp [introduce, acquaintI, acquaint, knImp] at this
 
-/-- "Identity is well-formed." -/
+/-- The two predicates that are pairs have different names. -/
+theorem distinct_names (G : Contract TS) (hG : G ∈ 𝒢) (T T' name : String) (h : G.HasPred 𝒢 (Pred.decl T name))
+    (h' : G.HasPred 𝒢 (Pred.decl T' name)) : T = T' := by
+  have key : ∀ K ∈ 𝒢, ∀ T name, K.Declares (Pred.decl T name) →
+      (T = TA ∧ name = "knows") ∨ (T = TF ∧ name = "friend") := by
+    intro K hK T name h
+    obtain ⟨d, hd, hp⟩ := h
+    rcases mem_𝒢.1 hK with rfl | rfl | rfl
+    · simp [identity] at hd; subst hd; simp at hp
+    · simp [acquaintance] at hd; subst hd; simp [knows] at hp; exact Or.inl ⟨hp.1.symm, hp.2.symm⟩
+    · simp [friendship] at hd; subst hd; simp [friend] at hp; exact Or.inr ⟨hp.1.symm, hp.2.symm⟩
+  have key' : ∀ T name, G.HasPred 𝒢 (Pred.decl T name) →
+      (T = TA ∧ name = "knows") ∨ (T = TF ∧ name = "friend") := by
+    rintro T name (h | ⟨K, hK, h⟩)
+    · exact key G hG T name h
+    · exact key K hK.1 T name h
+  rcases key' _ _ h with ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩ <;> rcases key' _ _ h' with ⟨rfl, h2⟩ | ⟨rfl, h2⟩ <;>
+    simp_all
+
+/-- Identity is well-formed. -/
 theorem wf_identity : identity.WellFormed 𝒢 where
   imps := by intro n hn; simp [identity] at hn
   decls := by simp [Contract.DeclForm, identity]
@@ -524,10 +542,11 @@ theorem wf_identity : identity.WellFormed 𝒢 where
   c1 := by simp [Contract.C1, identity]
   c2 := by simp [Contract.C2, identity, Contract.Declares]
   c3 := by
-    refine ⟨?_, ?_, ?_⟩
+    refine ⟨?_, ?_, ?_, ?_⟩
     · intro n hn; simp [identity] at hn
     · intro n hn; simp [identity] at hn
     · intro d hd hp; simp [identity] at hd; subst hd; simp at hp
+    · exact distinct_names identity (mem_𝒢.2 (Or.inl rfl))
   c4 := by intro n hn; simp [identity] at hn
 
 theorem wf_acquaintance : acquaintance.WellFormed 𝒢 where
@@ -554,7 +573,7 @@ theorem wf_acquaintance : acquaintance.WellFormed 𝒢 where
       · exact Or.inl fun l hl => Or.inl ((head_introduce hl).1 ▸ acq_knows)
   c2 := by simp [Contract.C2, acquaintance, Contract.Declares, knows]
   c3 := by
-    refine ⟨?_, ?_, ?_⟩
+    refine ⟨?_, ?_, ?_, ?_⟩
     · intro n hn; simp [acquaintance, own] at hn
       rcases hn with rfl | rfl <;> exact ⟨Imp.Augments.refl _, fun _ => Iff.rfl⟩
     · intro n hn hi; simp [acquaintance, own] at hn
@@ -567,6 +586,7 @@ theorem wf_acquaintance : acquaintance.WellFormed 𝒢 where
       · exact absurd hi introduce_not_introductory
     · intro d hd _; simp [acquaintance] at hd; subst hd
       exact ⟨acquaintance, mem_𝒢.2 (Or.inr (Or.inl rfl)), rfl, "knows", acq_knows, TA, rfl⟩
+    · exact distinct_names acquaintance (mem_𝒢.2 (Or.inr (Or.inl rfl)))
   c4 := by
     intro n hn l hl; simp [acquaintance, own] at hn
     rcases hn with rfl | rfl
@@ -600,7 +620,7 @@ theorem wf_friendship : friendship.WellFormed 𝒢 where
       · exact Or.inl fun l hl => Or.inl ((head_unfriend hl).1 ▸ fr_friend)
   c2 := by simp [Contract.C2, friendship, Contract.Declares, friend]
   c3 := by
-    refine ⟨?_, ?_, ?_⟩
+    refine ⟨?_, ?_, ?_, ?_⟩
     · intro n hn; simp [friendship, own] at hn
       rcases hn with rfl | rfl <;> exact ⟨Imp.Augments.refl _, fun _ => Iff.rfl⟩
     · intro n hn hi; simp [friendship, own] at hn
@@ -609,6 +629,7 @@ theorem wf_friendship : friendship.WellFormed 𝒢 where
       · exact absurd hi unfriend_not_introductory
     · intro d hd _; simp [friendship] at hd; subst hd
       exact ⟨friendship, mem_𝒢.2 (Or.inr (Or.inr rfl)), rfl, "friend", fr_friend, TF, rfl⟩
+    · exact distinct_names friendship (mem_𝒢.2 (Or.inr (Or.inr rfl)))
   c4 := by
     intro n hn l hl; simp [friendship, own] at hn
     rcases hn with rfl | rfl
@@ -652,7 +673,7 @@ theorem friendship_grassroots : friendship.SyntacticallyGrassroots 𝒢 :=
   ⟨acquaintance, mem_𝒢.2 (Or.inr (Or.inl rfl)), Or.inr (by simp [friendship, acquaintance]), _,
     List.mem_cons_self, acquaintI_introductory⟩
 
-/-- "Identity is well-formed and has no introductory implication": it is not syntactically
+/-- Identity has no introductory implication, so it is not syntactically
 grassroots. -/
 theorem identity_not_grassroots : ¬ identity.SyntacticallyGrassroots 𝒢 := by
   rintro ⟨K, -, hK | hK, n, hn, -⟩
@@ -678,8 +699,8 @@ theorem noGuard_connected {u v : Var} (h : noGuard.Connected (sig 𝒢) u v) : u
 theorem noGuard_agents {x : Var} : x ∈ noGuard.agents ↔ x = "Alice" ∨ x = "Bob" :=
   agents_acquaintI
 
-/-- "fails Volition: its graph has no edge, so `Alice` and `Bob` are two connected components,
-and neither has a guard." -/
+/-- The implication with no guard "fails W7 and W9": its graph has no edge, so `Alice` and `Bob` are two
+connected components, and neither has a guard. -/
 theorem noGuard_not_w9 : ¬ noGuard.W9 (sig 𝒢) := by
   rintro (h | h)
   · have := noGuard_connected (h "Alice" (noGuard_agents.2 (Or.inl rfl)) "Bob"
@@ -696,7 +717,7 @@ theorem noGuard_not_given {x v : Var} : ¬ noGuard.GivenBy (sig 𝒢) x v := by
   | head hg _ => simp [noGuard] at hg
   | comp _ _ _ hc => exact not_comp _ hc
 
-/-- "It also has no initiator." -/
+/-- It has no initiator, so it fails W7. -/
 theorem noGuard_no_initiator (x : Var) : ¬ noGuard.Initiator (sig 𝒢) x := by
   rintro ⟨hx, h⟩
   have hA : "Alice" ∈ noGuard.vars := Or.inl (Or.inl ⟨_, List.mem_cons_self, Or.inl rfl⟩)

@@ -269,7 +269,7 @@ theorem MayBeTaken.produce_functional_aux {s : State Ag} {a : Act TS Ag}
     exact (append_singleton_inj hBa).2
   · exact absurd (hpred ▸ hc.2.1 ▸ hc.1) hncA
 
-/-- "A counted predicate has at most one atom `φ(t₁, …, tₖ, n)` for each `t₁, …, tₖ`", in the local
+/-- A counted predicate has at most one atom `φ(t₁, …, tₖ, n)` for each `t₁, …, tₖ` in the local
 state that is left when the head has removed its atoms. -/
 theorem Act.remove_counted {a : Act TS Ag} (ha : a.IsAct W 𝒢) {p : Ag} {s : LocalState Ag}
     (hl : IsLocalState (sig 𝒢) s) {A : GAtom Ag} (hA : A ∈ remove (sig 𝒢) (a.head W (sig 𝒢)) p s)

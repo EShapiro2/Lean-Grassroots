@@ -38,10 +38,10 @@ initial machine state has the initial local state and the empty sequence."
 Difference: none. -/
 abbrev MState (Ag : Type) := LocalState Ag × List (Volition Ag)
 
-/-- "An act with participants `A`, guards `Q` and volition `i` that is ready in a configuration `d`
-over `A` induces the volition-guarded transactions guarded by `Q` that change the local states of `A`
-from `d` to the configuration that its head produces from `d`, and add `i` at the end of the sequence
-of each agent of `A`."
+/-- "Let an act with participants `A`, guards `Q` and volition `i` be ready in a configuration `d` over
+`A`.  It induces the volition-guarded transactions guarded by `Q` that do two things.  They change the
+local states of `A` from `d` to the configuration that its head produces from `d`.  They add `i` at the
+end of the sequence of each agent of `A`."
 Difference: representation.  Decision 73. -/
 structure InducesT (W : World TS Ag) (𝒢 : Set (Contract TS)) (a : Act TS Ag)
     (g : VGTrans Ag (MState Ag)) : Prop where
@@ -250,7 +250,7 @@ theorem clsOfVol_inj {i i' : Volition Ag} {t : MTrans Ag (MState Ag)}
   rw [h] at ht
   rw [← h1, volOf_of_mem ht]
 
-/-- "A class is over `P` if it has a transaction with participants in `P` and local states in
+/-- "A class is over `P` if it has a transaction with participants in `P` and machine states in
 `S(P)`."
 Difference: reading.  Decision 75. -/
 def OverP (W : World TS Ag) (𝒢 : Set (Contract TS)) (P : Set Ag) (i : Volition Ag) : Prop :=
@@ -270,7 +270,8 @@ noncomputable def Past.next (W : World TS Ag) (𝒢 : Set (Contract TS)) (e : Pa
   | .act a => e.act W 𝒢 a
   | _ => e
 
-/-- "the volitions of the acts taken before it with this agent as a participant, in their order" -/
+/-- For each agent, the volitions of the acts taken before the state with the agent as a participant, in
+their order. -/
 noncomputable def Run.past (r : Run W 𝒢 P) : ℕ → Past Ag
   | 0 => fun _ => []
   | n + 1 => match r.label n with
@@ -283,9 +284,10 @@ theorem Run.past_some (r : Run W 𝒢 P) {n : ℕ} {l : Label TS Ag} (h : r.labe
 theorem Run.past_none (r : Run W 𝒢 P) {n : ℕ} (h : r.label n = none) :
     r.past (n + 1) = r.past n := by simp only [Run.past, h]
 
-/-- "The agent configuration of a state of a run of `𝒢` over `P` has the local state of each agent
-and the volitions of the acts taken before it with this agent as a participant, in their order, as
-its machine state, and the classes over `P` of the volitions willed for it as its volitional state."
+/-- "The agent configuration of a state of a run of `𝒢` over `P` has a machine state and a
+volitional state for each agent.  The machine state has the local state of the agent and, in their
+order, the volitions of the acts taken before with the agent as a participant.  The volitional state has
+the classes over `P` of the volitions willed for the agent."
 Difference: representation.  Decision 73. -/
 def acfg (W : World TS Ag) (𝒢 : Set (Contract TS)) (P : Set Ag) (e : Past Ag) (s : State Ag) :
     AConfig Ag (MState Ag) :=
@@ -378,8 +380,7 @@ theorem Good.next {e : Past Ag} {s s' : State Ag} {l : Label TS Ag} (hg : Good W
       simp only [Past.next, Past.act, hpa, ite_false]
       exact hg.2.2 p hp
 
-/-- "By Lemma (Records), with `P` for `V` and for `U`, the local states of each state of a run of
-`𝒢` over `P` are in `S(P)`." -/
+/-- By Lemma (Records), the machine states of each state of a run of `𝒢` over `P` are in `S(P)`. -/
 theorem Run.good (r : Run W 𝒢 P) (n : ℕ) : Good W 𝒢 P (r.past n) (r.state n) := by
   induction n with
   | zero =>

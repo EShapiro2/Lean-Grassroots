@@ -36,9 +36,8 @@ def knImp (kn : Pred) (x y : Var) (B : List BLit) (o : List (Var × Var)) : Imp 
   ty := fun _ => TS.agent
   one := o
 
-/-- "Acquaint of Acquaintance:1 is the implication
-`Alice:knows(Bob), Bob:knows(Alice) ← Alice:person, Bob:person` guarded by `Alice, Bob`."
-Difference: representation.  Decision 55. -/
+/-- Acquaint of Acquaintance:1, the implication
+`Alice:knows(Bob), Bob:knows(Alice) ← Alice:person, Bob:person` guarded by `Alice, Bob`. -/
 def acquaint (kn : Pred) (o : List (Var × Var)) : Imp TS :=
   knImp TS kn "Alice" "Bob" [Imp.personLit "Alice", Imp.personLit "Bob"] o
 

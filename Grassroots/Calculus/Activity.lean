@@ -39,7 +39,9 @@ noncomputable def projSel (W : World TS Ag) (𝒢 : Set (Contract TS)) (G : Cont
     (a : Act TS Ag) : Option (Act TS Ag) :=
   if InProjection W 𝒢 G a then some a else none
 
-/-- "The subsequence of a sequence of acts that has" these acts "is its projection on `G`."
+/-- "Let `G ∈ 𝒢`, and let `s` be a sequence of acts."  "The subsequence of `s` that has the acts of `G` and
+of its supercontracts, the acts with a predicate of `G` in their heads, and the acts that create an
+agent, is the projection on `G` of `s`."
 Difference: representation.  Decision 19. -/
 noncomputable def projection (W : World TS Ag) (𝒢 : Set (Contract TS)) (G : Contract TS)
     (s : ℕ → Option (Act TS Ag)) : ℕ → Option (Act TS Ag) :=

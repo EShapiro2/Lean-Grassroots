@@ -236,8 +236,9 @@ def NamedImp.retext (f ν : String → String) (n : NamedImp TS) : NamedImp TS :
   ⟨n.name, n.imp.retext f, ν n.originContract, n.originName, n.originImp.retext f⟩
 
 /-- A contract with `f(T)` for each canonical text `T` and `ν(n)` for each name `n` of a
-contract.  "Digital `G` has the predicate declarations and the implications of `G`, and its
-supercontracts are Digital `G′` for each supercontract `G′` of `G`.  The origin of a predicate or
+contract.  "For each `G ∈ 𝒢`, Digital `G` has the predicate declarations and the
+implications of `G`, with the canonical text of Digital `G′` in place of that of each `G′ ∈ 𝒢` in their
+terms of the type contract, and its supercontracts are Digital `G′` for each supercontract `G′` of `G`.  The origin of a predicate or
 of an implication of Digital `G` is its origin in `G`, with Digital `G′` for each contract
 `G′`."
 Difference: representation.  Decisions 39, 41. -/

@@ -19,8 +19,48 @@
         "def:inheritance": "Section 4 and the syntax of a contract of Section 2.2: not yet in Lean",
         "def:graph": "Section 4 and the syntax of a contract of Section 2.2: not yet in Lean",
         "def:english-operations": "Section 4 and the syntax of a contract of Section 2.2: not yet in Lean",
-        "prop:commute": "Section 4 and the syntax of a contract of Section 2.2: not yet in Lean"
-      }
+        "prop:commute": "Section 4 and the syntax of a contract of Section 2.2: not yet in Lean",
+        "def:contract-language": "the grammar of a contract, of Section 2.2: not yet in Lean",
+        "def:canonical": "the canonical text is given, by decision 48"
+      },
+      "sentences_not_formalised": [
+        {
+          "quote": "‘Jointly’ is left out if `P` has one name, ‘`P` may jointly’ if it has none, and ‘, provided `K`’ if `K` is empty.",
+          "reason": "The words of an act are not in Lean (decision 45)."
+        },
+        {
+          "quote": "Let `h` and `b` be the head and the body of a ground instance with participants in `P`, and `c` a configuration over `P`.",
+          "reason": "It names the arguments of the definitions that follow."
+        },
+        {
+          "quote": "Let `T` be a contract in the grassroots language.",
+          "reason": "It names the argument of the definition."
+        },
+        {
+          "quote": "Let `𝒢` be as in Definition",
+          "reason": "It names the arguments of the definition."
+        },
+        {
+          "quote": "Let `r` be a run of `𝒢` over `P` and `r′` a run of `𝒢` over `P′`.",
+          "reason": "It names the arguments of the definition."
+        },
+        {
+          "quote": "A state of `𝒢` over `P` and a state of `𝒢` over `P′` together are a state of `𝒢` over `P ∪ P′`.",
+          "reason": "Lean takes the interleaving of the transitions (decision 16)."
+        },
+        {
+          "quote": "is a contract in the grassroots language whose full text is",
+          "reason": "The grammar of a contract is not yet in Lean (Section 2.2)."
+        },
+        {
+          "quote": "Let `T` be a contract in the grassroots language.",
+          "reason": "It names the argument of the definition."
+        },
+        {
+          "quote": "Let `𝒢` be as in Definition",
+          "reason": "It names the arguments of the definition."
+        }
+      ]
     },
     {
       "name": "digital",
@@ -40,7 +80,12 @@
         "def:digital-x": "no theorem uses it (decision 142)",
         "def:transaction": "no theorem uses it (decision 142)"
       },
-      "sentences_not_formalised": []
+      "sentences_not_formalised": [
+        {
+          "quote": "Let `P ⊂ Π` be finite and nonempty.",
+          "reason": "It names the argument of the corollary."
+        }
+      ]
     },
     {
       "name": "vmat",

@@ -13,7 +13,7 @@ definitions name: the variables over agents, the agent variables, the answer typ
 contract. -/
 
 /-- The types of terms.
-"Terms, atoms and implications are typed, with the types of Typed GLP"
+"Terms, atoms, implications and clauses are typed, with the types of Typed GLP"
 Difference: widening.  Decisions 2, 110. -/
 structure TypeSystem where
   Ty : Type
@@ -68,6 +68,8 @@ structure Imp (TS : TypeSystem) where
 /-- The clause `x:φ(x₁, …, xₖ) ← x:s₁, …, x:sₙ` of the declaration of a derived predicate, with the
 types of its variables.
 "The declaration of a derived predicate `φ` has its clause `x:φ(x₁, …, xₖ) ← x:s₁, …, x:sₙ`"
+"As in an implication, each occurrence of the anonymous variable in a clause is existentially quantified
+within its atom, and every other variable is universally quantified."
 Difference: representation.  Decision 134. -/
 structure Clause (TS : TypeSystem) where
   self : Var
@@ -177,8 +179,7 @@ def W2 : Prop := ∀ l ∈ C.head, l.neg = true → (∀ t ∈ l.atom.args, ¬ t
   ({ l with neg := false } : BLit) ∈ C.body
 
 /-- Two atoms have a common instance.  Each occurrence of the anonymous variable is a different
-variable.
-Difference: reading.  Decision 130. -/
+variable (decision 130). -/
 def CommonInstance (s s' : Atom (Tm (Option Var))) : Prop :=
   s.pred = s'.pred ∧ ∃ (f f' : Var → Tm Var) (u : List (Tm Var)),
     List.Forall₂ Tm.IsInstance (s.args.map (Tm.bind (bodyVal f))) u ∧
@@ -350,9 +351,10 @@ end Imp
 /-! ## Contracts -/
 
 /-- A declaration of a predicate, with its origin, the canonical text of a contract.
-"Each predicate that it declares, other than `person`, has an origin, a contract that declares
-it."
-Difference: representation.  Decision 10. -/
+"Each predicate that it declares, other than `person`, has an origin, a contract that declares a
+predicate of the same name."  "In a declaration, `φ` is the name of a predicate and `τᵢ` is the type of its
+argument `i`."
+Difference: representation.  Decisions 10, 110. -/
 structure Decl (TS : TypeSystem) where
   pred : Pred
   computable : Bool
@@ -429,9 +431,10 @@ def HasPred (𝒢 : Set (Contract TS)) (φ : Pred) : Prop :=
 
 /-- (C1)
 "Its implications and the clauses of its declarations are of the predicates that it declares, of the
-predicates of `G₁, …, Gₖ` and of `undertake`.  The head of each has only literals of predicates that it declares and of
-`undertake`, and the head literals of one implication of `G₁, …, Gₖ` that it augments, with its
-variables renamed."
+predicates of `G₁, …, Gₖ` and of `undertake`."  "An atom with the name of one of these predicates is an
+atom of that predicate."  "The head of each implication `C` of `G` has only literals of predicates that
+`G` declares and of `undertake`, and the head literals of one implication `C′` of `G₁, …, Gₖ` that `C`
+augments, with the variables of `C′` renamed."
 Difference: widening, reading.  Decisions 9, 111. -/
 def C1 (𝒢 : Set (Contract TS)) : Prop :=
   (∀ n ∈ G.imps, (∀ l ∈ n.imp.head, G.HasPred 𝒢 l.atom.pred ∨ l.atom.pred = Pred.undertake) ∧
@@ -456,7 +459,7 @@ def C2 : Prop :=
   ((G.Declares Pred.person ∧ G.supers = []) ∨ (¬ G.Declares Pred.person ∧ G.supers ≠ []))
 
 /-- (C3)
-"Each implication `C` of `G` has an origin, a name of a contract and an implication `C′` that `C`
+"The names of the predicates that it declares and of the predicates of `G₁, …, Gₖ` are distinct."  "Each implication `C` of `G` has an origin, a name of a contract and an implication `C′` that `C`
 augments, with the name of `C′`."  "Each implication has also a set of pairs of its variables over
 agents, each pair possibly one, and `C` has the set of `C′`."  "An introductory implication is in its own origin and in the origin
 of no other implication."  "Each predicate that it declares, other than `person`, has an origin, a
@@ -468,7 +471,8 @@ def C3 (𝒢 : Set (Contract TS)) : Prop :=
     n.originImp = n.imp ∧
     ∀ n' ∈ G.imps, n'.originImp = n.imp → n' = n) ∧
   (∀ d ∈ G.decls, d.pred ≠ Pred.person → ∃ K ∈ 𝒢, K.text = d.origin ∧
-    ∃ name, K.Declares (Pred.decl K.text name) ∧ ∃ T, d.pred = Pred.decl T name)
+    ∃ name, K.Declares (Pred.decl K.text name) ∧ ∃ T, d.pred = Pred.decl T name) ∧
+  (∀ T T' name, G.HasPred 𝒢 (Pred.decl T name) → G.HasPred 𝒢 (Pred.decl T' name) → T = T')
 
 /-- (C4)
 "No head of its implications has a literal of `person`.  A head atom of `undertake`, a persistent
@@ -486,8 +490,8 @@ def C4 (𝒢 : Set (Contract TS)) : Prop :=
 persistent; no contract declares `undertake`; (S3) each declared predicate other than `person`
 is a pair of the canonical text of the contract and a name; and a contract declares a predicate
 once.
-"Each predicate that a contract of `𝒢` declares, other than `person`, is a pair of the canonical
-text of that contract and a name."
+"Each predicate that a contract `G` of `𝒢` declares, other than `person`, is a pair of the canonical
+text of `G` and the name of the predicate."  "A contract declares the predicates of its declarations."
 Difference: narrowing.  Decisions 8, 94. -/
 def DeclForm : Prop :=
   (∀ d ∈ G.decls, (d.computable = true →
@@ -538,8 +542,8 @@ open Classical in
 noncomputable def _root_.Grassroots.Calculus.Imp.createdList (C : Imp TS) : List Var :=
   (C.head.map (fun l => l.agent)).filter (fun x => decide (C.Creates x))
 
-/-- An implication of `G` with "the head of each having also
-`x:undertake(T), x:undertake(T₁), …, x:undertake(Tₖ)` for each agent `x` that it creates".
+/-- "The head of an implication of `G` has also `x:undertake(T), x:undertake(T₁), …, x:undertake(Tₖ)`
+for each agent `x` that the implication creates."
 Difference: representation.  Decision 100. -/
 noncomputable def withUndertakings (C : Imp TS) : Imp TS where
   head := C.head ++ C.createdList.flatMap (fun x => (G.text :: G.supers).map (undLit x))
@@ -548,8 +552,8 @@ noncomputable def withUndertakings (C : Imp TS) : Imp TS where
   ty := C.ty
   one := C.one
 
-/-- "The implications of `G` in `𝒢` are its implied undertaking … and its implications", each
-with the undertakings of the agents that it creates.
+/-- "The implications of `G` in `𝒢` are the implied undertaking `C` of `G`, with the name of `G` and `C`
+as its origin, and the implications of `G`."  Each is with the undertakings of the agents that it creates.
 Difference: representation.  Decision 100. -/
 def ImpIn (C : Imp TS) : Prop :=
   C = G.impliedUndertaking ∨ ∃ n ∈ G.imps, C = G.withUndertakings n.imp
@@ -561,14 +565,14 @@ end Contract
 them.
 "`𝒢` is a set of well-formed contracts such that:" "Each contract of `𝒢` has a string, its
 canonical text, and no two have the same canonical text." "`𝒢` has each supercontract of each of
-its contracts."
+its contracts."  "A subcontract of a subcontract of a contract `G′` is a subcontract of `G′`."
 Difference: narrowing.  Decisions 7, 8. -/
 structure ContractSet.WellFormed (𝒢 : Set (Contract TS)) : Prop where
   wf : ∀ G ∈ 𝒢, G.WellFormed 𝒢
   /-- (S1) No two contracts have the same canonical text. -/
   s1 : ∀ G ∈ 𝒢, ∀ K ∈ 𝒢, G.text = K.text → G = K
-  /-- (S2) `𝒢` has each supercontract of each of its contracts; "a subcontract of a subcontract
-  of a contract is a subcontract of that contract". -/
+  /-- (S2) `𝒢` has each supercontract of each of its contracts, and a subcontract of a subcontract
+  of a contract is a subcontract of that contract. -/
   s2 : ∀ G ∈ 𝒢, ∀ T ∈ G.supers, ∃ K ∈ 𝒢, K.text = T ∧ ∀ T' ∈ K.supers, T' ∈ G.supers
   /-- No contract is a supercontract of itself. -/
   irrefl : ∀ G ∈ 𝒢, G.text ∉ G.supers
