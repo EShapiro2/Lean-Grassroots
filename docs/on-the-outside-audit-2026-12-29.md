@@ -47,11 +47,13 @@ I said that item 104 holds.  I still think that the theorem is true, by hand.  T
 ## 4. madGLP, items 52 to 83: most is right, and I missed five
 
 1. **After Start a run can stop.**  Two transitions are of one class if they have the same agent, goal and clause.  A Fail or a Suspend has no clause, so by this reading it has no class, and a run may stop with `person` at the head of the queue and a goal behind it that can be reduced.  Right, by hand.  The repair: a class for each agent and goal, for Reduce, Suspend and Fail alike.
-2. **A message between two goals.**  The Reduce of `send_to_net` puts the goal `'_send'(…)` in the queue.  Until its own Reduce the message is in neither the stream nor Mₚ.  Right, by hand.  The repair: π counts the messages of the `'_send'` goals, and removes those goals.
+2. **A message between two goals.**  The Reduce of `send_to_net` puts the goal `'_send'(…)` in the queue.  Until its own Reduce the message is in neither the stream nor Mₚ.  Right, by hand, by the rule of Reduce, which puts the whole body in the queue, and by the text of item 83, "a '_send' it reduces".  Item 72 has it in one step.  The repair: the Reduce that brings `'_send'` does its work at once; or π counts the messages of the `'_send'` goals, and removes those goals.
 3. **Reports of held links.**  The runtime puts `pending_link(G, S)` on the input stream of the program, also in an authorised run.  maGLP has no such step, so such a run has no image.  Right, by hand.  This is the most serious of them, and it is a fault of the present theorem, not of the items.  Two repairs: maGLP has a transaction for the report, or the theorem is of runs in which no link is forwarded.
 4. **Input whose value is a reader.**  Right; it is my correction B.
 5. **Grassroots, items 82 and 83.**  "Uses cold calls" is of maGLP, which may choose the schedule.  madGLP has one schedule.  So the property does not carry over.  Right, by hand.  The repair: the theorem for madGLP has the condition for the madGLP protocol, and the example is then to be checked for it.
 6. **The social graph, item 24.**  The person may ask to connect to a ground term that is no agent.  Its message then stops the stream for ever, since item 10 wants each earlier destination to be an agent.  Right, by hand.  The repair is in items 10 and 46: "with each qᵢ ground" in place of "with each qᵢ an agent", as `send_to_net` has it.
+
+A related point, right too: the initial goal of TGLP needs condition 4.  GLP #22 found it independently.  Lean has it, in the premise of `value_soundness`.
 
 ## 5. Input, items 10, 46 and 59
 
