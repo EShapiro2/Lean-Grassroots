@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 3.2, Proposition (Volition-guarded transactions).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 48c7f75,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0ac70ad3,
 sections/01b-contract-object.tex and sections/appendix-grassroots-proofs.tex; and
 EShapiro2/Grassroots-atomic-transactions, commit 9a2957b, which `Grassroots/VMAT` follows.
 -/
@@ -13,6 +13,23 @@ namespace Grassroots.Calculus
 open Grassroots.VMAT
 
 variable {TS : TypeSystem} {Ag : Type} {W : World TS Ag} {𝒢 : Set (Contract TS)} {P : Set Ag}
+
+/-- The volitions with finitely many participants and a finite head are countably many. -/
+theorem countable_finite_volitions [Countable Ag] :
+    {i : Volition Ag | i.parts.Finite ∧ i.head.Finite}.Countable := by
+  have h1 : {s : Set Ag | s.Finite ∧ s ⊆ Set.univ}.Countable :=
+    Set.countable_ofPred_finite_subset Set.countable_univ
+  have h2 : {s : Set (GLit Ag) | s.Finite ∧ s ⊆ Set.univ}.Countable :=
+    Set.countable_ofPred_finite_subset Set.countable_univ
+  refine ((h1.prod h2).image (fun x : Set Ag × Set (GLit Ag) => (⟨x.1, x.2⟩ : Volition Ag))).mono ?_
+  rintro ⟨A, h⟩ ⟨hA, hh⟩
+  exact ⟨(A, h), ⟨⟨hA, Set.subset_univ _⟩, ⟨hh, Set.subset_univ _⟩⟩, rfl⟩
+
+theorem Act.volition_finite (S : Sig TS) (a : Act TS Ag) :
+    (a.volition W S).parts.Finite ∧ (a.volition W S).head.Finite := by
+  refine ⟨?_, List.finite_toSet (a.head W S)⟩
+  exact (a.imp.agents_finite.image (fun x => W.agentOf (a.val x))).subset
+    (fun p ⟨x, hx, h⟩ => ⟨x, hx, h⟩)
 
 /-! ## The transactions that the acts induce -/
 
@@ -33,7 +50,7 @@ structure InducesT (W : World TS Ag) (𝒢 : Set (Contract TS)) (a : Act TS Ag)
   local_ : ∀ p, IsLocalState (sig 𝒢) (g.trans.src p).1
   ready : Ready W 𝒢 (fun p => (g.trans.src p).1) a
   tgt : ∀ p ∈ a.participants W, g.trans.tgt p =
-    (produce (fun p => (g.trans.src p).1) (a.head W) p, (g.trans.src p).2 ++ [a.volition W])
+    (produce (sig 𝒢) (fun p => (g.trans.src p).1) (a.head W (sig 𝒢)) p, (g.trans.src p).2 ++ [a.volition W (sig 𝒢)])
   guard : g.guard = a.guards W
 
 /-- "Let `R` be the set of the volition-guarded transactions that the acts of the contracts of `𝒢`
@@ -47,14 +64,14 @@ def vgSpec (W : World TS Ag) (𝒢 : Set (Contract TS)) : VSpec Ag (MState Ag) w
 Difference: reading.  Decision 75. -/
 def sameVol (W : World TS Ag) (𝒢 : Set (Contract TS)) (t t' : MTrans Ag (MState Ag)) : Prop :=
   ∃ a a' g g', InducesT W 𝒢 a g ∧ InducesT W 𝒢 a' g' ∧ g.trans = t ∧ g'.trans = t' ∧
-    a.volition W = a'.volition W
+    a.volition W (sig 𝒢) = a'.volition W (sig 𝒢)
 
 /-- "For `P ⊂ Π`, let `S(P)` be the set of the machine states whose atoms and volitions have only
 agents of `P`."
 Difference: reading.  Decision 74. -/
 def localStates (𝒢 : Set (Contract TS)) : LocalStates Ag (MState Ag) where
   S := fun P => {m | IsLocalState (sig 𝒢) m.1 ∧ (∀ q, Records m.1 q → q ∈ P) ∧ ∀ i ∈ m.2, i.Over P}
-  init := fun _ => ⟨⟨Set.finite_empty, fun _ h => h.elim, fun _ h => h.elim⟩,
+  init := fun _ => ⟨⟨Set.finite_empty, fun _ h => h.elim, fun _ h => h.elim, fun _ h => h.elim⟩,
     fun _ ⟨_, h, _⟩ => h.elim, fun _ h => absurd h List.not_mem_nil⟩
   mono := fun _ _ hPP' _ hs => ⟨hs.1, fun q hq => hPP' (hs.2.1 q hq), fun i hi =>
     ⟨(hs.2.2 i hi).1.trans hPP', fun l hl t ht q hq => hPP' ((hs.2.2 i hi).2 l hl t ht q hq)⟩⟩
@@ -66,7 +83,7 @@ noncomputable def volOf (t : MTrans Ag (MState Ag)) : Volition Ag :=
   (t.tgt t.nonempty.some).2.getLastD ⟨∅, ∅⟩
 
 theorem InducesT.volition {a : Act TS Ag} {g : VGTrans Ag (MState Ag)}
-    (h : InducesT W 𝒢 a g) : a.volition W = volOf g.trans := by
+    (h : InducesT W 𝒢 a g) : a.volition W (sig 𝒢) = volOf g.trans := by
   have hp : g.trans.nonempty.some ∈ a.participants W := h.parts ▸ g.trans.nonempty.some_mem
   simp [volOf, h.tgt _ hp]
 
@@ -114,7 +131,7 @@ theorem sameVol_equiv (W : World TS Ag) (𝒢 : Set (Contract TS)) :
     obtain ⟨a, g, hg, rfl⟩ := mem_TR.1 ht
     refine ⟨volOf g.trans, ?_, ?_⟩
     · rw [← hg.volition]
-      exact IsVolition.finite ⟨a, hg.isAct, rfl⟩
+      exact Act.volition_finite _ a
     · ext t'
       constructor
       · rintro ⟨ht', hv⟩
@@ -206,7 +223,7 @@ volition."
 Difference: reading.  Decision 75. -/
 def clsOfVol (W : World TS Ag) (𝒢 : Set (Contract TS)) (i : Volition Ag) :
     Set (MTrans Ag (MState Ag)) :=
-  {t | ∃ a g, InducesT W 𝒢 a g ∧ g.trans = t ∧ a.volition W = i}
+  {t | ∃ a g, InducesT W 𝒢 a g ∧ g.trans = t ∧ a.volition W (sig 𝒢) = i}
 
 theorem volOf_of_mem {i : Volition Ag} {t : MTrans Ag (MState Ag)}
     (ht : t ∈ clsOfVol W 𝒢 i) : volOf t = i := by
@@ -244,24 +261,24 @@ abbrev Past (Ag : Type) := Ag → List (Volition Ag)
 
 open Classical in
 /-- An act adds its volition at the end of the sequence of each participant. -/
-noncomputable def Past.act (W : World TS Ag) (e : Past Ag) (a : Act TS Ag) : Past Ag :=
-  fun p => if p ∈ a.participants W then e p ++ [a.volition W] else e p
+noncomputable def Past.act (W : World TS Ag) (𝒢 : Set (Contract TS)) (e : Past Ag) (a : Act TS Ag) : Past Ag :=
+  fun p => if p ∈ a.participants W then e p ++ [a.volition W (sig 𝒢)] else e p
 
 open Classical in
 /-- The volitions of the acts taken before the state after a transition with label `l`. -/
-noncomputable def Past.next (W : World TS Ag) (e : Past Ag) : Label TS Ag → Past Ag
-  | .act a => e.act W a
+noncomputable def Past.next (W : World TS Ag) (𝒢 : Set (Contract TS)) (e : Past Ag) : Label TS Ag → Past Ag
+  | .act a => e.act W 𝒢 a
   | _ => e
 
 /-- "the volitions of the acts taken before it with this agent as a participant, in their order" -/
 noncomputable def Run.past (r : Run W 𝒢 P) : ℕ → Past Ag
   | 0 => fun _ => []
   | n + 1 => match r.label n with
-    | some l => (r.past n).next W l
+    | some l => (r.past n).next W 𝒢 l
     | none => r.past n
 
 theorem Run.past_some (r : Run W 𝒢 P) {n : ℕ} {l : Label TS Ag} (h : r.label n = some l) :
-    r.past (n + 1) = (r.past n).next W l := by simp only [Run.past, h]
+    r.past (n + 1) = (r.past n).next W 𝒢 l := by simp only [Run.past, h]
 
 theorem Run.past_none (r : Run W 𝒢 P) {n : ℕ} (h : r.label n = none) :
     r.past (n + 1) = r.past n := by simp only [Run.past, h]
@@ -291,59 +308,62 @@ section Setting
 variable (hS : ContractSet.WellFormed 𝒢)
 include hS
 
-/-- An implication of a contract of `𝒢` in `𝒢` has Deletion (W2). -/
-theorem Contract.ImpIn.w2 {G : Contract TS} {C : Imp TS} (hG : G ∈ 𝒢) (h : G.ImpIn C) :
-    C.W2 := by
-  rcases h with rfl | ⟨n, hn, rfl⟩
-  · intro l hl hneg
-    simp only [impliedUndertaking, List.mem_singleton] at hl
-    subst hl
-    exact absurd hneg (by simp [undLit])
-  · intro l hl hneg
-    rcases mem_withUndertakings_head.1 hl with h1 | ⟨x, -, -, T, -, rfl⟩
-    · exact ((hS.wf G hG).imps n hn).w2 l h1 hneg
-    · exact absurd hneg (by simp [undLit])
-
-/-- "The volition of each act that the run takes is over `P`."  An atom that the head adds has only
-agents of `P`, by Agent provenance.  An atom that the head removes is in a local state, by
-Deletion. -/
+/-- "The volition of each act that the run takes is over `P`."  The volition of an act with a guard is
+willed, and so is over `P`.  An agent variable of an act with no guard is an initiator of it, or
+occurs in a primitive body atom of its initiator, by Initiator. -/
 theorem MayBeTaken.volition_over {s : State Ag} {a : Act TS Ag} (hm : MayBeTaken W 𝒢 P s a)
-    (hrec : ∀ p ∈ P, ∀ q, Records (s.conf p) q → q ∈ P) : (a.volition W).Over P := by
-  refine ⟨hm.parts, fun l hl t ht q hq => ?_⟩
-  cases hneg : l.neg with
-  | false => exact Act.head_agents hS hm.isAct hm.ready.body hm.parts hrec l hl hneg t ht q hq
-  | true =>
-    obtain ⟨l0, hl0, rfl⟩ := Act.mem_head.1 hl
+    (hov : s.IsOver W 𝒢 P)
+    (hrec : ∀ p ∈ P, ∀ q, Records (s.conf p) q → q ∈ P) : (a.volition W (sig 𝒢)).Over P := by
+  have hwf := hm.isAct.impIn.wf hS hm.isAct.mem
+  by_cases hg : a.imp.guards = []
+  · refine ⟨hm.parts, fun l hl t ht q hq => ?_⟩
+    obtain ⟨l0, hl0, rfl, -⟩ := Act.mem_head.1 hl
     obtain ⟨t0, ht0, rfl⟩ := List.mem_map.1 ht
-    have hb := Contract.ImpIn.w2 hS hm.isAct.mem hm.isAct.impIn l0 hl0 hneg
-    have hmem := (Act.mem_body (W := W)).2 ⟨_, hb, rfl⟩
-    have htrue := (hm.ready.body _ hmem).1 rfl
-    have hpP : W.agentOf (a.val l0.agent) ∈ P := hm.parts ⟨l0.agent, Or.inl ⟨l0, hl0, rfl⟩, rfl⟩
-    obtain ⟨v, hv, hqv⟩ := Tm.occurs_bind.1 hq
-    have hocc : (Tm.bind (bodyVal a.val) (Tm.map some t0)).Occurs (some q) :=
-      Tm.occurs_bind.2 ⟨some v, Tm.occurs_map_of_occurs hv, Tm.occurs_map_of_occurs hqv⟩
-    rcases TrueAt.records hS (Act.head_primitive hS hm.isAct hl) htrue
-      (List.mem_map_of_mem (List.mem_map_of_mem ht0)) hocc with hr | rfl
-    · exact hrec _ hpP q hr
-    · exact hpP
+    obtain ⟨v, hv, hqv⟩ := occurs_bodyVal hq
+    have hvv := Act.occurs_vars (Or.inl hl0) ht0 hv
+    obtain ⟨x, hx, hgiv⟩ := hwf.w7.1
+    have hinc : TS.includesAgent (a.imp.ty v) := by
+      by_contra hinc
+      exact W.no_agent _ hinc _ (hm.isAct.wellTyped v hvv) q hqv
+    have hxP : W.agentOf (a.val x) ∈ P := hm.parts ⟨x, hx, rfl⟩
+    by_cases hvx : v = x
+    · subst hvx
+      rw [Act.val_agent hwf.form hm.isAct.wellTyped hx] at hqv
+      rw [Tm.occurs_leaf.1 hqv]; exact hxP
+    · cases hgiv v hvv hvx with
+      | @body l' t' _ hl' ht' hv' =>
+        obtain ⟨h1, h2, h3, h4⟩ := hl'
+        have htrue := (hm.ready.body _ (Act.mem_body.2 ⟨l', h1, rfl⟩)).1 h2
+        have hocc : (Tm.bind (bodyVal a.val) t').Occurs (some q) :=
+          Tm.occurs_bind.2 ⟨some v, hv', Tm.occurs_map_of_occurs hqv⟩
+        have hr := TrueAt.records hS (s := (a.bodyLit W l').atom) h4 htrue
+          (List.mem_map_of_mem ht') hocc
+        rw [show (a.bodyLit W l').agent = W.agentOf (a.val x) by rw [← h3]; rfl] at hr
+        rcases hr with hr | rfl
+        · exact hrec _ hxP q hr
+        · exact hxP
+      | head h => rw [hg] at h; exact absurd h List.not_mem_nil
+      | comp _ _ _ _ _ _ h _ h' => exact absurd hinc (h v h')
+  · obtain ⟨x, hx⟩ := List.exists_mem_of_ne_nil _ hg
+    exact (hov.wills _ (hm.willed _ ⟨x, hx, rfl⟩)).2.2.2
 
 /-- The machine states stay in `S(P)`. -/
 theorem Good.next {e : Past Ag} {s s' : State Ag} {l : Label TS Ag} (hg : Good W 𝒢 P e s)
-    (h : Step W 𝒢 P s l s') : Good W 𝒢 P (e.next W l) s' := by
+    (h : Step W 𝒢 P s l s') : Good W 𝒢 P (e.next W 𝒢 l) s' := by
   classical
   have hov' := h.isOver hS hg.1
   cases h with
-  | will _ _ _ _ _ => exact ⟨hov', hg.2⟩
+  | will _ _ _ _ => exact ⟨hov', hg.2⟩
   | unwill _ => exact ⟨hov', hg.2⟩
   | @act s a hm =>
     have hrec : ∀ p ∈ P, ∀ q, Records (s.conf p) q → q ∈ P := fun p _ => (hg.2.1 p).2.1
-    have hvo := hm.volition_over hS hrec
+    have hvo := hm.volition_over hS hg.1 hrec
     refine ⟨hov', fun p => ⟨hov'.local_ p, ?_, ?_⟩, ?_⟩
     · by_cases hp : p ∈ P
       · exact Act.records_produce hS hm.isAct hm.ready.body hm.parts hrec p hp
-      · have : produce s.conf (a.head W) p = ∅ := hov'.outside p hp
+      · have : produce (sig 𝒢) s.conf (a.head W (sig 𝒢)) p = ∅ := hov'.outside p hp
         rintro q ⟨A, hA, -⟩
-        rw [show (produce s.conf (a.head W) p, _).1 = _ from this] at hA
+        rw [show (produce (sig 𝒢) s.conf (a.head W (sig 𝒢)) p, _).1 = _ from this] at hA
         exact hA.elim
     · intro i hi
       by_cases hp : p ∈ a.participants W
@@ -375,7 +395,6 @@ theorem Run.good (r : Run W 𝒢 P) (n : ℕ) : Good W 𝒢 P (r.past n) (r.stat
     | some l =>
       simpa only [Run.past, hl] using ih.next hS (r.step n l hl)
 
-omit hS in
 /-- "So the agent configuration of the state is an agent configuration of `𝓕(P)`." -/
 theorem acfg_agentConfig {e : Past Ag} {s : State Ag} (hg : Good W 𝒢 P e s) :
     IsAgentConfig P ((localStates 𝒢).S P) ((vgSpec W 𝒢).restrictTo (localStates 𝒢) P).TR
@@ -396,9 +415,8 @@ theorem acfg_agentConfig {e : Past Ag} {s : State Ag} (hg : Good W 𝒢 P e s) :
       obtain ⟨a, g, hI, rfl, rfl⟩ := ht
       exact hI.parts
     rw [this]
-    exact (hg.1.wills _ hw).2.2.2.2
+    exact (hg.1.wills _ hw).2.2.1.mem_parts hS
 
-omit hS in
 /-- "A transition by Will or by Unwill of a volition whose class is over `P` is a volition change
 of its agent, since two volitions have no transaction in common.  A transition by Will or by
 Unwill of any other volition changes no agent configuration." -/
@@ -434,8 +452,8 @@ theorem acfg_will {e : Past Ag} {c : Config Ag} {w : Set (Ag × Volition Ag)} {p
           · exact absurd (Prod.mk.inj heq).1 hq
           · exact ⟨i', hw', h2⟩
       · rfl
-    exact ⟨⟨acfg_agentConfig hg, acfg_agentConfig hg', hpP, hvol, rfl, hoth⟩,
-      ⟨acfg_agentConfig hg', acfg_agentConfig hg, hpP, hvol.symm, rfl,
+    exact ⟨⟨acfg_agentConfig hS hg, acfg_agentConfig hS hg', hpP, hvol, rfl, hoth⟩,
+      ⟨acfg_agentConfig hS hg', acfg_agentConfig hS hg, hpP, hvol.symm, rfl,
         fun q hq => (hoth q hq).symm⟩⟩
   · left
     funext q
@@ -466,8 +484,8 @@ noncomputable def mkTrans (a : Act TS Ag) (c : Config Ag) (e : Past Ag) (ha : a.
     { parts := a.participants W
       src := fun p => if p ∈ a.participants W then (c p, e p) else default
       tgt := fun p => if p ∈ a.participants W then
-        (produce c (a.head W) p, e p ++ [a.volition W]) else default
-      finite := (IsVolition.finite ⟨a, ha, rfl⟩).1
+        (produce (sig 𝒢) c (a.head W (sig 𝒢)) p, e p ++ [a.volition W (sig 𝒢)]) else default
+      finite := (Act.volition_finite (sig 𝒢) a).1
       nonempty := act_nonempty hS ha
       src_out := fun p hp => by simp only [hp, ite_false]
       tgt_out := fun p hp => by simp only [hp, ite_false]
@@ -490,11 +508,11 @@ theorem mkTrans_induces {a : Act TS Ag} {c : Config Ag} {e : Past Ag} (ha : a.Is
   · by_cases hp : p ∈ a.participants W
     · rw [hsrc p hp]; exact hl p
     · rw [(mkTrans hS a c e ha).trans.src_out p hp]
-      exact ⟨Set.finite_empty, fun _ h => h.elim, fun _ h => h.elim⟩
+      exact ⟨Set.finite_empty, fun _ h => h.elim, fun _ h => h.elim, fun _ h => h.elim⟩
   · have h1 : (mkTrans hS a c e ha).trans.tgt p =
-        (produce c (a.head W) p, e p ++ [a.volition W]) := by simp only [mkTrans, hp, ite_true]
+        (produce (sig 𝒢) c (a.head W (sig 𝒢)) p, e p ++ [a.volition W (sig 𝒢)]) := by simp only [mkTrans, hp, ite_true]
     rw [h1, hsrc p hp]
-    exact Prod.ext (produce_congr (c := c)
+    exact Prod.ext (produce_congr _ (c := c)
       (d := fun p => ((mkTrans hS a c e ha).trans.src p).1)
       (congrArg Prod.fst (hsrc p hp)).symm) rfl
 
@@ -504,11 +522,11 @@ is willed for its guards, and the transition is the volitional machine transacti
 transaction induces." -/
 theorem acfg_act {e : Past Ag} {s : State Ag} {a : Act TS Ag} (hm : MayBeTaken W 𝒢 P s a)
     (hg : Good W 𝒢 P e s)
-    (hg' : Good W 𝒢 P (e.act W a) ⟨produce s.conf (a.head W), {x ∈ s.wills | x.2 ≠ a.volition W}⟩) :
-    ∃ t, t ∈ clsOfVol W 𝒢 (a.volition W) ∧
+    (hg' : Good W 𝒢 P (e.act W 𝒢 a) ⟨produce (sig 𝒢) s.conf (a.head W (sig 𝒢)), {x ∈ s.wills | x.2 ≠ a.volition W (sig 𝒢)}⟩) :
+    ∃ t, t ∈ clsOfVol W 𝒢 (a.volition W (sig 𝒢)) ∧
       ((vgSpec W 𝒢).restrictTo (localStates 𝒢) P).Induces P ((localStates 𝒢).S P) (sameVol W 𝒢) t
         (acfg W 𝒢 P e s,
-          acfg W 𝒢 P (e.act W a) ⟨produce s.conf (a.head W), {x ∈ s.wills | x.2 ≠ a.volition W}⟩) := by
+          acfg W 𝒢 P (e.act W 𝒢 a) ⟨produce (sig 𝒢) s.conf (a.head W (sig 𝒢)), {x ∈ s.wills | x.2 ≠ a.volition W (sig 𝒢)}⟩) := by
   classical
   have hInd : InducesT W 𝒢 a (mkTrans hS a s.conf e hm.isAct) :=
     mkTrans_induces hS hm.isAct hg.1.local_ hm.ready
@@ -516,21 +534,21 @@ theorem acfg_act {e : Past Ag} {s : State Ag} {a : Act TS Ag} (hm : MayBeTaken W
       (mkTrans hS a s.conf e hm.isAct).trans.src p = (s.conf p, e p) :=
     fun p hp => by simp only [mkTrans, hp, ite_true]
   have htgt : ∀ p ∈ a.participants W, (mkTrans hS a s.conf e hm.isAct).trans.tgt p =
-      (produce s.conf (a.head W) p, e.act W a p) :=
+      (produce (sig 𝒢) s.conf (a.head W (sig 𝒢)) p, e.act W 𝒢 a p) :=
     fun p hp => by simp only [mkTrans, Past.act, hp, ite_true]
   have hgR : mkTrans hS a s.conf e hm.isAct ∈ ((vgSpec W 𝒢).restrictTo (localStates 𝒢) P).vg :=
     ⟨⟨a, hInd⟩, P, hm.parts, subset_rfl, fun p hp =>
       ⟨by rw [hsrc p hp]; exact hg.2.1 p, by rw [htgt p hp]; exact hg'.2.1 p⟩⟩
-  have htcls : (mkTrans hS a s.conf e hm.isAct).trans ∈ clsOfVol W 𝒢 (a.volition W) :=
+  have htcls : (mkTrans hS a s.conf e hm.isAct).trans ∈ clsOfVol W 𝒢 (a.volition W (sig 𝒢)) :=
     ⟨a, _, hInd, rfl, rfl⟩
   have hcls := (clsOfVol_eq_cls htcls).symm
   have htR : (mkTrans hS a s.conf e hm.isAct).trans ∈
       ((vgSpec W 𝒢).restrictTo (localStates 𝒢) P).TR := ⟨_, hgR, rfl⟩
-  refine ⟨_, htcls, Or.inl ⟨_, hgR, rfl, ⟨acfg_agentConfig hg, acfg_agentConfig hg', htR,
+  refine ⟨_, htcls, Or.inl ⟨_, hgR, rfl, ⟨acfg_agentConfig hS hg, acfg_agentConfig hS hg', htR,
     hm.parts, ?_, ?_, ?_, ?_, ?_⟩⟩⟩
   · intro q hq
     rw [hcls]
-    exact ⟨a.volition W, hm.willed q hq, ⟨_, htcls, htR⟩, rfl⟩
+    exact ⟨a.volition W (sig 𝒢), hm.willed q hq, ⟨_, htcls, htR⟩, rfl⟩
   · intro p hp
     exact (hsrc p hp).symm
   · intro p hp
@@ -550,25 +568,25 @@ theorem acfg_act {e : Past Ag} {s : State Ag} {a : Act TS Ag} (hm : MayBeTaken W
       exact hw.2 (clsOfVol_inj ht heq)
     · rintro ⟨⟨i, hw, hov, rfl⟩, hne⟩
       refine ⟨i, ⟨hw, fun heq => hne ?_⟩, hov, rfl⟩
-      show clsOfVol W 𝒢 i = clsOfVol W 𝒢 (a.volition W)
-      rw [show i = a.volition W from heq]
+      show clsOfVol W 𝒢 i = clsOfVol W 𝒢 (a.volition W (sig 𝒢))
+      rw [show i = a.volition W (sig 𝒢) from heq]
 
 theorem acfg_act' {e : Past Ag} {s s' : State Ag} {a : Act TS Ag} (h : Step W 𝒢 P s (.act a) s')
-    (hg : Good W 𝒢 P e s) (hg' : Good W 𝒢 P (e.act W a) s') :
-    ∃ t, t ∈ clsOfVol W 𝒢 (a.volition W) ∧
+    (hg : Good W 𝒢 P e s) (hg' : Good W 𝒢 P (e.act W 𝒢 a) s') :
+    ∃ t, t ∈ clsOfVol W 𝒢 (a.volition W (sig 𝒢)) ∧
       ((vgSpec W 𝒢).restrictTo (localStates 𝒢) P).Induces P ((localStates 𝒢).S P) (sameVol W 𝒢) t
-        (acfg W 𝒢 P e s, acfg W 𝒢 P (e.act W a) s') := by
+        (acfg W 𝒢 P e s, acfg W 𝒢 P (e.act W 𝒢 a) s') := by
   cases h with
   | act hm => exact acfg_act hS hm hg hg'
 
 /-- A transition of `𝒢` over `P` that changes the agent configuration is a transition of
 `𝓕(P)`. -/
 theorem step_T {e : Past Ag} {s s' : State Ag} {l : Label TS Ag} (h : Step W 𝒢 P s l s')
-    (hg : Good W 𝒢 P e s) (hg' : Good W 𝒢 P (e.next W l) s') (hne : acfg W 𝒢 P e s ≠ acfg W 𝒢 P (e.next W l) s') :
-    (acfg W 𝒢 P e s, acfg W 𝒢 P (e.next W l) s') ∈ ((vgProtocol W 𝒢).sys P).T := by
+    (hg : Good W 𝒢 P e s) (hg' : Good W 𝒢 P (e.next W 𝒢 l) s') (hne : acfg W 𝒢 P e s ≠ acfg W 𝒢 P (e.next W 𝒢 l) s') :
+    (acfg W 𝒢 P e s, acfg W 𝒢 P (e.next W 𝒢 l) s') ∈ ((vgProtocol W 𝒢).sys P).T := by
   cases h with
-  | @will c w p i hv ho hp hpers hn =>
-    rcases acfg_will hn hg hg' with heq | ⟨hvc, -⟩
+  | @will c w p i hv ho hpers hn =>
+    rcases acfg_will hS hn hg hg' with heq | ⟨hvc, -⟩
     · exact absurd heq hne
     · exact Or.inl ⟨_, hvc⟩
   | @unwill c w p i hw =>
@@ -576,7 +594,7 @@ theorem step_T {e : Past Ag} {s s' : State Ag} {l : Label TS Ag} (h : Step W �
       rw [Set.insert_sdiff_singleton, Set.insert_eq_of_mem hw]
     have hn : (p, i) ∉ w \ {(p, i)} := fun h => h.2 rfl
     have hg0 : Good W 𝒢 P e ⟨c, insert (p, i) (w \ {(p, i)})⟩ := by rw [hins]; exact hg
-    rcases acfg_will hn hg' hg0 with heq | ⟨-, hvc⟩
+    rcases acfg_will hS hn hg' hg0 with heq | ⟨-, hvc⟩
     · rw [hins] at heq
       exact absurd heq.symm hne
     · rw [hins] at hvc
@@ -585,35 +603,7 @@ theorem step_T {e : Past Ag} {s s' : State Ag} {l : Label TS Ag} (h : Step W �
     obtain ⟨t, -, hind⟩ := acfg_act hS hm hg hg'
     exact Or.inr ⟨t, hind⟩
 
-omit hS in
-/-- "A class over `P` is enabled in the agent configuration of `e` if and only if its volition is
-enabled in `e`, both being that an act with the volition is ready and it is willed for its
-guards": the part that the proof uses. -/
-theorem enabled_of_classEnabled {e : Past Ag} {s : State Ag} {i : Volition Ag}
-    {t₀ : MTrans Ag (MState Ag)} (ht₀ : t₀ ∈ clsOfVol W 𝒢 i)
-    (h : ((vgSpec W 𝒢).restrictTo (localStates 𝒢) P).ClassEnabledIn (sameVol W 𝒢) t₀
-      (acfg W 𝒢 P e s)) : Enabled W 𝒢 P s i := by
-  rcases h with ⟨g, hgR, hrel, hen⟩ | ⟨j, hj, -⟩
-  · obtain ⟨a', hI⟩ := hgR.1
-    have hvol : a'.volition W = i := by
-      rw [hI.volition, ← (sameVol_iff.1 hrel).2.2, volOf_of_mem ht₀]
-    refine ⟨a', hvol, hI.isAct, ?_, ?_, ?_⟩
-    · rw [← hI.parts]
-      obtain ⟨-, P', h1, h2, -⟩ := hgR
-      exact h1.trans h2
-    · exact hI.ready.congr
-        (fun p hp => (congrArg Prod.fst (hen.1 p (by rw [hI.parts]; exact hp))).symm)
-    · intro q hq
-      obtain ⟨i', hw', -, hK⟩ := hen.2 q (by rw [hI.guard]; exact hq)
-      have hmem : g.trans ∈ clsOfVol W 𝒢 i' := by
-        rw [← hK]
-        exact (sameVol_equiv W 𝒢).refl _ ⟨g, hgR.1, rfl⟩
-      have : i' = a'.volition W := by rw [← volOf_of_mem hmem, hI.volition]
-      rw [← this]
-      exact hw'
-  · exact (not_mem_ite hj).elim
-
-/-- Proposition (Volition-guarded transactions), the first part: "The agent configurations of each
+/-- Proposition (Volition-guarded transactions), "The agent configurations of each
 run of `𝒢` over `P` are a safe run of `𝓕(P)`."
 Difference: widening.  Decisions 15, 77.
 Implies: A run of the paper is a run of Lean, by decisions 14 and 15.  `(vgProtocol W 𝒢).sys P` is
@@ -634,7 +624,7 @@ theorem volition_guarded_safe (r : Run W 𝒢 P) :
   refine ⟨⟨⟨once_closed _, by rw [Run.agentConfigs, once_zero]; simp, ?_⟩, ?_⟩, ?_⟩
   · intro k c hc
     obtain ⟨m, -, rfl⟩ := once_some hc
-    exact (acfg_agentConfig (r.good hS m)).mem_agentStates
+    exact (acfg_agentConfig hS (r.good hS m)).mem_agentStates
   · show once _ 0 = some _
     rw [once_zero]
     congr 1
@@ -658,51 +648,6 @@ theorem volition_guarded_safe (r : Run W 𝒢 P) :
     show (acfg W 𝒢 P (r.past m) (r.state m), acfg W 𝒢 P (r.past (n + 1)) (r.state (n + 1))) ∈ _
     rw [← hnm]
     exact hstepT n (by rw [hnm]; exact hne)
-
-/-- Proposition (Volition-guarded transactions), the second part: "and those of each correct run
-of `𝒢` over `P` are a correct run of `𝓕(P)`."
-Difference: widening.  Decisions 15, 77.
-Implies: A run of the paper is a run of Lean, by decisions 14 and 15.  `(vgProtocol W 𝒢).sys P` is
-`𝓕(P)`, and `r.agentConfigs` is the sequence of the agent configurations of `r`, by decision 76. 
-`IsRun` and `Correct` are a run and a correct run of a transition system, of the VMAT paper.  The Lean
-statement assumes that `𝒢` is well-formed. -/
-theorem volition_guarded_correct (r : Run W 𝒢 P) (hc : r.Correct) :
-    ((vgProtocol W 𝒢).sys P).IsRun r.agentConfigs ∧
-      ((vgProtocol W 𝒢).sys P).Correct r.agentConfigs := by
-  obtain ⟨hrun, hsafe⟩ := volition_guarded_safe hS r
-  refine ⟨hrun, hsafe, ?_⟩
-  rintro ⟨x, ⟨t₀, t₀', hx, -, -⟩, n₀, hn₀, hen, hno⟩
-  obtain ⟨c₀, hc₀⟩ := Option.ne_none_iff_exists'.1 hn₀
-  obtain ⟨m₀, hm₀, -⟩ := once_some hc₀
-  obtain ⟨a₀, g₀, hI₀, rfl⟩ := mem_TR.1 (VSpec.restrictTo_TR_sub hx.mem_TR)
-  have ht₀ : g₀.trans ∈ clsOfVol W 𝒢 (a₀.volition W) := ⟨a₀, g₀, hI₀, rfl, rfl⟩
-  apply hc
-  refine ⟨a₀.volition W, m₀, ?_, ?_⟩
-  · intro m hm
-    obtain ⟨k, mk, hk, hbk, hmk, heq⟩ := block_cover hm₀ m hm
-    have hone : r.agentConfigs k = some (acfg W 𝒢 P (r.past m) (r.state m)) := by
-      simp only [Run.agentConfigs, once, hbk, Option.map_some]
-      rw [heq m hmk le_rfl]
-    have hce := hen k _ hk hone
-    exact enabled_of_classEnabled ht₀
-      ((enabled_classes_sys (vg_valid P) (acfg_agentConfig (r.good hS m)) hx).2 hce)
-  · intro m hm a hT hvol
-    have hp : r.past (m + 1) = (r.past m).act W a := r.past_some hT
-    have hg' := r.good hS (m + 1)
-    rw [hp] at hg'
-    obtain ⟨t, htc, hind⟩ := acfg_act' hS (r.step m _ hT) (r.good hS m) hg'
-    rw [← hp] at hind
-    have hne : acfg W 𝒢 P (r.past (m + 1)) (r.state (m + 1)) ≠ acfg W 𝒢 P (r.past m) (r.state m) :=
-      fun h => hind.mach_ne h.symm
-    obtain ⟨k, mk, hk, hbk, hmk, heq⟩ := block_cover hm₀ m hm
-    have hone : r.agentConfigs k = some (acfg W 𝒢 P (r.past m) (r.state m)) := by
-      simp only [Run.agentConfigs, once, hbk, Option.map_some]
-      rw [heq m hmk le_rfl]
-    have hone' : r.agentConfigs (k + 1) = some (acfg W 𝒢 P (r.past (m + 1)) (r.state (m + 1))) := by
-      simp only [Run.agentConfigs, once, block_step hbk hmk heq hne, Option.map_some]
-    refine hno k _ _ hk hone hone' ⟨g₀.trans, t, hx, hind, ?_⟩
-    rw [hvol, clsOfVol_eq_cls ht₀] at htc
-    exact htc
 
 end Setting
 
