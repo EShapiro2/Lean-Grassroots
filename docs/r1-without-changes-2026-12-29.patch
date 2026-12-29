@@ -1,0 +1,278 @@
+diff --git a/Grassroots/Calculus/Anonymity.lean b/Grassroots/Calculus/Anonymity.lean
+index b647631..da6459e 100644
+--- a/Grassroots/Calculus/Anonymity.lean
++++ b/Grassroots/Calculus/Anonymity.lean
+@@ -364,13 +364,9 @@ theorem Ready.perm {c : Config Ag} {a : Act TS Ag} (ha : a.IsAct W 𝒢) (h : Re
+     Ready W 𝒢 (permConf σ c) (a.perm σ) := by
+   have hf := ha.impIn.form hS ha.mem
+   have ht := ha.wellTyped
+-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
++  refine ⟨?_, ?_, ?_, ?_⟩
+   · rw [Act.perm_body σ hf ht]
+     exact (holds_perm σ hσ c _).2 h.body
+-  · rw [Act.perm_head σ hf ht]
+-    intro l hl
+-    obtain ⟨l0, hl0, rfl⟩ := List.mem_map.1 hl
+-    exact (changes_perm σ c l0).2 (h.changes l0 hl0)
+   · intro p' hp'
+     rw [Act.perm_participants σ hf ht] at hp'
+     obtain ⟨p, hp, rfl⟩ := hp'
+diff --git a/Grassroots/Calculus/ExampleRun.lean b/Grassroots/Calculus/ExampleRun.lean
+index caa321c..5fe0ccb 100644
+--- a/Grassroots/Calculus/ExampleRun.lean
++++ b/Grassroots/Calculus/ExampleRun.lean
+@@ -188,19 +188,13 @@ theorem no_created {a : Act TS ℕ} (h : ∀ v, ¬ a.imp.Creates v) : a.created
+ theorem acqAct_ready {c : Config ℕ} {x y : ℕ} (hx : W.person x) (hy : W.person y)
+     (h1 : gAtom knows y ∉ c x) (h2 : gAtom knows x ∉ c y) (ux : Undertaken c x TA)
+     (uy : Undertaken c y TA) : Ready W 𝒢 c (acqAct x y) := by
+-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
++  refine ⟨?_, ?_, ?_, ?_⟩
+   · intro l hl
+     rw [acqAct_body] at hl
+     simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
+     rcases hl with rfl | rfl
+     · exact holds_pers hx
+     · exact holds_pers hy
+-  · intro l hl
+-    rw [acqAct_head] at hl
+-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
+-    rcases hl with rfl | rfl
+-    · exact ⟨fun _ => h1, fun h => by cases h⟩
+-    · exact ⟨fun _ => h2, fun h => by cases h⟩
+   · intro z hz
+     rw [acqAct_parts] at hz
+     rcases hz with rfl | rfl
+@@ -216,7 +210,7 @@ theorem befAct_ready {c : Config ℕ} {x y : ℕ} (hx : W.person x) (hy : W.pers
+     (k1 : gAtom knows y ∈ c x) (k2 : gAtom knows x ∈ c y)
+     (h1 : gAtom friend y ∉ c x) (h2 : gAtom friend x ∉ c y) (ux : Undertaken c x TF)
+     (uy : Undertaken c y TF) : Ready W 𝒢 c (befAct x y) := by
+-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
++  refine ⟨?_, ?_, ?_, ?_⟩
+   · intro l hl
+     rw [befAct_body] at hl
+     simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
+@@ -227,12 +221,6 @@ theorem befAct_ready {c : Config ℕ} {x y : ℕ} (hx : W.person x) (hy : W.pers
+     · exact holds_pers hy
+     · exact holds_pos prim_knows k1
+     · exact holds_pos prim_knows k2
+-  · intro l hl
+-    rw [befAct_head] at hl
+-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
+-    rcases hl with rfl | rfl
+-    · exact ⟨fun _ => h1, fun h => by cases h⟩
+-    · exact ⟨fun _ => h2, fun h => by cases h⟩
+   · intro z hz
+     rw [befAct_parts] at hz
+     rcases hz with rfl | rfl
+@@ -247,7 +235,7 @@ theorem befAct_ready {c : Config ℕ} {x y : ℕ} (hx : W.person x) (hy : W.pers
+ theorem unfAct_ready {c : Config ℕ} {x y : ℕ} (hx : W.person x) (hy : W.person y)
+     (h1 : gAtom friend y ∈ c x) (h2 : gAtom friend x ∈ c y) (ux : Undertaken c x TF)
+     (uy : Undertaken c y TF) : Ready W 𝒢 c (unfAct x y) := by
+-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
++  refine ⟨?_, ?_, ?_, ?_⟩
+   · intro l hl
+     rw [unfAct_body] at hl
+     simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
+@@ -256,12 +244,6 @@ theorem unfAct_ready {c : Config ℕ} {x y : ℕ} (hx : W.person x) (hy : W.pers
+     · exact holds_pers hy
+     · exact holds_pos prim_friend h1
+     · exact holds_pos prim_friend h2
+-  · intro l hl
+-    rw [unfAct_head] at hl
+-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
+-    rcases hl with rfl | rfl
+-    · exact ⟨fun h => Bool.noConfusion h, fun _ => h1⟩
+-    · exact ⟨fun h => Bool.noConfusion h, fun _ => h2⟩
+   · intro z hz
+     rw [unfAct_parts] at hz
+     rcases hz with rfl | rfl
+diff --git a/Grassroots/Calculus/Interleaving.lean b/Grassroots/Calculus/Interleaving.lean
+index c87e037..4b607cb 100644
+--- a/Grassroots/Calculus/Interleaving.lean
++++ b/Grassroots/Calculus/Interleaving.lean
+@@ -29,17 +29,13 @@ theorem Ready.congr {c d : Config Ag} {a : Act TS Ag} (hcd : ∀ p ∈ a.partici
+     intro p hp T hT
+     show undertakeAtom T ∈ d p
+     rw [← hcd p hp]; exact hT
+-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
++  refine ⟨?_, ?_, ?_, ?_⟩
+   · intro l hl
+     obtain ⟨b, hb, rfl⟩ := Act.mem_body.1 hl
+     have hp : (a.bodyLit W b).agent ∈ a.participants W := ⟨b.agent, Or.inr ⟨b, hb, rfl⟩, rfl⟩
+     have := h.body _ hl
+     rw [trueAt_congr (hcd _ hp)] at this
+     exact this
+-  · intro l hl
+-    have := h.changes l hl
+-    simp only [Changes, hcd _ (Act.head_agent_mem hl)] at this
+-    exact this
+   · intro p hp
+     rcases h.r2 p hp with h1 | h1
+     · exact Or.inl (hu p hp _ h1)
+diff --git a/Grassroots/Calculus/Meeting.lean b/Grassroots/Calculus/Meeting.lean
+index 4bf0218..a00d13c 100644
+--- a/Grassroots/Calculus/Meeting.lean
++++ b/Grassroots/Calculus/Meeting.lean
+@@ -218,7 +218,7 @@ and has not undertaken `K`. -/
+ theorem undertakeAct_ready {K : Contract TS} (hK : K ∈ 𝒢) {c : Config Ag} {p : Ag}
+     (pers : W.person p) (hsup : ∀ T ∈ K.supers, Undertaken c p T)
+     (hnot : ¬ Undertaken c p K.text) : Ready W 𝒢 c (undertakeAct K p) := by
+-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
++  refine ⟨?_, ?_, ?_, ?_⟩
+   · intro l hl
+     rw [undertakeAct_body, List.mem_cons, List.mem_map] at hl
+     rcases hl with rfl | ⟨T, hT, rfl⟩
+@@ -228,10 +228,6 @@ theorem undertakeAct_ready {K : Contract TS} (hK : K ∈ 𝒢) {c : Config Ag} {
+         List.Forall₂.cons ?_ List.Forall₂.nil⟩, fun h => by cases h⟩
+       have := Tm.isInstance_map_some (textTm T : Tm Ag)
+       simpa [textTm, Tm.map] using this
+-  · intro l hl
+-    rw [undertakeAct_head, List.mem_singleton] at hl
+-    subst hl
+-    exact ⟨fun _ => hnot, fun h => by cases h⟩
+   · intro p' hp'
+     rw [undertakeAct_participants] at hp'
+     cases hp'
+@@ -469,32 +465,13 @@ theorem introAct_facts {K : Contract TS} (hK : K ∈ 𝒢) {n : NamedImp TS} (hn
+         · rw [hvy]; exact pq
+       exact Or.inl ⟨Or.inl rfl, ⟨Pred.person, []⟩, Or.inr (Or.inr ⟨this, rfl, rfl⟩), rfl,
+         List.Forall₂.nil⟩
+-    refine ⟨?_, ?_, ?_, ?_, ?_⟩
++    refine ⟨?_, ?_, ?_, ?_⟩
+     · intro l hl
+       obtain ⟨b, hb', rfl⟩ := Act.mem_body.1 hl
+       have hb'' : b ∈ n.imp.body := hb'
+       rcases (hbody b).1 hb'' with rfl | rfl
+       · exact ⟨fun _ => hpers x (Or.inl rfl), fun h => by cases h⟩
+       · exact ⟨fun _ => hpers y (Or.inr rfl), fun h => by cases h⟩
+-    · intro l hl
+-      obtain ⟨l0, hl0, rfl⟩ := Act.mem_head.1 hl
+-      have hl0' := (hhead l0).1 hl0
+-      refine ⟨fun _ hmem => ?_, fun h => ?_⟩
+-      · have hmem' : (⟨l0.atom.pred, l0.atom.args.map
+-            (Tm.bind (introAct W K n.imp x y p q).val)⟩ : GAtom Ag) ∈
+-            c (W.agentOf ((introAct W K n.imp x y p q).val l0.agent)) := hmem
+-        rcases (hag l0.agent).1 (Or.inl ⟨l0, hl0', rfl⟩) with hx | hy
+-        · obtain ⟨t, ht, ho⟩ := hhx l0 hl0' hx
+-          rw [hx, hvx] at hmem'
+-          exact hrpq ⟨_, hmem', _, List.mem_map_of_mem ht,
+-            Tm.occurs_bind.2 ⟨y, ho, by rw [hvy]; simp⟩⟩
+-        · obtain ⟨t, ht, ho⟩ := hhy l0 hl0' hy
+-          rw [hy, hvy] at hmem'
+-          exact hrqp ⟨_, hmem', _, List.mem_map_of_mem ht,
+-            Tm.occurs_bind.2 ⟨x, ho, by rw [hvx]; simp⟩⟩
+-      · have h' : l0.neg = true := h
+-        rw [hpos l0 hl0'] at h'
+-        cases h'
+     · intro p' hp'
+       rcases (hparts p').1 hp' with rfl | rfl
+       · exact Or.inl hup
+diff --git a/Grassroots/Calculus/Projections.lean b/Grassroots/Calculus/Projections.lean
+index d61f80d..029e49d 100644
+--- a/Grassroots/Calculus/Projections.lean
++++ b/Grassroots/Calculus/Projections.lean
+@@ -176,14 +176,10 @@ theorem Ready.of_partEq {a : Act TS Ag} (ha : a.IsAct W 𝒢) {c c' : Config Ag}
+     · exact hpe _ A (Or.inl (hA ▸ h))
+     · exact hpe _ A (Or.inr (hA.trans h))
+     · exact ⟨fun h1 => absurd (hA.trans h) (hc _ A h1), fun h1 => absurd (hA.trans h) (hc' _ A h1)⟩
+-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
++  refine ⟨?_, ?_, ?_, ?_⟩
+   · intro l hl
+     refine ⟨fun hneg => TrueAt.congr (hbody l hl) ((hr.body l hl).1 hneg), fun hneg ht => ?_⟩
+     exact (hr.body l hl).2 hneg (TrueAt.congr (fun A hA => (hbody l hl A hA).symm) ht)
+-  · intro l hl
+-    have hiff := hpe l.agent l.atom (Act.head_pred hS ha hl)
+-    obtain ⟨h1, h2⟩ := hr.changes l hl
+-    exact ⟨fun hneg hm => h1 hneg (hiff.2 hm), fun hneg => hiff.1 (h2 hneg)⟩
+   · intro p hp
+     exact (hr.r2 p hp).imp hpe.undertaken id
+   · intro p hp
+@@ -817,7 +813,7 @@ theorem correct_of_mState (r : Run W 𝒢 P) (hst : ∀ n, r.state n = mState W
+       exact confSeq_undertaken hS hacts (mach_fst_mono W s hn) (hU0 p hp)
+     refine ⟨⟨a0.contract, a.imp, a.val⟩, hv, rfl, H a0 a hmt0.isAct hmt.isAct hv.symm hg0 hg, hg,
+       hmt.parts, ?_⟩
+-    refine ⟨hr.body, hr.changes, fun p hp => Or.inl (hU p hp), ?_, ?_⟩
++    refine ⟨hr.body, fun p hp => Or.inl (hU p hp), ?_, ?_⟩
+     · rintro p ⟨x, hc, -⟩
+       exact absurd hg hc.1
+     · intro p T hu K hK hT
+diff --git a/Grassroots/Calculus/Semantics.lean b/Grassroots/Calculus/Semantics.lean
+index 0cf6412..38dfbe3 100644
+--- a/Grassroots/Calculus/Semantics.lean
++++ b/Grassroots/Calculus/Semantics.lean
+@@ -236,7 +236,6 @@ structure Ready (W : World TS Ag) (𝒢 : Set (Contract TS)) (c : Config Ag) (a
+     Prop where
+   /-- (R1) -/
+   body : Holds W (sig 𝒢) c (a.body W)
+-  changes : ∀ l ∈ a.head W, Changes c l
+   /-- (R2) -/
+   r2 : ∀ p ∈ a.participants W, Undertaken c p a.contract.text ∨ a.Undertakes W p a.contract.text
+   /-- (R3) -/
+diff --git a/Grassroots/Calculus/Wards.lean b/Grassroots/Calculus/Wards.lean
+index 723b065..b72efa7 100644
+--- a/Grassroots/Calculus/Wards.lean
++++ b/Grassroots/Calculus/Wards.lean
+@@ -214,7 +214,7 @@ theorem wardAct_ready {c : Config Ag} (hgP : (sig 𝒢).primitive hg) (hknU : kn
+     (hup : Undertaken c p G.text) (hug : Undertaken c g G.text) (huq : Undertaken c q G.text)
+     (hrp : ¬ Records (c p) q) (hrq : ¬ Records (c q) p) :
+     Ready W 𝒢 c (wardAct G kn hg p g q) := by
+-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
++  refine ⟨?_, ?_, ?_, ?_⟩
+   · intro l hl
+     rw [wardAct_body] at hl
+     simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
+@@ -222,14 +222,6 @@ theorem wardAct_ready {c : Config Ag} (hgP : (sig 𝒢).primitive hg) (hknU : kn
+     · exact ⟨fun _ => trueAt_atom hgP hA, fun h => by cases h⟩
+     · exact ⟨fun _ => trueAt_person pg, fun h => by cases h⟩
+     · exact ⟨fun _ => trueAt_person pq, fun h => by cases h⟩
+-  · intro l hl
+-    rw [wardAct_head] at hl
+-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
+-    rcases hl with rfl | rfl
+-    · exact ⟨fun _ hm => hrp ⟨_, hm, _, List.mem_singleton_self _, Tm.occurs_leaf.2 rfl⟩,
+-        fun h => by cases h⟩
+-    · exact ⟨fun _ hm => hrq ⟨_, hm, _, List.mem_singleton_self _, Tm.occurs_leaf.2 rfl⟩,
+-        fun h => by cases h⟩
+   · intro x hx
+     rcases wardAct_participants.1 hx with rfl | rfl | rfl
+     · exact Or.inl hup
+@@ -372,7 +364,7 @@ theorem wardsAct_ready {c : Config Ag} (hgP : (sig 𝒢).primitive hg)
+     (hup : Undertaken c p G.text) (huq : Undertaken c q G.text) (hug : Undertaken c g G.text)
+     (hug' : Undertaken c g' G.text) (hrp : ¬ Records (c p) q) (hrq : ¬ Records (c q) p) :
+     Ready W 𝒢 c (wardsAct G kn hg p q g g') := by
+-  refine ⟨?_, ?_, ?_, ?_, ?_⟩
++  refine ⟨?_, ?_, ?_, ?_⟩
+   · intro l hl
+     rw [wardsAct_body] at hl
+     simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
+@@ -383,14 +375,6 @@ theorem wardsAct_ready {c : Config Ag} (hgP : (sig 𝒢).primitive hg)
+     · exact ⟨fun _ => trueAt_person pg', fun h => by cases h⟩
+     · exact ⟨fun _ => trueAt_atom hknP hk, fun h => by cases h⟩
+     · exact ⟨fun _ => trueAt_atom hknP hk', fun h => by cases h⟩
+-  · intro l hl
+-    rw [wardsAct_head] at hl
+-    simp only [List.mem_cons, List.not_mem_nil, or_false] at hl
+-    rcases hl with rfl | rfl
+-    · exact ⟨fun _ hm => hrp ⟨_, hm, _, List.mem_singleton_self _, Tm.occurs_leaf.2 rfl⟩,
+-        fun h => by cases h⟩
+-    · exact ⟨fun _ hm => hrq ⟨_, hm, _, List.mem_singleton_self _, Tm.occurs_leaf.2 rfl⟩,
+-        fun h => by cases h⟩
+   · intro x hx
+     rcases wardsAct_participants.1 hx with rfl | rfl | rfl | rfl
+     · exact Or.inl hup
+diff --git a/Grassroots/Digital/RetextSemantics.lean b/Grassroots/Digital/RetextSemantics.lean
+index 066df2d..8a60e89 100644
+--- a/Grassroots/Digital/RetextSemantics.lean
++++ b/Grassroots/Digital/RetextSemantics.lean
+@@ -356,11 +356,6 @@ theorem Ready.retext {c : Config Ag} {a : Act TS Ag} (h : Ready (W.pull e) 𝒢
+   body := by
+     rw [Act.retext_body]
+     exact (holds_retext e (sig_retext e ν 𝒢) c _).2 h.body
+-  changes := by
+-    rw [Act.retext_head]
+-    intro l hl
+-    obtain ⟨l0, hl0, rfl⟩ := List.mem_map.1 hl
+-    exact (changes_retext e c l0).2 (h.changes l0 hl0)
+   r2 := by
+     intro p hp
+     rw [Act.retext_participants] at hp
