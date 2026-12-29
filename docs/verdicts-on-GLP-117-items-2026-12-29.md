@@ -4,6 +4,8 @@ By Lean T3, 2026-12-29.  I read the file of the 117 items whole, GLP-ICLP-2026 a
 
 "Lean" is a theorem in `Grassroots/GLP/`.  "By hand" is my reading, with no machine check.
 
+**Changed the same day**, after an outside audit: `docs/on-the-outside-audit-2026-12-29.md` says which of these verdicts I withdraw.
+
 ## The verdict
 
 - I agree with 106 items as they stand.
