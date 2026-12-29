@@ -2,8 +2,8 @@
 A set of contracts with other canonical texts is as in Definition (Syntax) and Definition
 (Operational semantics) of the Calculus, if the set is.  So the contracts Digital `G`, for
 `G ∈ 𝒢`, are a set of contracts as `𝒢` is.
-Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit 1c24f37, main.tex; and
-EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0ac70ad3, sections/01b-contract-object.tex.
+Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit 272835f, main.tex; and
+EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 7055551f, sections/01b-contract-object.tex.
 -/
 import Grassroots.Digital.RetextSemantics
 
@@ -129,7 +129,7 @@ theorem WellFormed.retext (h : G.WellFormed 𝒢) :
     refine ⟨?_, ?_, ?_⟩
     · intro n' hn'
       obtain ⟨n, hn, rfl⟩ := List.mem_map.1 hn'
-      exact (h1 n hn).retext e
+      exact ⟨(h1 n hn).1.retext e, (h1 n hn).2⟩
     · intro n' hn' hint
       obtain ⟨n, hn, rfl⟩ := List.mem_map.1 hn'
       have hint0 : n.imp.Introductory := by
@@ -157,12 +157,12 @@ theorem WellFormed.retext (h : G.WellFormed 𝒢) :
         rw [hT]
         rfl
   c4 := by
-    intro n' hn' l' hl' hneg
+    intro n' hn' l' hl'
     obtain ⟨n, hn, rfl⟩ := List.mem_map.1 hn'
     obtain ⟨l, hl, rfl⟩ := List.mem_map.1 hl'
-    obtain ⟨h1, h2⟩ := h.c4 n hn l hl hneg
-    refine ⟨fun hp => h1 ((Pred.retext_person_iff e).1 hp), fun hu => ?_⟩
-    obtain ⟨⟨t, hargs, ht⟩, hg1, hg2⟩ := h2 ((Pred.retext_undertake_iff e).1 hu)
+    obtain ⟨h1, h2⟩ := h.c4 n hn l hl
+    refine ⟨fun hp => h1 ((Pred.retext_person_iff e).1 hp), fun hneg hu => ?_⟩
+    obtain ⟨⟨t, hargs, ht⟩, hg1, hg2⟩ := h2 hneg ((Pred.retext_undertake_iff e).1 hu)
     refine ⟨⟨t.retext e, ?_, ?_⟩, hg1, hg2⟩
     · show l.atom.args.map (Tm.retext e) = _
       rw [hargs]

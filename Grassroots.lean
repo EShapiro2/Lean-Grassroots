@@ -18,6 +18,7 @@ import Grassroots.Calculus.Wards
 import Grassroots.Calculus.Language
 import Grassroots.Calculus.Realising
 import Grassroots.Digital.Retext
+import Grassroots.Digital.RetextImp
 import Grassroots.Digital.RetextSemantics
 import Grassroots.Digital.RetextSetting
 import Grassroots.Digital.Renaming

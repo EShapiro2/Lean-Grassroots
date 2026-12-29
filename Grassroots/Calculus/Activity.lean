@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 1 (the definition of a grassroots contract), Section 5,
 Definition (Activity), and Corollary (Grassroots contracts) with its proof of Appendix A.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0ac70ad3,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 7055551f,
 main.tex, sections/01d-grassroots.tex and sections/appendix-grassroots-proofs.tex.
 -/
 import Grassroots.Calculus.Interleaving

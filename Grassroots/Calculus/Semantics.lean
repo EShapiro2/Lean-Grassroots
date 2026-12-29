@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 3.2, Definition (Operational semantics).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0ac70ad3, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 7055551f, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Syntax
 

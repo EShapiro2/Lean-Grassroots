@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 5 and Appendix A: Proposition (No privileged agent).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0ac70ad3,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 7055551f,
 sections/01d-grassroots.tex and sections/appendix-grassroots-proofs.tex.
 -/
 import Grassroots.Calculus.Observations

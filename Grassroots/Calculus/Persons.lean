@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 3.2, Observation (Persons).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0ac70ad3, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 7055551f, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Observations
 
@@ -31,13 +31,13 @@ section
 variable (hS : ContractSet.WellFormed 𝒢)
 include hS
 
-/-- "No head of its implications has an atom of `person`" (C4): an act adds no atom of
+/-- "No head of its implications has a literal of `person`" (C4): an act adds no atom of
 `person`. -/
 theorem Act.head_not_person {a : Act TS Ag} (ha : a.IsAct W 𝒢) {l : GLit Ag} (hl : l ∈ a.head W (sig 𝒢))
     (hneg : l.neg = false) : l.atom.pred ≠ Pred.person := by
   obtain ⟨h, hh, rfl, -⟩ := Act.mem_head.1 hl
   rcases ha.impIn.head_cases hh with ⟨n, hn, -, hin⟩ | ⟨x, T, rfl⟩
-  · exact ((hS.wf _ ha.mem).c4 n hn h hin hneg).1
+  · exact ((hS.wf _ ha.mem).c4 n hn h hin).1
   · simp [Act.bodyLit, Contract.undLit, undertakeAtom]
 
 /-- Observation (Persons).  "In each configuration of a run of `𝒢`, each agent that is argument

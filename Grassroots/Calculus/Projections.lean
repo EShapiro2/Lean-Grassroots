@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 5, Proposition (Runs and activities), with its proof of
 Appendix A.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0ac70ad3,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 7055551f,
 sections/01d-grassroots.tex and sections/appendix-grassroots-proofs.tex.
 -/
 import Grassroots.Calculus.Activity
@@ -159,7 +159,7 @@ theorem Act.head_undertake {a : Act TS Ag} (ha : a.IsAct W 𝒢) {l : GLit Ag} (
         have : h.neg = true := by simpa using hne
         exact ((hS.wf.wf _ ha.mem).imps n hn).w1.2.2 h hin this (by rw [hpred]; exact Or.inl rfl)
       refine ⟨hneg, ?_⟩
-      obtain ⟨⟨t, hargs, ht⟩, -⟩ := ((hS.wf.wf _ ha.mem).c4 n hn h hin hneg).2 hpred
+      obtain ⟨⟨t, hargs, ht⟩, -⟩ := ((hS.wf.wf _ ha.mem).c4 n hn h hin).2 hneg hpred
       rcases ht with ⟨K, hK, rfl⟩ | ⟨v, rfl, hv⟩
       · refine ⟨K, hK, ?_⟩
         simp [Act.bodyLit, hargs, hpred, undertakeAtom, textTm]

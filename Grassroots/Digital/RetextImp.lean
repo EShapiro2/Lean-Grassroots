@@ -2,8 +2,8 @@
 An implication with other canonical texts is well-formed if the implication is.  Grassroots
 Contracts: The Digital Sphere, Section 3, Definition (Digital contracts): "For each `G ∈ 𝒢`,
 Digital `G` has the predicate declarations and the implications of `G`".
-Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit 1c24f37, main.tex; and
-EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0ac70ad3, sections/01b-contract-object.tex.
+Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit 272835f, main.tex; and
+EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 7055551f, sections/01b-contract-object.tex.
 -/
 import Grassroots.Digital.Retext
 
@@ -255,9 +255,12 @@ theorem WellFormed.retext (h : C.WellFormed S) : (C.retext e).WellFormed S' wher
     · rintro ⟨l, hl, hn, b, hb, hbn, hba, hin⟩
       exact ⟨Lit.retext e l, List.mem_map_of_mem hl, hn, Lit.retext e b, List.mem_map_of_mem hb,
         hbn, hba, hin.retext e⟩
-    · rintro ⟨l, hl, hn, hb, hno⟩
+    · rintro ⟨l, hl, hn, hb, hno, hanon⟩
       refine ⟨Lit.retext e l, List.mem_map_of_mem hl, hn,
-        List.mem_map_of_mem (f := Lit.retext e) hb, ?_⟩
+        List.mem_map_of_mem (f := Lit.retext e) hb, ?_, fun hrc t ht ho => ?_⟩
+      rotate_left
+      · obtain ⟨t0, ht0, rfl⟩ := List.mem_map.1 ht
+        exact hanon (hrc.imp (hS.reflexive _).1 (hS.counted _).1) t0 ht0 (Tm.occurs_retext.1 ho)
       intro l' hl' hn' ha' hco
       obtain ⟨l0, hl0, rfl⟩ := List.mem_map.1 hl'
       refine hno l0 hl0 hn' ha' ?_

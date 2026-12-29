@@ -6,7 +6,7 @@ Check: `sh scripts/check.sh`.
 
 ## Grassroots Contracts Calculus
 
-Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `edf61ff5` (2026-12-22).  R1, W5 and Proposition (Volition-guarded transactions) with its machine states are of commit `48c7f75` (2026-12-29).  Lean: `Grassroots/Calculus/`.
+Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `7055551f` (2026-12-29).  Lean: `Grassroots/Calculus/`.  Section 4 is not in Lean.
 
 | Statement of the paper | Lean | State |
 |---|---|---|
@@ -16,16 +16,18 @@ Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `edf61ff5` (2026-1
 | Observation (First act) | `first_act` | proved |
 | Lemma (Functional predicates) | `MayBeTaken.produce_isLocalState`, `Run.isOver` | proved |
 | Observation (Persons) | `persons` | proved |
-| W5 of `48c7f75`: a ready act with no guard changes the configuration, which is not in the paper | `NoGuard.lean`: `Ready.changes_of_no_guard` | proved, for a head that removes no `person` and no atom `φ(p)` of `p` with `φ` reflexive |
+| W5 and C4: a ready act with no guard changes a local state, which is not in the paper | `NoGuard.lean`: `Ready.changes_of_no_guard` | proved |
 | The induced transactions, `R`, `∼`, `S(P)`, `𝓕`, the agent configurations of a run | `VolitionGuarded.lean`: `MState`, `InducesT`, `vgSpec`, `sameVol`, `localStates`, `vgProtocol`, `Run.past`, `acfg`, `Run.agentConfigs`; `Destutter.lean`: `once` | defined |
-| Proposition (Volition-guarded transactions) | `volition_guarded_safe`, `volition_guarded_correct` | proved |
+| Proposition (Volition-guarded transactions) | `volition_guarded_safe` | proved |
 | Section 2.1, facts and parametric acts | `Language.lean`: `Phrase`, `Vocabulary`, `Fact`, `Effect`, `Condition`, `PAct` | defined |
 | Section 2.2, the contract that is its own full text | `Language.lean`: `OAct`, `FullText` | defined |
 | Section 2.2, the syntax of a contract, Definitions (Acts and citations of a contract), (Full text) | | not yet |
 | Section 3.3, the vocabulary and its atoms, the agent atom of a fact | `Realising.lean`: `Lexicon`, `Lexicon.Wf`, `atomOf`, `effLit`, `condLit` | defined |
 | Definition (Implication of an act, act of an implication) | `Lexicon.impOf`, `Lexicon.actOf`; `actOf_impOf`, `impOf_actOf` | defined; the two are inverse, proved |
 | Definition (The two maps) | `Lexicon.lam`, `Lexicon.eps` | defined, `λ` on the full text |
-| Proposition (A contract and its implications) | `Lexicon.eps_lam`, `Lexicon.lam_eps`, `Lexicon.equivalent_iff` | proved |
+| Proposition (A contract and its implications) | `Lexicon.eps_lam`, `Lexicon.lam_eps`, `Lexicon.equivalent_iff` | proved, with the additions of an act read as in file 114 of the paper's repo, which is not yet in the paper |
+| Observation (The set of the contracts) | `Lexicon.set_of_contracts` | proved |
+| Section 4, Definition (Operations on well-formed contracts), Proposition (The operations produce syntactically grassroots contracts), Definitions (Inheritance), (Grassroots contracts inheritance graph), (Operations of a contract), Proposition (The operations commute) | | not yet |
 | Section 3.3, translation, plain text, writing, canonical text | | not in Lean; the canonical text is given |
 | Section 5, interleaving | `Interleaving`, `Interleaving.run` | defined |
 | Section 1, a grassroots contract | `Contract.Grassroots` | defined |
@@ -54,38 +56,25 @@ The examples of the paper, as theorems (`Examples.lean`, `ExampleRun.lean`), for
 | The implication with no guard of Section 3.1 "fails Volition"; "It also has no initiator" | `noGuard`; `noGuard_not_w9`, `noGuard_no_initiator`, `noGuard_not_w7` | proved |
 | Unfriend of Friendship:2 and Deliver proposal of DAO:3 are well-formed | `wf_unfriend`, `wf_deliver` | proved |
 | The run of twelve steps of Section 3.2 is a run | `theRun`, of the transitions `step_0` to `step_19` | proved |
-| "No volition is enabled in the last state, so the run is correct" | `last_not_enabled`, `theRun_correct` | proved |
+| No act may be taken in the last state, so the run is correct | `last_not_may`, `theRun_correct` | proved |
 | The local states after steps 2, 7 and 12 | `conf_s2`, `conf_s11`, `conf_s20` | proved |
-| After step 5, `i₂` "is not enabled, since `q` does not will it" | `i2_eq`, `i2_not_enabled` | proved |
+| After step 5, no act of the volition `i₂` may be taken, since `q` does not will it | `i2_not_may` | proved |
 | A run that is not correct | `badRun`, `badRun_not_correct` | proved |
 
 ## Digital Realisation of Grassroots Contracts
 
-Source: `EShapiro2/DigitalRealisation-of-Grassroots-Contracts`, commit `3d22ca37` (2026-12-21).  Lean: `Grassroots/Digital/`.
-
-The paper has replaced this text.  The rows below, except the last one of the first table, are proved at commit `8bfe102` of this repo, of the Calculus at `edf61ff5`.  Their files do not compile with R1 of `48c7f75`, and the build leaves them out (`docs/decisions.md`, 132).
-
-The theorem is in two steps (`docs/decisions.md`, 25 and 39 to 43).  First, Section 3 of any set of contracts `𝒢'`, with `𝒢'` and Digital Proxy as `𝒢^D` (`Sphere.projection_represented`, `Sphere.projection_ready`, `Sphere.digital_realisation`).  Then `𝒢'` is the set of the contracts Digital `G`, each with a canonical text of its own, and the map `μ` carries the run to a run of `𝒢`.
+Source: `EShapiro2/DigitalRealisation-of-Grassroots-Contracts`, commit `272835f` (2026-12-29).  Lean: `Grassroots/Digital/`.
 
 | Statement of the paper | Lean | State |
 |---|---|---|
-| Section 3, Definition (Digital contracts) | `DigitalG.lean`: `digitalOf`, `digitalSet`, `digitalWorld`, `Sphere.ValidOf`; `Contracts.lean`: `Sphere`, `proxyContract`, `digital`; the map `μ`: `Retext.lean`, `RetextSemantics.lean` | defined |
-| The contracts Digital `G` are a set of contracts as `𝒢` is | `Setting.pull`, `Sphere.ValidOf.valid` | proved |
-| Definition (Digital configurations, projection) | `Acts.lean`: `Represented`, `read`, `projState`; `retextConf`, `State.retext` | defined |
-| Definition (Digital acts) | `Acts.lean`: `Appoints`, `readHead`, `readBody`, `D1`, `DReady`, `dproduce`, `signers` | defined; the transaction, with its signatures, not |
-| The acts of `𝒢^D` over `P^h`, the map `μ` on volitions, the runs of `𝒢^D` over `P^h` | `Acts.lean`: `IsAppointOf`, `DAct`, `bar`, `mu`, `DStep`, `DRun`, `DRun.Correct`; `Volition.retext`, `Act.retext` | defined |
-| Lemma (Projection) (1) | `Sphere.projection_represented_mu` | proved |
-| Lemma (Projection) (2) | `Sphere.projection_ready_mu` | proved |
-| Theorem (Digital realisation) | `Sphere.digital_realisation_mu` | proved |
-| Theorem (Digital realisation), of the paper at `73fef94` | `Renaming.lean`: `mu_run`; the converse, which is not in the paper: `mu_run_onto` | proved, of the Calculus at `edf61ff5` with R1 and W5 of `48c7f75` |
+| Section 3, Definition (Digital contracts): `𝒢^D` and the map `μ` | `Renaming.lean`: `digitalSet`, `mu`; `Retext.lean`, `RetextSemantics.lean`: `Contract.retext`, `World.pull`, `State.retext`, `Label.retext` | defined |
+| The contracts Digital `G` are a set of contracts as `𝒢` is | `RetextSetting.lean`: `Setting.pull` | proved |
+| Definition (Correct digital realisation) | `Renaming.lean`: `Trans`, `SameRule`, `Carries`, `CorrectRealisation` | defined |
+| Theorem (Digital realisation) | `digital_realisation`, from `mu_run` and `mu_run_onto` | proved |
+| Corollary (Atomic transactions) | `atomic_transactions` | proved |
+| Definitions (Digital `X`), (Transaction of an act) | | not in Lean; no theorem uses them |
 
-The example of the paper, as theorems (`Digital/Examples.lean`):
-
-| Example of the paper | Lean | State |
-|---|---|---|
-| "The signers of the Appoint of `p` are `h(p)` and `p`" | `Sphere.IsAppointOf.signers` | proved |
-| "The signers of an act of Acquaint of two persons `p` and `q` are `h(p)` and `h(q)`" | `Sphere.signers_two` | proved, of each act of two persons of `P` with no literal of `proxy` in its head |
-| A sphere of which what Section 3 assumes holds, and the Appoint of a person | `Examples.X`, `Examples.valid`, `Examples.appointAct`; `appoint_appoints`, `appoint_ready`, `appoint_signers`, `acquaint_signers` | proved |
+The files `Acts`, `Appoint`, `Contracts`, `DigitalG`, `Examples`, `Facts`, `Projection` and `Realisation` are of an earlier text, 3d22ca37, which the paper has replaced.  The build leaves them out (`docs/decisions.md`, 132).
 
 ## Volition-Guarded Multiagent Atomic Transactions
 

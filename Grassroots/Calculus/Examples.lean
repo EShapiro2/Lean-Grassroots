@@ -2,7 +2,7 @@
 Grassroots Contracts Calculus: the examples of the paper, as theorems.
 Identity, Acquaintance and Friendship (Section 1.1 and Appendix A), the implications of
 Section 3.1, and a type system and a world for them.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0ac70ad3, main.tex,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 7055551f, main.tex,
 sections/01b-contract-object.tex, sections/appendix-languages.tex, sections/01f-implementation.tex.
 -/
 import Grassroots.Calculus.Wards
@@ -556,7 +556,7 @@ theorem wf_acquaintance : acquaintance.WellFormed 𝒢 where
   c3 := by
     refine ⟨?_, ?_, ?_⟩
     · intro n hn; simp [acquaintance, own] at hn
-      rcases hn with rfl | rfl <;> exact Imp.Augments.refl _
+      rcases hn with rfl | rfl <;> exact ⟨Imp.Augments.refl _, fun _ => Iff.rfl⟩
     · intro n hn hi; simp [acquaintance, own] at hn
       rcases hn with rfl | rfl
       · refine ⟨rfl, rfl, rfl, ?_⟩
@@ -568,7 +568,7 @@ theorem wf_acquaintance : acquaintance.WellFormed 𝒢 where
     · intro d hd _; simp [acquaintance] at hd; subst hd
       exact ⟨acquaintance, mem_𝒢.2 (Or.inr (Or.inl rfl)), rfl, "knows", acq_knows, TA, rfl⟩
   c4 := by
-    intro n hn l hl _; simp [acquaintance, own] at hn
+    intro n hn l hl; simp [acquaintance, own] at hn
     rcases hn with rfl | rfl
     · rw [(head_acquaintI hl).1]; simp [knows]
     · rw [(head_introduce hl).1]; simp [knows]
@@ -602,7 +602,7 @@ theorem wf_friendship : friendship.WellFormed 𝒢 where
   c3 := by
     refine ⟨?_, ?_, ?_⟩
     · intro n hn; simp [friendship, own] at hn
-      rcases hn with rfl | rfl <;> exact Imp.Augments.refl _
+      rcases hn with rfl | rfl <;> exact ⟨Imp.Augments.refl _, fun _ => Iff.rfl⟩
     · intro n hn hi; simp [friendship, own] at hn
       rcases hn with rfl | rfl
       · exact absurd hi befriend_not_introductory
@@ -610,10 +610,10 @@ theorem wf_friendship : friendship.WellFormed 𝒢 where
     · intro d hd _; simp [friendship] at hd; subst hd
       exact ⟨friendship, mem_𝒢.2 (Or.inr (Or.inr rfl)), rfl, "friend", fr_friend, TF, rfl⟩
   c4 := by
-    intro n hn l hl hneg; simp [friendship, own] at hn
+    intro n hn l hl; simp [friendship, own] at hn
     rcases hn with rfl | rfl
     · rw [(head_befriend hl).1]; simp [friend]
-    · rw [(head_unfriend hl).2] at hneg; simp at hneg
+    · rw [(head_unfriend hl).1]; simp [friend]
 
 /-- Identity, Acquaintance and Friendship are a set of contracts of Definition (Syntax). -/
 theorem wf_𝒢 : ContractSet.WellFormed 𝒢 where

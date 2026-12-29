@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 5 and Appendix A: item 2 of Theorem (Grassroots).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0ac70ad3,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 7055551f,
 sections/01d-grassroots.tex and sections/appendix-grassroots-proofs.tex.
 -/
 import Grassroots.Calculus.Records
@@ -531,19 +531,18 @@ theorem introAct_facts {K : Contract TS} (hK : K ∈ 𝒢) {n : NamedImp TS} (hn
       obtain ⟨l0, hl0, e, -⟩ := Act.mem_head.1 hu
       have hl0' := (hhead l0).1 hl0
       have hpred : l0.atom.pred = Pred.undertake := congrArg (fun l : GLit Ag => l.atom.pred) e
-      have h4 := (((hS.wf K hK).c4 n hn l0 hl0' (hpos l0 hl0')).2 hpred).2.1
+      have h4 := (((hS.wf K hK).c4 n hn l0 hl0').2 (hpos l0 hl0') hpred).2.1
       rcases (hag l0.agent).1 (Or.inl ⟨l0, hl0', rfl⟩) with hx | hy
       · exact h4 (hx ▸ hxg)
       · exact h4 (hy ▸ hyg)
 
 /-- Theorem (Grassroots), item 2.  "Let `r` be a finite run of `𝒢` over `V`, and `p` and `q` two
-persons, neither of whose local states records the other.  …  For each syntactically grassroots
+persons of `V`.  …  For each syntactically grassroots
 contract `G` of `𝒢`, the run `r` is a prefix of a correct run of `𝒢` over `V` that takes an act
 guarded by `p` and `q`, of `G` or of a supercontract of `G`, when both have undertaken `G`."
-Difference: widening, reading.  Decisions 15, 106, 139.
+Difference: widening, reading.  Decisions 15, 106.
 Implies: A run of the paper is a run of Lean, by decisions 14 and 15.  `r.Finite` is that `r` is
-finite.  The Lean statement does not assume that neither of the local states of `p` and `q` records the
-other: the proof does not use it (decision 139).  The run `r'`
+finite.  The run `r'`
 is correct and has `r` as a prefix.  It takes in its transition `n` an act `a` guarded by `p` and
 `q`, of `G` or of a supercontract of `G`, in a state in which both have undertaken `G`. -/
 theorem grassroots_item2 {V : Set Ag} (r : Run W 𝒢 V) (hfin : r.Finite) {p q : Ag}

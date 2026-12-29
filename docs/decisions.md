@@ -30,7 +30,7 @@ Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1
 
 16. An interleaving has each transition of each of the two runs.  Item 1 of Theorem (Grassroots) needs this.
 17. Lemma (Records) is stated of the first `n` transitions of a run, finite or infinite.
-18. Item 2: "neither of whose local states records the other" is of the local states at the end of `r`.
+18. (Not used since 7055551f.)  Item 2 of Theorem (Grassroots) had the hypothesis "neither of whose local states records the other".  The proof does not use it, and the paper has taken it out.
 19. A sequence of acts, finite or infinite, is a function from the numbers to an act or nothing.  The subsequence that a selection keeps is by the count of the kept elements (`Sequences.lean`).
 20. An interleaving of two activities is an interleaving of two sequences, as that of two runs: it has each act of each, in its order.
 21. Projection on `G`: an act of a supercontract of `G` is an act of a contract of `𝒢` whose canonical text is of a supercontract of `G`; an act creates an agent if it has a created agent; an agent undertakes by it the terms of a contract `K` of `𝒢` if its head has `p:undertake(T)`, `T` the canonical text of `K`.
@@ -54,17 +54,17 @@ Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1
 36. A run of `𝒢^D` over `P^h` is a sequence of states and one of labels, as in 14, and is correct as a run of the Calculus is.
 37. The signers of an act are defined.  The transaction of an act, with its signatures, and the keys are not in Lean.
 38. A canonical text, as a term of the type contract, is a constant of a kind of its own (`Const.text`), and any other string is `Const.str`.  So a map of the canonical texts changes the terms of the type contract and no other string.
-39. Digital `G` is `G` with the `T` that `μ` carries to `T′` for each canonical text `T′`: in its own canonical text, in its supercontracts, in its predicates, in the terms of its implications, and in the origins (`digitalOf`).
+39. Digital `G` is `G` with the `T` that `μ` carries to `T′` for each canonical text `T′`: in its own canonical text, in its supercontracts, in its predicates, in the terms of its implications and of its clauses, and in the origins (`digitalSet` of `Renaming.lean`).
 40. `μ` is a one-to-one map of the strings onto the strings.  The paper has `μ` of the canonical texts of the contracts Digital `G`.
 41. The origin of an implication names a contract.  A one-to-one map `ν` of the strings onto the strings carries the name of Digital `G` to the name of `G`.
-42. The world of `𝒢^D` (`digitalWorld`): a term `t` is a well-typed value of a type in it if `μ(t)` is one in the world of `𝒢`, and a computable atom `s` is true of an agent in it if `μ(s)` is in the world of `𝒢`.  So the values of the type contract in it are the canonical texts of the contracts Digital `G`.
+42. The world of `𝒢^D` (`World.pull`): a term `t` is a well-typed value of a type in it if `μ(t)` is one in the world of `𝒢`, and a computable atom `s` is true of an agent in a local state in it if `μ(s)` is true of the agent in `μ` of that local state in the world of `𝒢`.  So the values of the type contract in it are the canonical texts of the contracts Digital `G`.
 43. What Section 3 assumes of `𝒢` (`Sphere.ValidOf`) is 26, with the Identity of `𝒢^D` being Digital Identity, and with the canonical text of Digital Proxy that of no contract Digital `G`.  The contracts Digital `G` are then a set of contracts as `𝒢` is (`Setting.pull`), which the paper does not state.
 
 ## Calculus, Sections 2.1 and 3.3
 
 44. A phrase is a list of words and places.  A name is a variable, by Section 3.3.  A fact has the name of an agent in its first place and a name in each other place.  In a condition, `any` is in place of a name of a place other than the first.
 45. A parametric act has the type of each of its names, which the names line of its contract declares.
-46. The origin of an act of a full text is the name of a contract and the act as that contract has it, without the name of the act.  The origin of an implication is a name of a contract and an implication (Section 3.1), and "the name of a parametric act is a notational convenience".  With the name of the act in the origin, `ε(λ(T))` does not have it.
+46. The origin of an act of a full text is the name of a contract and the act as that contract has it, with the name of the act (`OAct`).  The additions of the act are not written: they are the conditions, the agents and the effects that its origin does not have, as in file 114 of the Calculus repo.  With the additions as the words of 7055551f have them, two contracts with one set of implications may have two full texts.
 47. The vocabulary with its atoms is `Lexicon`.  The places of a phrase are numbered, and place 0 is of the agent.  It has the phrases of the vocabulary of `T`, the phrases of the contracts that `T` is a subcontract of, and `x has undertaken c`.  "With the places of the phrase as its variables": each place other than the first occurs in an argument of the atom.  "No two of these atoms have a common instance" is of terms in the places, with one term in the first place of both.
 48. `λ` is written of the full text of `T` (`Lexicon.lam`), with the canonical text of `T` given.  The plain text, the writings and the canonical text as the first writing are not in Lean.  The full text has the name of the contract.  `ε(G)` is with the vocabulary.
 49. "`G` that declares the predicates of the vocabulary and no other": the list of the declarations of `G` is that of the vocabulary.  The equalities of Proposition (A contract and its implications) are of lists as they are written.  The Lean statements do not assume that `G` is well-formed.
@@ -107,7 +107,7 @@ Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1
 74. `S(P)`: the machine states with a local state of the signature of `𝒢` in which each agent that an atom records is in `P` (`Records`, of Lemma (Records)), and with volitions over `P` (`Volition.Over`).
 75. `∼` holds of two transactions that two acts with one volition induce.  The class of a volition is the set of the transactions that the acts with it induce (`clsOfVol`).  A class is over `P` if it has a transaction of `R(P)`, by decision 69: participants in a set `P′ ⊆ P` and local states in `S(P′)`; this is the paper's "participants in `P` and local states in `S(P)`", since `S` is monotonic.
 76. "With consecutive equal ones taken once" (`once`): element `k` is the agent configuration of the first state of block `k`, a block being a longest interval of states with one agent configuration; the sequence ends if the last block does not end.  A run of `𝒢` in Lean has a state at each index, the last state repeated after its end, and these states add nothing.
-77. The Lean statement assumes that `𝒢` is well-formed (`ContractSet.WellFormed`), and not `Setting`.  Until 2026-12-29 it assumed `Setting`.  It is in two parts: the agent configurations of a run are a run of `𝓕(P)` and safe; those of a correct run are a run and correct.
+77. The Lean statement assumes that `𝒢` is well-formed (`ContractSet.WellFormed`), and not `Setting`.  The paper no longer has the part on correct runs.
 
 ## VMAT, Section 4
 
@@ -138,19 +138,19 @@ Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1
 Decisions 93 to 104 are of definitions that Lean T1 and Lean T2 wrote before; the comments of the declarations name them, for the tables.
 
 93. The terms.  A variable is its name, a string.  The anonymous variable is the leaf `none` of a term of a body.  A functor is a string, and a term is given by its leaves.  A predicate is `person`, `undertake` or a pair of a canonical text and a name.  Ground atoms and ground literals are atoms and literals of agents and values.
-94. The signature (`Sig`) has five properties of predicates: primitive, computable, reflexive, functional and personal, with the arity.  `sig 𝒢` is the signature of a set of contracts.  The constraints on the declarations are in `DeclForm`.  The universally quantified variables of an implication are those of its head, body and guards.
+94. The signature (`Sig`) has the primitive, computable, reflexive, persistent, functional and counted predicates, and the clause of each derived one.  `sig 𝒢` is the signature of a set of contracts.  The constraints on the declarations are in `DeclForm`.  The universally quantified variables of an implication are those of its head, body and guards.
 95. The graph of an implication.  An edge (`Edge`) is of two agents `u ≠ v`.  Two agents are connected by the reflexive and transitive closure of the symmetric relation of the edges.  A component has a guard if each agent of it is connected to a guard or to an agent that the implication creates.
-96. C2: `person` is declared primitive, not reflexive and not functional.  That it has no arguments is not stated in Lean.  It is in `model`, which adds the atom of `person` with no argument.
-97. C3: each implication of a contract augments the implication of its origin, and an introductory implication has the contract's own name in its origin.
-98. C4: a term `t` of the type contract is the canonical text of a contract of `𝒢` or a variable of the type contract.
+96. C2: `person` is declared primitive, and neither reflexive, functional nor counted.  That it has no arguments is not stated in Lean.  It is in `model`, which adds the atom of `person` with no argument.
+97. C3: each implication of a contract augments the implication of its origin, with the same pairs of variables possibly one (`Imp.one`).  An introductory implication has the contract's own name and its own name in its origin.
+98. C4: a term `t` of the type contract is the canonical text of a contract of `𝒢` or a variable of the type contract.  No literal of a head is of `person`, negated or not.
 99. `SyntacticallyGrassroots` does not include that the contract is well-formed; a statement that needs both assumes both.
 100. The implied undertaking has a variable named `x` of the type of the agents.  Its name and its origin are not in Lean; `ImpIn` is of the implications.
 101. The world (`World`) has the persons, the values of each type and the computable predicates.
-102. `Proper` is of the variables of the implication.
+102. (Replaced by 136.)
 103. An instance of an atom with the anonymous variable has a term at each occurrence of it.  A computable atom that is true is ground.
-104. `produce` is defined of any configuration and any head.  A transition is between any two states; that the states of a run are over `P` is `Run.isOver`.  A label has the act.
+104. `produce` is defined of any configuration and any head: it removes at each agent, and then adds (`remove`, `add`).  A transition is between any two states; that the states of a run are over `P` is `Run.isOver`.  A label has the act.
 105. Observation (Local state): the Lean statement is of two transitions `n < n′` of a run with no transition between them that takes an act with the participant `p`.  It does not assume that the two transitions take acts with the participant `p`.
-106. Theorem (Grassroots), item 2: "`p` and `q` two persons" are two persons of `V` that differ.
+106. Theorem (Grassroots), item 2: "`p` and `q` two persons of `V`" are two persons that differ.
 107. The implication of an act and the act of an implication are without the name; `λ` and `ε` carry the name.  The fact of a literal (`effOf`, `condOf`) is a fact whose literal it is, chosen; a literal of no fact has a default.
 108. `λ(T)` is the contract with these declarations and implications; that it is well-formed is not stated in Lean.  Its supercontracts are the contracts that `T` is a subcontract of, and those of `ε(G)` are the supercontracts of `G`.  In the third part of Proposition (A contract and its implications), `λ` is taken of the two full texts with one canonical text.
 109. Lemma (A guard on each side): the act has its participants in `P ∪ P′`, as an act that may be taken in a state over `P ∪ P′` has.  That `c` is over `P ∪ P′` is not assumed.
@@ -163,7 +163,7 @@ Decisions 93 to 104 are of definitions that Lean T1 and Lean T2 wrote before; th
 111. C1: the implication of the supercontract is renamed with the types of the implication that augments it, and `Imp.Augments` does not compare types.  C4 is of the literals `x:s` of a head, by decision 4.  `Imp.IntroductoryAt` has `x ≠ y`.
 112. By decision 12, two acts of Lean that differ at a name outside the implication are one ground instance of the paper, and "transitions that take different acts are different" is of acts of Lean.  `World.agentOf` gives a person, chosen, for a ground term that is not an agent; an act has agents as the values of its agents, so no theorem of an act has the chosen person.
 113. R4, its second sentence: `Ready.r4` has it of a term that is the canonical text of a contract of `𝒢`.  The two agree where the values of the type contract are the canonical texts (`Setting`).  The theorems of Section 5 assume `ContractSet.WellFormed` and not `Setting`.
-114. The theorem of the digital paper at 73fef94 is `mu_run`.  Its `𝒢^D` is the image of `𝒢` under `μ⁻¹`, and its runs are by the Calculus's own semantics.  `P` is any set of agents, and the theorem has no hypothesis on `𝒢`.  `digital_realisation_mu` and the two projection lemmas are of the text at 3d22ca37 (Lean Paper T2, 2026-12-29).
+114. (Replaced by 142.)
 115. A test for the proposal of Calculus T32 of 2026-12-29, by which R1 is only "Its body holds in c."  `docs/r1-without-changes-2026-12-29.patch` takes the field `changes` out of `Ready`.  Each file of `Grassroots/Calculus/` compiles with it, except `VolitionGuarded.lean`, at `InducesT.volition` and `mkTrans`.  `Renaming.lean` compiles too.  The files of the digital paper at 3d22ca37 do not, from `Acts.lean` on, and are not mended, as their text is superseded.  The patch is not applied (Lean Paper T2, 2026-12-29).
 
 ## IVMAT, at f1a2b1f
@@ -186,3 +186,20 @@ Decisions 93 to 104 are of definitions that Lean T1 and Lean T2 wrote before; th
 131. R1 of the Calculus at 48c7f75 is "Its body holds in `c`."  So the patch of decision 115 is applied, and `Ready` has no field `changes` (Lean Paper T2, 2026-12-29).
 132. By decision 131 the files of the digital paper at 3d22ca37 do not compile: `Acts`, `Appoint`, `Contracts`, `DigitalG`, `Examples`, `Facts`, `Projection` and `Realisation` of `Grassroots/Digital/`.  Their theorem uses the old R1.  `Grassroots.lean` does not import them.  They compile at 8bfe102.  The paper has replaced their text, and the new theorem is `mu_run` of `Renaming.lean` (Lean Paper T2, 2026-12-29).
 133. IVMAT at aaf20a3.  What an act adds and removes at an agent depends on the local state there (`Sys.add`, `Sys.del`), since an act that adds an atom of a counted predicate adds in its place the atom with the sum.  By the form of the deliveries it does not depend on them at a voter (`HasDeliveries.voter_same`), and at a recipient it does not depend on the local state (`recipient_same`).  An act with no guard has one proposer (`Sys.proposer`), as in the paper.  An act with no guard may be ready again after it is taken, so correctness is used with both of its conditions.  `Sys` has no form of the predicates, so item 3 of Lemma (Invariants) is of each property that the local states of the runs of `𝒢` have (`sigma_local`) (Lean Paper T2, 2026-12-29).
+
+## The Calculus at 7055551f
+
+Decisions 134 to 141 are of 0ac70ad3 and 7055551f (Lean Paper T2, 2026-12-29).
+
+134. A derived predicate has its clause in its declaration (`Decl.clause`, `Clause`).  An atom is true at `p` if it is primitive or computable and true there (`TrueBase`), or if it is derived and the body of its clause is true at `p` with some well-typed values (`TrueDerived`).  A clause has atoms of primitive and computable predicates only.
+135. `Imp.Typed` has what the proofs use of "Terms, atoms, implications and clauses are typed": the last argument of a counted predicate is a positive integer or a variable of such a type, and the argument of a reflexive predicate, if it is a variable, is a variable over agents.
+136. `Imp.merge` is the `C′` of a ground instance: one variable, chosen, in place of the variables over agents with one value (`Imp.rep`), and no head atom `x:φ(x)` of a reflexive predicate.  A ground instance is proper if the variables with one value are pairs that are possibly one, `C′` is well-formed, and `C′` creates the agents that `C` creates (`Act.IsAct`).
+137. An act of Lean has a value at each name, by decision 12.  Two are one act if they have one contract, one implication and the same value of each variable of the implication (`Act.Same`).  A run is correct if it takes an act that is the same as the one that may be taken.
+138. A head literal of a counted predicate that is negated and ground takes its number from the number in the local state (`remove`), and one that is not negated adds its number (`add`).  They are defined of each local state and each head, also where the numbers do not permit it.
+139. Only a person or an operated agent wills, and only a volition of an act that it guards (`GuardsVolition`).  The operated agents are a set of the world, infinite as the set of the persons and the set of the others are.
+140. The literals of a head and of a body are of one type (`BLit`, `HLit`).  `Imp.Form` keeps the anonymous variable out of the atoms of a head that are not negated.
+141. Observation (The set of the contracts): a contract in the grassroots language is given by its name, its canonical text, its vocabulary, its full text and the contracts that it is a subcontract of (`Text`).
+
+## The Digital Sphere at 272835f
+
+142. Definition (Correct digital realisation).  A transition is its two states, its label and that it is one of the three rules (`Trans`).  `ν` carries a run to a run (`Carries`) if at each index the two both have a transition or both have none, and that of the second is `ν` of that of the first.  "One-to-one onto" is that each run of `ℋ` is carried to one run of `𝒢`, and that each run of `𝒢` is of one run of `ℋ`.  "The correct runs onto the correct runs" is that a run is correct if and only if its image is.  The theorem is `digital_realisation`, for a set `𝒢` with `Setting`; `mu_run` and `mu_run_onto` need no hypothesis on `𝒢` and hold of each `P`.  The world of `𝒢^D` has the agents, the persons and the operated agents of that of `𝒢` (decision 42).  Definitions (Digital `X`) and (Transaction of an act) are not in Lean.

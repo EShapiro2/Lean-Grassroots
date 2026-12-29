@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 3: facts of the definitions that the proofs use.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0ac70ad3, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 7055551f, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Semantics
 
@@ -408,8 +408,8 @@ theorem Contract.withUndertakings_wf {G : Contract TS} {C : Imp TS} (h : C.WellF
       exact ⟨l, mem hl, hlx⟩
     · rintro ⟨l, hl, hr⟩
       exact ⟨l, mem hl, hr⟩
-    · rintro ⟨l, hl, hn', hb, hr⟩
-      refine ⟨l, mem hl, hn', hb, fun l' hl' => ?_⟩
+    · rintro ⟨l, hl, hn', hb, hr, hno⟩
+      refine ⟨l, mem hl, hn', hb, fun l' hl' => ?_, hno⟩
       rcases key l' hl' with h3 | ⟨x, T, -, -, hc⟩
       · exact hr l' h3
       · exact absurd hg hc.1

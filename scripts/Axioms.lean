@@ -43,7 +43,6 @@ open Grassroots.Digital
 #print axioms Grassroots.VMAT.volitionallyGrassroots_of_grassroots
 #print axioms Grassroots.VMAT.volitional_coalescence
 #print axioms Grassroots.Calculus.volition_guarded_safe
-#print axioms Grassroots.Calculus.volition_guarded_correct
 #print axioms Grassroots.Calculus.Ready.changes_of_no_guard
 #print axioms Grassroots.VMAT.Protocol.interactive_of_extend
 #print axioms Grassroots.VMAT.will_and_take
@@ -65,13 +64,17 @@ open Grassroots.Digital
 #print axioms Grassroots.Calculus.Examples.wf_unfriend
 #print axioms Grassroots.Calculus.Examples.wf_deliver
 #print axioms Grassroots.Calculus.Examples.theRun_correct
-#print axioms Grassroots.Calculus.Examples.last_not_enabled
-#print axioms Grassroots.Calculus.Examples.i2_not_enabled
+#print axioms Grassroots.Calculus.Examples.last_not_may
+#print axioms Grassroots.Calculus.Examples.i2_not_may
 #print axioms Grassroots.Calculus.Examples.badRun_not_correct
 #print axioms Grassroots.Calculus.Examples.conf_s11
 #print axioms Grassroots.Calculus.Examples.conf_s20
 #print axioms Grassroots.Digital.mu_run
 #print axioms Grassroots.Digital.mu_run_onto
+#print axioms Grassroots.Digital.digital_realisation
+#print axioms Grassroots.Digital.atomic_transactions
+#print axioms Grassroots.Calculus.Lexicon.set_of_contracts
+#print axioms Grassroots.Calculus.Examples.not_beyond
 open Grassroots.IVMAT
 #print axioms PReach.inv
 #print axioms safety

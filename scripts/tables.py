@@ -385,6 +385,9 @@ def run(cfg, p, repos, outdir):
                            capture_output=True, text=True).stdout.strip()
     files = []
     for d in p["lean"]:
+        if d.endswith(".lean"):
+            files.append(d)
+            continue
         for f in sorted(os.listdir(os.path.join(ROOT, d))):
             if f.endswith(".lean"):
                 files.append(os.path.join(d, f))

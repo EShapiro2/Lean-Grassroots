@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 5, Proposition (Wards).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0ac70ad3,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 7055551f,
 sections/01b-contract-object.tex and sections/01d-grassroots.tex.
 -/
 import Grassroots.Calculus.Projections
@@ -130,7 +130,7 @@ theorem knImp_kn : (sig 𝒢).primitive kn ∧ ¬ (sig 𝒢).counted kn := by
 theorem knImp_undertake : kn ≠ Pred.undertake := by
   intro h
   have hm : aAtom kn x y ∈ n.imp.head := by rw [he]; simp [knImp]
-  obtain ⟨⟨t, h1, h2⟩, -⟩ := ((hS.wf.wf K hK).c4 n hn _ hm rfl).2 h
+  obtain ⟨⟨t, h1, h2⟩, -⟩ := ((hS.wf.wf K hK).c4 n hn _ hm).2 rfl h
   have h3 : t = Tm.leaf (some y) := by
     have h3 : [Tm.leaf (some y)] = [t] := h1
     simpa using h3.symm

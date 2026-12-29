@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 3.1, Definition (Syntax).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0ac70ad3, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 7055551f, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Terms
 
@@ -222,14 +222,15 @@ def InstanceOf (s s' : Atom (Tm (Option Var))) : Prop :=
 "No guard.  If `Q` is empty, each agent of `C` has a literal in `H`, and one of two holds.  Either
 `H` has an atom `x:s` and `B` has `¬x:s′`, where `s` is `s′` with a term in place of each anonymous
 variable.  Or `H` has `¬x:s`, `B` has `x:s`, and `H` has no atom at `x` that has a common instance
-with `s`."
+with `s`.  In this case `s` has no anonymous variable if its predicate is reflexive or counted."
 Difference: reading.  Decision 130. -/
-def W5 : Prop := C.guards = [] →
+def W5 (S : Sig TS) : Prop := C.guards = [] →
   (∀ x ∈ C.agents, ∃ l ∈ C.head, l.agent = x) ∧
   ((∃ l ∈ C.head, l.neg = false ∧ ∃ b ∈ C.body, b.neg = true ∧ b.agent = l.agent ∧
       InstanceOf l.atom b.atom) ∨
     (∃ l ∈ C.head, l.neg = true ∧ ({ l with neg := false } : BLit) ∈ C.body ∧
-      ∀ l' ∈ C.head, l'.neg = false → l'.agent = l.agent → ¬ CommonInstance l.atom l'.atom))
+      (∀ l' ∈ C.head, l'.neg = false → l'.agent = l.agent → ¬ CommonInstance l.atom l'.atom) ∧
+      (S.reflexive l.atom.pred ∨ S.counted l.atom.pred → ∀ t ∈ l.atom.args, ¬ t.Occurs none)))
 
 /-- (W6) Guard.
 "Guard.  If `Q` is not empty, each variable of `H` is of an answer type."
@@ -330,7 +331,7 @@ structure WellFormed (S : Sig TS) : Prop where
   w2 : C.W2
   w3 : C.W3 S
   w4 : C.W4 S
-  w5 : C.W5
+  w5 : C.W5 S
   w6 : C.W6
   w7 : C.W7 S
   w8 : C.W8 S
@@ -456,12 +457,13 @@ def C2 : Prop :=
 
 /-- (C3)
 "Each implication `C` of `G` has an origin, a name of a contract and an implication `C′` that `C`
-augments, with the name of `C′`."  "An introductory implication is in its own origin and in the origin
+augments, with the name of `C′`."  "Each implication has also a set of pairs of its variables over
+agents, each pair possibly one, and `C` has the set of `C′`."  "An introductory implication is in its own origin and in the origin
 of no other implication."  "Each predicate that it declares, other than `person`, has an origin, a
 contract that declares a predicate of the same name."
 Difference: reading.  Decisions 10, 97. -/
 def C3 (𝒢 : Set (Contract TS)) : Prop :=
-  (∀ n ∈ G.imps, n.imp.Augments n.originImp) ∧
+  (∀ n ∈ G.imps, n.imp.Augments n.originImp ∧ ∀ v, v ∈ n.imp.one ↔ v ∈ n.originImp.one) ∧
   (∀ n ∈ G.imps, n.imp.Introductory → n.originContract = G.name ∧ n.originName = n.name ∧
     n.originImp = n.imp ∧
     ∀ n' ∈ G.imps, n'.originImp = n.imp → n' = n) ∧
@@ -469,14 +471,13 @@ def C3 (𝒢 : Set (Contract TS)) : Prop :=
     ∃ name, K.Declares (Pred.decl K.text name) ∧ ∃ T, d.pred = Pred.decl T name)
 
 /-- (C4)
-"No head of its implications has an atom of `person`.  A head atom of `undertake`, a persistent
+"No head of its implications has a literal of `person`.  A head atom of `undertake`, a persistent
 primitive predicate that no contract declares, is `x:undertake(t)` with `t` of the type contract
 and `x` not a guard, in an implication with guards."
 Difference: reading.  Decisions 4, 98. -/
 def C4 (𝒢 : Set (Contract TS)) : Prop :=
-  ∀ n ∈ G.imps, ∀ l ∈ n.imp.head, l.neg = false →
-    l.atom.pred ≠ Pred.person ∧
-    (l.atom.pred = Pred.undertake →
+  ∀ n ∈ G.imps, ∀ l ∈ n.imp.head, l.atom.pred ≠ Pred.person ∧
+    (l.neg = false → l.atom.pred = Pred.undertake →
       (∃ t, l.atom.args = [t] ∧
         ((∃ K ∈ 𝒢, t = textTm K.text) ∨ ∃ v, t = Tm.leaf (some v) ∧ TS.contract (n.imp.ty v))) ∧
       l.agent ∉ n.imp.guards ∧ n.imp.guards ≠ [])

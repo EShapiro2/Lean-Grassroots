@@ -6,20 +6,20 @@
       "title": "Grassroots Contracts Calculus",
       "repo": "EShapiro2/GCC-Grassroots-Contracts-Calculus",
       "dir": "gcc-grassroots-contracts-calculus",
-      "commit": "edf61ff5",
+      "commit": "7055551f",
       "main": "main.tex",
       "lean": [
         "Grassroots/Calculus"
       ],
       "not_formalised": {
-        "def:english-sentences": "Section 2.2: waits on the paper's owner: the fault of Definition (Operations on well-formed contracts), mailed 2026-12-23",
-        "def:full-text": "Section 2.2: waits on the paper's owner: the fault of Definition (Operations on well-formed contracts), mailed 2026-12-23",
-        "def:algebra": "waits on the paper's owner: the fault of Definition (Operations on well-formed contracts), mailed 2026-12-23",
-        "prop:keep": "waits on the paper's owner: the fault of Definition (Operations on well-formed contracts), mailed 2026-12-23",
-        "def:inheritance": "waits on the paper's owner: the fault of Definition (Operations on well-formed contracts), mailed 2026-12-23",
-        "def:graph": "waits on the paper's owner: the fault of Definition (Operations on well-formed contracts), mailed 2026-12-23",
-        "def:english-operations": "waits on the paper's owner: the fault of Definition (Operations on well-formed contracts), mailed 2026-12-23",
-        "prop:commute": "waits on the paper's owner: the fault of Definition (Operations on well-formed contracts), mailed 2026-12-23"
+        "def:english-sentences": "Section 4 and the syntax of a contract of Section 2.2: not yet in Lean",
+        "def:full-text": "Section 4 and the syntax of a contract of Section 2.2: not yet in Lean",
+        "def:algebra": "Section 4 and the syntax of a contract of Section 2.2: not yet in Lean",
+        "prop:keep": "Section 4 and the syntax of a contract of Section 2.2: not yet in Lean",
+        "def:inheritance": "Section 4 and the syntax of a contract of Section 2.2: not yet in Lean",
+        "def:graph": "Section 4 and the syntax of a contract of Section 2.2: not yet in Lean",
+        "def:english-operations": "Section 4 and the syntax of a contract of Section 2.2: not yet in Lean",
+        "prop:commute": "Section 4 and the syntax of a contract of Section 2.2: not yet in Lean"
       }
     },
     {
@@ -27,20 +27,20 @@
       "title": "Grassroots Contracts: The Digital Sphere",
       "repo": "EShapiro2/DigitalRealisation-of-Grassroots-Contracts",
       "dir": "digitalrealisation-of-grassroots-contracts",
-      "commit": "3d22ca37",
+      "commit": "272835f",
       "main": "main.tex",
       "lean": [
-        "Grassroots/Digital"
+        "Grassroots/Digital/Retext.lean",
+        "Grassroots/Digital/RetextImp.lean",
+        "Grassroots/Digital/RetextSemantics.lean",
+        "Grassroots/Digital/RetextSetting.lean",
+        "Grassroots/Digital/Renaming.lean"
       ],
       "not_formalised": {
-        "def:minors": "Section 4, Definition (Control): not in the plan"
+        "def:digital-x": "no theorem uses it (decision 142)",
+        "def:transaction": "no theorem uses it (decision 142)"
       },
-      "sentences_not_formalised": [
-        {
-          "quote": "The transaction of `g` has its contract and its ground instance, and its signers sign it, each with its private key.",
-          "reason": "The transaction of an act, with its signatures, and the keys are not in Lean (decision 37)."
-        }
-      ]
+      "sentences_not_formalised": []
     },
     {
       "name": "vmat",

@@ -1,6 +1,6 @@
 /-
 The grassroots contracts calculus, Definition (Syntax), W5: what the condition gives.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0ac70ad3, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 7055551f, sections/01b-contract-object.tex.
 An act with no guard that is ready changes the configuration.  The paper does not state it.
 -/
 import Grassroots.Calculus.Observations
@@ -34,16 +34,6 @@ the last. -/
 def Lit.Clear (S : Sig TS) (l : GLit Ag) : Prop :=
   S.counted l.atom.pred → ∀ ts n, l.atom.args = ts ++ [Tm.const (.int n)] →
     ∃ us : List (Tm Ag), ts = us.map (Tm.map some)
-
-/-- W5 of file 113 of the Calculus repo, 8c8eeb22, which Udi has not approved yet.
-"In this case `s` has no anonymous variable if its predicate is reflexive or counted." -/
-def Imp.W5' (S : Sig TS) (C : Imp TS) : Prop := C.guards = [] →
-  (∀ x ∈ C.agents, ∃ l ∈ C.head, l.agent = x) ∧
-  ((∃ l ∈ C.head, l.neg = false ∧ ∃ b ∈ C.body, b.neg = true ∧ b.agent = l.agent ∧
-      Imp.InstanceOf l.atom b.atom) ∨
-    (∃ l ∈ C.head, l.neg = true ∧ ({ l with neg := false } : BLit) ∈ C.body ∧
-      (∀ l' ∈ C.head, l'.neg = false → l'.agent = l.agent → ¬ Imp.CommonInstance l.atom l'.atom) ∧
-      (S.reflexive l.atom.pred ∨ S.counted l.atom.pred → ∀ t ∈ l.atom.args, ¬ t.Occurs none)))
 
 section
 variable (hS : ContractSet.WellFormed 𝒢)
@@ -389,29 +379,12 @@ theorem Act.merged_guards_nil {a : Act TS Ag} (hg : a.guards W = ∅) :
   rw [hg] at this
   exact this
 
-/-- By W5 a ready act with no guard changes the configuration.  The three assumptions are of the
-negated literals of the head.  An atom `φ(p)` of a reflexive predicate, and `person`, may be true at
-`p` and not be in its local state.  And `φ(_, 3)` of a counted predicate may be true where the local
-state has `φ(q, 5)`, of which the head removes nothing. -/
+/-- By W5 and C4 a ready act with no guard changes a local state. -/
 theorem Ready.changes_of_no_guard {c : Config Ag} (hc : ∀ p, IsLocalState (sig 𝒢) (c p))
     {a : Act TS Ag} (ha : a.IsAct W 𝒢)
-    (hr : Ready W 𝒢 c a) (hg : a.guards W = ∅)
-    (hrefl : ∀ l ∈ (a.merged (sig 𝒢)).head, l.neg = true → (sig 𝒢).reflexive l.atom.pred →
-      ¬ List.Forall₂ Tm.IsInstance (a.bodyLit W l).atom.args [Tm.leaf (a.bodyLit W l).agent])
-    (hper : ∀ l ∈ (a.merged (sig 𝒢)).head, l.atom.pred ≠ Pred.person)
-    (hcl : ∀ l ∈ (a.merged (sig 𝒢)).head, l.neg = true → (a.bodyLit W l).Clear (sig 𝒢)) :
-    produce (sig 𝒢) c (a.head W (sig 𝒢)) ≠ c := by
-  refine Ready.changes_aux hS hc ha hr ((ha.wf.w5 (Act.merged_guards_nil hg)).2.imp id ?_)
-  rintro ⟨l, hl, hn, hb, hno⟩
-  exact ⟨l, hl, hn, hb, hno, hrefl l hl hn, hper l hl, hcl l hl hn⟩
-
-/-- With W5 and C4 of file 113 a ready act with no guard changes a local state. -/
-theorem Ready.changes_of_no_guard' {c : Config Ag} (hc : ∀ p, IsLocalState (sig 𝒢) (c p))
-    {a : Act TS Ag} (ha : a.IsAct W 𝒢) (hw : (a.merged (sig 𝒢)).W5' (sig 𝒢))
-    (hper : ∀ l ∈ a.imp.head, l.atom.pred ≠ Pred.person)
     (hr : Ready W 𝒢 c a) (hg : a.guards W = ∅) :
     produce (sig 𝒢) c (a.head W (sig 𝒢)) ≠ c := by
-  refine Ready.changes_aux hS hc ha hr ((hw (Act.merged_guards_nil hg)).2.imp id ?_)
+  refine Ready.changes_aux hS hc ha hr ((ha.wf.w5 (Act.merged_guards_nil hg)).2.imp id ?_)
   rintro ⟨l, hl, hn, hb, hno, hanon⟩
   refine ⟨l, hl, hn, hb, hno, fun hrf hi => ?_, ?_, fun hk ts n he => ?_⟩
   · obtain ⟨A, hA⟩ := bodyLit_ground (W := W) (a := a) (hanon (Or.inl hrf))
@@ -421,7 +394,9 @@ theorem Ready.changes_of_no_guard' {c : Config Ag} (hc : ∀ p, IsLocalState (si
     rw [hA, ← h1.eq_of_up]
     simp [Atom.up, Tm.map, Act.bodyLit]
   · obtain ⟨g, hg1, rfl, -⟩ := Imp.mem_merge_head.1 hl
-    exact hper g hg1
+    rcases ha.impIn.head_cases hg1 with ⟨n, hn, -, hin⟩ | ⟨x, T, rfl⟩
+    · exact ((hS.wf _ ha.mem).c4 n hn g hin).1
+    · simp [Act.bodyLit, Lit.ren, Contract.undLit, undertakeAtom]
   · obtain ⟨A, hA⟩ := bodyLit_ground (W := W) (a := a) (hanon (Or.inr hk))
     rw [hA] at he
     refine ⟨A.args.dropLast, ?_⟩
