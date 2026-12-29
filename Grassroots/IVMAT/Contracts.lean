@@ -1,0 +1,150 @@
+/-
+Implementing Volition-Guarded Multiagent Atomic Transactions, Section 2 (Grassroots Contracts) and
+the definitions of voters and deliveries of Sections 3 and 4.
+Source: EShapiro2/IVMAT, commit f1a2b1f, sections/digital-contracts.tex, sections/cvgi.tex and
+sections/cvgi-correct.tex.
+-/
+import Mathlib.Data.Set.Finite.Basic
+import Mathlib.Logic.Function.Basic
+import Mathlib.Tactic.ByContra
+import Mathlib.Tactic.Push
+import Mathlib.Tactic.Tauto
+import Mathlib.Tactic.Use
+
+namespace Grassroots.IVMAT
+
+/-- The acts of `𝒢` over `P`, by what the protocol reads of them.  `Ag` is `P`, `Atom` the ground
+primitive atoms of `𝒢`, `Vol` the volitions, and `A` the acts of `𝒢` over `P`: an act is an
+implication with its contract, `N`, and the values `t`.
+Difference: representation.  Decision 116. -/
+structure Sys (Ag Atom Vol A : Type) where
+  person : Ag → Prop
+  operated : Ag → Prop
+  /-- The atoms `undertake(T)`. -/
+  undertaking : Atom → Prop
+  parts : A → Set Ag
+  guards : A → Set Ag
+  /-- "Each implication `C` of a contract of `𝒢` has voters". -/
+  voters : A → Set Ag
+  /-- The participants for the initiators of the implication (W7 of the Calculus). -/
+  initiators : A → Set Ag
+  /-- The agents that the act creates, and the guard that starts them. -/
+  created : A → Set Ag
+  starter : A → Ag
+  vol : A → Vol
+  /-- The atoms `s` with `x:s` in the head, and those with `¬x:s` in the head. -/
+  add : A → Ag → Set Atom
+  del : A → Ag → Set Atom
+  /-- `B_x`: the conditions of the act on `x` hold in a local state of `x`. -/
+  cond : A → Ag → Set Atom → Prop
+  /-- The primitive atoms of `B_x` in which an agent other than `x` occurs hold. -/
+  condOther : A → Ag → Set Atom → Prop
+  /-- The atoms of `B_p` by which an initiator `p` has the variables of `t` that are not in `i`. -/
+  condInit : A → Ag → Set Atom → Prop
+  /-- The literals of `B_x` that W2 and W3 of the Calculus require for `H_x`. -/
+  condHead : A → Ag → Set Atom → Prop
+  /-- The other agents of `C` or of `H` that the conditions on `x` do not name and that `C` does
+  not create. -/
+  unnamed : A → Ag → Set Ag
+
+variable {Ag Atom Vol A : Type}
+
+namespace Sys
+
+/-- What Definition (Voters, Recipient) and the Calculus have of the acts. -/
+structure WF (S : Sys Ag Atom Vol A) : Prop where
+  /-- "a set of agents of `C` that has each guard of `C`" -/
+  guards_voters : ∀ g, S.guards g ⊆ S.voters g
+  voters_parts : ∀ g, S.voters g ⊆ S.parts g
+  /-- "Each agent of `C` is a voter of `C` if `C` has no guard or creates an agent." -/
+  unguarded : ∀ g, S.guards g = ∅ → S.voters g = S.parts g
+  creating : ∀ g, S.created g ≠ ∅ → S.voters g = S.parts g
+  initiators_parts : ∀ g, S.initiators g ⊆ S.parts g
+  /-- "Two acts with the same volition have the same voters." -/
+  vol_voters : ∀ g g', S.vol g = S.vol g' → S.voters g = S.voters g'
+  /-- A volition is the participants with the head. -/
+  vol_parts : ∀ g g', S.vol g = S.vol g' → S.parts g = S.parts g'
+  vol_add : ∀ g g', S.vol g = S.vol g' → S.add g = S.add g'
+  vol_del : ∀ g g', S.vol g = S.vol g' → S.del g = S.del g'
+  /-- Each literal of the head is at a participant. -/
+  add_parts : ∀ g x, x ∉ S.parts g → S.add g x = ∅
+  del_parts : ∀ g x, x ∉ S.parts g → S.del g x = ∅
+  /-- No act removes an undertaking. -/
+  permanent : ∀ g x a, a ∈ S.del g x → ¬ S.undertaking a
+
+/-- Two acts with one volition have one set of guards or not; a guard of either is a voter of
+both. -/
+theorem WF.guard_voter {S : Sys Ag Atom Vol A} (h : S.WF) {g g' : A} {x : Ag}
+    (hv : S.vol g = S.vol g') (hx : x ∈ S.guards g) : x ∈ S.voters g' :=
+  h.vol_voters g g' hv ▸ h.guards_voters g hx
+
+/-- "for each agent `m` let `Δ_m` be a set of ground primitive atoms …, the deliveries at `m`.  The
+voters have these deliveries if": items 1 and 2.  In item 2 the paper adds one delivery, and here a
+set of deliveries is added.
+Difference: reading.  Decision 117. -/
+structure HasDeliveries (S : Sys Ag Atom Vol A) (Δ : Ag → Set Atom) : Prop where
+  /-- "if `m` is a recipient of `g`, then each atom that `g` changes at `m` is a delivery at `m`,
+  and `g` adds it" -/
+  recipient_del : ∀ g m, m ∈ S.parts g → m ∉ S.voters g → S.del g m = ∅
+  recipient_add : ∀ g m, m ∈ S.parts g → m ∉ S.voters g → S.add g m ⊆ Δ m
+  /-- "if `m` is a voter of `g`, then `g` changes no delivery at `m`" -/
+  voter_add : ∀ g m, m ∈ S.voters g → ∀ a ∈ S.add g m, a ∉ Δ m
+  voter_del : ∀ g m, m ∈ S.voters g → ∀ a ∈ S.del g m, a ∉ Δ m
+  /-- "If also `g` is ready at `m` in a local state `s`, then it is ready at `m` in `s ∪ {d}`" -/
+  keeps : ∀ g m, m ∈ S.voters g → ∀ s D, D ⊆ Δ m → S.cond g m s → S.cond g m (s ∪ D)
+
+end Sys
+
+/-! ## Runs of contracts -/
+
+/-- A state `(c, W)` of `𝒢` over `P`. -/
+@[ext] structure SState (Ag Atom Vol : Type) where
+  conf : Ag → Set Atom
+  wills : Set (Ag × Vol)
+
+def SState.initial : SState Ag Atom Vol := ⟨fun _ => ∅, ∅⟩
+
+inductive SLabel (Ag Vol A : Type)
+  | will (p : Ag) (i : Vol)
+  | unwill (p : Ag) (i : Vol)
+  | act (g : A)
+
+/-- `c ⊕ η`: "the local state of each `p` is `c_p` with `s` removed for each `¬p:s ∈ η`, and then
+`s` added for each `p:s ∈ η`". -/
+def Sys.produce (S : Sys Ag Atom Vol A) (c : Ag → Set Atom) (g : A) : Ag → Set Atom :=
+  fun x => (c x \ S.del g x) ∪ S.add g x
+
+/-- An act is ready in a configuration of a run "if and only if it is ready at each of its
+participants" (Lemma Locality).
+Difference: representation.  Decision 116. -/
+def Sys.Ready (S : Sys Ag Atom Vol A) (c : Ag → Set Atom) (g : A) : Prop :=
+  ∀ x ∈ S.parts g, S.cond g x (c x)
+
+/-- "If the premises of Act hold of an act in a state, then the act may be taken in it." -/
+structure Sys.MayBeTaken (S : Sys Ag Atom Vol A) (s : SState Ag Atom Vol) (g : A) : Prop where
+  ready : S.Ready s.conf g
+  willed : ∀ q ∈ S.guards g, (q, S.vol g) ∈ s.wills
+
+/-- The three rules Will, Unwill and Act of Definition (Runs of Contracts). -/
+inductive Sys.Step (S : Sys Ag Atom Vol A) :
+    SState Ag Atom Vol → SLabel Ag Vol A → SState Ag Atom Vol → Prop
+  | will {c w p g} : p ∈ S.guards g → (S.person p ∨ S.operated p ∧ (c p).Nonempty) →
+      (p, S.vol g) ∉ w → S.Step ⟨c, w⟩ (.will p (S.vol g)) ⟨c, insert (p, S.vol g) w⟩
+  | unwill {c w p i} : (p, i) ∈ w → S.Step ⟨c, w⟩ (.unwill p i) ⟨c, w \ {(p, i)}⟩
+  | act {s g} : S.MayBeTaken s g →
+      S.Step s (.act g) ⟨S.produce s.conf g, {x ∈ s.wills | x.2 ≠ S.vol g}⟩
+
+/-- A state of a run of `𝒢` over `P`. -/
+inductive Sys.Reach (S : Sys Ag Atom Vol A) : SState Ag Atom Vol → Prop
+  | init : S.Reach .initial
+  | step {s l s'} : S.Reach s → S.Step s l s' → S.Reach s'
+
+/-- "The voters suffice if the following holds of each state `(c, W)` of each run of `𝒢` over `P`.
+An act whose volition is willed for each of its guards, and that is ready at each of its voters
+`m` in `c_m`, is ready in `c`."
+Difference: none. -/
+def Sys.Suffice (S : Sys Ag Atom Vol A) : Prop :=
+  ∀ s, S.Reach s → ∀ g, (∀ q ∈ S.guards g, (q, S.vol g) ∈ s.wills) →
+    (∀ m ∈ S.voters g, S.cond g m (s.conf m)) → S.Ready s.conf g
+
+end Grassroots.IVMAT
