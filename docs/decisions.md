@@ -293,7 +293,7 @@ Decisions 134 to 141 are of 0ac70ad3, 7055551f and 29b5f61d (Lean Paper T2, 2026
 
 192. `Vocabulary.value` is the value of a functional or counted phrase, in place of the last place of a functional phrase and the number of a counted one.  `Lexicon.Wf` has it as the last argument of the atom.  The check of the assumptions on the contracts passed before, since it asked only that the last argument is a place of the phrase, and `docs/assumptions.md` said more than it checked (Lean Paper T3, 2026-12-30).
 
-## Child-Safe Social Networking at SGLP c37dab5
+## Child-Safe Social Networking at SGLP 3f12a44
 
 193. The implications of Children and of Child Browsing are data, `FImp`, printed from the schemas of the contracts at Children 9259a2f by `scripts/children.py`, and `--check` compares the file with them again.  `FContract.Ok` is a decidable condition from which Lean proves W1 to W9 and C1 to C4 of the contract with Identity.  Each condition on the 58 and the 60 implications is decided by the kernel of Lean (`decide +kernel`), with no axiom added.  The set of contracts is Identity and the contract, which has no other supercontract.  An act has its origin, as Unfriend of Friendship, but the contract of the origin, which Children inherits from, is not in the set (Lean Paper T3, 2026-12-30).
 194. Lemma (Mutuality) and parts (1), (2), (3) and (5) of the propositions follow from two conditions on an implication, `Keeps` and `Consents`, by induction on a run.  So they hold of each contract whose implications have the two, as Child Browsing.  A contract that inherits from Children and adds implications needs only the check of these (Lean Paper T3, 2026-12-30).
