@@ -35,9 +35,9 @@ theorem contracts_finitary (hS : Setting W 𝒢) (h𝒢 : 𝒢.Finite) (Ch : Cho
     · exact .inl ⟨_, h, rfl⟩
     · exact .inr h
   acts x s hs I hI := by
-    refine (acts_finite (P := P) hS h𝒢 x.1 hs hI).subset ?_
+    refine (acts_finite hS Ch h𝒢 x hs hI).subset ?_
     rintro g ⟨h1, h2, h3⟩
-    exact ⟨h1, h2.1, fun h => h3 fun h' => h (guards_empty hS Ch h')⟩
+    exact ⟨h1, h2, fun h => h3 fun h' => h (guards_empty hS Ch h')⟩
 
 /-- Theorem (Compilation), of the contracts of the Calculus.  Item 1: "If `r` creates new agents, then
 `τ(r)` is a run of `𝒢^P` over `P`."  Item 2: "If also `r` is correct, each approval question of an

@@ -252,13 +252,38 @@ end
 
 /-! ## The choices of the mapping, and the rules -/
 
+/-- An initiator `x` has the variable `v` by the literals `B` of the body.  It has a variable of the
+volition `i`, if `C` has a guard, and itself.  It has a variable of a primitive atom of `B` at `x`, and one of
+the last argument of a functional computable atom of `B` at `x` if it has each variable of the others.
+"So Propose has also in its body the atoms of `B_p` by which `p` has the variables of `t` that are not in `i`
+(W7 of the Calculus)."
+Difference: reading.  Decision 209. -/
+inductive GivenVia (S : Sig TS) (C : Imp TS) (x : Var) (B : BLit → Prop) : Var → Prop
+  | self : GivenVia S C x B x
+  | volition {v : Var} : C.guards ≠ [] → v ∈ C.headVars ∨ v ∈ C.agents → GivenVia S C x B v
+  | body {l : BLit} {t : Tm (Option Var)} {v : Var} : B l → C.PrimBodyAtom S x l → t ∈ l.atom.args →
+      t.Occurs (some v) → GivenVia S C x B v
+  | comp {l : BLit} {ts : List (Tm (Option Var))} {u : Tm (Option Var)} {v : Var} : B l →
+      l ∈ C.body → l.neg = false → l.agent = x → S.computable l.atom.pred →
+      S.functional l.atom.pred → l.atom.args = ts ++ [u] →
+      (∀ t ∈ ts, ∀ w, t.Occurs (some w) → GivenVia S C x B w) → u.Occurs (some v) → GivenVia S C x B v
+
+/-- By W7 an initiator has each variable by the literals of the body. -/
+theorem _root_.Grassroots.Calculus.Imp.GivenBy.via {S : Sig TS} {C : Imp TS} {x v : Var}
+    (h : C.GivenBy S x v) : GivenVia S C x (· ∈ C.body) v := by
+  induction h with
+  | body h1 h2 h3 => exact .body h1.1 h1 h2 h3
+  | head h1 h2 _ => exact .volition (List.ne_nil_of_mem h1) (.inl h2)
+  | comp h1 h2 h3 h4 h5 h6 _ _ h8 ih => exact .comp h1 h1 h2 h3 h4 h5 h6 ih h8
+
 /-- What the mapping chooses for each act: the voters, the guard that starts the agents that the act
-creates, and the proposer of an act with no guard.
+creates, the proposer of an act with no guard, and the literals of the body of Propose by which an
+initiator has the values that the volition does not have.
 "Each implication `C` of a contract of `𝒢` has voters, a set of agents of `C` that has each guard of
 `C`."  "Each agent of `C` is a voter of `C` if `C` has no guard or creates an agent."  "Two acts with the
 same volition have the same voters."  "The guard `y` is an initiator of `C`"  "If `C` has no guard, its
 proposer is an initiator of `C`."
-Difference: widening.  Decision 150. -/
+Difference: widening.  Decisions 150, 209. -/
 structure Choice where
   voters : ActOver W 𝒢 P → Set P
   starter : ActOver W 𝒢 P → P
@@ -270,6 +295,11 @@ structure Choice where
   /-- "By W7 of the Calculus `C` has one", a first proposer.  "If `C` creates an agent, then `y` is also the guard whose Willing creates it." -/
   first : ∀ g, g.1.guards W ≠ ∅ → FirstProposer W 𝒢 g.1 (starter g).1
   init : ∀ g, g.1.guards W = ∅ → InitiatorAt W 𝒢 g.1 (proposer g).1
+  /-- "the atoms of `B_p` by which `p` has the variables of `t` that are not in `i`" -/
+  gives : ActOver W 𝒢 P → P → BLit → Prop
+  gives_body : ∀ g x l, gives g x l → l ∈ (g.1.merged (sig 𝒢)).body
+  given : ∀ g (x : P) v₀, (g.1.merged (sig 𝒢)).Initiator (sig 𝒢) v₀ → W.agentOf (g.1.val v₀) = x.1 →
+    ∀ v ∈ (g.1.merged (sig 𝒢)).vars, GivenVia (sig 𝒢) (g.1.merged (sig 𝒢)) v₀ (gives g x) v
 
 /-- A literal of `B_x` that W2 or W3 of the Calculus requires for `H_x`: `x:s` for a literal `¬x:s` of
 `H` with no anonymous variable, and `¬x:φ(t₁, …, tₖ, _)` for an atom `x:φ(t₁, …, tₖ, v)` of a functional
@@ -287,7 +317,7 @@ create."  "So Propose has also in its body the atoms of `B_p` by which `p` has t
 are not in `i`"  "If `C` has no guard, … Propose has `B_p` in its body."  "Decide with the commit has also
 in its body the literals of `B_p` that W2 and W3 of the Calculus require for `H_p`, and Close with the
 commit of a voter `x` those of `B_x` for `H_x`."
-Difference: reading.  Decision 150. -/
+Difference: reading.  Decisions 150, 209. -/
 def Choice.rules (Ch : Choice W 𝒢 P) : Rules W 𝒢 P where
   voters := Ch.voters
   initiators g := {x | InitiatorAt W 𝒢 g.1 x.1}
@@ -295,9 +325,8 @@ def Choice.rules (Ch : Choice W 𝒢 P) : Rules W 𝒢 P where
   proposer := Ch.proposer
   condOther g x s := ∀ l ∈ g.1.body W, l.neg = false → l.agent = x.1 → (sig 𝒢).primitive l.atom.pred →
     (∃ z, z ≠ x.1 ∧ ∃ t ∈ l.atom.args, t.Occurs (some z)) → LitAt W 𝒢 x.1 s l
-  condInit g x s := (∀ l ∈ g.1.body W, l.neg = false → l.agent = x.1 →
-      ((sig 𝒢).primitive l.atom.pred ∨
-        (sig 𝒢).computable l.atom.pred ∧ (sig 𝒢).functional l.atom.pred) → LitAt W 𝒢 x.1 s l) ∧
+  condInit g x s := (∀ l, Ch.gives g x l → (g.1.bodyLit W l).agent = x.1 →
+      LitAt W 𝒢 x.1 s (g.1.bodyLit W l)) ∧
     (g.1.guards W = ∅ → ReadyAt W 𝒢 g.1 x.1 s)
   condHead g x s := ∀ l ∈ g.1.body W, l.agent = x.1 → HeadLit W 𝒢 g.1 l → LitAt W 𝒢 x.1 s l
   unnamed g x := {z | z ≠ x ∧ AgentOf (g.1.volition W (sig 𝒢)) z.1 ∧ z.1 ∉ g.1.created W ∧
@@ -456,7 +485,7 @@ def contracts_names (Ch : Choice W 𝒢 P) : Names (sysOf W 𝒢 P Ch.rules) whe
       with h2 | ⟨h2, -⟩
     · rw [hvx] at h2
       obtain ⟨l, hl, hn, hag, hp, t, ht, ho⟩ := h2
-      exact named_occurs (a := g.1) hS hp hn (hc.1 l hl hn hag (Or.inl hp)) hne ht ho
+      exact named_occurs (a := g.1) hS hp hn ((hc.2 h0).body l hl hag) hne ht ho
     · rw [Act.merged_guards_nil h0] at h2; simp at h2
 
 /-- The literals that W2 and W3 require are of the conditions, and hold with deliveries added. -/
@@ -545,7 +574,7 @@ theorem contracts_acts (Ch : Choice W 𝒢 P) : Acts (sysOf W 𝒢 P Ch.rules) w
       rwa [sysOf_produce Ch.rules] at h1
     · exact produce_of_not_participant fun h => hp (g.2.2.1.1 h)
   guard_initiator g h := (contracts_firsts hS Ch).first g h |>.imp fun y hy => ⟨hy.1, hy.2.1⟩
-  init_cond g x s _ h := ⟨fun l hl _ hag _ => h.body l hl hag, fun _ => h⟩
+  init_cond g x s _ h := ⟨fun l hl hag => h.body _ (Act.mem_body_merged.2 ⟨l, Ch.gives_body g x l hl, rfl⟩) hag, fun _ => h⟩
   undertaken g x s h hx hc := by
     have h0 := guards_empty hS Ch h
     rcases (contracts_firsts hS Ch).part g x s (initiator_part hx) hc with h1 | h1 | ⟨b, hb, -⟩

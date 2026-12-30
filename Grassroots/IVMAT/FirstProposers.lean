@@ -30,14 +30,18 @@ theorem first_proposer_cases {C : Imp TS} {S : Sig TS} {y z : Var} (hg : y ∈ C
       exact Or.inr ⟨(k z h4).1, (k y h3).2, (k z h4).2⟩
   | comp _ _ _ _ _ _ hi _ hoc => exact absurd (TS.over_includes _ ho) (hi z hoc)
 
-/-- For voters as Definition (Voters, Recipient) has them the mapping has its choices, with
-no hypothesis on first proposers. -/
-theorem exists_choice (hS : ContractSet.WellFormed 𝒢) (V : ActOver W 𝒢 P → Set P)
+/-- For voters as Definition (Voters, Recipient) has them and for literals of the
+bodies by which each initiator has the variables that the volition does not have, the mapping has its
+choices, with no hypothesis on first proposers. -/
+theorem exists_choice_gives (hS : ContractSet.WellFormed 𝒢) (V : ActOver W 𝒢 P → Set P)
     (h1 : ∀ g, ∀ x : P, x.1 ∈ g.1.guards W → x ∈ V g)
     (h2 : ∀ g, ∀ x ∈ V g, x.1 ∈ g.1.participants W)
     (h3 : ∀ g, g.1.guards W = ∅ ∨ g.1.created W ≠ ∅ → ∀ x : P, x.1 ∈ g.1.participants W → x ∈ V g)
     (h4 : ∀ g g', g.1.volition W (sig 𝒢) = g'.1.volition W (sig 𝒢) → V g = V g') :
-    ∃ Ch : Choice W 𝒢 P, Ch.voters = V := by
+    (B : ActOver W 𝒢 P → P → BLit → Prop) (h5 : ∀ g x l, B g x l → l ∈ (g.1.merged (sig 𝒢)).body)
+    (h6 : ∀ g (x : P) v₀, (g.1.merged (sig 𝒢)).Initiator (sig 𝒢) v₀ → W.agentOf (g.1.val v₀) = x.1 →
+      ∀ v ∈ (g.1.merged (sig 𝒢)).vars, GivenVia (sig 𝒢) (g.1.merged (sig 𝒢)) v₀ (B g x) v) :
+    ∃ Ch : Choice W 𝒢 P, Ch.voters = V ∧ Ch.gives = B := by
   have hi : ∀ g : ActOver W 𝒢 P, ∃ x : P, InitiatorAt W 𝒢 g.1 x.1 := fun g => by
     obtain ⟨v, hv, -⟩ := g.2.1.wf.w7
     exact ⟨⟨_, g.2.2.1.1 (initiator_part ⟨v, hv, rfl⟩)⟩, v, hv, rfl⟩
@@ -56,6 +60,27 @@ theorem exists_choice (hS : ContractSet.WellFormed 𝒢) (V : ActOver W 𝒢 P �
       exact ⟨⟨_, g.2.2.1.1 (initiator_part ⟨v, hv, rfl⟩)⟩, fun _ => firstProposer_of hS g.2.1 (hvg hne) hv⟩
   choose st hst using hf
   choose pr hpr using hi
-  exact ⟨⟨V, st, pr, h1, h2, h3, h4, hst, fun g _ => hpr g⟩, rfl⟩
+  exact ⟨⟨V, st, pr, h1, h2, h3, h4, hst, fun g _ => hpr g, B, h5, h6⟩, rfl, rfl⟩
+
+/-- For voters as Definition (Voters, Recipient) has them the mapping has its choices: by W7 an initiator has
+each variable by the literals of the body. -/
+theorem exists_choice (hS : ContractSet.WellFormed 𝒢) (V : ActOver W 𝒢 P → Set P)
+    (h1 : ∀ g, ∀ x : P, x.1 ∈ g.1.guards W → x ∈ V g)
+    (h2 : ∀ g, ∀ x ∈ V g, x.1 ∈ g.1.participants W)
+    (h3 : ∀ g, g.1.guards W = ∅ ∨ g.1.created W ≠ ∅ → ∀ x : P, x.1 ∈ g.1.participants W → x ∈ V g)
+    (h4 : ∀ g g', g.1.volition W (sig 𝒢) = g'.1.volition W (sig 𝒢) → V g = V g') :
+    ∃ Ch : Choice W 𝒢 P, Ch.voters = V := by
+  obtain ⟨Ch, h, -⟩ := exists_choice_gives hS V h1 h2 h3 h4
+    (fun g _ l => l ∈ (g.1.merged (sig 𝒢)).body) (fun _ _ _ h => h) fun g _ v₀ hv _ v hv' => by
+      by_cases e : v = v₀
+      · exact e ▸ .self
+      · exact (hv.2 v hv' e).via
+  exact ⟨Ch, h⟩
+
+/-- An act with a guard whose variables the volition has needs no literal in the body of Propose, as in
+`x:done ← x:ready guarded by x`. -/
+theorem given_by_volition {S : Sig TS} {C : Imp TS} (hg : C.guards ≠ [])
+    (h : ∀ v ∈ C.vars, v ∈ C.headVars ∨ v ∈ C.agents) (x v : Var) (hv : v ∈ C.vars) :
+    GivenVia S C x (fun _ => False) v := .volition hg (h v hv)
 
 end Grassroots.IVMAT
