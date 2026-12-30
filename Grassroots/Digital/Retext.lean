@@ -4,7 +4,7 @@ Section 3, Definition (Digital contracts), has "the map `μ`", which "carries `T
 term of the type contract of each atom, also inside a compound term", and each atom of a pair of
 `T` and a name "to the atom of the pair of `T′` and that name".  Here are a map of the canonical
 texts, on terms, atoms, implications, contracts and acts, and its facts.
-Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit 7ecd541, main.tex; and
+Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit 70ab26d, main.tex; and
 EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 29b5f61d, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Meeting
