@@ -50,7 +50,7 @@ The Digital contract of each of these contracts failed in the same way.  With co
 | S1: no two canonical texts are the same | R | holds: the first line of a text is the name |
 | S2: the set has each supercontract, and none is above itself | A | holds |
 
-`Contract.WellFormed.superAct` uses the last sentences of C1.
+`Contract.WellFormed.superInstance` uses the last sentences of C1.
 
 ### Computable predicates (`World`, `Setting`)
 

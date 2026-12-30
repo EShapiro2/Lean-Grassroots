@@ -2,7 +2,7 @@ import Grassroots.Calculus.Terms
 import Grassroots.Calculus.Syntax
 import Grassroots.Calculus.Semantics
 import Grassroots.Calculus.Basic
-import Grassroots.Calculus.SuperAct
+import Grassroots.Calculus.SuperInstance
 import Grassroots.Calculus.Observations
 import Grassroots.Calculus.Countable
 import Grassroots.Calculus.Records

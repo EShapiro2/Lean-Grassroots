@@ -1,6 +1,6 @@
 /-
-Grassroots Contracts Calculus, what C1 gives: "An act of `G` that changes a fact of a supercontract augments
-one act of that supercontract with conditions, effects or guards."
+Grassroots Contracts Calculus, what C1 gives: an implication of `G` that changes facts of its supercontracts
+augments an instance of one implication of theirs.
 Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit c7c4ab46, main.tex and
 sections/01b-contract-object.tex.
 -/
@@ -53,12 +53,13 @@ theorem Act.bodyLit_inst (K G : Contract TS) {C C' : Imp TS} {σ : Var → Tm Va
   | none => simp [bodyVal]
   | some v => simp only [bodyVal, Tm.map, Tm.bind_bind, Tm.bind_leaf]
 
-/-- "An act of `G` that changes a fact of a supercontract augments one act of that supercontract with
-conditions, effects or guards."  Let an act of `G` have a head literal of a predicate that `G` does not
-declare, other than `undertake`.  Then an implication of a supercontract has a ground instance, in which each
-two variables over agents with the same value are possibly one, such that the act has its head, its body and
-its guards, and each such literal of the act is in its head. -/
-theorem Contract.WellFormed.superAct {𝒢 : Set (Contract TS)} (h𝒢 : ∀ K ∈ 𝒢, K.WellFormed 𝒢) (S : Sig TS)
+/-- An implication of `G` that changes facts of its supercontracts augments an instance of one implication of
+theirs.  Here it is of the values `g` of an act of `G` with a head literal of a predicate that `G` does not
+declare, other than `undertake`.  An implication of a supercontract has values `g'`, by which each two variables
+over agents with the same value are possibly one, such that the act has its head, its body and its guards, and
+each such literal of the act is in its head.  The values `g'` need not be an act: after two agents are merged, the
+implication of the supercontract may violate W3.  By decision 191. -/
+theorem Contract.WellFormed.superInstance {𝒢 : Set (Contract TS)} (h𝒢 : ∀ K ∈ 𝒢, K.WellFormed 𝒢) (S : Sig TS)
     {G : Contract TS} (hG : G ∈ 𝒢) {n : NamedImp TS} (hn : n ∈ G.imps) (g : Var → Tm Ag)
     (hone : (⟨G, n.imp, g⟩ : Act TS Ag).OnePossibly)
     (hl : ∃ l ∈ n.imp.head, ¬ G.Declares l.atom.pred ∧ l.atom.pred ≠ Pred.undertake) :

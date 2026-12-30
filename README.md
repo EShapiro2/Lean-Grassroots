@@ -16,7 +16,7 @@ Lean is wider than the paper in one thing that each theorem has: a declaration o
 | Section 3.2, Definitions (Configuration), (Act), (Computable predicate), (Truth), (Body and head in a configuration), (Ready act), (Volition and state), (Transition), (Run) | `Semantics.lean` | defined |
 | Observation (Consent) | `consent` | proved |
 | Observation (First act) | `first_act` | proved |
-| Section 1, "An act of `G` that changes a fact of a supercontract augments one act of that supercontract with conditions, effects or guards" | `SuperAct.lean`: `Contract.WellFormed.superAct` | proved, of a ground instance in which each two variables over agents with one value are possibly one; that it is well-formed after they are merged is not in Lean (decision 189) |
+| Section 1, box on subcontracts: an implication of `G` that changes facts of its supercontracts augments an instance of one implication of theirs (C1) | `SuperInstance.lean`: `Contract.WellFormed.superInstance` | proved; the instance need not be an act (decision 191) |
 | Lemma (Functional predicates) | `MayBeTaken.produce_isLocalState`, `Run.isOver` | proved |
 | Observation (Persons), not in the paper since a5251bff | `persons` | proved |
 | W5 and C4: a ready act with no guard changes a local state, which is not in the paper | `NoGuard.lean`: `Ready.changes_of_no_guard` | proved |
