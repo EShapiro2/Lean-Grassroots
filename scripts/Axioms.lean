@@ -145,3 +145,10 @@ open Grassroots.IVMAT
 #print axioms Grassroots.IVMAT.Order.Correct.correct
 #print axioms Grassroots.IVMAT.created_not_guard
 #print axioms Grassroots.IVMAT.guards_apart
+#print axioms Grassroots.Calculus.operations_commute
+#print axioms Grassroots.Calculus.Lang.Cited.unique
+#print axioms Grassroots.Calculus.Lang.Cited.exists
+#print axioms Grassroots.Calculus.one_name
+#print axioms Grassroots.Calculus.coherent_of
+#print axioms Grassroots.Calculus.one_origin
+#print axioms Grassroots.Calculus.ty_keep_of

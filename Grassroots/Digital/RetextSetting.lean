@@ -132,17 +132,12 @@ theorem WellFormed.retext (h : G.WellFormed 𝒢) :
       exact ⟨(h1 n hn).1.retext e, (h1 n hn).2⟩
     · intro n' hn' hint
       obtain ⟨n, hn, rfl⟩ := List.mem_map.1 hn'
-      have hint0 : n.imp.Introductory := by
-        have := Imp.Introductory.retext e.symm hint
-        rwa [show (n.retext e ν).imp = n.imp.retext e from rfl,
-          Imp.retext_cancel (e_cancel e)] at this
-      obtain ⟨h5, h6⟩ := h2 n hn hint0
-      refine ⟨?_, ?_⟩
-      · show n.originImp.retext e = n.imp.retext e
-        rw [h5]
-      · intro n2' hn2' heq
-        obtain ⟨n2, hn2, rfl⟩ := List.mem_map.1 hn2'
-        rw [h6 n2 hn2 (Imp.retext_injective (e_cancel e) heq)]
+      have back : ∀ C : Imp TS, (C.retext e).Introductory → C.Introductory := by
+        intro C h
+        have := Imp.Introductory.retext e.symm h
+        rwa [Imp.retext_cancel (e_cancel e)] at this
+      show n.originImp.retext e = n.imp.retext e
+      rw [h2 n hn (hint.imp (back _) (back _))]
     · intro d' hd' hp
       obtain ⟨d, hd, rfl⟩ := List.mem_map.1 hd'
       have hp0 : d.pred ≠ Pred.person := fun hp0 => hp ((Pred.retext_person_iff e).2 hp0)

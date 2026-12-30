@@ -1,0 +1,360 @@
+/-
+Grassroots Contracts Calculus, Section 2.2, Definitions (Acts and citations of a contract) and (Full text),
+as Section 4.2 uses them.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit c2cd243d,
+sections/01a-english.tex and sections/01c2-english-operations.tex.
+-/
+import Grassroots.Calculus.Citations
+import Mathlib.Logic.Relation
+
+namespace Grassroots.Calculus
+
+variable {TS : TypeSystem}
+
+/-! ## The parts of an act and of an implication, as sets -/
+
+/-- The effects, the conditions and the agents of an act, or the head, the body and the guards of an
+implication, as sets.  Decision 159. -/
+@[ext] structure Parts (α β : Type) where
+  head : Set α
+  body : Set β
+  guards : Set Var
+
+namespace Parts
+variable {α β γ δ : Type}
+
+/-- The parts of all of them. -/
+def all (s : Set (Parts α β)) : Parts α β :=
+  ⟨{x | ∃ p ∈ s, x ∈ p.head}, {x | ∃ p ∈ s, x ∈ p.body}, {x | ∃ p ∈ s, x ∈ p.guards}⟩
+
+def map (f : α → γ) (g : β → δ) (p : Parts α β) : Parts γ δ := ⟨f '' p.head, g '' p.body, p.guards⟩
+
+/-- The one has the parts of the other. -/
+def Sub (p q : Parts α β) : Prop := p.head ⊆ q.head ∧ p.body ⊆ q.body ∧ p.guards ⊆ q.guards
+
+theorem Sub.refl (p : Parts α β) : p.Sub p := ⟨subset_rfl, subset_rfl, subset_rfl⟩
+
+theorem Sub.trans {p q r : Parts α β} (h : p.Sub q) (h' : q.Sub r) : p.Sub r :=
+  ⟨h.1.trans h'.1, h.2.1.trans h'.2.1, h.2.2.trans h'.2.2⟩
+
+theorem Sub.antisymm {p q : Parts α β} (h : p.Sub q) (h' : q.Sub p) : p = q :=
+  Parts.ext (h.1.antisymm h'.1) (h.2.1.antisymm h'.2.1) (h.2.2.antisymm h'.2.2)
+
+theorem Sub.map {p q : Parts α β} (h : p.Sub q) (f : α → γ) (g : β → δ) :
+    (p.map f g).Sub (q.map f g) := ⟨Set.image_mono h.1, Set.image_mono h.2.1, h.2.2⟩
+
+theorem sub_all {s : Set (Parts α β)} {p : Parts α β} (h : p ∈ s) : p.Sub (all s) :=
+  ⟨fun _ hx => ⟨p, h, hx⟩, fun _ hx => ⟨p, h, hx⟩, fun _ hx => ⟨p, h, hx⟩⟩
+
+theorem all_sub {s : Set (Parts α β)} {q : Parts α β} (h : ∀ p ∈ s, p.Sub q) : (all s).Sub q :=
+  ⟨fun _ ⟨p, hp, hx⟩ => (h p hp).1 hx, fun _ ⟨p, hp, hx⟩ => (h p hp).2.1 hx,
+    fun _ ⟨p, hp, hx⟩ => (h p hp).2.2 hx⟩
+
+theorem map_congr {f f' : α → γ} {g g' : β → δ} {p : Parts α β} (h : ∀ x ∈ p.head, f x = f' x)
+    (h' : ∀ x ∈ p.body, g x = g' x) : p.map f g = p.map f' g' :=
+  Parts.ext (Set.image_congr h) (Set.image_congr h') rfl
+
+theorem map_map {ε ζ : Type} (f : α → γ) (g : β → δ) (f' : γ → ε) (g' : δ → ζ) (p : Parts α β) :
+    (p.map f g).map f' g' = p.map (f' ∘ f) (g' ∘ g) :=
+  Parts.ext (Set.image_image _ _ _) (Set.image_image _ _ _) rfl
+
+end Parts
+
+def Imp.parts (C : Imp TS) : Parts BLit BLit := ⟨{l | l ∈ C.head}, {l | l ∈ C.body}, {x | x ∈ C.guards}⟩
+
+def ActBody.parts (A : ActBody TS) : Parts Effect Condition :=
+  ⟨{e | e ∈ A.effects}, {k | k ∈ A.conditions}, {x | x ∈ A.guards}⟩
+
+def Additions.parts (a : Additions) : Parts Effect Condition :=
+  ⟨{e | e ∈ a.effects}, {k | k ∈ a.conditions}, {x | x ∈ a.guards}⟩
+
+/-- The literals of the effects and of the conditions, with the guards. -/
+def Lexicon.litParts (L : Lexicon TS) (p : Parts Effect Condition) : Parts BLit BLit :=
+  p.map L.effLit L.condLit
+
+theorem Lexicon.impOf_parts (L : Lexicon TS) (A : ActBody TS) :
+    (L.impOf A).parts = L.litParts A.parts := by
+  ext x <;> simp [Imp.parts, impOf, litParts, Parts.map, ActBody.parts]
+
+/-- The variables of the literals and the guards. -/
+def Parts.vars (p : Parts BLit BLit) : Set Var :=
+  {x | x ∈ p.guards ∨ ∃ l, (l ∈ p.head ∨ l ∈ p.body) ∧
+    (l.agent = x ∨ ∃ t ∈ l.atom.args, t.Occurs (some x))}
+
+theorem Imp.vars_parts (C : Imp TS) : C.vars = C.parts.vars := by
+  ext x
+  simp only [Imp.vars, Imp.headVars, Imp.bodyVars, Parts.vars, Imp.parts, Set.mem_union,
+    Set.mem_ofPred_eq]
+  constructor
+  · rintro ((⟨l, hl, h⟩ | ⟨l, hl, h⟩) | h)
+    · exact Or.inr ⟨l, Or.inl hl, h⟩
+    · exact Or.inr ⟨l, Or.inr hl, h⟩
+    · exact Or.inl h
+  · rintro (h | ⟨l, hl | hl, h⟩)
+    · exact Or.inr h
+    · exact Or.inl (Or.inl ⟨l, hl, h⟩)
+    · exact Or.inl (Or.inr ⟨l, hl, h⟩)
+
+/-! ## The contracts in the grassroots language -/
+
+/-- "A sentence '`N`: `T′:n N′`, only if `K`, with the consent of `A`, and then `E`.' of `T` cites the act
+named `N′` of clause `n` of `T′`, adds to it the conditions `K`, the agents `A` and the effects `E`, and
+names it `N`."  `within` is the clause of `T` that has the citation, and `clause` is `n`.
+Difference: representation.  Decision 160. -/
+structure Citation (ι : Type) where
+  within : ℕ
+  name : String
+  target : ι
+  clause : ℕ
+  act : String
+  adds : Additions
+
+/-- Contracts in the grassroots language, with an index for each: their vocabularies, the contracts
+`T₁, …, Tₖ` that the first line names after 'inherits from', the contracts that each is a subcontract of,
+the parametric acts and the citations.  `has T S s` is the phrase that `T` has for the phrase `s` of `S`,
+and `new T S s` has the position in its atom and the type of each new place.
+Difference: representation.  Decision 160. -/
+structure Lang (TS : TypeSystem) (ι : Type) where
+  name : ι → String
+  text : ι → String
+  lex : ι → Lexicon TS
+  parents : ι → List ι
+  sub : ι → Set ι
+  own : ι → Set (PAct TS)
+  within : ι → String → ℕ
+  cites : ι → List (Citation ι)
+  has : ι → ι → Phrase → Phrase
+  new : ι → ι → Phrase → List (ℕ × TS.Ty)
+
+/-- The name of a contract and the name of an act: "an act named `N` of a contract". -/
+abbrev Key := String × String
+
+/-- An act of a full text: its name, its parts, the parts of its origin, the types of its names and the
+pairs of its names that are possibly one.  Decision 159. -/
+structure FAct (TS : TypeSystem) where
+  name : String
+  parts : Parts Effect Condition
+  origin : Parts Effect Condition
+  ty : Var → TS.Ty
+  one : Set (Var × Var)
+
+/-- The full texts of the contracts.  "with no two acts in the full text of `T` whose origins are acts of
+one name of one contract": so an act of a full text is given by the name of the contract and the name of
+the act that is its origin.  `fact T S k f` is the fact `f` of the act `k` of `S` in the phrase that `T`
+has for the phrase of `f`, and `new T S k s` has the position and the name of each new place of the phrase
+that `T` has for `s`.
+Difference: representation.  Decision 159. -/
+structure Texts (TS : TypeSystem) (ι : Type) where
+  dom : ι → Set Key
+  act : ι → Key → FAct TS
+  fact : ι → ι → Key → Fact → Fact
+  new : ι → ι → Key → Phrase → List (ℕ × Var)
+
+variable {ι : Type} (Λ : Lang TS ι) (X : Texts TS ι)
+
+/-- "`T` inherits from the contracts that its first line names after 'inherits from', and from each
+contract that one of them inherits from."
+Difference: none. -/
+def Lang.Inh : ι → ι → Prop := Relation.TransGen fun T S => S ∈ Λ.parents T
+
+/-- The parts of an act of `S` in the phrases of `T`. -/
+def Texts.tr (T S : ι) (k : Key) (p : Parts Effect Condition) : Parts Effect Condition :=
+  p.map (fun e => ⟨e.noLonger, X.fact T S k e.fact⟩) (fun e => ⟨e.neg, X.fact T S k e.fact⟩)
+
+/-- The facts of the parts. -/
+def Parts.Facts (p : Parts Effect Condition) (f : Fact) : Prop :=
+  (∃ e ∈ p.head, e.fact = f) ∨ ∃ k ∈ p.body, k.fact = f
+
+/-- A fact of an act of the full text, or of its origin. -/
+def FAct.Facts (a : FAct TS) (f : Fact) : Prop := a.parts.Facts f ∨ a.origin.Facts f
+
+/-- The citation is of the act with the origin `k`: "the act named `N′` of clause `n` of `T′`".  This is a
+parametric act of `T′`, or the act that a citation of `T′` names `N′`.
+Difference: none. -/
+inductive Lang.Cited : Citation ι → Key → Prop
+  | own {c : Citation ι} {a : PAct TS} : a ∈ Λ.own c.target → Λ.within c.target a.name = c.clause →
+      a.name = c.act → Lang.Cited c (Λ.name c.target, a.name)
+  | cite {c c' : Citation ι} {k : Key} : c' ∈ Λ.cites c.target → c'.within = c.clause → c'.name = c.act →
+      Lang.Cited c' k → Lang.Cited c k
+
+/-- The acts with the origin `k` of `T₁, …, Tₖ`, in the phrases of `T`. -/
+def Lang.fromParents (T : ι) (k : Key) : Set (Parts Effect Condition) :=
+  {p | ∃ i ∈ Λ.parents T, k ∈ X.dom i ∧ p = X.tr T i k (X.act i k).parts}
+
+/-- Items 2 and 3: the act that `T` cites of a contract that `T` is a subcontract of, and "the additions of
+each citation of `T`". -/
+def Lang.fromCites (T : ι) (k : Key) : Set (Parts Effect Condition) :=
+  {p | ∃ c ∈ Λ.cites T, Λ.Cited c k ∧
+    (p = c.adds.parts ∨ c.target ∈ Λ.sub T ∧ p = (X.act c.target k).parts)}
+
+/-- Item 4: "Each act of `T`". -/
+def Lang.fromOwn (T : ι) (k : Key) : Set (Parts Effect Condition) :=
+  {p | ∃ a ∈ Λ.own T, k = (Λ.name T, a.name) ∧ p = a.body.parts}
+
+open Classical in
+/-- "If `T` cites it, it has the name that the first such citation gives it.  Else let `N` be its name in
+its origin.  If some `Tᵢ` has another name than `N` for the act, the one act has the name that the first
+such `Tᵢ` has for it, and else `N`." -/
+noncomputable def Lang.nameOf (T : ι) (k : Key) : String :=
+  match (Λ.cites T).find? fun c => decide (Λ.Cited c k) with
+  | some c => c.name
+  | none =>
+    match (Λ.parents T).find? fun i => decide (k ∈ X.dom i ∧ (X.act i k).name ≠ k.2) with
+    | some i => (X.act i k).name
+    | none => k.2
+
+/-- Definition (Full text), of each of the contracts.
+Difference: representation.  Decisions 159, 160. -/
+structure IsFullText : Prop where
+  /-- Items 1, 2 and 4: the acts. -/
+  dom : ∀ T k, k ∈ X.dom T ↔ (∃ i ∈ Λ.parents T, k ∈ X.dom i) ∨ (∃ c ∈ Λ.cites T, Λ.Cited c k) ∨
+    ∃ a ∈ Λ.own T, k = (Λ.name T, a.name)
+  /-- "Acts of one origin are one act, with the conditions, the agents and the effects of all of them." -/
+  parts : ∀ T, ∀ k ∈ X.dom T, (X.act T k).parts =
+    Parts.all (Λ.fromParents X T k ∪ (Λ.fromCites X T k ∪ Λ.fromOwn T k))
+  name : ∀ T, ∀ k ∈ X.dom T, (X.act T k).name = Λ.nameOf X T k
+  /-- "the act and its origin in the phrases that `T` has for theirs".  "Two names of an act of the full
+  text of `T` are possibly one if and only if they are so in its origin." -/
+  origin_parent : ∀ T, ∀ i ∈ Λ.parents T, ∀ k ∈ X.dom i,
+    (X.act T k).origin = X.tr T i k (X.act i k).origin ∧ (X.act T k).one = (X.act i k).one
+  /-- "with the origin that the act has in the full text of `T′`" -/
+  origin_cite : ∀ T, ∀ c ∈ Λ.cites T, c.target ∈ Λ.sub T → ∀ k, Λ.Cited c k →
+    (X.act T k).origin = (X.act c.target k).origin ∧ (X.act T k).one = (X.act c.target k).one
+  /-- "with `T` and the act as its origin" -/
+  origin_own : ∀ T, ∀ a ∈ Λ.own T, (X.act T (Λ.name T, a.name)).origin = a.body.parts ∧
+    (X.act T (Λ.name T, a.name)).one = {x | x ∈ a.body.one}
+  /-- "A name in an act of `Tᵢ` keeps its type in the full text of `T`." -/
+  ty_keep : ∀ T S, Λ.Inh T S → ∀ k ∈ X.dom S,
+    ∀ x ∈ ((Λ.lex S).litParts (X.act S k).parts).vars ∪ ((Λ.lex S).litParts (X.act S k).origin).vars,
+      (X.act T k).ty x = (X.act S k).ty x
+
+variable {Λ X} in
+/-- The act that a citation of `T` cites is in the full text of `T′`. -/
+theorem IsFullText.dom_cited (hX : IsFullText Λ X) {c : Citation ι} {k : Key} (h : Λ.Cited c k) :
+    k ∈ X.dom c.target := by
+  cases h with
+  | own ha _ _ => exact (hX.dom _ _).2 (Or.inr (Or.inr ⟨_, ha, rfl⟩))
+  | cite hc _ _ h => exact (hX.dom _ _).2 (Or.inr (Or.inl ⟨_, hc, h⟩))
+
+/-- "The clause has one act or citation of the name `N′`."  The clause is `n` of `T′`, for the citation `c`.
+Section 2.2. -/
+structure Lang.OneTerm (c : Citation ι) : Prop where
+  some : (∃ a ∈ Λ.own c.target, Λ.within c.target a.name = c.clause ∧ a.name = c.act) ∨
+    ∃ b ∈ Λ.cites c.target, b.within = c.clause ∧ b.name = c.act
+  own_cite : ∀ a ∈ Λ.own c.target, ∀ b ∈ Λ.cites c.target, Λ.within c.target a.name = c.clause →
+    a.name = c.act → b.within = c.clause → b.name ≠ c.act
+  cite : ∀ b ∈ Λ.cites c.target, ∀ b' ∈ Λ.cites c.target, b.within = c.clause → b.name = c.act →
+    b'.within = c.clause → b'.name = c.act → b = b'
+
+variable {Λ} in
+/-- A citation of `T` is of at most one act, if the clause that each citation cites has one act or citation
+of the name that it cites. -/
+theorem Lang.Cited.unique (h : ∀ T, ∀ c ∈ Λ.cites T, Λ.OneTerm c) {T : ι} {c : Citation ι}
+    (hc : c ∈ Λ.cites T) {k k' : Key} (hk : Λ.Cited c k) (hk' : Λ.Cited c k') : k = k' := by
+  induction hk generalizing T with
+  | own ha hn he =>
+    cases hk' with
+    | own _ _ he' => rw [he, he']
+    | cite hb hn' he' _ => exact ((h T _ hc).own_cite _ ha _ hb hn he hn' he').elim
+  | cite hb hn he _ ih =>
+    cases hk' with
+    | own ha' hn' he' => exact ((h T _ hc).own_cite _ ha' _ hb hn' he' hn he).elim
+    | cite hb' hn' he' h' =>
+      obtain rfl := (h T _ hc).cite _ hb _ hb' hn he hn' he'
+      exact ih hb h'
+
+variable {Λ} in
+/-- A citation is of an act, if the clause that each citation cites has an act or citation of the name that it
+cites, and the contracts that a contract cites are written before it. -/
+theorem Lang.Cited.exists (h : ∀ T, ∀ c ∈ Λ.cites T, Λ.OneTerm c) {r : ι → ι → Prop} (wf : WellFounded r)
+    (hr : ∀ T, ∀ c ∈ Λ.cites T, r c.target T) : ∀ T, ∀ c ∈ Λ.cites T, ∃ k, Λ.Cited c k := by
+  intro T
+  induction T using wf.induction with
+  | _ T ih =>
+    intro c hc
+    rcases (h T c hc).some with ⟨a, ha, hn, he⟩ | ⟨b, hb, hn, he⟩
+    · exact ⟨_, .own ha hn he⟩
+    · obtain ⟨k, hk⟩ := ih _ (hr T c hc) b hb
+      exact ⟨k, .cite hb hn he hk⟩
+
+/-- What Sections 2.2 and 3.3 have of the contracts and of their vocabularies.
+Difference: representation.  Decision 160. -/
+structure Lang.Wf : Prop where
+  /-- The contracts that a contract names are written before it. -/
+  wf : WellFounded fun i T => i ∈ Λ.parents T ∨ i ∈ Λ.sub T
+  cites_sub : ∀ T, ∀ c ∈ Λ.cites T, c.target ∈ Λ.sub T ∨ Λ.Inh T c.target
+  /-- "Let `T` not inherit from `S`.  Then `T` is a subcontract of `S` if …" -/
+  sub_iff : ∀ T, Λ.parents T ≠ [] → ∀ S, S ∈ Λ.sub T ↔ (∃ i ∈ Λ.parents T, S ∈ Λ.sub i) ∧ ¬ Λ.Inh T S
+  sub_not : ∀ T, ∀ S ∈ Λ.sub T, ¬ Λ.Inh T S
+  text_inj : ∀ S S', Λ.text S = Λ.text S' → S = S'
+  /-- An act of `T` is the origin of no act that `T` inherits or cites, and `T` has no two acts of one
+  name. -/
+  own_new : ∀ T, ∀ a ∈ Λ.own T, (∀ i ∈ Λ.parents T, (Λ.name T, a.name) ∉ X.dom i) ∧
+    (∀ c ∈ Λ.cites T, ¬ Λ.Cited c (Λ.name T, a.name)) ∧ ∀ a' ∈ Λ.own T, a'.name = a.name → a' = a
+  /-- "The facts of `T` are of its vocabulary and of the vocabularies of the contracts that it is a
+  subcontract of." -/
+  facts : ∀ S, ∀ k ∈ X.dom S, ∀ f, (X.act S k).Facts f → (Λ.lex S).Has f.phrase
+  /-- "If a contract that `T` inherits from has another phrase `s′` for `s`, this is the phrase that `T`
+  has for `s′`." -/
+  coherent : ∀ T T' S, Λ.Inh T T' → Λ.Inh T' S → ∀ k ∈ X.dom S, ∀ f, (X.act S k).Facts f →
+    X.fact T S k f = X.fact T T' k (X.fact T' S k f)
+  phrase : ∀ T S, Λ.Inh T S → ∀ k ∈ X.dom S, ∀ f, (X.act S k).Facts f →
+    (X.fact T S k f).phrase = Λ.has T S f.phrase
+  /-- The atom of the phrase that `T` has for a phrase `s` of a contract that `T` inherits from is the
+  atom of `s` with one more argument for each new place.  A predicate of a contract that `T` inherits from
+  is in `T` a predicate of `T`. -/
+  atom : ∀ T S, Λ.Inh T S → ∀ k ∈ X.dom S, ∀ f, (X.act S k).Facts f →
+    (X.fact T S k f).agent = f.agent ∧
+    (Λ.lex T).atomOf (X.fact T S k f) =
+      ⟨((Λ.lex S).pred f.phrase).own {U | ∃ K, Λ.Inh T K ∧ U = Λ.text K} (Λ.text T),
+        insertAll (fun x => Tm.leaf (some x)) ((Λ.lex S).atomOf f).args (X.new T S k f.phrase)⟩
+  /-- A name in a new place is new to the act, and is of the type of the place. -/
+  names : ∀ T S, Λ.Inh T S → ∀ k ∈ X.dom S, ∀ f, (X.act S k).Facts f →
+    List.Forall₂ (fun p q => q.1 = p.1 ∧ (X.act T k).ty q.2 = p.2) (Λ.new T S f.phrase)
+      (X.new T S k f.phrase)
+  fresh : ∀ T S, Λ.Inh T S → ∀ k ∈ X.dom S, ∀ f, (X.act S k).Facts f →
+    ∀ p ∈ X.new T S k f.phrase, p.2 ∉ ((Λ.lex S).litParts (X.act S k).parts).vars ∧
+      p.2 ∉ ((Λ.lex S).litParts (X.act S k).origin).vars
+  /-- The phrase of `person` has no new place. -/
+  person : ∀ T S s, (Λ.lex S).pred s = Pred.person → Λ.new T S s = []
+  /-- "A phrase of a contract that `T` is a subcontract of has the atom that it has there." -/
+  atom_sub : ∀ T, ∀ S ∈ Λ.sub T, ∀ k ∈ X.dom S, ∀ f, (X.act S k).Facts f →
+    (Λ.lex T).atomOf f = (Λ.lex S).atomOf f
+  /-- A predicate is `person`, `undertake` or a predicate of one of the contracts. -/
+  pred : ∀ S s, (Λ.lex S).Has s → ∀ U n, (Λ.lex S).pred s = .decl U n → ∃ K, U = Λ.text K
+
+/-! ## The names in the new places -/
+
+/-- The new places, by file 117.  `item1` is item 1 of Definition (Full text): for each type of a new place of
+the phrases that `T` has for those of `Tᵢ`, one name is in each new place of that type.  `places` is that the
+phrases of one predicate have their new places at the same positions.  `comp` is that the new places of the
+phrase that `T` has for a phrase of `S` are those that `Tᵢ` gives it and those that `T` gives it.  Decision
+160. -/
+structure NewPlaces (Λ : Lang TS ι) (X : Texts TS ι) : Prop where
+  item1 : ∀ T, ∀ i ∈ Λ.parents T, ∀ k, ∃ w : TS.Ty → Var, ∀ s,
+    X.new T i k s = (Λ.new T i s).map fun p => (p.1, w p.2)
+  places : ∀ T, ∀ i ∈ Λ.parents T, ∀ s s', (Λ.lex i).pred s = (Λ.lex i).pred s' →
+    Λ.new T i s = Λ.new T i s' ∧ (Λ.lex T).pred (Λ.has T i s) = (Λ.lex T).pred (Λ.has T i s')
+  comp : ∀ T, ∀ i ∈ Λ.parents T, ∀ S, Λ.Inh i S → ∀ k s,
+    X.new T S k s = X.new i S k s ++ X.new T i k (Λ.has i S s) ∧ Λ.has T S s = Λ.has T i (Λ.has i S s)
+
+/-- In the facts of an act of `S`, all of one predicate, `T` has one name for each new place.  So item 4 of file 117
+needs no condition for it. -/
+theorem one_name {Λ : Lang TS ι} {X : Texts TS ι} (h : NewPlaces Λ X) {T S : ι} (hS : Λ.Inh T S) (k : Key)
+    {s s' : Phrase} (e : (Λ.lex S).pred s = (Λ.lex S).pred s') :
+    X.new T S k s = X.new T S k s' ∧
+      (Λ.lex T).pred (Λ.has T S s) = (Λ.lex T).pred (Λ.has T S s') := by
+  have direct : ∀ T, ∀ i ∈ Λ.parents T, ∀ s s', (Λ.lex i).pred s = (Λ.lex i).pred s' →
+      X.new T i k s = X.new T i k s' ∧
+        (Λ.lex T).pred (Λ.has T i s) = (Λ.lex T).pred (Λ.has T i s') := by
+    intro T i hi s s' e
+    obtain ⟨w, hw⟩ := h.item1 T i hi k
+    exact ⟨by rw [hw, hw, (h.places T i hi s s' e).1], (h.places T i hi s s' e).2⟩
+  induction hS using Relation.TransGen.head_induction_on with
+  | single hi => exact direct _ _ hi _ _ e
+  | @head T i hi hS ih =>
+    obtain ⟨a, b⟩ := direct T i hi _ _ ih.2
+    rw [(h.comp T i hi S hS k s).1, (h.comp T i hi S hS k s').1, (h.comp T i hi S hS k s).2,
+      (h.comp T i hi S hS k s').2, ih.1, a]
+    exact ⟨rfl, b⟩
+end Grassroots.Calculus

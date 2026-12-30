@@ -80,5 +80,9 @@ import Grassroots.IVMAT.Cascade
 import Grassroots.IVMAT.GuardsApart
 import Grassroots.Calculus.Operations
 import Grassroots.Calculus.Citations
+import Grassroots.Calculus.FullText
+import Grassroots.Calculus.Commute
+import Grassroots.Calculus.Square
 import Grassroots.Calculus.Examples
 import Grassroots.Calculus.ExampleRun
+import Grassroots.Calculus.OneAct

@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 3.1, Definition (Syntax).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 29b5f61d, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit c2cd243d, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Terms
 
@@ -459,16 +459,16 @@ def C2 : Prop :=
   ((G.Declares Pred.person ∧ G.supers = []) ∨ (¬ G.Declares Pred.person ∧ G.supers ≠ []))
 
 /-- (C3)
-"The names of the predicates that it declares and of the predicates of `G₁, …, Gₖ` are distinct."  "Each implication `C` of `G` has an origin, a name of a contract and an implication `C′` that `C`
+"The names of the predicates that it declares and of the predicates of `G₁, …, Gₖ` are distinct."  "Each
+implication `C` of `G` has an origin, the name of `G` or of another contract and an implication `C′` that `C`
 augments, with the name of `C′`."  "Each implication has also a set of pairs of its variables over
-agents, each pair possibly one, and `C` has the set of `C′`."  "An introductory implication is in its own origin and in the origin
-of no other implication."  "Each predicate that it declares, other than `person`, has an origin, a
+agents, each pair possibly one, and `C` has the set of `C′`."  "If `C` or `C′` is introductory, then `C`
+is `C′`."  "Each predicate that it declares, other than `person`, has an origin, a
 contract that declares a predicate of the same name."
 Difference: reading.  Decisions 10, 97. -/
 def C3 (𝒢 : Set (Contract TS)) : Prop :=
   (∀ n ∈ G.imps, n.imp.Augments n.originImp ∧ ∀ v, v ∈ n.imp.one ↔ v ∈ n.originImp.one) ∧
-  (∀ n ∈ G.imps, n.imp.Introductory → n.originImp = n.imp ∧
-    ∀ n' ∈ G.imps, n'.originImp = n.imp → n' = n) ∧
+  (∀ n ∈ G.imps, n.imp.Introductory ∨ n.originImp.Introductory → n.originImp = n.imp) ∧
   (∀ d ∈ G.decls, d.pred ≠ Pred.person → ∃ K : Contract TS, K.text = d.origin ∧
     ∃ name, K.Declares (Pred.decl K.text name) ∧ ∃ T, d.pred = Pred.decl T name) ∧
   (∀ T T' name, G.HasPred 𝒢 (Pred.decl T name) → G.HasPred 𝒢 (Pred.decl T' name) → T = T')

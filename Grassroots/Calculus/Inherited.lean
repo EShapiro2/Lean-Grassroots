@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus: a contract that inherits an introductory implication.
-"An introductory implication is in its own origin and in the origin of no other implication" (C3), of
+"If `C` or `C′` is introductory, then `C` is `C′`" (C3), of
 a contract that inherits from Acquaintance, as Encounters does.  The set has Acquaintance and that
 contract, each with Acquaint.
 Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 29b5f61d,
@@ -193,7 +193,7 @@ theorem wf_withAcquaint {T : String} (hT : T = TA ∨ T = TE ∨ T = TB) : (with
     · intro n hn; simp [withAcquaint] at hn; subst hn
       exact ⟨Imp.Augments.refl _, fun _ => Iff.rfl⟩
     · intro n hn _; simp [withAcquaint] at hn; subst hn
-      exact ⟨rfl, fun n' hn' _ => by simpa [withAcquaint] using hn'⟩
+      rfl
     · intro d hd _; simp [withAcquaint] at hd; subst hd
       exact ⟨withAcquaint TA, rfl, "knows", declares_kn TA, T, rfl⟩
   c4 := by

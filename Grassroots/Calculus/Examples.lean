@@ -578,12 +578,8 @@ theorem wf_acquaintance : acquaintance.WellFormed 𝒢 where
       rcases hn with rfl | rfl <;> exact ⟨Imp.Augments.refl _, fun _ => Iff.rfl⟩
     · intro n hn hi; simp [acquaintance, own] at hn
       rcases hn with rfl | rfl
-      · refine ⟨rfl, ?_⟩
-        intro n' hn' he; simp [acquaintance, own] at hn'
-        rcases hn' with rfl | rfl
-        · rfl
-        · exact absurd he acquaintI_ne_introduce
-      · exact absurd hi introduce_not_introductory
+      · rfl
+      · rfl
     · intro d hd _; simp [acquaintance] at hd; subst hd
       exact ⟨acquaintance, rfl, "knows", acq_knows, TA, rfl⟩
     · exact distinct_names acquaintance (mem_𝒢.2 (Or.inr (Or.inl rfl)))
@@ -625,8 +621,8 @@ theorem wf_friendship : friendship.WellFormed 𝒢 where
       rcases hn with rfl | rfl <;> exact ⟨Imp.Augments.refl _, fun _ => Iff.rfl⟩
     · intro n hn hi; simp [friendship, own] at hn
       rcases hn with rfl | rfl
-      · exact absurd hi befriend_not_introductory
-      · exact absurd hi unfriend_not_introductory
+      · rfl
+      · rfl
     · intro d hd _; simp [friendship] at hd; subst hd
       exact ⟨friendship, rfl, "friend", fr_friend, TF, rfl⟩
     · exact distinct_names friendship (mem_𝒢.2 (Or.inr (Or.inr rfl)))
