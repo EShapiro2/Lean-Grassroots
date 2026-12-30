@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): the
 function `σ`, items 3 and 4 of Lemma (Invariants), and Proposition (Safety).
-Source: EShapiro2/IVMAT, commit c424c48, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 259839e, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Invariants
 

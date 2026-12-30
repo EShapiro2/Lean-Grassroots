@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 9 (The Compilation is
 Correct): what the agent goals of a correct run keep and reach, for Theorem (Compilation), item 2.
-Source: EShapiro2/IVMAT, commit c424c48, sections/compilation-correct.tex.
+Source: EShapiro2/IVMAT, commit 259839e, sections/compilation-correct.tex.
 -/
 import Grassroots.IVMAT.Takes
 
@@ -162,7 +162,7 @@ theorem CStep.still (h : CStep P c o c') {x : Ag} (hp : (c' x).pend ≠ none) :
     simp only [Function.update_apply] at hp ⊢
     split <;> simp_all [AGoal.make]
 
-/-- A message leaves the network output stream only when its agent goal reads it. -/
+/-- A message that was sent and not read stays so until its agent goal reads it. -/
 theorem CStep.out_lost (h : CStep P c o c') {x y : Ag} {m : NMsg Ag A} (h1 : (m, y) ∈ (c x).out)
     (h2 : (m, y) ∉ (c' x).out) : (c' y).pend = some (.msg x m) ∧
       ∀ μ, m = .proto μ → o = some (.communicate x μ y) := by
