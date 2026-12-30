@@ -151,7 +151,7 @@ theorem reduce_enabled {P : List Clause} {A : Term} (G₁ G₂ : List Term) (σ 
   cases e : tmatch A (C.ren ρ).head with
   | none => exact absurd ((tmatch_ren ρ A C.head).1 e) h₂
   | some m => exact ⟨_, _, .mk G₁ G₂ A σ P₁ P₂ C ρ m eP
-      (fun C' hC' ρ' => (tmatch_ren ρ' A C'.head).2 (h₁ C' hC')) inj fr e⟩
+      (fun C' hC' _ ρ' => (tmatch_ren ρ' A C'.head).2 (h₁ C' hC')) inj fr e⟩
 
 /-- Proposition (Monotonicity), repaired: if a unit goal can be reduced, then each instance of it
 that Communicate makes can be reduced.  With Reduce without acyclicity, "if a goal `A` can be

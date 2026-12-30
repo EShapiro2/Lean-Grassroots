@@ -1,7 +1,7 @@
 /-
 The example of TGLP for condition 4 of Definition (Well-Typed Clause): a program that has the other
 conditions, with subtyping, and has an output that does not conform to its type.
-Source: EShapiro2/Moded-Types, branch revision, commit 6abc2a0, sections/well-typing.tex.  The
+Source: EShapiro2/Moded-Types, branch revision, commit 0426178, sections/well-typing.tex.  The
 Corollary (Extension to Subtyping), which it refutes, is of commit 95fb7ab.
 -/
 import Grassroots.GLP.Typing
@@ -84,9 +84,9 @@ def exProcs (p : String) : Option (Ty × Bool) :=
 
 /-- `q(r(0.5)).  c(X, X?).  main(Y?) :- q(X), c(X?, Y).` -/
 def exP : List Clause :=
-  [⟨app "q" [app "r" [app "0.5" []]], []⟩,
-   ⟨app "c" [W 0, R 0], []⟩,
-   ⟨app "main" [R 1], [app "q" [W 0], app "c" [R 0, W 1]]⟩]
+  [⟨app "q" [app "r" [app "0.5" []]], [], false⟩,
+   ⟨app "c" [W 0, R 0], [], false⟩,
+   ⟨app "main" [R 1], [app "q" [W 0], app "c" [R 0, W 1]], false⟩]
 
 /-- The program is well-typed with subtyping. -/
 theorem exP_typed : ∀ C ∈ exP, ClauseT exSys False exProcs C := by
@@ -124,7 +124,7 @@ reduced. -/
 theorem ex_run : PReach exP [app "main" [W 0]] exEnd := by
   have s₁ : PReduce exP [app "main" [W 0]] ⟨[app "main" [W 0]], []⟩
       ⟨[app "q" [W 6], app "c" [R 6, W 7]], [(0, R 7)]⟩ := by
-    refine PReduce.mk [] [] (app "main" [W 0]) [] [⟨app "q" [rHalf], []⟩, ⟨app "c" [W 0, R 0], []⟩]
+    refine PReduce.mk [] [] (app "main" [W 0]) [] [⟨app "q" [rHalf], [], false⟩, ⟨app "c" [W 0, R 0], [], false⟩]
       [] _ (· + 6) ⟨[(0, R 7)], []⟩ rfl ?_ (by intro i j h; simpa using h)
       (fresh_dec _ _ [.w 6, .r 6, .w 7, .r 7] ?_ (by decide))
       (fresh_dec _ _ [.w 6, .r 6, .w 7, .r 7] ?_ (by decide)) rfl
@@ -136,8 +136,8 @@ theorem ex_run : PReach exP [app "main" [W 0]] exEnd := by
   have s₂ : PReduce exP [app "main" [W 0]] ⟨[app "q" [W 6], app "c" [R 6, W 7]], [(0, R 7)]⟩
       ⟨[app "c" [R 6, W 7]], [(0, R 7), (6, rHalf)]⟩ :=
     PReduce.mk [] [app "c" [R 6, W 7]] (app "q" [W 6]) [(0, R 7)] []
-      [⟨app "c" [W 0, R 0], []⟩, ⟨app "main" [R 1], [app "q" [W 0], app "c" [R 0, W 1]]⟩]
-      ⟨app "q" [rHalf], []⟩ id ⟨[(6, rHalf)], []⟩ rfl (by simp) (fun _ _ h => h)
+      [⟨app "c" [W 0, R 0], [], false⟩, ⟨app "main" [R 1], [app "q" [W 0], app "c" [R 0, W 1]], false⟩]
+      ⟨app "q" [rHalf], [], false⟩ id ⟨[(6, rHalf)], []⟩ rfl (by simp) (fun _ _ h => h)
       (by intro v hv; simp [Clause.occ, Clause.ren, app, Term.bind, Term.occ, occs] at hv)
       (by intro v hv; simp [Clause.occ, Clause.ren, app, Term.bind, Term.occ, occs] at hv) rfl
   have s₃ : Communicate ⟨[app "c" [R 6, W 7]], [(0, R 7), (6, rHalf)]⟩
@@ -145,8 +145,8 @@ theorem ex_run : PReach exP [app "main" [W 0]] exEnd := by
     Communicate.mk [app "c" [R 6, W 7]] _ 6 rHalf (by simp) (by decide)
   have s₄ : PReduce exP [app "main" [W 0]] ⟨[app "c" [rHalf, W 7]], [(0, R 7), (6, rHalf)]⟩
       exEnd := by
-    refine PReduce.mk [] [] (app "c" [rHalf, W 7]) [(0, R 7), (6, rHalf)] [⟨app "q" [rHalf], []⟩]
-      [⟨app "main" [R 1], [app "q" [W 0], app "c" [R 0, W 1]]⟩] ⟨app "c" [W 0, R 0], []⟩ (· + 8)
+    refine PReduce.mk [] [] (app "c" [rHalf, W 7]) [(0, R 7), (6, rHalf)] [⟨app "q" [rHalf], [], false⟩]
+      [⟨app "main" [R 1], [app "q" [W 0], app "c" [R 0, W 1]], false⟩] ⟨app "c" [W 0, R 0], [], false⟩ (· + 8)
       ⟨[(7, R 8)], [(8, rHalf)]⟩ rfl ?_ (by intro i j h; simpa using h)
       (fresh_dec _ _ [.w 8, .r 8] ?_ (by decide)) (fresh_dec _ _ [.w 8, .r 8] ?_ (by decide)) rfl
     · intro C' h ρ'; simp at h; subst h; simp [Clause.ren, app, Term.bind, tmatch]
@@ -177,7 +177,7 @@ theorem subtyping_unsound :
 theorem exP_rejected :
     ¬ ∀ C ∈ exP, ClauseT exSys True exProcs C := by
   intro h
-  obtain ⟨Γ, ⟨p, a, d, e, hp, hA⟩, _⟩ := h ⟨app "q" [app "r" [app "0.5" []]], []⟩ (by simp [exP])
+  obtain ⟨Γ, ⟨p, a, d, e, hp, hA⟩, _⟩ := h ⟨app "q" [app "r" [app "0.5" []]], [], false⟩ (by simp [exP])
   simp [app] at e; obtain ⟨rfl, rfl⟩ := e
   simp [exProcs] at hp; subst hp
   simp [HasT, exSys, tyPair, tyFn, TypeSys.Val] at hA

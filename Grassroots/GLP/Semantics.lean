@@ -8,11 +8,14 @@ import Grassroots.GLP.Terms
 
 namespace Grassroots.GLP
 
-/-- "A clause `A :- B` has head `A` (a unit goal) and body `B` (a goal)."
-Difference: representation.  Decision 114. -/
+/-- "A clause `A :- B` has head `A` (a unit goal) and body `B` (a goal)."  `guarded` holds of a
+ground instantiation of a guarded clause, without its guards.  A Reduce may pass it over, as its
+guard may not succeed.
+Difference: representation.  Decisions 114 and 139. -/
 structure Clause where
   head : Term
   body : List Term
+  guarded : Bool := false
   deriving DecidableEq, Repr
 
 /-- "A GLP renaming is an injective substitution … such that for each `X ∈ 𝒱`: `Xρ ∈ 𝒱` and
@@ -22,7 +25,7 @@ def renV (ρ : Nat → Nat) : Var → Term
   | .r n => .var (.r (ρ n))
 
 def Clause.ren (C : Clause) (ρ : Nat → Nat) : Clause :=
-  ⟨C.head.bind (renV ρ), C.body.map (Term.bind (renV ρ))⟩
+  ⟨C.head.bind (renV ρ), C.body.map (Term.bind (renV ρ)), C.guarded⟩
 
 /-- How many times a variable occurs in the clause. -/
 def Clause.occ (C : Clause) (v : Var) : Nat := C.head.occ v + occs v C.body
@@ -62,7 +65,7 @@ inductive Reduce (P : List Clause) : Config → Config → Prop where
   | mk (G₁ G₂ : List Term) (A : Term) (σ : Asg) (P₁ P₂ : List Clause) (C : Clause)
       (ρ : Nat → Nat) (m : MGU) :
       P = P₁ ++ C :: P₂ →
-      (∀ C' ∈ P₁, ∀ ρ', tmatch A (C'.ren ρ').head = none) →
+      (∀ C' ∈ P₁, C'.guarded = false → ∀ ρ', tmatch A (C'.ren ρ').head = none) →
       (∀ i j, ρ i = ρ j → i = j) →
       Fresh (C.ren ρ) ⟨G₁ ++ A :: G₂, σ⟩ →
       tmatch A (C.ren ρ).head = some m →

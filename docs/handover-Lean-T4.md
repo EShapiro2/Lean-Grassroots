@@ -9,12 +9,12 @@ Task: the Lean proofs of GLP (GLP-ICLP-2026), IGLP (CGLP) and TGLP (Moded-Types)
 1. Branch `claude/project-thread-xe0he9` of this repo has the work, based on Lean T3's 7580c21.
 2. Confirmed: GLP 2a42eb3, IGLP d6345ba, TGLP 6abc2a0.  `docs/confirmation-2026-12-30-T4.md` says what was checked, and how.
 3. The quotations of the Lean files are of these commits.  `docs/decisions.md`, 138, has the one difference, `V_p`.
-4. TGLP is now at af981dd.  One example changed, in `sections/full/param-modules.tex`.  No definition, statement or proof changed.
+4. TGLP is now at 0426178.  The confirmation stands there, and `docs/assumptions-GLP-papers-2026-12-30.md` has the assumptions, each with its check.
 
 ## The next steps
 
-1. Say whether the confirmation of TGLP stands at af981dd, and check the example: types, modes, SRSW.  Bring `TypingFaults.lean`, `README.md` and the confirmation file to af981dd.
-2. List each assumption of the Lean text of the three papers, and check it against the examples and the programs.  The list goes in `docs/assumptions-GLP-papers-2026-12-30.md`.  The coordinator asked for it on 2026-12-30 at 13:09 UTC.
+1. GLP #24 has five proposed texts by mail.  Check the commit that has them.
+2. When a paper changes, run `docs/check-srsw-of-examples.py`, and load each changed example with the compiler of GLP.
 3. At Udi's approval bring the Lean text to the approved commits, and merge with the papers.
 
 ## How to work

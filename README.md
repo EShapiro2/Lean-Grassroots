@@ -132,7 +132,7 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 
 ## GLP, IGLP and TGLP
 
-Sources, on the branches `revision`: `EShapiro2/GLP-ICLP-2026`, commit `2a42eb3`; `EShapiro2/CGLP` (IGLP), commit `d6345ba`; `EShapiro2/Moded-Types` (TGLP), commit `6abc2a0`.  `Original.lean`, `OriginalMaGLP.lean`, `OriginalDGLP.lean` and `TypingFaults.lean` have the text of these commits.  The other files have the text before the revision: GLP `23f5421`, IGLP `f0baae5` and `d04bfa4`, TGLP `95fb7ab`.  The examples of `Faults.lean` are against statements of that text.  Lean: `Grassroots/GLP/`; decisions 114 to 138.
+Sources, on the branches `revision`: `EShapiro2/GLP-ICLP-2026`, commit `2a42eb3`; `EShapiro2/CGLP` (IGLP), commit `d6345ba`; `EShapiro2/Moded-Types` (TGLP), commit `0426178`.  `Original.lean`, `OriginalMaGLP.lean`, `OriginalDGLP.lean` and `TypingFaults.lean` have the text of these commits.  The other files have the text before the revision: GLP `23f5421`, IGLP `f0baae5` and `d04bfa4`, TGLP `95fb7ab`.  The examples of `Faults.lean` are against statements of that text.  Lean: `Grassroots/GLP/`; decisions 114 to 138.
 
 | Statement of the paper | Lean | State |
 |---|---|---|
@@ -164,7 +164,8 @@ Sources, on the branches `revision`: `EShapiro2/GLP-ICLP-2026`, commit `2a42eb3`
 | IGLP, Lemma (τ is Correct), "Image", with the Reduce of the GLP paper | `OriginalDGLP.lean`: `original_dglp_image` | proved for acyclic runs, with `σ ∘ τ` and with `σ ∪ τ` |
 | GLP, Definition (Multiagent GLP), with Start, its person-to-machine and machine-to-person streams, Reduce, Communicate, Cold-call and Input, and with the Reduce of the paper | `OriginalMaGLP.lean`: `MA`, `AStep`, `AReach` | defined, with fewer conditions on Input |
 | GLP, Propositions (maGLP SO Preservation), (maGLP Computation is Deduction) | `original_maglp_so_preservation`, `original_maglp_deduction`, `original_maglp_solution` | proved, the second for each agent, from the clauses of `M` |
-| TGLP, the example for condition 4 of Definition (Well-Typed Clause), at 6abc2a0 | `Faults.subtyping_unsound`, `Faults.exP_rejected` | proved: the program has the other conditions and an output that does not conform, and condition 4 rejects it |
+| TGLP, the example for condition 4 of Definition (Well-Typed Clause), at 0426178 | `Faults.subtyping_unsound`, `Faults.exP_rejected` | proved: the program has the other conditions and an output that does not conform, and condition 4 rejects it |
+| Clauses with guards, in all the statements on cGLP, maGLP and typed GLP | `Clause.guarded` | by the ground instantiations of the clause, decision 139; `docs/assumptions-GLP-papers-2026-12-30.md` has each assumption and its check |
 
 ## The tables
 

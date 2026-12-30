@@ -70,3 +70,16 @@ The confirmation stands at GLP-ICLP-2026 2a42eb3 and CGLP d6345ba, with Moded-Ty
 3. The old names are nowhere left in the two papers.
 4. The two shorter texts above are in.
 5. The quotations of the Lean files and the README have the new text, decision 138.
+
+## The commit TGLP 0426178
+
+The confirmation stands at Moded-Types 0426178, with GLP-ICLP-2026 2a42eb3 and CGLP d6345ba.
+Two examples changed since 6abc2a0, and no definition, statement or proof.
+
+1. `client`, at af981dd: `read(R)` is right.  The client produces the stream, `read(Integer?)` turns the mode, and so `R` is a writer in the head.  `Rest?` is a reader.  Condition 4 holds.  SRSW holds if the elided body has `R?` and `Rest`, each once.
+2. `agent_merge`, at 0426178: `C?` in the head and `C` in the body are right.  At 6abc2a0 and af981dd it had `C` twice, and I did not see it.
+3. The compiler of GLP 04a5e26ae accepts both, and refuses each as it was.
+
+The confirmation is of the definitions, the statements and the proofs.
+`assumptions-GLP-papers-2026-12-30.md` has two gaps in the proof of Theorem Soundness, on guards and on wildcards, with the text that closes them.  The theorem holds.
+It has also two examples that are still to be corrected.

@@ -30,7 +30,7 @@ inductive OReduce (comp : Bool) (P : List Clause) (F : List Term) : Config → C
   | mk (G₁ G₂ : List Term) (A : Term) (σ : Asg) (P₁ P₂ : List Clause) (C : Clause)
       (ρ : Nat → Nat) (m : MGU) (k : Nat) :
       P = P₁ ++ C :: P₂ →
-      (∀ C' ∈ P₁, ∀ ρ', tmatch A (C'.ren ρ').head = none) →
+      (∀ C' ∈ P₁, C'.guarded = false → ∀ ρ', tmatch A (C'.ren ρ').head = none) →
       (∀ i j, ρ i = ρ j → i = j) →
       Fresh (C.ren ρ) ⟨G₁ ++ A :: G₂, σ⟩ →
       Fresh (C.ren ρ) ⟨F, []⟩ →

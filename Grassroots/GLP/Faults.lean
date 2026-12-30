@@ -28,7 +28,7 @@ inductive AReach (P : List Clause) (c₀ : Config) : Config → Prop where
 /-! ### Monotonicity -/
 
 /-- `p(f(X?), X).  q(g(X?), X).` -/
-def monP : List Clause := [⟨app "p" [app "f" [R 0], W 0], []⟩, ⟨app "q" [app "g" [R 0], W 0], []⟩]
+def monP : List Clause := [⟨app "p" [app "f" [R 0], W 0], [], false⟩, ⟨app "q" [app "g" [R 0], W 0], [], false⟩]
 
 /-- `p(Y, Z?), q(Z, Y?)`, with `Y` the variable 1 and `Z` the variable 2. -/
 def mon₀ : Config := ⟨[app "p" [W 1, R 2], app "q" [W 2, R 1]], []⟩
@@ -42,7 +42,7 @@ def mon₂ : Config := ⟨[app "q" [W 2, app "f" [R 2]]], [(1, app "f" [R 2])]�
 theorem mon_reduce_p : Reduce monP mon₀ mon₁ ∧ Acyclic mon₁.sub := by
   constructor
   · refine Reduce.mk [] [app "q" [W 2, R 1]] (app "p" [W 1, R 2]) [] [] _
-      ⟨app "p" [app "f" [R 0], W 0], []⟩ (· + 3)
+      ⟨app "p" [app "f" [R 0], W 0], [], false⟩ (· + 3)
       ⟨[(1, app "f" [R 3])], [(3, R 2)]⟩ rfl (by simp) (by intro i j h; simpa using h) ?_ rfl
     intro v hv
     cases v <;> rename_i k <;>
@@ -56,7 +56,7 @@ theorem mon_reduce_p : Reduce monP mon₀ mon₁ ∧ Acyclic mon₁.sub := by
 theorem mon_reduce_q : ∃ c, Reduce monP mon₀ c ∧ Acyclic c.sub ∧ c.goals = [app "p" [W 1, R 2]] := by
   refine ⟨⟨[app "p" [W 1, R 2]], [(2, app "g" [R 1])]⟩, ?_, ?_, rfl⟩
   · refine Reduce.mk [app "p" [W 1, R 2]] [] (app "q" [W 2, R 1]) []
-      [⟨app "p" [app "f" [R 0], W 0], []⟩] [] ⟨app "q" [app "g" [R 0], W 0], []⟩ (· + 3)
+      [⟨app "p" [app "f" [R 0], W 0], [], false⟩] [] ⟨app "q" [app "g" [R 0], W 0], [], false⟩ (· + 3)
       ⟨[(2, app "g" [R 3])], [(3, R 1)]⟩ rfl ?_ (by intro i j h; simpa using h) ?_ rfl
     · intro C' hC ρ'
       simp at hC; subst hC
@@ -146,7 +146,7 @@ Difference: none.  Decision 117. -/
 theorem so_preservation_fails_apart_from_goal :
     ∃ (C : Clause) (c c' : Config), C.SO ∧ GoalSO c.goals ∧ ReduceA [C] c c' ∧
       ¬ GoalSO c'.goals := by
-  refine ⟨⟨app "p" [], [app "s" [W 0, R 0]]⟩, ⟨[app "p" [], app "r" [W 0], app "t" [R 0]], []⟩,
+  refine ⟨⟨app "p" [], [app "s" [W 0, R 0]], false⟩, ⟨[app "p" [], app "r" [W 0], app "t" [R 0]], []⟩,
     ⟨[app "s" [W 0, R 0], app "r" [W 0], app "t" [R 0]], []⟩, ?_, ?_, ?_, ?_⟩
   · intro v; cases v <;> simp [Clause.occ, app, Term.occ, occs] <;> split <;> simp
   · intro v; cases v <;> simp [app, Term.occ, occs] <;> split <;> simp
@@ -178,7 +178,7 @@ theorem composition_repeats :
 
 /-- `mk(f(Z?)) :- q(Z).  cp(V, V?).` -/
 def cpP : List Clause :=
-  [⟨app "mk" [app "f" [R 0]], [app "q" [W 0]]⟩, ⟨app "cp" [W 0, R 0], []⟩]
+  [⟨app "mk" [app "f" [R 0]], [app "q" [W 0]], false⟩, ⟨app "cp" [W 0, R 0], [], false⟩]
 
 /-- With the union too, `σ` may have a variable in two terms, one of an assignment that was
 communicated: the goal `mk(X), cp(X?, W)` gives `X? := f(Z?)` and then `W? := f(Z?)`.  So "a variable
@@ -195,7 +195,7 @@ theorem union_repeats : ∃ c, (∀ C ∈ cpP, C.SO) ∧ GoalSO [app "mk" [W 1],
   · have r₁ : Reduce cpP ⟨[app "mk" [W 1], app "cp" [R 1, W 2]], []⟩
         ⟨[app "q" [W 3], app "cp" [R 1, W 2]], [(1, app "f" [R 3])]⟩ := by
       refine Reduce.mk [] [app "cp" [R 1, W 2]] (app "mk" [W 1]) [] [] _
-        ⟨app "mk" [app "f" [R 0]], [app "q" [W 0]]⟩ (· + 3)
+        ⟨app "mk" [app "f" [R 0]], [app "q" [W 0]], false⟩ (· + 3)
         ⟨[(1, app "f" [R 3])], []⟩ rfl (by simp) (by intro i j h; simpa using h) ?_ rfl
       intro v hv
       cases v <;> rename_i k <;>
@@ -207,7 +207,7 @@ theorem union_repeats : ∃ c, (∀ C ∈ cpP, C.SO) ∧ GoalSO [app "mk" [W 1],
     have r₃ : Reduce cpP ⟨[app "q" [W 3], app "cp" [app "f" [R 3], W 2]], [(1, app "f" [R 3])]⟩
         ⟨[app "q" [W 3]], [(1, app "f" [R 3]), (2, app "f" [R 3])]⟩ := by
       refine Reduce.mk [app "q" [W 3]] [] (app "cp" [app "f" [R 3], W 2]) [(1, app "f" [R 3])]
-        [⟨app "mk" [app "f" [R 0]], [app "q" [W 0]]⟩] [] ⟨app "cp" [W 0, R 0], []⟩ (· + 4)
+        [⟨app "mk" [app "f" [R 0]], [app "q" [W 0]], false⟩] [] ⟨app "cp" [W 0, R 0], [], false⟩ (· + 4)
         ⟨[(2, R 4)], [(4, app "f" [R 3])]⟩ rfl ?_ (by intro i j h; simpa using h) ?_ rfl
       · intro C hC ρ'
         simp at hC; subst hC
