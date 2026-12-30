@@ -1,6 +1,6 @@
 # Handover of Lean T4
 
-Written by Lean T4 after its 2nd compaction, 2026-12-30.
+Written by Lean T4 after its 3rd compaction, 2026-12-30.
 
 Task: the Lean proofs of GLP (GLP-ICLP-2026), IGLP (CGLP) and TGLP (Moded-Types).
 
@@ -15,11 +15,12 @@ Task: the Lean proofs of GLP (GLP-ICLP-2026), IGLP (CGLP) and TGLP (Moded-Types)
 5. Mails with GLP #24: 13:55 UTC, its five texts; 14:00 UTC, my answer: they are right, with small changes.
 6. Udi has two questions in Papers Grassroots: that only the reader may be repeated, and `MutualRef(X)`.
 7. Of the 894 programs that load, one file repeats a writer: `programs/tests/srsw/ground_writer_multi_ok.glp` of GLP.
-8. GLP fd282cb is not confirmed: its sentence on body kernels is not complete.  My mail of 15:22 UTC has the text, and a third program against Soundness, which calls `run/2`.
+8. GLP fd282cb was not confirmed: its sentence on body kernels was not complete.  My mail of 15:22 UTC has a third program against Soundness, which calls `run/2`.
+9. Asked at 15:24 UTC, blocking: confirm GLP 9b2cef0, which differs in this sentence only; and go over every declaration of the root `self.glp` and every kernel, for programs that break Soundness.  The table goes to `docs/`, with one condition that excludes them all.  In work.
 
 ## The next steps
 
-1. After Udi's answers GLP #24 commits.  Check the commit, bring the quotations of the Lean files to it, and confirm it, or send each fault.
+1. Finish item 9, and mail it to GLP #24.  After Udi's answers GLP #24 commits.  Check the commit, bring the quotations of the Lean files to it, and confirm it, or send each fault.
 2. If Udi rejects the first question, prove Soundness with a repeated writer: the place of each occurrence has no mode inversion, and an opaque type is refused.
 3. At Udi's approval bring the Lean text to the approved commits, and merge with the papers.
 
