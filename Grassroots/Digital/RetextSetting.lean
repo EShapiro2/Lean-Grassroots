@@ -2,7 +2,7 @@
 A set of contracts with other canonical texts is as in Definition (Syntax) and Definition
 (Operational semantics) of the Calculus, if the set is.  So the contracts Digital `G`, for
 `G ∈ 𝒢`, are a set of contracts as `𝒢` is.
-Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit ee5fae4, main.tex; and
+Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit 7ecd541, main.tex; and
 EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 29b5f61d, sections/01b-contract-object.tex.
 -/
 import Grassroots.Digital.RetextSemantics
