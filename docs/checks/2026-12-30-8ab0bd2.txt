@@ -1,0 +1,577 @@
+Lean-Grassroots 8ab0bd2bb0af0b3241dd26387890d024542ae1ac, a clean clone; git status: 0 files changed
+Lean (version 4.37.1, x86_64-unknown-linux-gnu, commit 6be762c4573d467cf3159beda61a8e74cc269a36, Release)
+Mathlib 58f6e1abecd1dd1ec62c854c5c1d0aa266502bcf, v4.37.1; git status: 0 files changed
+Mathlib and the other packages were built before from their sources, in the same container.  Each file of Grassroots is built in this run.
+Run by Lean Paper T3 in a cloud container, not by GitHub.  Start: 2026-12-30 18:28:17 UTC
+$ sh scripts/check.sh
+the tests of assumptions.py: OK
+lost.py: tests pass
+✔ [1597/1732] Built Grassroots.IVMAT.Contracts (2.5s)
+✔ [1600/1853] Built Grassroots.Calculus.Terms (2.7s)
+✔ [1602/1853] Built Grassroots.VMAT.Transactions (2.7s)
+✔ [1643/1853] Built Grassroots.Calculus.Sequences (3.4s)
+✔ [1645/1853] Built Grassroots.Calculus.Syntax (1.0s)
+✔ [1647/1853] Built Grassroots.IVMAT.Protocol (1.4s)
+✔ [1648/1853] Built Grassroots.Calculus.Destutter (697ms)
+✔ [1650/1853] Built Grassroots.VMAT.TransitionSystems (1.1s)
+✔ [1653/1853] Built Grassroots.Calculus.Language (797ms)
+✔ [1655/1853] Built Grassroots.Calculus.Operations (1.1s)
+✔ [1657/1853] Built Grassroots.Calculus.Semantics (1.1s)
+✔ [1659/1853] Built Grassroots.VMAT.Closure (682ms)
+✔ [1660/1853] Built Grassroots.Calculus.SuperInstance (890ms)
+✔ [1663/1853] Built Grassroots.Calculus.Realising (1.3s)
+✔ [1664/1853] Built Grassroots.Calculus.Basic (2.0s)
+✔ [1667/1853] Built Grassroots.VMAT.Volitional (1.5s)
+✔ [1668/1853] Built Grassroots.VMAT.Protocols (1.6s)
+✔ [1671/1853] Built Grassroots.Calculus.Truth (1.1s)
+✔ [1673/1853] Built Grassroots.Calculus.Citations (1.3s)
+✔ [1674/1853] Built Grassroots.VMAT.Interleavings (1.6s)
+✔ [1677/1853] Built Grassroots.Calculus.Same (1.1s)
+✔ [1678/1853] Built Grassroots.Calculus.Observations (1.9s)
+✔ [1681/1853] Built Grassroots.Calculus.FullText (1.8s)
+✔ [1682/1853] Built Grassroots.VMAT.TransactionsBased (1.7s)
+✔ [1683/1853] Built Grassroots.Calculus.Countable (1.5s)
+✔ [1685/1853] Built Grassroots.Calculus.Persons (1.3s)
+✔ [1687/1853] Built Grassroots.Calculus.Anonymity (2.2s)
+✔ [1691/1853] Built Grassroots.Calculus.NoGuard (2.5s)
+✔ [1692/1853] Built Grassroots.Calculus.Records (900ms)
+✔ [1695/1853] Built Grassroots.Calculus.Commute (1.2s)
+✔ [1697/1853] Built Grassroots.VMAT.VolitionalProtocols (1.9s)
+✔ [1698/1853] Built Grassroots.Calculus.Extension (1.5s)
+✔ [1700/1853] Built Grassroots.Calculus.Interleaving (1.6s)
+✔ [1703/1853] Built Grassroots.Calculus.OneAct (1.0s)
+✔ [1704/1853] Built Grassroots.VMAT.Extending (1.7s)
+✔ [1707/1853] Built Grassroots.Calculus.Meeting (1.8s)
+✔ [1709/1853] Built Grassroots.Calculus.Square (3.2s)
+✔ [1711/1853] Built Grassroots.VMAT.Coins (2.4s)
+✔ [1712/1853] Built Grassroots.VMAT.SocialGraph (2.3s)
+✔ [1715/1853] Built Grassroots.Calculus.Activity (2.1s)
+✔ [1717/1853] Built Grassroots.Digital.Retext (1.7s)
+✔ [1719/1853] Built Grassroots.Calculus.OneKind (1.2s)
+✔ [1721/1853] Built Grassroots.Digital.RetextImp (1.6s)
+⚠ [1723/1853] Built Grassroots.Calculus.Projections (2.6s)
+warning: Grassroots/Calculus/Projections.lean:33:71: Variable name `A` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _A
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Grassroots/Calculus/Projections.lean:819:0: automatically included section variable(s) unused in theorem `Grassroots.Calculus.mStep`:
+  hW
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hW in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [1725/1853] Built Grassroots.Digital.RetextSemantics (2.3s)
+warning: Grassroots/Digital/RetextSemantics.lean:136:8: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Grassroots/Digital/RetextSemantics.lean:136:18: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Grassroots/Digital/RetextSemantics.lean:139:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Grassroots/Digital/RetextSemantics.lean:139:18: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+✔ [1727/1853] Built Grassroots.Calculus.VolitionGuarded (2.3s)
+✔ [1729/1853] Built Grassroots.Digital.RetextSetting (1.2s)
+✔ [1731/1853] Built Grassroots.Calculus.Wards (4.2s)
+✔ [1733/1853] Built Grassroots.Digital.Renaming (993ms)
+✔ [1735/1853] Built Grassroots.IVMAT.OfCalculus (1.5s)
+✔ [1737/1853] Built Grassroots.IVMAT.Check (1.0s)
+⚠ [1739/1853] Built Grassroots.Calculus.Examples (3.5s)
+warning: Grassroots/Calculus/Examples.lean:325:32: Unused tactic linter: `try` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Grassroots/Calculus/Examples.lean:357:32: Unused tactic linter: `try` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Grassroots/Calculus/Examples.lean:395:32: Unused tactic linter: `try` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Grassroots/Calculus/Examples.lean:428:32: Unused tactic linter: `try` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+✔ [1741/1853] Built Grassroots.Calculus.Inherited (2.6s)
+⚠ [1743/1853] Built Grassroots.CSSN.Flat (3.3s)
+warning: Grassroots/CSSN/Flat.lean:653:0: automatically included section variable(s) unused in theorem `Grassroots.CSSN.FContract.wf_identity`:
+  hF
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hF in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+✔ [1745/1853] Built Grassroots.CSSN.Acts (1.0s)
+✔ [1747/1853] Built Grassroots.CSSN.Children (2.5s)
+✔ [1749/1853] Built Grassroots.Calculus.ExampleRun (6.4s)
+✔ [1751/1853] Built Grassroots.CSSN.Mutual (1.6s)
+✔ [1753/1853] Built Grassroots.CSSN.Invariants (1.5s)
+⚠ [1755/1853] Built Grassroots.CSSN.Consent (1.2s)
+warning: Grassroots/CSSN/Consent.lean:86:37: Variable name `hC` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hC
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [1757/1853] Built Grassroots.CSSN.Always (1.3s)
+⚠ [1759/1853] Built Grassroots.CSSN.Prohibitions (3.0s)
+warning: Grassroots/CSSN/Prohibitions.lean:195:0: automatically included section variable(s) unused in theorem `Grassroots.CSSN.Fire.two`:
+  h
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit h in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Grassroots/CSSN/Prohibitions.lean:257:0: automatically included section variable(s) unused in theorem `Grassroots.CSSN.Fire.minor`:
+  hI
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hI in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Grassroots/CSSN/Prohibitions.lean:265:0: automatically included section variable(s) unused in theorem `Grassroots.CSSN.Fire.grown`:
+  hJ
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hJ in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Grassroots/CSSN/Prohibitions.lean:279:0: automatically included section variable(s) unused in theorem `Grassroots.CSSN.Fire.not_never`:
+  hK
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hK in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Grassroots/CSSN/Prohibitions.lean:301:8: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Grassroots/CSSN/Prohibitions.lean:350:12: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Grassroots/CSSN/Prohibitions.lean:359:16: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Grassroots/CSSN/Prohibitions.lean:363:10: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Grassroots/CSSN/Prohibitions.lean:392:10: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+✔ [1761/1853] Built Grassroots.CSSN.Properties (4.4s)
+✔ [1763/1853] Built Grassroots.CSSN.Play (2.3s)
+✔ [1765/1853] Built Grassroots.IVMAT.Invariants (67s)
+⚠ [1767/1853] Built Grassroots.IVMAT.Safety (7.7s)
+warning: Grassroots/IVMAT/Safety.lean:427:32: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Grassroots/IVMAT/Safety.lean:427:32: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+✔ [1769/1853] Built Grassroots.CSSN.Contracts (63s)
+✔ [1771/1853] Built Grassroots.IVMAT.Messages (47s)
+✔ [1773/1853] Built Grassroots.IVMAT.Runs (4.0s)
+✔ [1775/1853] Built Grassroots.CSSN.Transactions (16s)
+⚠ [1777/1853] Built Grassroots.IVMAT.Arrive (4.7s)
+warning: Grassroots/IVMAT/Arrive.lean:424:42: Unused tactic linter: `<;>` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+✔ [1779/1853] Built Grassroots.CSSN.Family (23s)
+⚠ [1781/1853] Built Grassroots.IVMAT.Decided (4.0s)
+warning: Grassroots/IVMAT/Decided.lean:200:36: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+✔ [1783/1853] Built Grassroots.IVMAT.Proposals (4.3s)
+✔ [1785/1853] Built Grassroots.IVMAT.Stay (7.0s)
+✔ [1787/1853] Built Grassroots.CSSN.Fault (21s)
+✔ [1789/1853] Built Grassroots.IVMAT.Refusals (71s)
+✔ [1791/1853] Built Grassroots.IVMAT.Delivery (1.6s)
+✔ [1793/1853] Built Grassroots.IVMAT.Conditions (1.5s)
+✔ [1795/1853] Built Grassroots.IVMAT.Unwilling (1.7s)
+✔ [1797/1853] Built Grassroots.IVMAT.Liveness (7.8s)
+✔ [1799/1853] Built Grassroots.IVMAT.Induced (701ms)
+⚠ [1801/1853] Built Grassroots.IVMAT.Eventual (1.3s)
+warning: Grassroots/IVMAT/Eventual.lean:130:0: automatically included section variable(s) unused in theorem `Grassroots.IVMAT.foldl_effect`:
+  [LinearOrder Ag]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [LinearOrder Ag] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [1803/1853] Built Grassroots.IVMAT.Rounds (11s)
+warning: Grassroots/IVMAT/Rounds.lean:329:16: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: Grassroots/IVMAT/Rounds.lean:328:45: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Grassroots/IVMAT/Rounds.lean:328:45: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Grassroots/IVMAT/Rounds.lean:329:6: Unused tactic linter: there are no goals left for `all_goals grind`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Grassroots/IVMAT/Rounds.lean:398:40: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Grassroots/IVMAT/Rounds.lean:398:40: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Grassroots/IVMAT/Rounds.lean:399:8: Unused tactic linter: `all_goals` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Grassroots/IVMAT/Rounds.lean:610:45: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Grassroots/IVMAT/Rounds.lean:610:45: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Grassroots/IVMAT/Rounds.lean:611:6: Unused tactic linter: `all_goals` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+✔ [1805/1853] Built Grassroots.IVMAT.Stages (896ms)
+✔ [1807/1853] Built Grassroots.IVMAT.Phases (3.0s)
+✔ [1809/1853] Built Grassroots.IVMAT.Complete (1.6s)
+✔ [1811/1853] Built Grassroots.IVMAT.Insufficient (2.6s)
+⚠ [1813/1853] Built Grassroots.IVMAT.Assumptions (2.1s)
+warning: Grassroots/IVMAT/Assumptions.lean:404:22: Variable name `a` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _a
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [1815/1853] Built Grassroots.IVMAT.Example (2.6s)
+⚠ [1817/1853] Built Grassroots.IVMAT.FirstProposers (904ms)
+warning: Grassroots/IVMAT/FirstProposers.lean:13:68: Variable name `hg` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hg
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [1819/1853] Built Grassroots.IVMAT.FinitelyMany (1.7s)
+✔ [1821/1853] Built Grassroots.IVMAT.Find (1.0s)
+⚠ [1823/1853] Built Grassroots.IVMAT.OnImplications (2.1s)
+warning: Grassroots/IVMAT/OnImplications.lean:88:22: This simp argument is unused:
+  Tm.map
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Tm.bind_bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+✔ [1825/1853] Built Grassroots.IVMAT.Once (88s)
+✔ [1827/1853] Built Grassroots.IVMAT.Compiled (823ms)
+⚠ [1829/1853] Built Grassroots.IVMAT.Induces (47s)
+warning: Grassroots/IVMAT/Induces.lean:419:61: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Grassroots/IVMAT/Induces.lean:419:61: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Grassroots/IVMAT/Induces.lean:489:8: This simp argument is unused:
+  List.mem_append
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [tauConf, Starts, Function.update_apply, Set.mem_ofPred_eq, hy, ite_false] at hz ⊢
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Grassroots/IVMAT/Induces.lean:528:33: This simp argument is unused:
+  ht
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [ite_true, hp, true_and]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Grassroots/IVMAT/Induces.lean:633:48: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Grassroots/IVMAT/Induces.lean:633:48: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+✔ [1831/1853] Built Grassroots.IVMAT.InducedRun (738ms)
+✔ [1833/1853] Built Grassroots.IVMAT.Begun (1.4s)
+✔ [1835/1853] Built Grassroots.IVMAT.Takes (1.2s)
+✔ [1837/1853] Built Grassroots.IVMAT.Kept (1.3s)
+⚠ [1839/1853] Built Grassroots.IVMAT.CorrectRun (3.0s)
+warning: Grassroots/IVMAT/CorrectRun.lean:504:33: Unused tactic linter: `<;>` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Grassroots/IVMAT/CorrectRun.lean:504:46: Unused tactic linter: `<;>` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Grassroots/IVMAT/CorrectRun.lean:603:62: Unused tactic linter: `skip` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Grassroots/IVMAT/CorrectRun.lean:663:32: `Set.nonempty_iff_ne_empty` has been deprecated: Use `Set.ne_empty_iff_nonempty` instead
+
+Note: The updated constant has a different type:
+  ∀ {α : Type u} {s : Set α}, s ≠ ∅ ↔ s.Nonempty
+instead of
+  ∀ {α : Type u} {s : Set α}, s.Nonempty ↔ s ≠ ∅
+warning: Grassroots/IVMAT/CorrectRun.lean:673:58: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Grassroots/IVMAT/CorrectRun.lean:673:58: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Grassroots/IVMAT/CorrectRun.lean:755:77: Unused tactic linter: `skip` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Grassroots/IVMAT/CorrectRun.lean:831:35: Unused tactic linter: `<;>` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Grassroots/IVMAT/CorrectRun.lean:831:48: Unused tactic linter: `<;>` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Grassroots/IVMAT/CorrectRun.lean:942:67: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Grassroots/IVMAT/CorrectRun.lean:942:67: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+✔ [1841/1853] Built Grassroots.IVMAT.OwnActs (1.5s)
+✔ [1843/1853] Built Grassroots.IVMAT.PutUp (1.1s)
+✔ [1845/1853] Built Grassroots.IVMAT.Cascade (583ms)
+✔ [1847/1853] Built Grassroots.IVMAT.GuardsApart (620ms)
+✔ [1849/1853] Built Grassroots.CSSN.Cascade (556ms)
+✔ [1851/1853] Built Grassroots (1.2s)
+Build completed successfully (1853 jobs).
+OK: 231 statements checked
+exit 0
+End: 2026-12-30 18:34:32 UTC
+$ cat scripts/axioms.out
+'Grassroots.Calculus.consent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.first_act' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Run.local_state' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.MayBeTaken.produce_isLocalState' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Run.isOver' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.records' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.sides' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.grassroots_item1' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.grassroots_item2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.grassroots_item3' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.exists_interleaving_of_subseq' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.grassroots_contracts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.persons' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.no_privileged_agent' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.no_privileged_agent_onto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.participants_persons' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Lexicon.exists_phrase' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Lexicon.actOf_impOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Lexicon.impOf_actOf' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Vocabularies.eps_lam' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Vocabularies.lam_eps' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Vocabularies.equivalent_iff' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Lexicon.impOf_add' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Lexicon.add_augments' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Lexicon.add_not_augments' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.runs_and_activities' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.wards' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Setting.pull' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.VMAT.TransSys.extension' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.VMAT.closureSet_union' depends on axioms: [propext, Quot.sound]
+'Grassroots.VMAT.closureSet_mono' does not depend on any axioms
+'Grassroots.VMAT.enabled_classes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.VMAT.enabled_classes_sys' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.VMAT.Protocol.coalescence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.VMAT.interleaving_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.VMAT.interleaving_live' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.VMAT.tb_oblivious' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.VMAT.volitional_containment' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.VMAT.interleaving_safety' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.VMAT.v_oblivious' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.VMAT.guarded_oblivious' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.VMAT.interactiveNotLeft_of_interactive' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.VMAT.volitionallyGrassroots_of_grassroots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.VMAT.volitional_coalescence' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.volition_guarded_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Ready.changes_of_no_guard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.VMAT.Protocol.interactive_of_extend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.VMAT.will_and_take' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.VMAT.SG.graph_step' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.VMAT.SG.mutuality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.VMAT.SG.volitionallyGrassroots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.VMAT.GC.IsRedeem.isSwap' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.VMAT.GC.conservation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.VMAT.GC.volitionallyGrassroots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Examples.wf_𝒢' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Examples.setting' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Inherited.wf_inherited' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Inherited.inherited_grassroots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Examples.acquaintance_grassroots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Examples.friendship_grassroots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Examples.identity_not_grassroots' depends on axioms: [propext]
+'Grassroots.Calculus.Examples.acquaintI_introductory' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Examples.introduce_not_introductory' depends on axioms: [propext]
+'Grassroots.Calculus.Examples.noGuard_not_w9' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Examples.noGuard_not_w7' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Examples.wf_unfriend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Examples.wf_deliver' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Examples.theRun_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Examples.last_not_may' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Examples.i2_not_may' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Examples.badRun_not_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Examples.conf_s8' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Examples.conf_s11' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Examples.conf_s15' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Examples.conf_s20' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.operations_keep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.subcontract_keep' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Contract.Inherits.grassroots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Digital.mu_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Digital.mu_run_onto' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Digital.digital_realisation' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Digital.atomic_transactions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.set_of_contracts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Examples.not_beyond' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.PReach.inv' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.safety' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.stays' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.termination' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.delivery' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.votes_unwilling' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.induced_isRun' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.liveness_in_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.liveness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.strong_consistency' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.completeness' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.sufficient_voters' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.insufficient_voters' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.strong_consistency_complete' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.Example.example_implemented' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.sigma_local' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.locality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.sysOf_reach_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.sysOf_run_reach' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.conditions' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.rests' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.the_check' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.eventual_consistency_taken' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.eventual_consistency_state' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.firstProposer_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.introductory_initiator' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.countable_acts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.sufficient_voters_contracts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.insufficient_voters_contracts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.strong_consistency_contracts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.check_contracts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.PReach.send_new' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.CStep.moves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.CRun.induces' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.CRun.induces_once' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.cascade_isRun' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.PReach.begun' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.ready_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.Suffix.present' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.compilation_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.cascade_correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.compilation_contracts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.cascade_contracts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.Order.Correct.go_stops' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.Order.Correct.reads_msg' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.Order.Correct.reads_ans' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.Order.Correct.own_acts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.acts_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.CRun.up_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.contracts_finitary' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.changes_finite' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.reached_pass' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.find_voters' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.implications_suffice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.sCheck_all' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.vote_free' depends on axioms: [propext, Classical.choice]
+'Grassroots.IVMAT.Order.Correct.correct' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.created_not_guard' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.guards_apart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.operations_commute' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Lang.Cited.unique' does not depend on any axioms
+'Grassroots.Calculus.Lang.Cited.exists' depends on axioms: [Classical.choice]
+'Grassroots.Calculus.one_name' does not depend on any axioms
+'Grassroots.Calculus.coherent_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.one_origin' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.ty_keep_of' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.first_proposer_cases' does not depend on any axioms
+'Grassroots.IVMAT.exists_choice' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.compilation_of_c4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.IVMAT.cascade_of_c4' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.Contract.WellFormed.superInstance' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.mutuality' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.comes_to_know' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.befriends' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.joins' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.retires' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.has_guardian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.guardian_ends_friendship' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.guardian_withdraws' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.guardian_closes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.introduces_friend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.introduces_leader' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.child_ends_friendship' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.child_leaves' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.child_closes' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.children_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.children_acts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.browsing_safe' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.browsing_acts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.children_grassroots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.children_cascade' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.children_voters' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.browsing_grassroots' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.browsing_of_children' depends on axioms: [propext]
+'Grassroots.CSSN.site_added' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.site_not_retired' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.site_removed' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.world_setting' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.exists_run' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.children_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.children_retired' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.browsing_family' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.childrenBefriend_carries' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.childUnfriend_carries' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.allow_carries' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.disallow_carries' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.ofAge_carries' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.childrenBefriend_can' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.childUnfriend_can' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.allow_can' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.disallow_can' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.ofAge_can' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.inv2' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.guardian_person' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.child_guards_no_one' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.ward_not_guardian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.guardian_is_friend' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.agreements_current' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.fire_forbids' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.ends_guardian_friendship' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.makes_guardian' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.ends_guardianship' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.agrees' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.allows' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.ends_friendship' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.new_friends' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.learns' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.joins_group' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.joins_child' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.ends_membership' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.leads' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.gets_message' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.posts' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.gets_group_message' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.retired_gets_nothing' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.enters' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.children_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.browsing_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.site_ended' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.fault' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.fault_guards' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.faulty_not_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.withWardAdd_not_bound' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.children_apart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.CSSN.browsing_apart' depends on axioms: [propext, Classical.choice, Quot.sound]
+'Grassroots.Calculus.IsFullText.fresh' depends on axioms: [propext, Classical.choice, Quot.sound]
