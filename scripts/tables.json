@@ -71,7 +71,7 @@
       "title": "Grassroots Contracts: The Digital Sphere",
       "repo": "EShapiro2/DigitalRealisation-of-Grassroots-Contracts",
       "dir": "digitalrealisation-of-grassroots-contracts",
-      "commit": "70ab26d",
+      "commit": "64332bb",
       "main": "main.tex",
       "lean": [
         "Grassroots/Digital/Retext.lean",
