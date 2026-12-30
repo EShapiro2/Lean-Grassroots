@@ -1,0 +1,9 @@
+Job ::= job(Term, Constant, Module).
+exported procedure q(Integer?).
+q(X) :- Y := X? // 2, r(Y?).
+procedure r(Integer?).
+r(_).
+procedure worker(Job?).
+worker(job(G, T, M)) :- run(G?, T?, M?).
+procedure main(Integer).
+main(1) :- self_module(M), find_type(q/1, T), worker(job(q(0.5), T?, M?)).

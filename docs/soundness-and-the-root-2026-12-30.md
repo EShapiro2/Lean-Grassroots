@@ -7,8 +7,8 @@ I ran them again at GLP 2d77fdc36, the code of GLP T25 that follows the papers. 
 ## The result
 
 1. Four causes break Soundness, and each has one rule that closes it.
-2. The third cause is the wildcard.  The rule: `Term` in place of the wildcard in every declaration of the root but the guards'.
-3. With this rule all the 894 files and directories of GLP that load at 04a5e26ae still load, and the programs of the third cause are refused.
+2. The third cause is `run` with a goal at a wildcard.  The rule, by GLP #24 (q8): GLP has only `run/3`.  A goal of `run/3` is well-typed only if its clause has the `find_type` of the predicate of its goal, and the goal is well-typed by that declaration.
+3. With this rule all the programs of GLP that load still load, and the programs of the third cause are refused.  I ran it at GLP 2d77fdc36 with a copy of the compiler: 789 of 789.
 4. No other declaration of the root and no other kernel breaks the theorem.
 5. This is by hand and by runs.  In Lean, Soundness has no wildcard, no `run` and no MutualRef.
 
@@ -18,10 +18,24 @@ I ran them again at GLP 2d77fdc36, the code of GLP T25 that follows the papers. 
 |---|---|---|---|
 | 1. A writer occurs twice in a head | `repeated_writer`, `repeated_writer_2`, `repeated_writer_parameters` | `r(0.5)`, `0.5`, `0.5` | only the reader of a ground-guarded writer may be repeated (Udi has the question) |
 | 2. `MutualRef` says nothing of the type of its stream | `mutual_ref`, `mutual_ref_mwm_main` | `[0.5]` for a `Stream(Integer)` | `MutualRef(X)` (Udi has the question) |
-| 3. The wildcard hides a writer, and `run` posts the term that has it | `run2`, `run3_type_as_argument`, `run2_type_parameter` | `0.5` for an `Integer` | `Term` in place of the wildcard |
+| 3. The wildcard hides a writer, and `run` posts the term that has it | `run2`, `run3_type_as_argument`, `run2_type_parameter` | `0.5` for an `Integer` | q8 |
 | 4. A defined guard narrows a type, and the value may have another type (found by GLP #24) | GLP #24's `p(X, Y?) :- id(X?, Y) \| true.` | well-typed by the paper; it does not load | a defined guard is replaced by its unit clause before the type check |
 
-## The third cause and its rule
+## Two rules for the third cause
+
+I first proposed another rule, `Term` in place of the wildcard (q9), and the next section has it.  It is enough for the theorem, and it is weaker than q8.
+`run3_goal_in_a_term`, by GLP #24, loads with it.  There `q` takes an `Integer` and runs on `0.5`, so `X? // 2` aborts.  The outcome of the program has the right type.
+With q8 every goal of a run is well-typed, and this program is refused.
+
+With q8 the wildcards may stay:
+
+1. A term at a wildcard reaches only wildcards, since `_` is a subtype of no other type.
+2. The heads of the root have a variable there, and no kernel but `'_run'` assigns a writer below a wildcard.
+3. So a writer below a wildcard is never assigned.
+
+So q9 is not needed.  It shortens TGLP.  It changes a decision of Udi's of 2026-11-11, that `=..` and `..=` keep `_`, as GLP #24 reports.
+
+## `Term` in place of the wildcard
 
 1. `F1 ::= f(Integer?)` is a subtype of `_`, by the words "unless `B` has the wildcard `_` before it" of Definition Subtyping.  So a program can put a term `f(X)` with the writer `X` at the argument `_?` of a procedure of the root.
 2. `_` is a subtype of no other type, so this term reaches only wildcards.  Of the kernels that have a wildcard only `'_run'` posts it as a goal, and there `X` may get a value of any type.
@@ -90,7 +104,9 @@ I ran the kernels that a REPL or a simulation can run.  I read the code of those
    - `global_send(0.5, '_w'(agent1, 1, 1), agent1)` assigns `0.5` to a writer of type `Ack ::= done` of agent1 (`global_send_agents`).
    - `send_to_net([msg(Agent2?, 0.5)])` puts `0.5` in the network input of agent2, whose type is `Stream(NetMsg(Msg))` (`send_to_net_agents`).
    - Theorem Soundness is of one agent, so it holds.  But TGLP, `sec:runtime-boundary`, says that "the peer writes every variable of the conversation as a well-typed program under the same type discipline", and here the peer runs the same well-typed module.
-   - Proposed: only a system module calls `global_send`, and the parameter of `send_to_net` is the type of the messages in the declaration of `agent/2`.
+   - The remedy, by GLP #24: a program has no goal of `send_to_net` or `global_send`, as IGLP, Definition madGLP Transition System, already has it, and the two streams of the network channel in the declaration of `agent/2` have one type of messages.
+   - It closes the finding.  A program then writes `msg(Q, T)` on its network output stream, and its clauses are checked at the type of that stream.  I ran it: the right message arrives, and `msg(Agent2?, 0.5)` is refused.
+   - No other predicate of the root sends a term to a peer: `authorise_link` only releases a message that a peer has sent.
 3. `floor(pow(10.0, 200))` gives 9223372036854775807.  The type is right and the value is wrong.
 4. GLP main at 4230f4eef has `procedure(X) string_to_term(String?, X)`, whose result may have any type that the caller names.  The papers and GLP 2d77fdc36 have `string_to_term(String?, Term)` with the guard `term_text`, which is right.
 5. TGLP has the constant `[]` in `String` by row 7 of the table of consistency, but the transitions of `String` are of string literals only.  I propose, in the type automaton: "for any string literal `s`, and for `[]`".
