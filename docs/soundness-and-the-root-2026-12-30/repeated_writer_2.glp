@@ -1,0 +1,6 @@
+F1 ::= f(Integer?).
+F2 ::= f(Real).
+procedure p(F1?, F2?).
+p(X, X) :- ground(X?) | true.
+procedure main(Integer).
+main(Y?) :- p(f(Y), f(0.5)).

@@ -1,0 +1,5 @@
+procedure main(Term, Constant).
+main(X?, Y?) :- Z =.. [g], p(Z?, X, Y).
+procedure p(Term?, Term, Constant).
+p(g, yes, b).
+p(X, X?, c) :- otherwise, ground(X?) | true.

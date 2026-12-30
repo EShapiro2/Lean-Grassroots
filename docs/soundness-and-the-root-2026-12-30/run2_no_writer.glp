@@ -1,0 +1,4 @@
+exported procedure q(Integer?).
+q(_).
+procedure main(Integer).
+main(1) :- self_module(M), run(q(0.5), M?).

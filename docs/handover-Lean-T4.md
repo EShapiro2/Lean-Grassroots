@@ -7,7 +7,7 @@ Task: the Lean proofs of GLP (GLP-ICLP-2026), IGLP (CGLP) and TGLP (Moded-Types)
 ## Where the work stands
 
 1. Branch `claude/project-thread-xe0he9` of this repo has the work, based on Lean T3's 7580c21.
-2. Confirmed: IGLP d6345ba, GLP 2a42eb3.  `docs/confirmation-2026-12-30-T4.md` says what was checked, and how.
+2. Confirmed: IGLP d6345ba, GLP 9b2cef0.  `docs/confirmation-2026-12-30-T4.md` says what was checked, and how.
 3. **TGLP d2d1eba is not confirmed**: Soundness does not hold of clauses with guards.  Two programs load and have an outcome of the wrong type.
    - `F1 ::= f(Integer?). F2 ::= f(Real). procedure p(F1?, F2?). p(X, X) :- ground(X?) | true. procedure main(Integer). main(Y?) :- p(f(Y), f(0.5)).` has the outcome 0.5.
    - `main(Out?) :- allocate_mutual_reference(Ref, Out), stream_append(0.5, Ref?, Ref1), close_mutual_reference(Ref1?).` with `procedure main(Stream(Integer))` has the outcome [0.5].
@@ -15,12 +15,12 @@ Task: the Lean proofs of GLP (GLP-ICLP-2026), IGLP (CGLP) and TGLP (Moded-Types)
 5. Mails with GLP #24: 13:55 UTC, its five texts; 14:00 UTC, my answer: they are right, with small changes.
 6. Udi has two questions in Papers Grassroots: that only the reader may be repeated, and `MutualRef(X)`.
 7. Of the 894 programs that load, one file repeats a writer: `programs/tests/srsw/ground_writer_multi_ok.glp` of GLP.
-8. GLP fd282cb was not confirmed: its sentence on body kernels was not complete.  My mail of 15:22 UTC has a third program against Soundness, which calls `run/2`.
-9. Asked at 15:24 UTC, blocking: confirm GLP 9b2cef0, which differs in this sentence only; and go over every declaration of the root `self.glp` and every kernel, for programs that break Soundness.  The table goes to `docs/`, with one condition that excludes them all.  In work.
+8. GLP 9b2cef0 is confirmed (15:27 UTC).
+9. `docs/soundness-and-the-root-2026-12-30.md`: every declaration of the root and every kernel against Soundness, with the programs.  The rule for `run` and the wildcard: the root declares `Term` in place of the wildcard, but for guards.  All 894 programs load with it.  GLP #24 has it by mail; its own proposal, 15:29 UTC, is that GLP has only `run/3`, with its `find_type` in the same clause.  Papers asks Udi when the two of us agree.
 
 ## The next steps
 
-1. Finish item 9, and mail it to GLP #24.  After Udi's answers GLP #24 commits.  Check the commit, bring the quotations of the Lean files to it, and confirm it, or send each fault.
+1. Read GLP #24's answer on item 9.  After Udi's answers GLP #24 commits.  Check the commit, bring the quotations of the Lean files to it, and confirm it, or send each fault.
 2. If Udi rejects the first question, prove Soundness with a repeated writer: the place of each occurrence has no mode inversion, and an opaque type is refused.
 3. At Udi's approval bring the Lean text to the approved commits, and merge with the papers.
 

@@ -1,0 +1,144 @@
+diff --git a/glp_runtime/lib/analysis/type_checker/well_typed_clause.dart b/glp_runtime/lib/analysis/type_checker/well_typed_clause.dart
+index f04eea9c4..dec2e4d2b 100644
+--- a/glp_runtime/lib/analysis/type_checker/well_typed_clause.dart
++++ b/glp_runtime/lib/analysis/type_checker/well_typed_clause.dart
+@@ -452,7 +452,7 @@ ClauseCheckResult checkClause(
+       constructedModedBodyAtoms.add(modedAtomTerm);
+     }
+ 
+-    if (!atomResult.isWellTyped) {
++    if (!atomResult.isWellTyped && activations[i] == null) {
+       errors.add(BodyAtomError(atom.functor, i, atomResult.errors));
+     }
+ 
+diff --git a/programs/self.glp b/programs/self.glp
+index d4d9e9eca..b0aebbf01 100644
+--- a/programs/self.glp
++++ b/programs/self.glp
+@@ -437,8 +437,8 @@ procedure =?=(_?, _?).
+ procedure =?\=(_?, _?).
+ 
+ % Univ operations (term ↔ list conversion)
+-procedure =..(_, Stream(_)?).      % Compose: Stream? → Compound
+-procedure ..=(Stream(_), _?).      % Decompose: Compound? → Stream
++procedure =..(Term, Stream(Term)?).      % Compose: Stream? → Compound
++procedure ..=(Stream(Term), Term?).      % Decompose: Compound? → Stream
+ 
+ % MWM (Mutual Write Merge) runtime guard
+ procedure is_mutual_ref(MutualRef?).
+@@ -499,12 +499,12 @@ procedure '_floor'(Number?, Integer).
+ procedure '_ceil'(Number?, Integer).
+ 
+ % Structure
+-procedure '_list_to_tuple'(Stream(_)?, _).
+-procedure '_tuple_to_list'(_?, Stream(_)).
++procedure '_list_to_tuple'(Stream(Term)?, Term).
++procedure '_tuple_to_list'(Term?, Stream(Term)).
+ 
+ % Text (GLP-Spec appendix-guards, the Text kernel rows, ca3c8e5)
+ procedure '_string_concat'(List(String)?, String).
+-procedure '_term_to_string'(_?, String).
++procedure '_term_to_string'(Term?, String).
+ procedure '_hash'(String?, Hash).
+ procedure '_string_to_term'(String?, Parsed).
+ procedure '_string_to_characters'(String?, List(String)).
+@@ -527,7 +527,7 @@ procedure '_close_mutual_reference'(MutualRef?).
+ 
+ % Network
+ procedure(X) '_send'(X?, GlobalName?, Key?).
+-procedure '_authorise_link'(_?, _?).
++procedure '_authorise_link'(Term?, Term?).
+ procedure '_peer_address'(Key?, PeerAddress).
+ procedure '_peer_app'(Key?, App).
+ procedure '_self_app'(App, App).
+@@ -538,17 +538,17 @@ procedure '_retire'(Retirement?).
+ 
+ % Signature (GLP-Spec appendix-guards, the Signature kernel rows)
+ procedure '_self_key'(Key).
+-procedure '_sign'(_?, Key?, SignedTerm).
+-procedure '_signature'(_?, Signature).
++procedure '_sign'(Term?, Key?, SignedTerm).
++procedure '_signature'(Term?, Signature).
+ 
+ % Modules as values
+ procedure '_self_module'(Module).
+ procedure '_decompose_module'(Module?, Key, Hash, Hash).
+-procedure '_run'(_?, Module?).
+-procedure '_run'(_?, Constant?, Module?).
+-procedure '_find_type'(_?, Constant).
+-procedure '_find_type'(_?, List(Constant)?, Constant).
+-procedure '_opaque_type'(_?, Module?, List(Constant)).
++procedure '_run'(Term?, Module?).
++procedure '_run'(Term?, Constant?, Module?).
++procedure '_find_type'(Term?, Constant).
++procedure '_find_type'(Term?, List(Constant)?, Constant).
++procedure '_opaque_type'(Term?, Module?, List(Constant)).
+ procedure '_load_file'(String?, Content).
+ 
+ % I/O: the output kernel takes a term of any type, a parameter, so that a
+@@ -971,7 +971,7 @@ string_concat(Ss, S?) :-
+   ground(Ss?) |
+   '_string_concat'(Ss?, S).
+ 
+-procedure term_to_string(_?, String).
++procedure term_to_string(Term?, String).
+ term_to_string(T, S?) :-
+   ground(T?) |
+   '_term_to_string'(T?, S).
+@@ -1023,7 +1023,7 @@ string_to_characters(S, Cs?) :-
+ X? =.. [Y|Ys] :- known(Y?) | '_univ_compose'(Ys?, [Y?|Zs?], Zs, X).
+ X? =.. [] :- '_list_to_tuple'([], X).
+ 
+-procedure '_univ_compose'(Stream(_)?, Stream(_)?, Stream(_), _).
++procedure '_univ_compose'(Stream(Term)?, Stream(Term)?, Stream(Term), Term).
+ '_univ_compose'([Y|Ys], L, [Y?|Zs?], X?) :- '_univ_compose'(Ys?, L?, Zs, X).
+ '_univ_compose'([], L, [], X?) :- '_list_to_tuple'(L?, X).
+ 
+@@ -1059,13 +1059,13 @@ self_module(M?) :- '_self_module'(M).
+ procedure decompose_module(Module?, Key, Hash, Hash).
+ decompose_module(M, K?, S?, C?) :- known(M?) | '_decompose_module'(M?, K, S, C).
+ 
+-procedure run(_?, Module?).
++procedure run(Term?, Module?).
+ run(G, M) :- known(M?) | '_run'(G?, M?).
+ 
+-procedure run(_?, Constant?, Module?).
++procedure run(Term?, Constant?, Module?).
+ run(G, T, M) :- known(T?), known(M?) | '_run'(G?, T?, M?).
+ 
+-procedure find_type(_?, Constant).
++procedure find_type(Term?, Constant).
+ find_type(P, T?) :- ground(P?) | '_find_type'(P?, T).
+ 
+ %% find_type(P/N, Hs, Type) assigns Type the type identity of the opaque
+@@ -1081,10 +1081,10 @@ find_type(P, T?) :- ground(P?) | '_find_type'(P?, T).
+ %% holding no declaration of the guest's own types (GLP-Spec appendix-guards,
+ %% "Dynamic activation"; the opaque instance is TGLP's, modules.tex, Dynamic
+ %% Activation).
+-procedure find_type(_?, List(Constant)?, Constant).
++procedure find_type(Term?, List(Constant)?, Constant).
+ find_type(P, Hs, T?) :- ground(P?), ground(Hs?) | '_find_type'(P?, Hs?, T).
+ 
+-procedure opaque_type(_?, Module?, List(Constant)).
++procedure opaque_type(Term?, Module?, List(Constant)).
+ opaque_type(P, M, Hs?) :- ground(P?), known(M?) | '_opaque_type'(P?, M?, Hs).
+ 
+ %% load_file/2 - read the file Name names and assign Content the module that
+@@ -1120,7 +1120,7 @@ self_key(K?) :- '_self_key'(K).
+ %% other, and any other key aborts the call" (the GLP paper f265fec,
+ %% appendix-guards, "Identity and signature"), the networking layer holding
+ %% the private key and signing.  ground/1 suspends until Term is ground.
+-procedure sign(_?, Key?, SignedTerm).
++procedure sign(Term?, Key?, SignedTerm).
+ sign(T, K, S?) :- ground(T?), known(K?) | '_sign'(T?, K?, S).
+ 
+ %% signature/2 - signature(Signed, Signature) takes a signed term apart and
+@@ -1129,7 +1129,7 @@ sign(T, K, S?) :- ground(T?), known(K?) | '_sign'(T?, K?, S).
+ %% under which the signature was made, and the term signed; unsigned otherwise.
+ %% It holds on a forgery, so a caller can refuse one and carry on.  Replaces
+ %% signed/4 and signed/2 (GLP-Spec appendix-guards, GLP-ICLP-2026 6d38a0f).
+-procedure signature(_?, Signature).
++procedure signature(Term?, Signature).
+ signature(S, R?) :- known(S?) | '_signature'(S?, R).
+ 
+ %% authorise_link/2 - answer a pending_link(Link, Sender) report (Definition

@@ -2,7 +2,7 @@
 GLP, Section 2.2: Definition (cGLP Transition System), with Reduce as the paper has it: the body
 `B(σ̂?)⋆`, and `σ` with the values of this step, each with the others applied in it.  The rule of
 `Semantics.lean` is a means of proof: each run of the paper's rule has the goals of a run of it.
-Source: EShapiro2/GLP-ICLP-2026, branch revision, commit 2a42eb3, sections/glp.tex.
+Source: EShapiro2/GLP-ICLP-2026, branch revision, commit 9b2cef0, sections/glp.tex.
 -/
 import Grassroots.GLP.DGLP
 import Grassroots.GLP.TypingSub

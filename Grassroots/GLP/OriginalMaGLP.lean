@@ -2,7 +2,7 @@
 GLP, Section Multiagent GLP: Definition (Multiagent GLP), with the transactions Start, Reduce,
 Communicate, Cold-call and Input, and the Reduce of the paper with `σ ∪ τ`; Propositions (maGLP SO
 Preservation) and (maGLP Computation is Deduction).
-Source: EShapiro2/GLP-ICLP-2026, branch revision, commit 2a42eb3, sections/maglp.tex and
+Source: EShapiro2/GLP-ICLP-2026, branch revision, commit 9b2cef0, sections/maglp.tex and
 appendix-proofs.tex.
 -/
 import Grassroots.GLP.Original

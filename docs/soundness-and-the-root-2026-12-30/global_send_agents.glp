@@ -1,0 +1,17 @@
+exported procedure sender_init(Keys?, Stream(NetMsg(Msg))?).
+sender_init(keys(_, [Agent2]), _) :-
+    send_to_net([msg(Agent2?, ack(Resp))]),
+    wait_response(Resp?).
+sender_init(_, _) :- otherwise | true.
+
+procedure wait_response(Ack?).
+wait_response(R) :- ground(R?) | send_to_user([R?]).
+
+exported procedure responder_init(Keys?, Stream(NetMsg(Msg))?).
+responder_init(_, [msg(Q, M)|N]) :- ground(Q?) | hold(M?, N?),
+    global_send(0.5, '_w'(agent1, 1, 1), agent1), global_send(0.5, '_w'(agent1, 1, 2), agent1), global_send(0.5, '_w'(agent1, 1, 3), agent1).
+responder_init(_, _) :- otherwise | true.
+
+procedure hold(Msg?, Stream(NetMsg(Msg))?).
+hold(_, []).
+hold(ack(done), [_|_]).

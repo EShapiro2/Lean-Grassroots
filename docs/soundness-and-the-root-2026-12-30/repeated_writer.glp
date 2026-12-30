@@ -1,0 +1,6 @@
+Rn ::= r(Number?).
+Ri ::= r(Integer?).
+procedure p(Number?, Rn).
+p(X, r(X)) :- number(X?) | true.
+procedure main(Ri).
+main(Y?) :- p(0.5, Y).

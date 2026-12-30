@@ -1,0 +1,2 @@
+procedure main(Stream(Integer)).
+main(Out?) :- allocate_mutual_reference(Ref, Out), stream_append(0.5, Ref?, Ref1), close_mutual_reference(Ref1?).

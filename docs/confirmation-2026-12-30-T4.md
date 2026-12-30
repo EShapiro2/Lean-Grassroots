@@ -83,3 +83,9 @@ Two examples changed since 6abc2a0, and no definition, statement or proof.
 The confirmation is of the definitions, the statements and the proofs.
 `assumptions-GLP-papers-2026-12-30.md` has two gaps in the proof of Theorem Soundness, on guards and on wildcards, with the text that closes them.  The theorem holds.
 It has also two examples that are still to be corrected.
+
+## The commit GLP 9b2cef0
+
+The confirmation stands at GLP-ICLP-2026 9b2cef0, with CGLP d6345ba.  Moded-Types d2d1eba is not confirmed: `soundness-and-the-root-2026-12-30.md` has the causes.
+After 2a42eb3 only the text on body kernels, in Section Guards, changed: "A goal of a body kernel reduces with a clause that the runtime supplies, as the unit clause `'_add'(2,3,5)`; the runtime also holds writers that it assigns later, as the stream tail of a mutual reference."
+I checked it by hand against each kernel of the table and its code at GLP 04a5e26ae.  The runtime holds three kinds of writers: the tail of a mutual reference, the pending tokens of `'_rated'`, and the streams of `'_declare'`.

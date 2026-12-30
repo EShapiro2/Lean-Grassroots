@@ -1,0 +1,11 @@
+F1 ::= f(Integer?).
+F2 ::= f(Real).
+exported procedure q2(Stream(F2)?).
+q2([f(0.5)|_]).
+q2([]).
+procedure(X) p2(Stream(X)?, Module?).
+p2(F, M) :- run(q2(F?), M?).
+procedure mk(Integer, Stream(F1)).
+mk(X?, [f(X)]).
+procedure main(Integer).
+main(X?) :- self_module(M), mk(X, Fs), p2(Fs?, M?).

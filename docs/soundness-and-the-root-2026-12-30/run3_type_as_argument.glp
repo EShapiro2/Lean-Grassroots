@@ -1,0 +1,8 @@
+F1 ::= f(Integer?).
+F2 ::= f(Real).
+exported procedure q(F2?).
+q(f(0.5)).
+procedure go(F1?, Constant?, Module?).
+go(F, T, M) :- run(q(F?), T?, M?).
+procedure main(Integer).
+main(X?) :- self_module(M), find_type(q/1, T), go(f(X), T?, M?).

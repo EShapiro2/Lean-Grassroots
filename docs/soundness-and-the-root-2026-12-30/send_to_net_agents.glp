@@ -1,0 +1,7 @@
+exported procedure sender_init(Keys?, Stream(NetMsg(Msg))?).
+sender_init(keys(_, [Agent2]), _) :- send_to_net([msg(Agent2?, 0.5)]).
+sender_init(_, _) :- otherwise | true.
+
+exported procedure responder_init(Keys?, Stream(NetMsg(Msg))?).
+responder_init(_, [msg(_, M)|_]) :- ground(M?) | send_to_user([M?]).
+responder_init(_, _) :- otherwise | true.

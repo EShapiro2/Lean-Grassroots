@@ -49,6 +49,7 @@ It fails of each program that calls a procedure of the root `self.glp` that is d
 - It needs this condition.  With `R ::= r(Integer?)` and `procedure bad(_?)`, the clause `bad(r(foo))` assigns `foo` to an `Integer`.  The compiler refuses the declaration, as TGLP lets only `self.glp` have a wildcard.
 - Proposed, in place of the sentence: "A wildcard is only in a declaration of the root \verb|self.glp|, whose clauses have a variable there, so nothing is matched below it, and we do not examine the terms there."
 - `run` posts a goal that comes as a term.  TGLP has the condition for it in Section Dynamic Activation.
+- Corrected: with `run` a wildcard breaks Soundness.  `soundness-and-the-root-2026-12-30.md` has every declaration of the root and every kernel, and one rule: `Term` in place of the wildcard.  With it the papers have this assumption no more, but for guards.
 
 ### 4. Each goal is reduced with a clause of the program
 
