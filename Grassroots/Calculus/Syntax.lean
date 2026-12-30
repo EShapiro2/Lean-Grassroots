@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 3.1, Definition (Syntax).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit c7c4ab46, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit 568615b4, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Terms
 

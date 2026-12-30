@@ -2,7 +2,7 @@
 Grassroots Contracts Calculus, Section 2.3 (Realising the Grassroots Language): Definition (Atoms of a
 vocabulary), Definition (Implication of an act, act of an implication), Definition (The two maps),
 Proposition (A contract and its implications), Observation (The set of the contracts).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit c7c4ab46, sections/01b2-realising.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 568615b4, sections/01b2-realising.tex.
 -/
 import Grassroots.Calculus.Language
 
@@ -98,11 +98,11 @@ structure Wf : Prop where
     L.pred ph = L.pred ph' → σ 0 = σ' 0 →
     (L.args ph).map (Tm.bind σ) = (L.args ph').map (Tm.bind σ') →
       (L.Inst ph ph' ∧ ¬ L.Inst ph' ph) ∨ (L.Inst ph' ph ∧ ¬ L.Inst ph ph')
-  /-- "The last place of a functional phrase and the number of a counted phrase is `tₖ`." -/
+  /-- "The value of a functional or counted phrase is `tₖ`." -/
   functional : ∀ ph ∈ L.vocab.phrases, L.vocab.functional ph = true →
-    ∃ ts, L.args ph = ts ++ [Tm.leaf (ph.places - 1)]
+    ∃ ts, L.args ph = ts ++ [Tm.leaf (L.vocab.value ph)]
   counted : ∀ ph ∈ L.vocab.phrases, L.vocab.counted ph = true →
-    ∃ ts, L.args ph = ts ++ [Tm.leaf (L.vocab.number ph)]
+    ∃ ts, L.args ph = ts ++ [Tm.leaf (L.vocab.value ph)]
   /-- "The phrase '`x` has undertaken `c`', of every vocabulary, has the atom `undertake(x, c)`, with `c` of
   the type contract."  No vocabulary declares `undertake`. -/
   undertake : L.pred undertakePhrase = Pred.undertake ∧ L.args undertakePhrase = [Tm.leaf 1] ∧

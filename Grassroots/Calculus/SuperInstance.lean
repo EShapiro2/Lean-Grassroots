@@ -1,7 +1,7 @@
 /-
-Grassroots Contracts Calculus, what C1 gives: an implication of `G` that changes facts of its supercontracts
-augments an instance of one implication of theirs.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit c7c4ab46, main.tex and
+Grassroots Contracts Calculus, what C1 gives: "An implication of `G` that changes facts of supercontracts augments
+an instance of one implication of theirs."
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 568615b4, main.tex and
 sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Semantics
@@ -53,8 +53,8 @@ theorem Act.bodyLit_inst (K G : Contract TS) {C C' : Imp TS} {σ : Var → Tm Va
   | none => simp [bodyVal]
   | some v => simp only [bodyVal, Tm.map, Tm.bind_bind, Tm.bind_leaf]
 
-/-- An implication of `G` that changes facts of its supercontracts augments an instance of one implication of
-theirs.  Here it is of the values `g` of an act of `G` with a head literal of a predicate that `G` does not
+/-- "An implication of `G` that changes facts of supercontracts augments an instance of one implication of
+theirs."  Here it is of the values `g` of an act of `G` with a head literal of a predicate that `G` does not
 declare, other than `undertake`.  An implication of a supercontract has values `g'`, by which each two variables
 over agents with the same value are possibly one, such that the act has its head, its body and its guards, and
 each such literal of the act is in its head.  The values `g'` need not be an act: after two agents are merged, the

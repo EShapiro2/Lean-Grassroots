@@ -2,7 +2,7 @@
 
 By Lean Paper T3, 2026-12-30.  A proof shows no fault in an assumption.  So each assumption of the Lean text on contracts and vocabularies is here, with its check on the contracts themselves.
 
-The contracts are the 185 of `calculus/abstract` and `calculus/digital` of GLP, branch digital-revision, at 478189f16.  The papers are the Calculus c7c4ab46, the digital paper 6c74619a and IVMAT 38d0b53.
+The contracts are the 185 of `calculus/abstract` and `calculus/digital` of GLP, branch digital-revision, at f83288afa.  The papers are the Calculus 568615b4, the digital paper 6c74619a and IVMAT 96d8479.
 
 The checks:
 
@@ -65,7 +65,7 @@ The Digital contract of each of these contracts failed in the same way.  With co
 |---|---|---|
 | The first place is the agent of the atom, and each other place is in the atom | A | holds: `d`, `e`, `λ` and `t₀` of three contracts are constants |
 | Of the atoms of two phrases with a common instance, exactly one is an instance of the other (`nested`) | A | holds |
-| The last place of a functional phrase, and the number of a counted one, is the last argument | A | holds |
+| The value of a functional or counted phrase, one of its places, is the last argument of its atom | A | holds.  At c7c4ab46 the paper had the last place for a functional phrase, and this failed in the phrases that the check prints, which this row did not say |
 | The phrases of one predicate are declared alike | A | holds within each contract |
 | A kind is declared of a phrase of the vocabulary | A | holds |
 

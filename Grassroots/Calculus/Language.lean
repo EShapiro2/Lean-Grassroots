@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 2.1 (Facts and Parametric Acts), and of Section 2.2 the full
 text of a contract.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit c7c4ab46, sections/01a-english.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 568615b4, sections/01a-english.tex.
 -/
 import Grassroots.Calculus.Syntax
 
@@ -47,8 +47,8 @@ structure DerivedBy (TS : TypeSystem) where
   ty : Var → TS.Ty
 
 /-- "A vocabulary is a finite set of phrases.  A phrase of a vocabulary may be declared reflexive,
-persistent, functional, counted, computable or derived.  One place of a counted phrase, its number, is
-over the positive integers."
+persistent, functional, counted, computable or derived.  One place of a functional or counted phrase is its
+value, and the value of a counted phrase is a positive integer."
 Difference: representation.  Decision 44. -/
 structure Vocabulary (TS : TypeSystem) where
   phrases : List Phrase
@@ -56,8 +56,8 @@ structure Vocabulary (TS : TypeSystem) where
   persistent : Phrase → Bool
   functional : Phrase → Bool
   counted : Phrase → Bool
-  /-- The place that is the number of a counted phrase. -/
-  number : Phrase → ℕ
+  /-- The place that is the value of a functional or counted phrase. -/
+  value : Phrase → ℕ
   computable : Phrase → Bool
   derived : Phrase → Option (DerivedBy TS)
 

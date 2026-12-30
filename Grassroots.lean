@@ -92,3 +92,4 @@ import Grassroots.CSSN.Flat
 import Grassroots.CSSN.Children
 import Grassroots.CSSN.Acts
 import Grassroots.CSSN.Mutual
+import Grassroots.CSSN.Invariants

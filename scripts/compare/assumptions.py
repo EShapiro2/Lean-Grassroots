@@ -226,6 +226,8 @@ def check_vocabulary(c):
         for k in ('Functional', 'Counted'):
             if ph in c.kinds[k] and ts[-1][0] != 'v':
                 fail('functional, counted (Lexicon.Wf)', n, ph)
+            elif ph in c.kinds[k] and ts[-1][1] != pl[-1]:
+                print('the value is not the last place:', n + ':', ph)
         k = {k for k in K5 if ph in c.kinds[k]}
         if 'Computable' in k and k - {'Computable', 'Functional'} or 'Counted' in k and k - {'Counted'} \
                 or 'Reflexive' in k and (len(ts) != 2 or 'Functional' in k):

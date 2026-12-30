@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 5, Proposition (Runs and activities), with its proof of
 Appendix A.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit c7c4ab46,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 568615b4,
 sections/01d-grassroots.tex and sections/appendix-grassroots-proofs.tex.
 -/
 import Grassroots.Calculus.Activity
