@@ -318,7 +318,7 @@ theorem live_of [Finite Ag] (L : Live S M Δ r T) (C : Contracts S Δ) (hX : Hol
     exact hg (hX.part _ _ q (hdue q (hT q hq) _ _ h) ((r.inv L N).due (h1 N le_rfl)).2.2.1 hq)
   -- (e)
   have he : Ev fun n => ∀ q ∈ S.voters g, S.cond g q (r.at n q).app :=
-    Ev.all (Set.toFinite _) fun q hq => cond_comes (hd q hq) L t hq
+    Ev.all (Set.toFinite _) fun q hq => cond_comes (hd q hq) L C.suffice t hq
       ⟨N₀, fun n hn => (may n hn).ready q (L.wf.voters_parts _ hq)⟩
   -- a guard that is free is willing
   have hw : ∀ n ≥ N₀, ∀ q ∈ S.guards g, Free (r.at n q) → .willing (S.vol g) ∈ r.at n q := by

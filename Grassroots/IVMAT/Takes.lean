@@ -127,7 +127,7 @@ theorem CStep.dispatches (h : CStep P c o c') {x : Ag} {a : Ans Ag Vol A}
     (hp : (c x).pend = some (.ans a)) (hn : (c' x).pend = none) :
     match P.take x (c x).st (c x).sent a with
     | none => (c' x).st = (c x).st ∧ (a ≠ .report → (c x).refd ∪
-        {q | a = .no q.1 q.2 ∧ .recd (.att q.1 q.2) ∈ (c x).st} ⊆ (c' x).refd)
+        {q | a = .no q.1 q.2} ⊆ (c' x).refd)
     | some .join => o = some (.join x)
     | some (.loc l D N) => o = some (.loc x l) ∧ (c' x).st = ((c x).make D N []).st
     | some (.create g) => o = some (.create g)

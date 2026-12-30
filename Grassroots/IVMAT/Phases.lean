@@ -443,8 +443,7 @@ theorem prep_same {g : A} {y x : Ag} {b : PAtom Ag Atom Vol A}
   cases b <;> simp [prep] at hb ⊢
 
 omit M in
-/-- "For each guard `z` of `g` such that `y` and `z` are persons …, the two will the volition of
-Meet by which `y` meets `z`, and Meet is taken. … So `y` wills the volition of Willing, and Willing
+/-- "The agent `y` meets each guard `z` of `g` with `met(z)` in `B°_y`, unless it met `z` before. … So `y` wills the volition of Willing, and Willing
 is taken." -/
 theorem willing_go [Finite Ag] (hq : Quiet q) {g : A} {y : Ag} (hy : y ∈ S.guards g)
     (hstart : S.created g ≠ ∅ → y = S.starter g) (hyc : y ∉ S.created g)

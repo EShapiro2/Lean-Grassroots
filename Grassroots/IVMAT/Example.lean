@@ -11,6 +11,10 @@ inductive At
   | und | friend | note | done
   deriving DecidableEq
 
+instance : Finite At :=
+  Finite.of_injective (fun a : At => match a with | .und => (0 : Fin 4) | .friend => 1 | .note => 2 | .done => 3)
+    fun a b h => by cases a <;> cases b <;> simp at h ⊢
+
 /-- The acts of two persons, `0` and `1`: each undertakes the contract, both become friends, `0`
 sends a message, of which `1` is a recipient, and the two greet, with no guard. -/
 inductive Act
@@ -25,6 +29,7 @@ def sys : Sys (Fin 2) At Act Act where
   person _ := True
   operated _ := False
   undertaking a := a = und
+  isLocal s := s.Finite
   parts | undertake x => {x} | _ => Set.univ
   guards | undertake x => {x} | befriend => Set.univ | tell => {0} | greet => ∅
   voters | undertake x => {x} | befriend => Set.univ | tell => {0} | greet => Set.univ
@@ -60,6 +65,10 @@ theorem wf : sys.WF where
   add_parts g x _ h := by cases g <;> simp [sys] at h ⊢; simp [h]
   del_parts g x _ h := rfl
   permanent g x _ a h := absurd h id
+  local_reach _ _ _ := Set.toFinite _
+  local_subset _ _ _ _ := Set.toFinite _
+  local_finite _ h := h
+  add_finite _ _ _ _ := Set.toFinite _
 
 theorem deliveries : sys.HasDeliveries del where
   recipient_del _ _ _ _ _ := rfl
@@ -73,10 +82,10 @@ theorem deliveries : sys.HasDeliveries del where
     · subst h; simp at ha
     · simp [ha]
   voter_del _ _ _ _ _ ha := absurd ha id
-  keeps g m h s D hD hc := by
-    have h1 : ∀ a, a ≠ note → (a ∈ s ∪ D ↔ a ∈ s) := fun a ha =>
-      ⟨fun h => h.resolve_right fun h => ha (hD h), .inl⟩
-    cases g <;> simpa [sys, h1] using hc
+  local_add _ _ _ _ _ := Set.toFinite _
+  keeps g m h s _ d hd hc := by
+    obtain rfl : d = note := hd
+    cases g <;> simpa [sys] using hc
 
 theorem heads : Heads sys del := ⟨fun _ _ _ _ => trivial, fun _ _ _ _ _ _ _ => trivial⟩
 
@@ -162,7 +171,7 @@ theorem suffice : sys.Suffice := by
 def tests : Tests sys del where
   atoms _ _ := ∅
   finite _ _ := Set.finite_empty
-  tests g q _ s D hD hc _ := by
+  tests g q _ s D hD _ hc _ := by
     have h1 : ∀ a, a ≠ note → (a ∈ s ∪ D ↔ a ∈ s) := fun a ha =>
       ⟨fun h => h.resolve_right fun h => ha (hD h), .inl⟩
     cases g <;> simpa [sys, h1] using hc

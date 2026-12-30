@@ -15,14 +15,14 @@ variable {Ag Atom Vol A : Type} {S : Sys Ag Atom Vol A} [LinearOrder Ag] {M : Na
   {Δ : Ag → Set Atom} {r : PRun S} {T : Set Ag} {X : Set A}
 
 /-- "a vote tests" the deliveries "only for their presence".  The conditions `B_q` have finitely
-many primitive atoms, each given here by the set of its instances.  Let `B_q` hold in `s ∪ D`, for
-deliveries `D`, and let each primitive atom of `B_q` that has an instance in `s ∪ D` have one in
+many primitive atoms, each given here by the set of its instances.  Let `B_q` hold in a local state
+`s ∪ D`, for deliveries `D`, and let each primitive atom of `B_q` that has an instance in `s ∪ D` have one in
 `s`.  Then `B_q` holds in `s`.
 Difference: representation.  Decision 123. -/
 structure Tests (S : Sys Ag Atom Vol A) (Δ : Ag → Set Atom) where
   atoms : A → Ag → Set (Set Atom)
   finite : ∀ g q, (atoms g q).Finite
-  tests : ∀ g q, q ∈ S.voters g → ∀ s D, D ⊆ Δ q → S.cond g q (s ∪ D) →
+  tests : ∀ g q, q ∈ S.voters g → ∀ s D, D ⊆ Δ q → S.isLocal (s ∪ D) → S.cond g q (s ∪ D) →
     (∀ a ∈ atoms g q, (∃ d ∈ a, d ∈ s ∪ D) → ∃ d ∈ a, d ∈ s) → S.cond g q s
 
 /-- What a transition does to the atoms of the contracts at an agent. -/
@@ -137,7 +137,7 @@ theorem no_voter_due (L : Live S M Δ r T) (N : ℕ) :
   | closeRecipient _ h7 => exact h7 h2
 
 /-- (e) of the proof, of one voter. -/
-theorem cond_comes (L : Live S M Δ r T) (t : Tests S Δ) {g : A} (hq : q ∈ S.voters g)
+theorem cond_comes (L : Live S M Δ r T) (hs : S.Suffice) (t : Tests S Δ) {g : A} (hq : q ∈ S.voters g)
     (hr : Ev fun n => S.cond g q (sigmaConf S (r.state n).conf q)) :
     Ev fun n => S.cond g q (r.at n q).app := by
   -- the witnesses come to be in the local state
@@ -151,17 +151,22 @@ theorem cond_comes (L : Live S M Δ r T) (t : Tests S Δ) {g : A} (hq : q ∈ S.
     · exact ⟨0, fun n _ h => absurd h hex⟩
   obtain ⟨N, h⟩ := wit.and hr
   have base : ∀ n ≥ N, (∀ r₁ g, Due (r.state n).conf q r₁ g → q ∉ S.voters g) →
-      S.cond g q (r.at n q).app := by
+      S.isLocal (r.at n q).app ∧ S.cond g q (r.at n q).app := by
     intro n hn hv
     obtain ⟨h1, h2⟩ := h n hn
     obtain ⟨D, hD, e⟩ := sigmaConf_free L.hΔ (r.inv L n) hv
-    rw [e] at h2
-    refine t.tests g q hq _ D hD h2 fun a ha => ?_
+    have hl : S.isLocal (sigmaConf S (r.state n).conf q) :=
+      sigma_local L.wf L.hΔ hs (IsLocal := fun _ => S.isLocal)
+        (fun s hs x => L.wf.local_reach s hs x) (r.reach n) q
+    rw [e] at h2 hl
+    refine ⟨L.wf.local_subset _ _ hl Set.subset_union_left, t.tests g q hq _ D hD hl h2 fun a ha => ?_⟩
     rintro ⟨d, h3, h4 | h4⟩
     · exact ⟨d, h3, h4⟩
     · exact h1 a ha ⟨d, h3, hD h4, n, by rw [e]; exact .inr h4⟩
   obtain ⟨u, hu, h0⟩ := no_voter_due hdue L N
-  refine ⟨u, fun n hn => ?_⟩
+  suffices H : ∀ n ≥ u, S.isLocal (r.at n q).app ∧ S.cond g q (r.at n q).app from
+    ⟨u, fun n hn => (H n hn).2⟩
+  intro n hn
   induction n, hn using Nat.le_induction with
   | base => exact base u hu h0
   | succ n hn ih =>
@@ -174,7 +179,9 @@ theorem cond_comes (L : Live S M Δ r T) (t : Tests S Δ) {g : A} (hq : q ∈ S.
       · rw [e]; exact ih
       · exact absurd hb (h5 _)
       · rw [e, L.hΔ.recipient_del g₁ q _ h6 h5, Set.sdiff_empty]
-        exact L.hΔ.keeps g q hq _ _ (L.hΔ.recipient_add g₁ q _ h6 h5) ih
+        have hD := L.hΔ.recipient_add g₁ q (r.at n q).app h6 h5
+        have hl := L.hΔ.local_union ih.1 (L.wf.add_finite g₁ q _ (L.wf.local_finite _ ih.1)) hD
+        exact ⟨hl, L.hΔ.keeps_union L.wf hq hl hD ih.2⟩
 
 end
 

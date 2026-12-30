@@ -27,13 +27,7 @@ def GuardsApart (Ch : Choice W 𝒢 P) : Prop :=
 /-- W7 of the Calculus gives what `Sys.Finitary` has, where `𝒢` is finite. -/
 theorem contracts_finitary (hS : Setting W 𝒢) (h𝒢 : 𝒢.Finite) (Ch : Choice W 𝒢 P) :
     (sysOf W 𝒢 P Ch.rules).Finitary where
-  adds g x s hs := by
-    refine ((((List.finite_toSet (g.1.head W (sig 𝒢))).image fun l : GLit Ag => l.atom).preimage
-      (f := Atom.up) Atom.up_injective.injOn).union
-        (produce_finite (S := sig 𝒢) (c := fun _ => s) (h := g.1.head W (sig 𝒢)) (p := x.1) hs)).subset ?_
-    rintro b (⟨-, h⟩ | ⟨-, h, -⟩)
-    · exact .inl ⟨_, h, rfl⟩
-    · exact .inr h
+  adds := (contracts_wf hS Ch).add_finite
   acts x s hs I hI := by
     refine (acts_finite hS Ch h𝒢 x hs hI).subset ?_
     rintro g ⟨h1, h2, h3⟩
@@ -61,7 +55,7 @@ approval question of an attempt in `r` is answered or decided, and the machines 
 then `σ(τ(r))` is a correct run of `𝒢` over `P`."
 Difference: representation.  Decisions 166, 168, 169. -/
 theorem cascade_contracts [Finite P] [LinearOrder P] (hS : Setting W 𝒢)
-    (h𝒢 : 𝒢.Finite) (Ch : Choice W 𝒢 P) (hg : GuardsApart Ch) {Δ : P → Set (GAtom Ag)} (hD : Deliveries Ch Δ)
+    (h𝒢 : 𝒢.Finite) (Ch : Choice W 𝒢 P) (hg : GuardsApart Ch) {Δ : P → Set (GAtom Ag)} (hD : Deliveries Ch.voters Δ)
     (hs : (sysOf W 𝒢 P Ch.rules).Suffice) {D : Dispatch (sysOf W 𝒢 P Ch.rules)} (r : CRun D)
     (σ : Order r) (hn : r.CreatesNew) :
     ∃ R : PRun (sysOf W 𝒢 P Ch.rules),
@@ -70,9 +64,9 @@ theorem cascade_contracts [Finite P] [LinearOrder P] (hS : Setting W 𝒢)
       (σ.Rules → σ.Answered → r.FindsEach →
         (sysOf W 𝒢 P Ch.rules).CorrectFor (induced R) (inducedLab R) Set.univ) :=
   ⟨r.induces (contracts_wf hS Ch) (contracts_names hS Ch) hn, r.induces_once _ _ hn,
-    cascade_isRun _ _ hD.has hs r hn, fun hc' hA hf => by
+    cascade_isRun _ _ (hD.has hS Ch.rules) hs r hn, fun hc' hA hf => by
       have hc := hc'.correct (contracts_finitary hS h𝒢 Ch)
-      exact cascade_correct _ (contracts_heads hS Ch fun m d hd => (hD.atoms m d hd).2.1) hD.has
+      exact cascade_correct _ (contracts_heads hS Ch fun m d hd => (hD.atoms m d hd).2.1) (hD.has hS Ch.rules)
         ⟨contracts_acts hS Ch, ⟨contracts_tests hS Ch hD⟩, hs⟩ _ (contracts_firsts hS Ch) hg r hn
         hc.correct (hc.answered hA) hf⟩
 

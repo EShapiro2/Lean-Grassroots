@@ -37,7 +37,7 @@ theorem exists_choice_gives (hS : ContractSet.WellFormed 𝒢) (V : ActOver W �
     (h1 : ∀ g, ∀ x : P, x.1 ∈ g.1.guards W → x ∈ V g)
     (h2 : ∀ g, ∀ x ∈ V g, x.1 ∈ g.1.participants W)
     (h3 : ∀ g, g.1.guards W = ∅ ∨ g.1.created W ≠ ∅ → ∀ x : P, x.1 ∈ g.1.participants W → x ∈ V g)
-    (h4 : ∀ g g', g.1.volition W (sig 𝒢) = g'.1.volition W (sig 𝒢) → V g = V g') :
+    (h4 : ∀ g g', g.1.volition W (sig 𝒢) = g'.1.volition W (sig 𝒢) → V g = V g')
     (B : ActOver W 𝒢 P → P → BLit → Prop) (h5 : ∀ g x l, B g x l → l ∈ (g.1.merged (sig 𝒢)).body)
     (h6 : ∀ g (x : P) v₀, (g.1.merged (sig 𝒢)).Initiator (sig 𝒢) v₀ → W.agentOf (g.1.val v₀) = x.1 →
       ∀ v ∈ (g.1.merged (sig 𝒢)).vars, GivenVia (sig 𝒢) (g.1.merged (sig 𝒢)) v₀ (B g x) v) :

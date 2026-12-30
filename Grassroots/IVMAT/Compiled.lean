@@ -171,8 +171,9 @@ inductive CStep (P : Dispatch S) : CConf Ag Atom Vol A → Option (PLabel Ag Vol
       CStep P c none (Function.update c x { c x with pend := some .own })
   | ownInput {c x} : (c x).pend = some .own →
       CStep P c none (Function.update c x { c x with pend := none })
-  /-- "and otherwise drops the answer".  A no refuses the attempt, and may refuse others. -/
-  | drop {c x a R} : (c x).refd ∪ {q | a = .no q.1 q.2 ∧ .recd (.att q.1 q.2) ∈ (c x).st} ⊆ R → (c x).pend = some (.ans a) → a ≠ .report → P.take x (c x).st (c x).sent a = none →
+  /-- "and otherwise drops the answer".  "On no the attempt is one that its person refused."  It may refuse
+  others too. -/
+  | drop {c x a R} : (c x).refd ∪ {q | a = .no q.1 q.2} ⊆ R → (c x).pend = some (.ans a) → a ≠ .report → P.take x (c x).st (c x).sent a = none →
       CStep P c none (Function.update c x { c x with
         pend := none
         refd := R })

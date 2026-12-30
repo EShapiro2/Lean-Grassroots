@@ -427,6 +427,19 @@ theorem contracts_wf (Ch : Choice W 𝒢 P) : (sysOf W 𝒢 P Ch.rules).WF where
       rw [show l0.atom.pred = Pred.undertake from hi.1]
       exact Or.inl rfl
     · exact sig_not_counted_undertake hS.wf h
+  local_reach s h x := by
+    obtain ⟨r, n, -, hst⟩ := sysOf_reach_run hS Ch.rules h
+    rw [hst.conf x]
+    exact (r.isOver hS.wf n).local_ x.1
+  local_subset _ _ h hts := h.subset hts
+  local_finite _ h := h.finite
+  add_finite g x s hs := by
+    refine ((((List.finite_toSet (g.1.head W (sig 𝒢))).image fun l : GLit Ag => l.atom).preimage
+      (f := Atom.up) Atom.up_injective.injOn).union
+        (produce_finite (S := sig 𝒢) (c := fun _ => s) (h := g.1.head W (sig 𝒢)) (p := x.1) hs)).subset ?_
+    rintro b (⟨-, h⟩ | ⟨-, h, -⟩)
+    · exact .inl ⟨_, h, rfl⟩
+    · exact .inr h
 
 /-- An agent that occurs in a primitive atom of the conditions on `x` occurs in an atom of the local
 state, if the atom holds and the agent is not `x`. -/
@@ -616,17 +629,6 @@ theorem requires_finite (a : Act TS Ag) (m : Ag) : {u | Requires W 𝒢 a m u}.F
   · exact Or.inl (Or.inr (Set.mem_biUnion (show K ∈ {K | K ∈ 𝒢 ∧ _} from ⟨hK, h⟩) ⟨T, hT, rfl⟩))
   · exact Or.inr rfl
 
-/-- "Let the voters have deliveries." of the acts of `𝒢` over `P`: the deliveries are ground primitive
-atoms "of predicates that are neither functional nor counted", and "each literal of a computable or of a
-derived predicate" of `B_m` keeps its truth with deliveries added.
-Difference: reading.  Decision 117. -/
-structure Deliveries (Ch : Choice W 𝒢 P) (Δ : P → Set (GAtom Ag)) : Prop where
-  atoms : ∀ m, ∀ d ∈ Δ m, (sig 𝒢).primitive d.pred ∧ ¬ (sig 𝒢).functional d.pred ∧
-    ¬ (sig 𝒢).counted d.pred
-  has : (sysOf W 𝒢 P Ch.rules).HasDeliveries Δ
-  others : ∀ g m, m ∈ Ch.voters g → ∀ s D, D ⊆ Δ m → ∀ l ∈ g.1.body W, l.agent = m.1 →
-    ¬ (sig 𝒢).primitive l.atom.pred → (LitAt W 𝒢 m (s ∪ D) l ↔ LitAt W 𝒢 m s l)
-
 omit hS in
 /-- A local state with the atoms in `a` present makes `u` true, by one of them. -/
 theorem trueWith_iff_exists {m : Ag} {s : LocalState Ag} {u : PatAtom Ag} :
@@ -642,11 +644,11 @@ theorem trueWith_iff_exists {m : Ag} {s : LocalState Ag} {u : PatAtom Ag} :
     · exact TrueIn.mono (by rintro _ rfl; exact Or.inl hb) h
 
 /-- The atoms by which the conditions at a voter test the deliveries. -/
-def contracts_tests (Ch : Choice W 𝒢 P) {Δ : P → Set (GAtom Ag)} (hD : Deliveries Ch Δ) :
+def contracts_tests (Ch : Choice W 𝒢 P) {Δ : P → Set (GAtom Ag)} (hD : Deliveries Ch.voters Δ) :
     Tests (sysOf W 𝒢 P Ch.rules) Δ where
   atoms g q := (fun u => {b | TrueIn (sig 𝒢) {b} u}) '' {u | Requires W 𝒢 g.1 q.1 u}
   finite g q := (requires_finite hS g.1 q.1).image _
-  tests g q hq s D hDΔ hc hw := by
+  tests g q hq s D hDΔ hl0 hc hw := by
     have hp := Ch.parts g q hq
     obtain ⟨⟨h1, h2⟩, h3⟩ := (conditions hS.wf hp).1 hc
     refine (conditions hS.wf hp).2 ⟨⟨fun u hu => ?_, fun u hu ht => ?_⟩, fun l hl hag hn => ?_⟩
@@ -656,13 +658,13 @@ def contracts_tests (Ch : Choice W 𝒢 P) {Δ : P → Set (GAtom Ag)} (hD : Del
           obtain ⟨d, h4, h5⟩ := hw _ ⟨u, hu, rfl⟩ ⟨b, h, hb⟩
           exact ⟨d, h5, h4⟩))
     · exact h2 u hu (TrueIn.mono (fun b hb => Or.imp .inl id hb) ht)
-    · exact (hD.others g q hq s D hDΔ l hl hag hn).1 (h3 l hl hag hn)
+    · exact (hD.others_union hq hl0 hDΔ hl hag hn).1 (h3 l hl hag hn)
 
 /-- Theorem (Sufficient Voters), item 1, of the contracts of the Calculus: "Let the voters have
 deliveries."  "If the voters suffice, then the mapping with `σ` is a correct and complete implementation of `𝒢`."
 Difference: representation.  Decision 150. -/
 theorem sufficient_voters_contracts [Finite P] [LinearOrder P] (Ch : Choice W 𝒢 P)
-    {Δ : P → Set (GAtom Ag)} (hD : Deliveries Ch Δ) (hs : (sysOf W 𝒢 P Ch.rules).Suffice) :
+    {Δ : P → Set (GAtom Ag)} (hD : Deliveries Ch.voters Δ) (hs : (sysOf W 𝒢 P Ch.rules).Suffice) :
     let S := sysOf W 𝒢 P Ch.rules
     (∀ r : PRun S, S.IsRun (induced r) (inducedLab r)) ∧
     (∀ r : PRun S, r.CorrectWith ∅ → S.CorrectFor (induced r) (inducedLab r) Set.univ) ∧
@@ -670,7 +672,7 @@ theorem sufficient_voters_contracts [Finite P] [LinearOrder P] (Ch : Choice W �
       ∃ r : PRun S, r.CorrectWith ∅ ∧ SameActs ρ lab (induced r) (inducedLab r) := by
   have := countable_acts (P := P) hS
   exact sufficient_voters (contracts_wf hS Ch) (contracts_heads hS Ch fun m d hd => (hD.atoms m d hd).2.1)
-    hD.has ⟨contracts_acts hS Ch, ⟨contracts_tests hS Ch hD⟩, hs⟩ (contracts_firsts hS Ch)
+    (hD.has hS Ch.rules) ⟨contracts_acts hS Ch, ⟨contracts_tests hS Ch hD⟩, hs⟩ (contracts_firsts hS Ch)
     (contracts_names hS Ch)
 
 /-- Theorem (Sufficient Voters), item 2, of the contracts of the Calculus: "If the voters do not suffice,
@@ -709,8 +711,8 @@ theorem check_contracts [Finite P] [LinearOrder P] (Ch : Choice W 𝒢 P) {Δ : 
     (∀ r : PRun S, r.CorrectWith ∅ → S.CorrectFor (induced r) (inducedLab r) Set.univ) ∧
     ∀ ρ lab, S.IsRun ρ lab → S.CorrectFor ρ lab Set.univ →
       ∃ r : PRun S, r.CorrectWith ∅ ∧ SameActs ρ lab (induced r) (inducedLab r) := by
-  obtain ⟨⟨h1, h2⟩, h3⟩ := the_check hS Ch.rules h Ch.parts
-  exact sufficient_voters_contracts hS Ch ⟨h.deliveries, h1, h2⟩ h3
+  obtain ⟨h1, h2⟩ := the_check hS Ch.rules h Ch.parts
+  exact sufficient_voters_contracts hS Ch h1 h2
 
 end
 

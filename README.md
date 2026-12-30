@@ -136,11 +136,11 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 
 ## Implementing Volition-Guarded Multiagent Atomic Transactions (IVMAT)
 
-Source: `EShapiro2/IVMAT`, commit `96d8479` of its branch `revision` (2026-12-30), which differs from `259839e`, the commit that the Lean files name, only in one sentence of Section 3, in Definition (Answer) of Section 7 and in two sentences of Appendix B, none of them in Lean.  The Lean files are of its Sections 2 to 9 and its Appendix A of proofs.  Udi has not yet approved it.  Lean: `Grassroots/IVMAT/`.
+Source: `EShapiro2/IVMAT`, commit `b88a995` of its branch `revision` (2026-12-30).  From `259839e`, the commit that the Lean files name, it differs in one sentence of Section 3, in Definition (Answer) of Section 7, in the merge, the senders of two messages, a no and an example of Section 8, in one sentence of the proof of Completeness and one of the proof of Own Acts, and in two sentences of Appendix B; decision 211 has those that Lean has.  The Lean files are of its Sections 2 to 9 and its Appendix A of proofs.  Udi has not yet approved it.  Lean: `Grassroots/IVMAT/`.
 
 | Statement of the paper | Lean | State |
 |---|---|---|
-| Section 2, the runs of contracts; Definitions (Voters, Recipient), (Deliveries), (Sufficient Voters) | `Contracts.lean`: `Sys`, `Sys.WF`, `Sys.Step`, `Sys.HasDeliveries`, `Sys.Suffice` | defined |
+| Section 2, the runs of contracts; Definitions (Voters, Recipient), (Deliveries), (Sufficient Voters) | `Contracts.lean`: `Sys`, `Sys.WF`, `Sys.Step`, `Sys.HasDeliveries`, `Sys.Suffice`; `Check.lean`: `Deliveries`, `Deliveries.has` | defined (decision 210) |
 | Section 3, volition-guarded two-phase commit, Figure 1 and "More implications" | `Protocol.lean`: `PAtom`, `Msg`, `Fires`, `PStep` | defined |
 | Lemma (Invariants), items 1, 2 and 6 | `Invariants.lean`: `Inv`, `PReach.inv` | proved |
 | Definition (The Function sigma) | `Safety.lean`: `sigma` | defined |
@@ -168,6 +168,7 @@ Source: `EShapiro2/IVMAT`, commit `96d8479` of its branch `revision` (2026-12-30
 | Lemma (Rests) | `rests` | proved |
 | Proposition (The Check) | `the_check` | proved |
 | The first proposer, before Proposition (Completeness), and its two items | `Assumptions.lean`: `FirstProposer`, `firstProposer_of`, `introductory_initiator`; `FirstProposers.lean`: `first_proposer_cases`, `exists_choice` | proved, over the Calculus |
+| "The proposer", in Section 3: the atoms of `B_p` in the body of Propose | `Assumptions.lean`: `GivenVia`, `Choice.gives`; `FirstProposers.lean`: `exists_choice_gives`; `FinitelyMany.lean`: `acts_finite` | proved, over the Calculus (decision 209) |
 | The acts of the contracts of the Calculus have what Sections 4 and 5 assume | `Choice`, `contracts_wf`, `contracts_names`, `contracts_heads`, `contracts_firsts`, `contracts_acts`, `contracts_tests`, `countable_acts` | proved |
 | Theorem (Sufficient Voters), items 1 and 2, of the contracts of the Calculus | `sufficient_voters_contracts`, `insufficient_voters_contracts` | proved |
 | Corollary (Strong Consistency), of the contracts of the Calculus | `strong_consistency_contracts` | proved |

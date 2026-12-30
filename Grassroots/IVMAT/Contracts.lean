@@ -22,6 +22,8 @@ structure Sys (Ag Atom Vol A : Type) where
   operated : Ag → Prop
   /-- The atoms `undertake(T)`. -/
   undertaking : Atom → Prop
+  /-- "A local state is a finite set of ground primitive atoms", as the Calculus has it. -/
+  isLocal : Set Atom → Prop
   parts : A → Set Ag
   guards : A → Set Ag
   /-- "Each implication `C` of a contract of `𝒢` has voters". -/
@@ -52,60 +54,6 @@ structure Sys (Ag Atom Vol A : Type) where
   unnamed : A → Ag → Set Ag
 
 variable {Ag Atom Vol A : Type}
-
-namespace Sys
-
-/-- What Definition (Voters, Recipient) and the Calculus have of the acts. -/
-structure WF (S : Sys Ag Atom Vol A) : Prop where
-  /-- "a set of agents of `C` that has each guard of `C`" -/
-  guards_voters : ∀ g, S.guards g ⊆ S.voters g
-  voters_parts : ∀ g, S.voters g ⊆ S.parts g
-  /-- "Each agent of `C` is a voter of `C` if `C` has no guard or creates an agent." -/
-  unguarded : ∀ g, S.guards g = ∅ → S.voters g = S.parts g
-  creating : ∀ g, S.created g ≠ ∅ → S.voters g = S.parts g
-  initiators_parts : ∀ g, S.initiators g ⊆ S.parts g
-  /-- "If `C` has no guard, its proposer is an initiator of `C`." -/
-  proposer : ∀ g, S.guards g = ∅ → S.proposer g ∈ S.initiators g
-  /-- "Two acts with the same volition have the same voters." -/
-  vol_voters : ∀ g g', S.vol g = S.vol g' → S.voters g = S.voters g'
-  /-- A volition is the participants with the head. -/
-  vol_parts : ∀ g g', S.vol g = S.vol g' → S.parts g = S.parts g'
-  vol_add : ∀ g g', S.vol g = S.vol g' → S.add g = S.add g'
-  vol_del : ∀ g g', S.vol g = S.vol g' → S.del g = S.del g'
-  /-- Each literal of the head is at a participant. -/
-  add_parts : ∀ g x s, x ∉ S.parts g → S.add g x s = ∅
-  del_parts : ∀ g x s, x ∉ S.parts g → S.del g x s = ∅
-  /-- No act removes an undertaking. -/
-  permanent : ∀ g x s a, a ∈ S.del g x s → ¬ S.undertaking a
-
-/-- Two acts with one volition have one set of guards or not; a guard of either is a voter of
-both. -/
-theorem WF.guard_voter {S : Sys Ag Atom Vol A} (h : S.WF) {g g' : A} {x : Ag}
-    (hv : S.vol g = S.vol g') (hx : x ∈ S.guards g) : x ∈ S.voters g' :=
-  h.vol_voters g g' hv ▸ h.guards_voters g hx
-
-/-- "for each agent `m` let `Δ_m` be a set of ground primitive atoms …, the deliveries at `m`.  The
-voters have these deliveries if": items 1 and 2.  In item 2 the paper adds one delivery, and here a
-set of deliveries is added.
-Difference: reading.  Decision 117. -/
-structure HasDeliveries (S : Sys Ag Atom Vol A) (Δ : Ag → Set Atom) : Prop where
-  /-- "if `m` is a recipient of `g`, then each atom that `g` changes at `m` is a delivery at `m`,
-  and `g` adds it" -/
-  recipient_del : ∀ g m s, m ∈ S.parts g → m ∉ S.voters g → S.del g m s = ∅
-  recipient_add : ∀ g m s, m ∈ S.parts g → m ∉ S.voters g → S.add g m s ⊆ Δ m
-  recipient_same : ∀ g m s s', m ∈ S.parts g → m ∉ S.voters g → S.add g m s = S.add g m s'
-  /-- "if `m` is a voter of `g`, then `g` changes no delivery at `m`" -/
-  voter_add : ∀ g m, m ∈ S.voters g → ∀ s, ∀ a ∈ S.add g m s, a ∉ Δ m
-  voter_del : ∀ g m, m ∈ S.voters g → ∀ s, ∀ a ∈ S.del g m s, a ∉ Δ m
-  /-- "atoms of predicates that are neither functional nor counted": a delivery is no atom that a
-  counted predicate has in place of another, so what an act changes at a voter does not depend on
-  the deliveries. -/
-  voter_same : ∀ g m, m ∈ S.voters g → ∀ s D, D ⊆ Δ m →
-    S.add g m (s ∪ D) = S.add g m s ∧ S.del g m (s ∪ D) = S.del g m s
-  /-- "If also `g` is ready at `m` in a local state `s`, then it is ready at `m` in `s ∪ {d}`" -/
-  keeps : ∀ g m, m ∈ S.voters g → ∀ s D, D ⊆ Δ m → S.cond g m s → S.cond g m (s ∪ D)
-
-end Sys
 
 /-! ## Runs of contracts -/
 
@@ -159,5 +107,97 @@ Difference: none. -/
 def Sys.Suffice (S : Sys Ag Atom Vol A) : Prop :=
   ∀ s, S.Reach s → ∀ g, (∀ q ∈ S.guards g, (q, S.vol g) ∈ s.wills) →
     (∀ m ∈ S.voters g, S.cond g m (s.conf m)) → S.Ready s.conf g
+
+/-! ## Voters and deliveries -/
+
+namespace Sys
+
+/-- What Definition (Voters, Recipient) and the Calculus have of the acts. -/
+structure WF (S : Sys Ag Atom Vol A) : Prop where
+  /-- "a set of agents of `C` that has each guard of `C`" -/
+  guards_voters : ∀ g, S.guards g ⊆ S.voters g
+  voters_parts : ∀ g, S.voters g ⊆ S.parts g
+  /-- "Each agent of `C` is a voter of `C` if `C` has no guard or creates an agent." -/
+  unguarded : ∀ g, S.guards g = ∅ → S.voters g = S.parts g
+  creating : ∀ g, S.created g ≠ ∅ → S.voters g = S.parts g
+  initiators_parts : ∀ g, S.initiators g ⊆ S.parts g
+  /-- "If `C` has no guard, its proposer is an initiator of `C`." -/
+  proposer : ∀ g, S.guards g = ∅ → S.proposer g ∈ S.initiators g
+  /-- "Two acts with the same volition have the same voters." -/
+  vol_voters : ∀ g g', S.vol g = S.vol g' → S.voters g = S.voters g'
+  /-- A volition is the participants with the head. -/
+  vol_parts : ∀ g g', S.vol g = S.vol g' → S.parts g = S.parts g'
+  vol_add : ∀ g g', S.vol g = S.vol g' → S.add g = S.add g'
+  vol_del : ∀ g g', S.vol g = S.vol g' → S.del g = S.del g'
+  /-- Each literal of the head is at a participant. -/
+  add_parts : ∀ g x s, x ∉ S.parts g → S.add g x s = ∅
+  del_parts : ∀ g x s, x ∉ S.parts g → S.del g x s = ∅
+  /-- No act removes an undertaking. -/
+  permanent : ∀ g x s a, a ∈ S.del g x s → ¬ S.undertaking a
+  /-- Each agent has a local state in each state of a run of `𝒢` over `P`. -/
+  local_reach : ∀ s, S.Reach s → ∀ x, S.isLocal (s.conf x)
+  local_subset : ∀ s t, S.isLocal s → t ⊆ s → S.isLocal t
+  local_finite : ∀ s, S.isLocal s → s.Finite
+  add_finite : ∀ g x s, s.Finite → (S.add g x s).Finite
+
+/-- Two acts with one volition have one set of guards or not; a guard of either is a voter of
+both. -/
+theorem WF.guard_voter {S : Sys Ag Atom Vol A} (h : S.WF) {g g' : A} {x : Ag}
+    (hv : S.vol g = S.vol g') (hx : x ∈ S.guards g) : x ∈ S.voters g' :=
+  h.vol_voters g g' hv ▸ h.guards_voters g hx
+
+/-- "for each agent `m` let `Δ_m` be a set of ground primitive atoms …, the deliveries at `m`.  The
+voters have these deliveries if": items 1 and 2.
+Difference: representation.  Decision 210. -/
+structure HasDeliveries (S : Sys Ag Atom Vol A) (Δ : Ag → Set Atom) : Prop where
+  /-- "if `m` is a recipient of `g`, then each atom that `g` changes at `m` is a delivery at `m`,
+  and `g` adds it" -/
+  recipient_del : ∀ g m s, m ∈ S.parts g → m ∉ S.voters g → S.del g m s = ∅
+  recipient_add : ∀ g m s, m ∈ S.parts g → m ∉ S.voters g → S.add g m s ⊆ Δ m
+  recipient_same : ∀ g m s s', m ∈ S.parts g → m ∉ S.voters g → S.add g m s = S.add g m s'
+  /-- "if `m` is a voter of `g`, then `g` changes no delivery at `m`" -/
+  voter_add : ∀ g m, m ∈ S.voters g → ∀ s, ∀ a ∈ S.add g m s, a ∉ Δ m
+  voter_del : ∀ g m, m ∈ S.voters g → ∀ s, ∀ a ∈ S.del g m s, a ∉ Δ m
+  /-- "atoms of predicates that are neither functional nor counted": a delivery is no atom that a
+  counted predicate has in place of another, so what an act changes at a voter does not depend on
+  the deliveries. -/
+  voter_same : ∀ g m, m ∈ S.voters g → ∀ s D, D ⊆ Δ m →
+    S.add g m (s ∪ D) = S.add g m s ∧ S.del g m (s ∪ D) = S.del g m s
+  /-- "of predicates that are neither functional nor counted": a local state with a delivery is a local
+  state. -/
+  local_add : ∀ m s, S.isLocal s → ∀ d ∈ Δ m, S.isLocal (s ∪ {d})
+  /-- "If also `g` is ready at `m` in a local state `s`, then it is ready at `m` in `s ∪ {d}` for each
+  delivery `d` at `m`." -/
+  keeps : ∀ g m, m ∈ S.voters g → ∀ s, S.isLocal s → ∀ d ∈ Δ m, S.cond g m s → S.cond g m (s ∪ {d})
+
+/-- What one delivery keeps, finitely many keep. -/
+theorem _root_.Set.Finite.union_induct {α : Type} {I : Set α → Prop} {D : Set α} (hD : D.Finite) {s : Set α}
+    (h : ∀ t, s ⊆ t → t ⊆ s ∪ D → I t → ∀ d ∈ D, I (t ∪ {d})) (h0 : I s) : I (s ∪ D) := by
+  have key : ∀ F : Set α, F.Finite → F ⊆ D → I (s ∪ F) := by
+    intro F hF
+    induction F, hF using Set.Finite.induction_on with
+    | empty => intro _; rwa [Set.union_empty]
+    | @insert a F _ _ ih =>
+      intro hs
+      have hF : F ⊆ D := fun x hx => hs (.inr hx)
+      have := h _ Set.subset_union_left (Set.union_subset_union_right s hF) (ih hF) a (hs (.inl rfl))
+      rwa [Set.union_assoc, Set.union_singleton] at this
+  exact key D hD subset_rfl
+
+variable {S : Sys Ag Atom Vol A} {Δ : Ag → Set Atom}
+
+/-- A local state with finitely many deliveries is a local state. -/
+theorem HasDeliveries.local_union (h : S.HasDeliveries Δ) {m : Ag} {s D : Set Atom} (hs : S.isLocal s)
+    (hf : D.Finite) (hD : D ⊆ Δ m) : S.isLocal (s ∪ D) :=
+  hf.union_induct (fun t _ _ ht d hd => h.local_add m t ht d (hD hd)) hs
+
+/-- An act that is ready at a voter stays ready with the deliveries of a local state. -/
+theorem HasDeliveries.keeps_union (h : S.HasDeliveries Δ) (wf : S.WF) {g : A} {m : Ag}
+    (hm : m ∈ S.voters g) {s D : Set Atom} (hl : S.isLocal (s ∪ D)) (hD : D ⊆ Δ m) (hc : S.cond g m s) :
+    S.cond g m (s ∪ D) :=
+  ((wf.local_finite _ hl).subset Set.subset_union_right).union_induct
+    (fun t _ ht hc d hd => h.keeps g m hm t (wf.local_subset _ _ hl ht) d (hD hd) hc) hc
+
+end Sys
 
 end Grassroots.IVMAT

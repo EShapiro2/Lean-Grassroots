@@ -453,16 +453,195 @@ theorem PassesVoter.keeps {Δ : P → Set (GAtom Ag)} {g : ActOver W 𝒢 P} {m 
       · exact ⟨hcu, b, .inr hb, hi, hr⟩
   · exact (litAt_union hS (fun d hd => h.derives d (hD hd)) hl hag hn).2 (h3 l hl hag hn)
 
+omit hS in
+theorem _root_.Grassroots.Calculus.IsLocalState.subset {S : Sig TS} {s t : LocalState Ag}
+    (h : IsLocalState S s) (hts : t ⊆ s) : IsLocalState S t :=
+  ⟨h.finite.subset hts, fun a ha => h.primitive a (hts ha),
+    fun a ha b hb => h.functional a (hts ha) b (hts hb), fun a ha => h.counted a (hts ha)⟩
+
+omit hS in
+theorem _root_.Grassroots.Calculus.IsLocalState.empty (S : Sig TS) : IsLocalState (Ag := Ag) S ∅ :=
+  ⟨Set.finite_empty, fun _ h => h.elim, fun _ h => h.elim, fun _ h => h.elim⟩
+
+omit hS in
+/-- Definition (Deliveries).  "For each agent `m` let `Δ_m` be a set of ground primitive atoms of
+predicates that are neither functional nor counted, the deliveries at `m`.  The voters have these
+deliveries if, for each act `g` of `𝒢` over `P` and each participant `m` of `g`:"
+Difference: none. -/
+structure Deliveries (V : ActOver W 𝒢 P → Set P) (Δ : P → Set (GAtom Ag)) : Prop where
+  atoms : ∀ m, ∀ d ∈ Δ m, (sig 𝒢).primitive d.pred ∧ ¬ (sig 𝒢).functional d.pred ∧
+    ¬ (sig 𝒢).counted d.pred
+  /-- "if `m` is a recipient of `g`, then each atom that `g` changes at `m` is a delivery at `m`, and `g`
+  adds it" -/
+  recipient : ∀ (g : ActOver W 𝒢 P) (m : P), m.1 ∈ g.1.participants W → m ∉ V g →
+    ∀ s, IsLocalState (sig 𝒢) s → dels W 𝒢 g.1 m s = ∅ ∧ adds W 𝒢 g.1 m s ⊆ Δ m
+  /-- "if `m` is a voter of `g`, then `g` changes no delivery at `m`." -/
+  voter : ∀ g m, m ∈ V g → ∀ s, IsLocalState (sig 𝒢) s → ∀ d ∈ Δ m,
+    d ∉ adds W 𝒢 g.1 m s ∧ d ∉ dels W 𝒢 g.1 m s
+  /-- "If also `g` is ready at `m` in a local state `s`, then it is ready at `m` in `s ∪ {d}` for each
+  delivery `d` at `m`." -/
+  keeps : ∀ g m, m ∈ V g → ∀ s, IsLocalState (sig 𝒢) s → ∀ d ∈ Δ m, ReadyAt W 𝒢 g.1 m s →
+    ReadyAt W 𝒢 g.1 m (s ∪ {d})
+  /-- "Also, let `d` be a delivery at `m`, and `s` a local state.  A literal of a computable or of a derived
+  predicate of the body of `g` at `m` holds in `s ∪ {d}` if and only if it holds in `s`." -/
+  others : ∀ g m, m ∈ V g → ∀ d ∈ Δ m, ∀ s, IsLocalState (sig 𝒢) s → ∀ l ∈ g.1.body W, l.agent = m.1 →
+    ¬ (sig 𝒢).primitive l.atom.pred → (LitAt W 𝒢 m (s ∪ {d}) l ↔ LitAt W 𝒢 m s l)
+
+omit hS
+variable {V : ActOver W 𝒢 P → Set P} {Δ : P → Set (GAtom Ag)}
+
+/-- What item 2 has of one delivery holds of the deliveries of a local state. -/
+theorem Deliveries.others_union (h : Deliveries V Δ) {g : ActOver W 𝒢 P} {m : P} (hm : m ∈ V g)
+    {s D : LocalState Ag} (hl : IsLocalState (sig 𝒢) (s ∪ D)) (hD : D ⊆ Δ m) {l : PLit Ag}
+    (hb : l ∈ g.1.body W) (hag : l.agent = m.1) (hn : ¬ (sig 𝒢).primitive l.atom.pred) :
+    LitAt W 𝒢 m (s ∪ D) l ↔ LitAt W 𝒢 m s l :=
+  (hl.finite.subset Set.subset_union_right).union_induct (I := fun t => LitAt W 𝒢 m t l ↔ LitAt W 𝒢 m s l)
+    (fun t _ ht hi d hd => (h.others g m hm d (hD hd) t (hl.subset ht) l hb hag hn).trans hi) Iff.rfl
+
+include hS
+
+/-- An act changes no number at a recipient: a delivery is of a predicate that is not counted. -/
+theorem Deliveries.not_counted (h : Deliveries V Δ) {g : ActOver W 𝒢 P} {m : P}
+    (hm : m.1 ∈ g.1.participants W) (hmv : m ∉ V g) :
+    ∀ l ∈ g.1.head W (sig 𝒢), l.agent = m.1 → ¬ (sig 𝒢).counted l.atom.pred := by
+  have pos : ∀ l ∈ g.1.head W (sig 𝒢), l.neg = false → l.agent = m.1 → ¬ (sig 𝒢).counted l.atom.pred := by
+    intro l hl hn hag hc
+    obtain ⟨A, hA⟩ := Act.head_ground hS.wf g.2.1 hl hn
+    have hcA : (sig 𝒢).counted A.pred := by rw [hA] at hc; exact hc
+    refine (h.atoms m A ((h.recipient g m hm hmv ∅ (.empty _)).2 (.inr ⟨hcA, ?_, id⟩))).2.2 hcA
+    refine .inr (.inl ⟨l, hl, hn, hag, hA, fun _ b hb => ?_⟩)
+    rcases hb with ⟨hb, -⟩ | ⟨_, _, _, _, _, hb, _⟩ <;> exact hb.elim
+  intro l hl hag hc
+  cases hn : l.neg with
+  | false => exact pos l hl hn hag hc
+  | true =>
+    have cnt : ∀ l ∈ g.1.head W (sig 𝒢), (sig 𝒢).counted l.atom.pred → ∃ ts u, l.atom.args = ts ++ [u] ∧
+        (u = Tm.leaf none ∨ ∃ n : ℤ, 0 < n ∧ u = Tm.const (.int n)) := by
+      intro l hl hc
+      obtain ⟨l0, hl0, rfl, -⟩ := Act.mem_head.1 hl
+      exact Act.lit_counted hS.wf g.2.1 (.inl hl0) hc
+    obtain ⟨ts, u, e, hu⟩ := cnt l hl hc
+    choose f hf using fun t : Tm (Option Ag) => Tm.exists_instance t
+    obtain ⟨n, hn0, hun⟩ : ∃ n : ℤ, 0 < n ∧ Tm.IsInstance u (Tm.const (.int n) : Tm Ag) := by
+      rcases hu with rfl | ⟨n, hn, rfl⟩
+      · exact ⟨1, by omega, Tm.isInstance_anon _⟩
+      · exact ⟨n, hn, by simpa [Tm.map] using Tm.isInstance_map_some (Tm.const (.int n) : Tm Ag)⟩
+    let b : GAtom Ag := ⟨l.atom.pred, ts.map f ++ [Tm.const (.int n)]⟩
+    have hi : Atom.IsInstance l.atom b := by
+      refine ⟨rfl, ?_⟩
+      rw [e]
+      exact List.rel_append (List.forall₂_map_right_iff.2 (List.forall₂_same.2 fun t _ => hf t))
+        (.cons hun .nil)
+    have hlb : IsLocalState (sig 𝒢) {b} := by
+      refine ⟨Set.finite_singleton _, ?_, ?_, ?_⟩
+      · rintro _ rfl; exact Act.head_primitive hS.wf g.2.1 hl
+      · rintro _ rfl _ rfl _ _ ts v w h1 h2
+        exact (append_singleton_inj (h1.symm.trans h2)).2
+      · rintro _ rfl _; exact ⟨_, n, hn0, rfl⟩
+    have hmem : b ∈ dels W 𝒢 g.1 m {b} := by
+      refine .inr ⟨hc, rfl, ?_⟩
+      rintro (⟨⟨-, h1⟩ | ⟨l', h1, h2, h3, B, hB, n', m', h4, h5, h6⟩, -⟩ | ⟨l', h1, h2, h3, h4, -⟩ |
+        ⟨l', h1, h2, h3, B, -, n', m', h4, -⟩)
+      · exact (h1 l hl hn hag).1 hi
+      · obtain ⟨ts', u', e', hu'⟩ := cnt l' h1 h4.1
+        obtain ⟨-, -, vs, h7, h8⟩ := h4
+        have e1 := (append_singleton_inj (e'.symm.trans h7)).2
+        have hB : B = b := hB
+        subst hB
+        have e2 := (append_singleton_inj h8).2
+        have e3 := (append_singleton_inj (congrArg Atom.args h6)).2
+        rcases hu' with rfl | ⟨k, hk, rfl⟩
+        · simp at e1
+        · simp only [Tm.const.injEq, Const.int.injEq] at e1 e2 e3
+          omega
+      · exact pos l' h1 h2 h3 (by rw [h4]; exact hc)
+      · exact pos l' h1 h2 h3 h4.1
+    rw [(h.recipient g m hm hmv {b} hlb).1] at hmem
+    exact hmem
+
+/-- What the definition of the deliveries has of local states holds, for what an act changes, of each
+set of atoms. -/
+theorem Deliveries.has (R : Rules W 𝒢 P) (h : Deliveries R.voters Δ) :
+    (sysOf W 𝒢 P R).HasDeliveries Δ := by
+  -- what an act changes at a recipient
+  have hno : ∀ (g : ActOver W 𝒢 P) (m : P), m.1 ∈ g.1.participants W → m ∉ R.voters g →
+      ∀ l ∈ g.1.head W (sig 𝒢), l.neg = true → l.agent = m.1 → False := by
+    intro g m hm hmv l hl hn hag
+    obtain ⟨b, hb⟩ := Atom.exists_instance l.atom
+    have hc := h.not_counted hS hm hmv l hl hag
+    have : b ∈ dels W 𝒢 g.1 m ∅ := .inl ⟨by rw [← hb.1]; exact hc, l, hl, hn, hag, hb⟩
+    rw [(h.recipient g m hm hmv ∅ (.empty _)).1] at this
+    exact this
+  have hrec : ∀ (g : ActOver W 𝒢 P) (m : P), m.1 ∈ g.1.participants W → m ∉ R.voters g →
+      ∀ s b, b ∈ newState W 𝒢 g.1 m s ↔ b ∈ s ∨ AddsAt W 𝒢 g.1 m b := by
+    intro g m hm hmv s b
+    rw [newState, mem_produce_iff]
+    · exact or_congr (and_iff_left fun l hl hn hag => (hno g m hm hmv l hl hn hag).elim) Iff.rfl
+    · intro l hl hag hpr
+      rw [← hpr]
+      exact h.not_counted hS hm hmv l hl hag
+  have hadd : ∀ (g : ActOver W 𝒢 P) (m : P), m.1 ∈ g.1.participants W → m ∉ R.voters g →
+      ∀ s, adds W 𝒢 g.1 m s = {b | AddsAt W 𝒢 g.1 m b} := by
+    intro g m hm hmv s
+    ext b
+    constructor
+    · rintro (⟨-, h1⟩ | ⟨-, h1, h2⟩)
+      · exact h1
+      · exact ((hrec g m hm hmv s b).1 h1).resolve_left h2
+    · exact fun hb => .inl ⟨h.not_counted hS hm hmv _ hb rfl, hb⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, fun g m hm s hs d hd => h.keeps g m hm s hs d hd⟩
+  · intro g m s hm hmv
+    refine Set.eq_empty_iff_forall_notMem.2 fun b hb => ?_
+    rcases hb with ⟨-, l, hl, hn, hag, -⟩ | ⟨-, h1, h2⟩
+    · exact hno g m hm hmv l hl hn hag
+    · exact h2 ((hrec g m hm hmv s b).2 (.inl h1))
+  · intro g m s hm hmv
+    have := (h.recipient g m hm hmv ∅ (.empty _)).2
+    rw [hadd g m hm hmv] at this
+    exact (hadd g m hm hmv s).trans_subset this
+  · intro g m s s' hm hmv
+    exact (hadd g m hm hmv s).trans (hadd g m hm hmv s').symm
+  · intro g m hm s b hb hd
+    rcases hb with ⟨h0, h1⟩ | ⟨h1, -⟩
+    · exact (h.voter g m hm ∅ (.empty _) b hd).1 (.inl ⟨h0, h1⟩)
+    · exact (h.atoms m b hd).2.2 h1
+  · intro g m hm s b hb hd
+    rcases hb with ⟨h0, h1⟩ | ⟨h1, -⟩
+    · exact (h.voter g m hm ∅ (.empty _) b hd).2 (.inl ⟨h0, h1⟩)
+    · exact (h.atoms m b hd).2.2 h1
+  · intro g m hm s D hD
+    have h1 : ∀ b : GAtom Ag, (sig 𝒢).counted b.pred → (b ∈ s ∪ D ↔ b ∈ s) := fun b hb =>
+      or_iff_left fun hd => (h.atoms m b (hD hd)).2.2 hb
+    have h2 : ∀ b : GAtom Ag, (sig 𝒢).counted b.pred →
+        (b ∈ newState W 𝒢 g.1 m (s ∪ D) ↔ b ∈ newState W 𝒢 g.1 m s) := fun b hb =>
+      produce_congr_pred _ fun B hB => h1 B (hB ▸ hb)
+    constructor
+    · ext b
+      exact or_congr Iff.rfl (and_congr_right fun hb => by rw [h1 b hb, h2 b hb])
+    · ext b
+      exact or_congr Iff.rfl (and_congr_right fun hb => by rw [h1 b hb, h2 b hb])
+  · intro m s hs d hd
+    obtain ⟨h1, h2, h3⟩ := h.atoms m d hd
+    refine ⟨hs.finite.union (Set.finite_singleton _), ?_, ?_, ?_⟩
+    · rintro a (ha | rfl)
+      · exact hs.primitive a ha
+      · exact h1
+    · rintro a (ha | rfl) b (hb | rfl) hf he
+      · exact hs.functional a ha b hb hf he
+      · rw [he] at hf; exact absurd hf (not_or.2 ⟨h2, h3⟩)
+      · exact absurd hf (not_or.2 ⟨h2, h3⟩)
+      · exact absurd hf (not_or.2 ⟨h2, h3⟩)
+    · rintro a (ha | rfl) hc
+      · exact hs.counted a ha hc
+      · exact absurd hc h3
+
 /-- Proposition (The Check).
 "Let the voters pass the check with the deliveries."  "The voters have the deliveries, and they
 suffice."
 Difference: none. -/
 theorem the_check (R : Rules W 𝒢 P) {Δ : P → Set (GAtom Ag)} (h : PassCheck R.voters Δ)
     (hv : ∀ g, ∀ m ∈ R.voters g, m.1 ∈ g.1.participants W) :
-    ((sysOf W 𝒢 P R).HasDeliveries Δ ∧
-      ∀ g m, m ∈ R.voters g → ∀ s D, D ⊆ Δ m → ∀ l ∈ g.1.body W, l.agent = m.1 →
-        ¬ (sig 𝒢).primitive l.atom.pred → (LitAt W 𝒢 m (s ∪ D) l ↔ LitAt W 𝒢 m s l)) ∧
-    (sysOf W 𝒢 P R).Suffice := by
+    Deliveries R.voters Δ ∧ (sysOf W 𝒢 P R).Suffice := by
   -- what an act changes at a recipient
   have hrec : ∀ (g : ActOver W 𝒢 P) (m : P), m.1 ∈ g.1.participants W → m ∉ R.voters g →
       ∀ s b, b ∈ newState W 𝒢 g.1 m s ↔ b ∈ s ∨ AddsAt W 𝒢 g.1 m b := by
@@ -486,49 +665,26 @@ theorem the_check (R : Rules W 𝒢 P) {Δ : P → Set (GAtom Ag)} (h : PassChec
           exact hl
         rw [← hpr, hA]
         exact (h.deliveries m A (hp.adds A this)).2.2
-  have hadd : ∀ (g : ActOver W 𝒢 P) (m : P), m.1 ∈ g.1.participants W → m ∉ R.voters g →
-      ∀ s, adds W 𝒢 g.1 m s = {b | AddsAt W 𝒢 g.1 m b} := by
-    intro g m hm hmv s
-    ext b
-    have hd := fun hb => (h.deliveries m b ((h.recipient g m hm hmv).adds b hb)).2.2
+  refine ⟨⟨h.deliveries, ?_, ?_, ?_, ?_⟩, ?_⟩
+  · intro g m hm hmv s _
+    have hp := h.recipient g m hm hmv
     constructor
-    · rintro (⟨-, h1⟩ | ⟨-, h1, h2⟩)
-      · exact h1
-      · exact ((hrec g m hm hmv s b).1 h1).resolve_left h2
-    · exact fun hb => .inl ⟨hd hb, hb⟩
-  refine ⟨⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_⟩, ?_⟩
-  · intro g m s hm hmv
-    refine Set.eq_empty_iff_forall_notMem.2 fun b hb => ?_
-    rcases hb with ⟨-, h1⟩ | ⟨-, h1, h2⟩
-    · exact (h.recipient g m hm hmv).removes b h1
-    · exact h2 ((hrec g m hm hmv s b).2 (.inl h1))
-  · intro g m s hm hmv b hb
-    exact (h.recipient g m hm hmv).adds b ((Set.ext_iff.1 (hadd g m hm hmv s) b).1 hb)
-  · intro g m s s' hm hmv
-    exact (hadd g m hm hmv s).trans (hadd g m hm hmv s').symm
-  · intro g m hm s b hb hd
-    rcases hb with ⟨-, h1⟩ | ⟨h1, -⟩
-    · exact ((h.voter g m hm).changes b hd).1 h1
-    · exact (h.deliveries m b hd).2.2 h1
-  · intro g m hm s b hb hd
-    rcases hb with ⟨-, h1⟩ | ⟨h1, -⟩
-    · exact ((h.voter g m hm).changes b hd).2 h1
-    · exact (h.deliveries m b hd).2.2 h1
-  · intro g m hm s D hD
-    have h1 : ∀ b : GAtom Ag, (sig 𝒢).counted b.pred → (b ∈ s ∪ D ↔ b ∈ s) := fun b hb =>
-      or_iff_left fun hd => (h.deliveries m b (hD hd)).2.2 hb
-    have h2 : ∀ b : GAtom Ag, (sig 𝒢).counted b.pred →
-        (b ∈ newState W 𝒢 g.1 m (s ∪ D) ↔ b ∈ newState W 𝒢 g.1 m s) := fun b hb =>
-      produce_congr_pred _ fun B hB => h1 B (hB ▸ hb)
-    constructor
-    · ext b
-      exact or_congr Iff.rfl (and_congr_right fun hb => by rw [h1 b hb, h2 b hb])
-    · ext b
-      exact or_congr Iff.rfl (and_congr_right fun hb => by rw [h1 b hb, h2 b hb])
-  · intro g m hm s D hD hr
-    exact (h.voter g m hm).keeps hS (fun d hd => (h.deliveries m d hd).2.2) (hv g m hm) hD hr
-  · intro g m hm s D hD l hl hag hn
-    exact litAt_union hS (fun d hd => (h.voter g m hm).derives d (hD hd)) hl hag hn
+    · refine Set.eq_empty_iff_forall_notMem.2 fun b hb => ?_
+      rcases hb with ⟨-, h1⟩ | ⟨-, h1, h2⟩
+      · exact hp.removes b h1
+      · exact h2 ((hrec g m hm hmv s b).2 (.inl h1))
+    · rintro b (⟨-, h1⟩ | ⟨-, h1, h2⟩)
+      · exact hp.adds b h1
+      · exact hp.adds b (((hrec g m hm hmv s b).1 h1).resolve_left h2)
+  · intro g m hm s _ d hd
+    have hc := (h.deliveries m d hd).2.2
+    exact ⟨fun hb => hb.elim (fun h1 => ((h.voter g m hm).changes d hd).1 h1.2) fun h1 => hc h1.1,
+      fun hb => hb.elim (fun h1 => ((h.voter g m hm).changes d hd).2 h1.2) fun h1 => hc h1.1⟩
+  · intro g m hm s _ d hd hr
+    exact (h.voter g m hm).keeps hS (fun d hd => (h.deliveries m d hd).2.2) (hv g m hm)
+      (Set.singleton_subset_iff.2 hd) hr
+  · intro g m hm d hd s _ l hl hag hn
+    exact litAt_union hS (D := {d}) (fun e he => (h.voter g m hm).derives e ((show e = d from he) ▸ hd)) hl hag hn
   · intro s hs g _ hr q hq
     by_cases hqv : q ∈ R.voters g
     · exact hr q hqv

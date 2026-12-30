@@ -1,7 +1,7 @@
 /-
 Child-Safe Social Networking, Section 4.6 (The App): Corollary (Cascade) of the protocol paper, of Children.
 Source: EShapiro2/SGLP, commit 0aea50c, sections/implementation.tex, over EShapiro2/Children, commit 2c5ef42, and
-EShapiro2/IVMAT, commit 96d8479, sections/compilation-correct.tex.
+EShapiro2/IVMAT, commit b88a995, sections/compilation-correct.tex.
 -/
 import Grassroots.CSSN.Contracts
 import Grassroots.IVMAT.GuardsApart
@@ -25,8 +25,8 @@ theorem children_cascade [Finite P] [LinearOrder P] (hS : Setting W children.set
       (sysOf W children.set P Ch.rules).IsRun (induced R) (inducedLab R) ∧
       (σ.Rules → σ.Answered → r.FindsEach →
         (sysOf W children.set P Ch.rules).CorrectFor (induced R) (inducedLab R) Set.univ) := by
-  obtain ⟨⟨h1, h2⟩, h3⟩ := the_check hS Ch.rules h Ch.parts
-  exact cascade_of_c4 hS ((Set.finite_singleton _).insert _) Ch ⟨h.deliveries, h1, h2⟩ h3 r σ hn
+  obtain ⟨h1, h2⟩ := the_check hS Ch.rules h Ch.parts
+  exact cascade_of_c4 hS ((Set.finite_singleton _).insert _) Ch h1 h2 r σ hn
 
 /-- Children has voters that pass the check: each participant of an act is a voter of it. -/
 theorem children_voters (hS : Setting W children.set) :

@@ -233,3 +233,6 @@ open Grassroots.IVMAT
 #print axioms Grassroots.CSSN.children_apart
 #print axioms Grassroots.CSSN.browsing_apart
 #print axioms Grassroots.Calculus.IsFullText.fresh
+#print axioms Grassroots.IVMAT.exists_choice_gives
+#print axioms Grassroots.IVMAT.given_by_volition
+#print axioms Grassroots.IVMAT.Deliveries.has

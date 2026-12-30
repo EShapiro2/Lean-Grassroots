@@ -353,7 +353,8 @@ theorem loc_withdraw (h4 : Holds4 S c) {x : Ag} {i : Vol} {D N : PLoc Ag Atom Vo
       exact ⟨h1.imp_left fun h => ⟨h, fun h' => hz (Prod.ext h'.1 h'.2)⟩, h2⟩
 
 /-- Attempt, and Vote with the vote yes: `x` agrees to an attempt of `g`. -/
-theorem agree_matches (hΔ : S.HasDeliveries Δ) (h : Inv S c H) (h4 : Holds4 S c)
+theorem agree_matches (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hl : ∀ y, S.isLocal (sigmaConf S c y))
+    (h : Inv S c H) (h4 : Holds4 S c)
     {l : PLabel Ag Vol A} {x : Ag} {g : A} {r : Att Ag} {c' : PConf Ag Atom Vol A}
     (hx : x ∈ S.voters g) (hfr : Free (c x)) (hcond : S.cond g x (c x).app)
     (hwi : x ∈ S.guards g → .willing (S.vol g) ∈ c x)
@@ -370,8 +371,9 @@ theorem agree_matches (hΔ : S.HasDeliveries Δ) (h : Inv S c H) (h4 : Holds4 S 
     · exact h4 y r g this.1 this.2 (fun h => h3 ((hd _ _ _).2 h))
     · obtain ⟨D, hD, he⟩ := sigmaConf_free hΔ h (x := y)
         fun r' g' hd hv => hfr _ ((h.due hd).2.2.2.2 hv)
-      rw [he]
-      exact hΔ.keeps _ _ hx _ _ hD hcond
+      have := hl y
+      rw [he] at this ⊢
+      exact hΔ.keeps_union wf hx this hD hcond
   · left
     ext1
     · exact funext hc
@@ -387,14 +389,15 @@ theorem agree_matches (hΔ : S.HasDeliveries Δ) (h : Inv S c H) (h4 : Holds4 S 
         · exact .inl h1
         · exact .inr ⟨r', g', hg' _ _ _ h1, h2, h3⟩
 
-theorem loc_attempt (hΔ : S.HasDeliveries Δ) (h : Inv S c H) (h4 : Holds4 S c) {x : Ag}
+theorem loc_attempt (wf : S.WF) (hΔ : S.HasDeliveries Δ)
+    (hl : ∀ y, S.isLocal (sigmaConf S c y)) (h : Inv S c H) (h4 : Holds4 S c) {x : Ag}
     {k : ℕ} {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) (.attempt k) D N) :
     Holds4 S (Function.update c x ((c x \ D) ∪ N)) ∧
       Matches S ⟨c, w⟩ (.loc x (.attempt k)) ⟨Function.update c x ((c x \ D) ∪ N), w'⟩ := by
   cases hf with
   | attempt hp hw hcond hfr hfi =>
   rename_i g a
-  refine agree_matches hΔ h h4 (r := ⟨x, k, a + 1⟩) (h.prop_voter _ _ _ _ hp) hfr hcond hw
+  refine agree_matches wf hΔ hl h h4 (r := ⟨x, k, a + 1⟩) (h.prop_voter _ _ _ _ hp) hfr hcond hw
     ?_ ?_ ?_ ?_ ?_
   · intro y a; simp only [mem_upd]; by_cases y = x <;> simp [*]
   · intro y r g; simp only [due_upd (D := {PAtom.prop k a _}) (by simp)]; simp [Due]
@@ -410,14 +413,15 @@ theorem loc_attempt (hΔ : S.HasDeliveries Δ) (h : Inv S c H) (h4 : Holds4 S c)
   · intro y r g; simp only [Agreed, mem_upd]; by_cases y = x <;> simp +contextual [*]
   · intro y j; simp only [mem_upd]; by_cases y = x <;> simp [*]
 
-theorem loc_voteYes (hΔ : S.HasDeliveries Δ) (h : Inv S c H) (h4 : Holds4 S c) {x : Ag}
+theorem loc_voteYes (wf : S.WF) (hΔ : S.HasDeliveries Δ)
+    (hl : ∀ y, S.isLocal (sigmaConf S c y)) (h : Inv S c H) (h4 : Holds4 S c) {x : Ag}
     {r : Att Ag} {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) (.voteYes r) D N) :
     Holds4 S (Function.update c x ((c x \ D) ∪ N)) ∧
       Matches S ⟨c, w⟩ (.loc x (.voteYes r)) ⟨Function.update c x ((c x \ D) ∪ N), w'⟩ := by
   cases hf with
   | voteYes hx hne hatt hw hcond hfr hfi =>
   rename_i g
-  refine agree_matches hΔ h h4 (r := r) hx hfr hcond hw ?_ ?_ ?_ ?_ ?_
+  refine agree_matches wf hΔ hl h h4 (r := r) hx hfr hcond hw ?_ ?_ ?_ ?_ ?_
   · intro y a; simp only [mem_upd]; by_cases y = x <;> simp [*]
   · intro y r g; simp only [due_upd (D := ∅) (by simp)]; simp [Due]
   · intro y r' g'; simp only [Agreed, mem_upd]
@@ -529,7 +533,10 @@ theorem commit_matches (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hsuf : S.Suffice)
         · exact wf.del_parts g y _ hyp
       simp [Sys.produce, this]
     rw [this]
-    refine hΔ.keeps _ _ hy' _ _ ?_ hold
+    have hl := wf.local_reach _ (.step hr (.act ⟨hready, hwilled⟩)) y
+    change S.isLocal (S.produce (sigmaConf S c) g y) at hl
+    rw [this] at hl
+    refine hΔ.keeps_union wf hy' hl ?_ hold
     by_cases hyp : y ∈ S.parts g
     · exact hΔ.recipient_add g y _ hyp hyv
     · rw [wf.add_parts g y _ hyp]; exact Set.empty_subset _
@@ -901,8 +908,8 @@ theorem Good.step (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hsuf : S.Suffice)
     case willing i =>
       exact other (by simp) (loc_willing wf h4 (hi2.wills_ok (x, .willing x i) (hv _ rfl)) hf)
     case withdraw => exact other (by simp) (loc_withdraw h4 hf)
-    case attempt => exact other (by simp) (loc_attempt hΔ hi h4 hf)
-    case voteYes => exact other (by simp) (loc_voteYes hΔ hi h4 hf)
+    case attempt => exact other (by simp) (loc_attempt wf hΔ (wf.local_reach _ hr) hi h4 hf)
+    case voteYes => exact other (by simp) (loc_voteYes wf hΔ (wf.local_reach _ hr) hi h4 hf)
     case abort => exact other (by simp) (loc_abort hi h4 hf)
     case closeAbort => exact other (by simp) (loc_closeAbort hi h4 hf)
     case closeCommit => exact other (by simp) (loc_closeCommit wf hΔ hi hi2.willing_guard h4 hf)

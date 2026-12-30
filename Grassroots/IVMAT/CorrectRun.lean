@@ -799,7 +799,7 @@ theorem Suffix.false (C : Ctx S M r on) (Z : Suffix S r on x e g m₁) (hA : r.A
     cases ht : P.take x (r.state k x).st (r.state k x).sent (.no e g) with
     | none =>
       rw [ht] at h7
-      exact (Z.waits (k + 1) (by omega)).refd (h7.2 (by simp) (.inr ⟨rfl, (Z.waits k (by omega)).att⟩))
+      exact (Z.waits (k + 1) (by omega)).refd (h7.2 (by simp) (.inr rfl))
     | some t => cases P.may _ _ _ _ _ ht
   · exact h (Z.waits m (by omega)).att
   · exact (Z.waits m (by omega)).unwilling h

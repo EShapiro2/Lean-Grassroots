@@ -115,7 +115,7 @@ theorem compilation_of_c4 [Finite P] [LinearOrder P] (hS : Setting W 𝒢) (h�
 /-- Corollary (Cascade), of the contracts of the Calculus, with no hypothesis on the guards.
 Difference: representation.  Decisions 166, 168. -/
 theorem cascade_of_c4 [Finite P] [LinearOrder P] (hS : Setting W 𝒢) (h𝒢 : 𝒢.Finite) (Ch : Choice W 𝒢 P)
-    {Δ : P → Set (GAtom Ag)} (hD : Deliveries Ch Δ) (hs : (sysOf W 𝒢 P Ch.rules).Suffice)
+    {Δ : P → Set (GAtom Ag)} (hD : Deliveries Ch.voters Δ) (hs : (sysOf W 𝒢 P Ch.rules).Suffice)
     {D : Dispatch (sysOf W 𝒢 P Ch.rules)} (r : CRun D) (σ : Order r) (hn : r.CreatesNew) :
     ∃ R : PRun (sysOf W 𝒢 P Ch.rules),
       (∀ k s, once (fun n => tau D (r.state n)) k = some s → R.state k = s) ∧

@@ -176,7 +176,8 @@ theorem strong_deliveries (wf : S.WF) (hv : ∀ g, S.voters g = S.parts g) :
   voter_add _ _ _ _ _ _ := id
   voter_del _ _ _ _ _ _ := id
   voter_same g m _ s D hD := by simp [Set.subset_empty_iff.1 hD]
-  keeps g m _ s D hD h := by rw [Set.subset_empty_iff.1 hD, Set.union_empty]; exact h
+  local_add _ _ _ _ hd := absurd hd id
+  keeps _ _ _ _ _ _ hd := absurd hd id
 
 /-- "The voters of `g` are its participants, so `g` is ready in `c`, by Lemma (Locality).  So the
 voters suffice." -/
@@ -186,7 +187,7 @@ theorem strong_suffice (hv : ∀ g, S.voters g = S.parts g) : S.Suffice :=
 def strongTests : Tests S (fun _ => ∅) where
   atoms _ _ := ∅
   finite _ _ := Set.finite_empty
-  tests g q _ s D hD h _ := by rw [Set.subset_empty_iff.1 hD, Set.union_empty] at h; exact h
+  tests g q _ s D hD _ h _ := by rw [Set.subset_empty_iff.1 hD, Set.union_empty] at h; exact h
 
 /-- Corollary (Strong Consistency), the part Correct: "With each participant of each act a voter of
 it", a run of `𝒢^P` over `P` induces a run of `𝒢` over `P`, and a correct run induces a correct
