@@ -2,6 +2,7 @@
 
 Lean T4, 2026-12-30.  TGLP is Moded-Types d2d1eba, GLP is GLP-ICLP-2026 9b2cef0, and the code is GLP 04a5e26ae.
 The programs are in the directory of the same name.  I ran each of them.
+I ran them again at GLP 2d77fdc36, the code of GLP T25 that follows the papers.  The outcomes are the same, but `repeated_writer` is refused there.
 
 ## The result
 
@@ -41,7 +42,7 @@ How I checked it:
 
 1. I changed the 22 declarations of the root, and with the unchanged compiler 863 of the 894 load.
 2. The other 31 have a goal of `run/3` with writers.  The compiler reads it by the declaration, and also at the first argument of `run/3`.  I made it read it by the declaration only, which is one line, and all the 31 load.
-3. `term-in-place-of-the-wildcard.diff` has the two changes.
+3. At GLP 2d77fdc36, 789 of the 894 load, and all the 789 load with the two changes.  `term-in-place-of-the-wildcard.diff` has them, for that commit.
 4. I counted it in a second way: in no body goal of the 894 does a term whose type has a mode inversion, an opaque type or `MutualRef` stand at a wildcard.
 
 ## The declarations of the root
@@ -67,7 +68,7 @@ How I checked it:
 | `'_integer'`, `'_round'`, `'_floor'`, `'_ceil'` | an integer; abort on an infinite real.  See finding 3 |
 | `'_random'`, `'_split_random_seed'`, `'_now'` | integers |
 | `'_string_concat'`, `'_term_to_string'`, `'_hash'`, `'_string_to_characters'`, `'_self_key'`, `'_sign'` | strings, or a list of strings |
-| `'_string_to_term'` | `term(T)` with `T` ground, or `none`.  A text with a variable gives `none`.  See finding 4 |
+| `'_string_to_term'` | a ground term; the guard `term_text` refuses a text with a variable.  See finding 4 |
 | `'_list_to_tuple'`, `'_tuple_to_list'` | the parts of the input.  See finding 1 |
 | `'_rated'`, `'_step_clock'` | `go(T)`, `stop`; `released(T)`, `stopped(T)`, `T` a number.  The runtime assigns the token later, at the type `Token` |
 | `'_allocate_mutual_reference'`, `'_stream_append'`, `'_close_mutual_reference'` | cause 2 |
@@ -91,5 +92,5 @@ I ran the kernels that a REPL or a simulation can run.  I read the code of those
    - Theorem Soundness is of one agent, so it holds.  But TGLP, `sec:runtime-boundary`, says that "the peer writes every variable of the conversation as a well-typed program under the same type discipline", and here the peer runs the same well-typed module.
    - Proposed: only a system module calls `global_send`, and the parameter of `send_to_net` is the type of the messages in the declaration of `agent/2`.
 3. `floor(pow(10.0, 200))` gives 9223372036854775807.  The type is right and the value is wrong.
-4. GLP has `string_to_term(String?, Term)` and the guard `term_text`; the code at 04a5e26ae has `string_to_term(String?, Parsed)` and no `term_text`.  GLP main at 4230f4eef has `procedure(X) string_to_term(String?, X)`, whose result may have any type that the caller names.
+4. GLP main at 4230f4eef has `procedure(X) string_to_term(String?, X)`, whose result may have any type that the caller names.  The papers and GLP 2d77fdc36 have `string_to_term(String?, Term)` with the guard `term_text`, which is right.
 5. TGLP has the constant `[]` in `String` by row 7 of the table of consistency, but the transitions of `String` are of string literals only.  I propose, in the type automaton: "for any string literal `s`, and for `[]`".
