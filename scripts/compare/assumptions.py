@@ -7,7 +7,8 @@ TREE/abstract and TREE/digital.  SPHERES is what `TREE/tools/spheres.py --tree S
 checks of the implications are left out.
 
 It prints a line for each failure, then the counts.  docs/assumptions.md has the list of the assumptions, and those
-that `tools/syntax.py` of the Calculus checks.  It exits with 1 if an assumption fails."""
+that `tools/syntax.py` of the Calculus checks.  It exits with 1 if an assumption fails, or if there is a line that it
+does not read.  test_assumptions.py has its tests."""
 import collections, functools, itertools, os, re, sys
 
 TREE = sys.argv[1]
@@ -280,6 +281,8 @@ def check_contract(c):
             fail('a contract of the set (S2)', n, q)
     if n in inh(n) | supers(n):
         fail('no contract is above itself (Lang.Wf.wf, irrefl)', n)
+        return
+    declared_names(n)
     if c.inh and set(c.sub) - {s for i in c.inh for s in subs(i)}:
         fail('sub_iff (Lang.Wf)', n)
     if ('person' in declared(n)) == bool(supers(n)):
@@ -302,7 +305,10 @@ def literals(s):
     out = []
     for x in filter(None, split_top(s)):
         m = re.match(r'(~?)([a-z][A-Za-z_0-9]*)\((.*)\)$', x)
-        out.append((m[1] == '~', m[2], [a.lstrip('*#') for a in split_top(m[3])]) if m else (x[0] == '~', x.lstrip('~'), []))
+        if not m:
+            fail('unread, a literal', '', x)
+            continue
+        out.append((m[1] == '~', m[2], [a.lstrip('*#') for a in split_top(m[3])]))
     return out
 
 
@@ -313,6 +319,8 @@ def implications(spheres):
         for f in sorted(os.listdir(d)):
             for l in open(os.path.join(d, f)):
                 m = re.match(r"(.*?:\d+\S*) \S+ ([^|:]+): (.*?)<-(.*)$", l.rstrip())
+                if '<-' in l and not m:
+                    fail('unread, an implication', f, l.rstrip())
                 if m:
                     g = re.search(r'guarded by (.*?)(?: possibly |\.?$)', m[4])
                     one = re.search(r' possibly (.*?)\.?$', m[4])
@@ -330,12 +338,16 @@ def parse(x):
     return ('_',) if x == '_' else ('v', x) if x[:1].isupper() else (x, ())
 
 
+def anonymous(t):
+    return t == ('_',) or t[0] != 'v' and len(t) > 1 and any(map(anonymous, t[1]))
+
+
 def match(p, t, s):
     """s extended so that the term p, with the terms of s for its variables, is t; None if there is none."""
     if p[0] == 'v':
         if p[1] in s:
             return s if s[p[1]] == t else None
-        return None if '_' in repr(t) else {**s, p[1]: t}
+        return None if anonymous(t) else {**s, p[1]: t}
     if p[0] != t[0] or t[0] == 'v' or len(p) != len(t) or len(p) > 1 and len(p[1]) != len(t[1]):
         return None
     for x, y in zip(p[1], t[1]) if len(p) > 1 else ():
@@ -360,31 +372,117 @@ def instances(small, large, s):
 
 NAME = r'[A-Z][A-Za-z0-9]*'
 VALUES = {'le', 'ge', 'gt', 'lt', 'eq', 'ne', 'sum', 'product', 'difference', 'today', 'author'}     # their first place may have a number or a date
+# the kinds of agents of the Calculus, and the kinds that the contracts use with no definition 'A *K* is a K2'
+UNDER = {'person': {'party'}, 'ward': {'party'}, 'child': {'ward'}, 'organisation': {'ward'}, 'service': {'ward'},
+         'AI agent': {'ward'}, 'member': {'person'}, 'rider': {'person'}, 'driver': {'person'}, 'community network': {'organisation'}}
+
+
+def sentences(n):
+    """The sentences of the header of n: the lines after its first line and before its first clause."""
+    out = []
+    for l in ALL[n].text[2:]:
+        if re.match(r'\d+\. |Logic pragmas', l):
+            break
+        out += re.split(r'(?<=\.) (?=[A-Z])', l.strip())
+    return out
+
+
+def singular(k):
+    return {'children': 'child', 'parties': 'party'}.get(k) or re.sub(r'ie$', 'y', re.sub(r'(?<!s)s$', '', k))
 
 
 @functools.lru_cache(None)
 def names_line(n):
-    """The kinds of each name in the line of the names of n, 'Alice and Bob are persons, Wendy a ward.', in the singular."""
+    """The kinds of each name that n declares, 'Alice and Bob are persons, Wendy a ward.': a set of kinds, of which each
+    is a set of alternatives, 'a person or a ward'.  A definition, 'A *pet* is a ward.', is no declaration of a name."""
     out = collections.defaultdict(set)
-    line = next((l for l in ALL[n].text[2:4] if re.match(NAME + r'\b.* (?:is|are) ', l)), '')
-    names = r'%s(?:(?:, and |, | and )%s)*' % (NAME, NAME)
-    for m in re.finditer(r'(%s)(?: is| are)? (?:an? )?([a-z][a-z -]*?)(?=, | and %s|[;.]|$)' % (names, NAME), line):
-        for x in re.findall(NAME, m[1]):
-            out[x].add(re.sub(r'ie$', 'y', re.sub(r's$', '', m[2])))
+    for s in sentences(n):
+        if '*' in s or not re.match(r'%s(?:,| and| is| are) ' % NAME, s):
+            continue
+        waits, maybe = [], False
+        for item in re.split(r', and (?=[A-Z])|, (?=[A-Z])| and (?=[A-Z])', re.split(r'; ', s.rstrip('.'))[0]):
+            m = re.fullmatch(r'(%s)(?: (?:is|are))?(?: an?)? ([A-Za-z].*)' % NAME, item)
+            if m and re.match(r'possibly |or |any of ', m[2]):
+                waits, maybe = [], True
+            elif m:
+                kind = re.split(r' (?:that|who|whom|which|whose|with|of|for|in|at|by|and|named|may)\b|, ', m[2])[0]
+                for x in waits + [m[1]]:
+                    out[x].add(frozenset(singular(re.sub(r'^an? ', '', k)) for k in kind.split(' or ')))
+                waits, maybe = [], False
+            elif re.fullmatch(NAME, item) and not maybe:
+                waits.append(item)
+            elif not maybe and not re.match(NAME + ' or ', item):
+                fail('unread, a declaration of names', n, item)
+        if waits:
+            fail('unread, names with no kind', n, waits)
+    return out
+
+
+@functools.lru_cache(None)
+def kinds_above():
+    """The kinds that each kind is under: UNDER, and the definitions 'A *K* is a K2 ...' of all the contracts."""
+    up = {k: set(v) for k, v in UNDER.items()}
+    found = [(k, m) for n in ALL for s in sentences(n) for k, m in re.findall(r"\*([A-Za-z][A-Za-z'’ -]*)\*(?:,| is) an? ([^,;:.]+)", s)]
+    known = set(up) | {'party'} | {k for k, _ in found}
+    for k, phrase in found:
+        for part in re.split(r' that is an? | and an? ', phrase):
+            noun = re.split(r' (?:that|who|whom|which|whose|with|of|for|in|at|by|named|created|hosted|governed|holding|its|has)\b', part)[0].split(' ')
+            for i in range(len(noun)):
+                if ' '.join(noun[i:]) in known and ' '.join(noun[i:]) != k:
+                    up.setdefault(k, set()).add(' '.join(noun[i:]))
+                    break
+    return up
+
+
+@functools.lru_cache(None)
+def of_agents(kind):
+    """The kind is party, or a kind under it."""
+    seen, todo = set(), [kind]
+    while todo:
+        k = todo.pop()
+        if k == 'party':
+            return True
+        if k not in seen:
+            seen.add(k)
+            todo += kinds_above().get(k, ())
+    return False
+
+
+@functools.lru_cache(None)
+def declared_names(n):
+    """Each name that n declares, or else a contract that it inherits from, or else one that it is a subcontract of:
+    True if it is over agents, and else False."""
+    out = {}
+    for q in ALL[n].sub + ALL[n].inh:
+        out.update(declared_names(q))
+    for x, ks in names_line(n).items():
+        over = {all(map(of_agents, k)) for k in ks}
+        if len(over) > 1:
+            fail('a name with two kinds', n, x, sorted(map(sorted, ks)))
+        out[x] = over == {True}
     return out
 
 
 def over_agents(imps):
-    """The names of each contract that are over agents: those that have an atom or guard, and those of a kind of agent,
-    also one that is only an argument.  A kind of agent is a kind of a name that has an atom or guards in some contract."""
-    owns = collections.defaultdict(set)
+    """The names of each contract that are over agents, by their declared kinds.  A name that has an atom or guards is
+    declared of a kind of agent, and each name of an implication is declared: a name that is not is a failure, so that
+    nothing is left out unseen."""
+    out, all_names, owns = {}, collections.defaultdict(set), collections.defaultdict(set)
     for n, _, H, B, G, _ in imps:
         owns[n] |= set(G) | {l[2][0] for l in H + B if l[2] and l[1] not in VALUES}
-    kind = {'person', 'ward', 'party', 'organisation'}
-    for n in owns:
-        for x in owns[n]:
-            kind |= names_line(n).get(x, set())
-    return {n: owns[n] | {x for q in {n} | inh(n) for x, k in names_line(q).items() if k & kind} for n in owns}
+        all_names[n] |= owns[n] | {v for l in H + B for a in l[2] for v in re.findall(r'\b[A-Z]\w*', a)}
+    for n in all_names:
+        d = declared_names(n)
+        for x in sorted(all_names[n]):
+            if x not in d:
+                if x in owns[n]:
+                    fail('a name that has an atom or guards, with no declared kind', n, x)
+                else:
+                    print('read as a constant, a name with no declared kind:', n + ':', x)
+            elif x in owns[n] and not d[x]:
+                fail('a name that has an atom or guards, and its kind is of no agent', n, x)
+        out[n] = {x for x in d if d[x]} | owns[n]
+    return out
 
 
 def created(H, B, G):

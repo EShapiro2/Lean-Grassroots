@@ -2,11 +2,11 @@
 
 By Lean Paper T3, 2026-12-30.  A proof shows no fault in an assumption.  So each assumption of the Lean text on contracts and vocabularies is here, with its check on the contracts themselves.
 
-The contracts are the 185 of `calculus/abstract` and `calculus/digital` of GLP, branch digital-revision, at 07d6ae4c3.  The papers are the Calculus 568615b4, the digital paper 6c74619a and IVMAT 96d8479.
+The contracts are the 185 of `calculus/abstract` and `calculus/digital` of GLP, branch digital-revision, at 5dc43c1f6.  The papers are the Calculus 568615b4, the digital paper 6c74619a and IVMAT 96d8479.
 
 The checks:
 
-- **A**: `python3 -I scripts/compare/assumptions.py GLP/calculus SPHERES`, of this repo.
+- **A**: `python3 -I scripts/compare/assumptions.py GLP/calculus SPHERES`, of this repo.  A variable is over agents by the declared kind of its name and the definitions of the kinds, and a line that the script does not read is a failure.  `test_assumptions.py` has its tests, among them the cases of pull requests 374 and 376 of the audit.
 - **S**: `calculus/tools/gcsas.py` and `syntax.py` of GLP, on 183 contracts, as Relay and Digital Relay are suspended.  No fault.
 - **R**: read by Lean Paper T3.
 
