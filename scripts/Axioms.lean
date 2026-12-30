@@ -122,3 +122,10 @@ open Grassroots.IVMAT
 #print axioms Grassroots.IVMAT.CRun.induces
 #print axioms Grassroots.IVMAT.CRun.induces_once
 #print axioms Grassroots.IVMAT.cascade_isRun
+#print axioms Grassroots.IVMAT.PReach.begun
+#print axioms Grassroots.IVMAT.ready_of
+#print axioms Grassroots.IVMAT.Suffix.present
+#print axioms Grassroots.IVMAT.compilation_correct
+#print axioms Grassroots.IVMAT.cascade_correct
+#print axioms Grassroots.IVMAT.compilation_contracts
+#print axioms Grassroots.IVMAT.cascade_contracts

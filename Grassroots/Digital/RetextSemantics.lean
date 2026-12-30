@@ -6,7 +6,7 @@ predicates such that a computable atom `s` is true of an agent in a local state 
 is true of the agent in `μ` of that local state."  Here the map is a one-to-one map `e` of the
 strings onto the strings, and a run of a set of contracts is carried to a run of the set of the
 contracts with `e(T)` for each canonical text `T`.
-Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit eadb478, main.tex.
+Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit ee5fae4, main.tex.
 -/
 import Grassroots.Digital.RetextImp
 

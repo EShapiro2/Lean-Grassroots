@@ -144,9 +144,11 @@ def AGoal.make (a : AGoal Ag Atom Vol A) (D N : PLoc Ag Atom Vol A) (L : List (N
   { a with st := (a.st \ D) ∪ {b ∈ N | ¬ b.IsSend}, pend := none, out := a.out ++ L }
 
 /-- The own acts that the agent goal puts up: "It puts up a vote unwilling only on an attempt that
-its person refused, and Propose of an act of the machine only if the act is found." -/
-def PutsUp (P : Dispatch S) (a : AGoal Ag Atom Vol A) : Rule Ag Vol A → Prop
-  | .voteUnwilling r => ∃ g, (r, g) ∈ a.refd ∧ .recd (.att r g) ∈ a.st
+its person refused, and Propose of an act of the machine only if the act is found."
+Difference: the agent goal of an agent that is neither a person nor operated puts up its vote
+unwilling with no question.  Decision 165. -/
+def PutsUp (P : Dispatch S) (x : Ag) (a : AGoal Ag Atom Vol A) : Rule Ag Vol A → Prop
+  | .voteUnwilling r => ¬ S.Willer x ∨ ∃ g, (r, g) ∈ a.refd ∧ .recd (.att r g) ∈ a.st
   | .propose g => g ∈ P.mach → g ∈ a.found
   | _ => True
 
@@ -169,11 +171,11 @@ inductive CStep (P : Dispatch S) : CConf Ag Atom Vol A → Option (PLabel Ag Vol
       CStep P c none (Function.update c x { c x with pend := some .own })
   | ownInput {c x} : (c x).pend = some .own →
       CStep P c none (Function.update c x { c x with pend := none })
-  /-- "and otherwise drops the answer" -/
-  | drop {c x a} : (c x).pend = some (.ans a) → a ≠ .report → P.take x (c x).st (c x).sent a = none →
+  /-- "and otherwise drops the answer".  A no refuses the attempt, and may refuse others. -/
+  | drop {c x a R} : (c x).refd ∪ {q | a = .no q.1 q.2 ∧ .recd (.att q.1 q.2) ∈ (c x).st} ⊆ R → (c x).pend = some (.ans a) → a ≠ .report → P.take x (c x).st (c x).sent a = none →
       CStep P c none (Function.update c x { c x with
         pend := none
-        refd := (c x).refd ∪ {q | a = .no q.1 q.2 ∧ .recd (.att q.1 q.2) ∈ (c x).st} })
+        refd := R })
   /-- "the agent goal keeps the last one" -/
   | report {c x F} : (c x).pend = some (.ans .report) →
       CStep P c none (Function.update c x { c x with pend := none, found := F })
@@ -193,8 +195,10 @@ inductive CStep (P : Dispatch S) : CConf Ag Atom Vol A → Option (PLabel Ag Vol
       P.take x (c x).st (c x).sent a = some (.hello q) →
       CStep P c (some (.will x (.meet q x))) (Function.update c x { c x with
         pend := none, sent := insert q (c x).sent, out := (c x).out ++ [(.hello, q)] })
-  | dispProto {c x q μ} : (c x).pend = some (.msg q (.proto μ)) →
-      CStep P c none (Function.update c x { c x with pend := none, st := insert (.recd μ) (c x).st })
+  /-- An attempt that arrives may be refused with no question.  Decision 165. -/
+  | dispProto {c x q μ R} : (c x).refd ⊆ R → (c x).pend = some (.msg q (.proto μ)) →
+      CStep P c none (Function.update c x { c x with
+        pend := none, st := insert (.recd μ) (c x).st, refd := R })
   | dispHello {c x q} : (c x).pend = some (.msg q .hello) →
       CStep P c none (Function.update c x { c x with pend := none, got := insert q (c x).got })
   | dispStarted {c x q} : (c x).pend = some (.msg q .started) →
@@ -202,7 +206,7 @@ inductive CStep (P : Dispatch S) : CConf Ag Atom Vol A → Option (PLabel Ag Vol
         pend := none, st := (c x).st ∪ {b | b = .joined ∨ b = .maker q} })
   /-- An own act of a local implication. -/
   | own {c x l D N L} : (c x).pend = none → .joined ∈ (c x).st → l.vol x = none →
-      Fires S x (c x).st l D N → PutsUp P (c x) l → Sends N L →
+      Fires S x (c x).st l D N → PutsUp P x (c x) l → Sends N L →
       CStep P c (some (.loc x l)) (Function.update c x ((c x).make D N L))
   /-- "An agent that has sent `q` a `hello` and received one from `q`, and has no `met(q)`, may
   take Meet". -/

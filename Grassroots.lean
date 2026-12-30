@@ -67,6 +67,11 @@ import Grassroots.IVMAT.Once
 import Grassroots.IVMAT.Compiled
 import Grassroots.IVMAT.Induces
 import Grassroots.IVMAT.InducedRun
+import Grassroots.IVMAT.Takes
+import Grassroots.IVMAT.Kept
+import Grassroots.IVMAT.Begun
+import Grassroots.IVMAT.CorrectRun
+import Grassroots.IVMAT.Cascade
 import Grassroots.Calculus.Operations
 import Grassroots.Calculus.Citations
 import Grassroots.Calculus.Examples

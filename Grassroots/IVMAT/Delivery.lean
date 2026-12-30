@@ -17,12 +17,12 @@ namespace Grassroots.IVMAT
 variable {Ag Atom Vol A : Type} {S : Sys Ag Atom Vol A} [LinearOrder Ag] {M : Names S}
   {Δ : Ag → Set Atom} {r : PRun S} {T : Set Ag} {X : Set A}
 
-theorem PRun.refs (L : Live S M Δ r T) (n : ℕ) : Refs S (r.state n).conf (r.hist n) := by
+theorem PRun.refs_of (wf : S.WF) (r : PRun S) (n : ℕ) : Refs S (r.state n).conf (r.hist n) := by
   induction n with
   | zero => rw [r.init]; exact Refs.initial
   | succ n ih =>
-    have h := r.inv L n
-    have K := r.msgs L n
+    have h := (r.facts wf n).1
+    have K := (r.facts wf n).2
     show Refs S _ ((r.hist n).after _ (r.label n))
     cases hl : r.label n with
     | none => rw [(r.stop n hl).1]; exact ih
@@ -49,7 +49,10 @@ theorem PRun.refs (L : Live S M Δ r T) (n : ℕ) : Refs S (r.state n).conf (r.h
         · rfl
       | create => exact ih.other (by intro y b hb; cases b <;> simp_all [PAtom.Other])
       | communicate hxy _ _ hm => exact ih.communicate K h hxy hm
-      | loc _ hf => rw [Hist.after_loc h hf]; exact ih.loc L.wf h K hf
+      | loc _ hf => rw [Hist.after_loc h hf]; exact ih.loc wf h K hf
+
+theorem PRun.refs (L : Live S M Δ r T) (n : ℕ) : Refs S (r.state n).conf (r.hist n) :=
+  r.refs_of L.wf n
 
 /-- "Each proposal … ends", of an act that is not of `X`. -/
 theorem ends [Finite Ag] (L : Live S M Δ r T) (hX : Holding r T X) {k : ℕ} {p : Ag} {g : A}

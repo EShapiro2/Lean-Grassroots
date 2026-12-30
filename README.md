@@ -68,7 +68,7 @@ The examples of the paper, as theorems (`Examples.lean`, `ExampleRun.lean`), for
 
 ## Digital Realisation of Grassroots Contracts
 
-Source: `EShapiro2/DigitalRealisation-of-Grassroots-Contracts`, commit `eadb478` (2026-12-29).  Lean: `Grassroots/Digital/`.
+Source: `EShapiro2/DigitalRealisation-of-Grassroots-Contracts`, commit `ee5fae4` (2026-12-29).  Lean: `Grassroots/Digital/`.
 
 | Statement of the paper | Lean | State |
 |---|---|---|
@@ -174,7 +174,13 @@ Source: `EShapiro2/IVMAT`, commit `70d17c5` (2026-12-29).  Lean: `Grassroots/IVM
 | Definitions (The Function tau: Local States), (Wills) | `tauConf`, `tauWills`, `tau` | defined |
 | Theorem (Compilation), item 1 | `Induces.lean`: `CStep.moves`; `InducedRun.lean`: `CRun.induces`, `CRun.induces_once` | proved |
 | Corollary (Cascade), its first part | `cascade_isRun` | proved |
-| Lemma (Own Acts), Theorem (Compilation), item 2, and the second part of Corollary (Cascade) | | not in Lean |
+| The runs of the compiled program that are correct, and in which each approval question is answered or decided and the machines find each act | `CorrectRun.lean`: `CRun.Correct`, `CRun.Answered`, `CRun.FindsEach` | defined; `CRun.Correct` has the statement of Lemma (Own Acts) (decision 166) |
+| Lemma (Ready), item 2 | `CorrectRun.lean`: `ready_of`, `Ctx.joins` | proved |
+| A guard of an attempt comes to be present, a step of the proof of Theorem (Compilation), item 2 | `Begun.lean`: `PReach.begun`; `Suffix.present` | proved |
+| Theorem (Compilation), item 2 | `compilation_correct` | proved, from the statement of Lemma (Own Acts), with the changes of the program of decision 165 |
+| Corollary (Cascade), its second part | `cascade_correct` | proved, as item 2 of the theorem |
+| Theorem (Compilation) and Corollary (Cascade), of the contracts of the Calculus | `Cascade.lean`: `compilation_contracts`, `cascade_contracts` | proved, as item 2 of the theorem, with the hypothesis `GuardsApart` (decision 167) |
+| Lemma (Own Acts) | | not in Lean |
 
 ## The tables
 

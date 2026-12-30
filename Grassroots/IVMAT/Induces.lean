@@ -241,10 +241,10 @@ theorem tau_idle {x : Ag} {a : AGoal Ag Atom Vol A} (h1 : a.st = (c x).st) (h2 :
     grind
 
 /-- "`x` has `rec(μ)`" from the reading of `μ`. -/
-theorem tau_dispProto {x q : Ag} {μ : Msg Ag A}
+theorem tau_dispProto {x q : Ag} {μ : Msg Ag A} {R : Set (Att Ag × A)}
     (hp : (c x).pend = some (.msg q (.proto μ))) :
-    tau P (Function.update c x { c x with pend := none, st := insert (.recd μ) (c x).st }) =
-      tau P c := by
+    tau P (Function.update c x { c x with
+      pend := none, st := insert (.recd μ) (c x).st, refd := R }) = tau P c := by
   refine tau_ext ?_ ?_
   · intro y b
     simp only [tauConf, Starts, Function.update_apply, Set.mem_ofPred_eq]
@@ -579,11 +579,11 @@ theorem CInv.step (wf : S.WF) (I : CInv S c) (R : PReach S (tau P c))
     constructor <;> simp only [Starts, Function.update_apply] at * <;> grind
   | ownInput hp =>
     constructor <;> simp only [Starts, Function.update_apply] at * <;> grind
-  | drop hp =>
+  | drop _ hp =>
     constructor <;> simp only [Starts, Function.update_apply] at * <;> grind
   | report hp =>
     constructor <;> simp only [Starts, Function.update_apply] at * <;> grind
-  | dispProto hp =>
+  | dispProto _ hp =>
     constructor <;> simp only [Starts, Function.update_apply] at * <;> grind
   | dispHello hp =>
     constructor <;> simp only [Starts, Function.update_apply] at * <;> grind
@@ -667,7 +667,7 @@ theorem CStep.moves (wf : S.WF) (M : Names S) (I : CInv S c) (R : PReach S (tau 
   | @readMsg x q m L₁ L₂ hp ho => exact follows_readMsg wf M I R hp ho
   | readOwn hp => exact .inl ⟨rfl, tau_idle rfl rfl rfl (by simp [hp]) (by simp) (by simp [hp])⟩
   | ownInput hp => exact .inl ⟨rfl, tau_idle rfl rfl rfl (by simp [hp]) (by simp) (by simp [hp])⟩
-  | drop hp _ ht =>
+  | drop _ hp _ ht =>
     refine .inl ⟨rfl, tau_idle rfl rfl rfl (by simp [hp]) (by simp) ?_⟩
     intro b h; rw [hp] at h; cases h; exact ht
   | @report x F hp =>
@@ -676,7 +676,7 @@ theorem CStep.moves (wf : S.WF) (M : Names S) (I : CInv S c) (R : PReach S (tau 
     cases ht : P.take x (c x).st (c x).sent .report with
     | none => rfl
     | some t => cases P.may _ _ _ _ _ ht
-  | dispProto hp => exact .inl ⟨rfl, tau_dispProto hp⟩
+  | dispProto _ hp => exact .inl ⟨rfl, tau_dispProto hp⟩
   | dispHello hp => exact .inl ⟨rfl, tau_dispHello hp⟩
   | dispStarted hp => exact .inl ⟨rfl, tau_dispStarted I hp⟩
   | join hp ht => exact .inr ⟨_, rfl, step_join I hp ht⟩
