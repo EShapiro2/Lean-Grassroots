@@ -15,6 +15,7 @@ Task: the Lean proofs of GLP (GLP-ICLP-2026), IGLP (CGLP) and TGLP (Moded-Types)
 5. Mails with GLP #24: 13:55 UTC, its five texts; 14:00 UTC, my answer: they are right, with small changes.
 6. Udi has two questions in Papers Grassroots: that only the reader may be repeated, and `MutualRef(X)`.
 7. Of the 894 programs that load, one file repeats a writer: `programs/tests/srsw/ground_writer_multi_ok.glp` of GLP.
+8. GLP fd282cb is not confirmed: its sentence on body kernels is not complete.  My mail of 15:22 UTC has the text, and a third program against Soundness, which calls `run/2`.
 
 ## The next steps
 

@@ -58,6 +58,13 @@ GLP and TGLP do not say how it is reduced, so the propositions do not cover a pr
 Proposed, in GLP, Section Guards, after "primitives not directly accessible to user programs": "In the semantics a body kernel is a set of unit clauses, as \verb|'_add'(2,3,5)|."
 With this the Lean theorems cover it, and TGLP needs that each of these unit clauses is well-typed.
 
+Later, 2026-12-30 15:22 UTC, for GLP fd282cb: three kinds of kernels are more than a unit clause.
+- The kernels of a mutual reference assign the stream tail that it holds.
+- `'_start_clock'` and `'_step_clock'` assign the pending tokens.
+- `'_run'(G, M)` reduces to the goal `G` of the module `M`.  Its goal is at a wildcard, so Soundness is false of a program that calls `run/2`: `F1 ::= f(Integer?).  F2 ::= f(Real).  exported procedure q(F2?).  q(f(0.5)).  procedure go(F1?, Module?).  go(F, M) :- run(q(F?), M?).  procedure main(Integer).  main(X?) :- self_module(M), go(f(X), M?).` has the outcome `0.5`.
+
+Lean has only kernels of a unit clause.
+
 ### 5. dGLP and madGLP: no waiting guards
 
 IGLP has this assumption, and says so.
