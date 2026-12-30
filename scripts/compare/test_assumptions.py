@@ -100,5 +100,18 @@ case('a predicate with an underscore in a term', ('Alice is a person, First a nu
      ['kept(Alice,First) <- guarded by Alice.']), ('Alice is a person, First a number.', DONE,
      ['kept(Alice,meeting_day(First)), finished(Alice) <- guarded by Alice.']), [])
 
+# the fault of Guardians:3, Unfriend, of 2026-12-30 (CSSN T25), and that of Warded Groups:3, Ward add
+WARDS = ('Alice and Bob are persons, Wendy and Will wards.', 'x is a ward = ward(x); y is a guardian of x = guardian(y,x); x and y are friends = friend(x,y)')
+CREATE = 'ward(Wendy), guardian(Alice,Wendy), friend(Alice,Wendy), friend(Wendy,Alice) <- person(Alice) guarded by Alice.'
+BY_WARD = '~friend(Wendy,Bob), ~friend(Bob,Wendy) <- guardian(Alice,Wendy), friend(Wendy,Bob), friend(Bob,Wendy) guarded by Alice.'
+BY_BOB = '~friend(Bob,Wendy), ~friend(Wendy,Bob) <- %sfriend(Bob,Wendy), friend(Wendy,Bob) guarded by Bob.'
+PART = 'a ward takes the part of a person'
+case('Unfriend with no condition person', (*WARDS, [CREATE, BY_WARD, BY_BOB % '~guardian(Bob,Wendy), ']), None, [PART])
+case('Unfriend of a person', (*WARDS, [CREATE, BY_WARD, BY_BOB % 'person(Bob), ~guardian(Bob,Wendy), ']), None, [])
+case('Unfriend of a person by another condition', (*WARDS, [CREATE, BY_WARD, BY_BOB % 'guardian(Bob,Will), ']), None, [])
+# a guardian that is a ward takes its acts by its guardians in turn, by the definitions of Guardians
+case('Unfriend of a guardian, who may be a ward', (*WARDS, [CREATE, 'guardian(Will,Wendy) <- ward(Will), guardian(Alice,Wendy) guarded by Alice.',
+     BY_WARD, BY_BOB % 'guardian(Bob,Will), ']), None, [])
+
 print('the tests of assumptions.py:', 'OK' if not wrong else 'FAILED, %d' % len(wrong))
 sys.exit(bool(wrong))

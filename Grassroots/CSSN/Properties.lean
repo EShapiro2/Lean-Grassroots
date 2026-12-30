@@ -1,7 +1,7 @@
 /-
 Child-Safe Social Networking, Section 4.4: Propositions (Guardians' Capabilities) (4) and (The Child's Consent) (4),
 of a contract with the implications of Children.
-Source: EShapiro2/SGLP, commit 7df73bc, sections/child-safe.tex and sections/appendix-cascade.tex.
+Source: EShapiro2/SGLP, commit e3a27c3, sections/child-safe.tex and sections/appendix-cascade.tex.
 -/
 import Grassroots.CSSN.Always
 import Grassroots.CSSN.Children
@@ -68,6 +68,7 @@ theorem guardian_ends_friendship {x g q : Ag} (hx : Is F (r.state n).conf "child
   have h1 := hI.guardian _ _ hg
   have h2 := hI.friend _ _ hq
   have h3 : ¬ Rel F (r.state n).conf "has_guardian" x q := fun h => hnq (hI.has _ _ h)
+  have h4 : ¬ Rel F (r.state n).conf "guardian" x q := fun h => (hI.child _ hx).1 (hI.person _ _ h)
   have hk' : Rel F (r.state n).conf "knows" g q := hk.resolve_left hgq
   have hR := can_of hS.ok hA.unfriend (by decide) (by decide) (by decide) (f := three "Alice" "Wendy" g x q)
     (g := children29.valOf (three "Alice" "Wendy" g x q) (Tm.leaf g))
@@ -81,7 +82,7 @@ theorem guardian_ends_friendship {x g q : Ag} (hx : Is F (r.state n).conf "child
     (by
       intro l hl
       simp only [children29, List.mem_cons, List.not_mem_nil, or_false] at hl
-      rcases hl with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      rcases hl with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
         simp [LTrue, at_, no, FArg.val, FImp.valOf, three, FImp.ty, children29, hp, hS.vocab.knows.1] <;>
         first | exact Or.inl hk' | assumption)
     (by

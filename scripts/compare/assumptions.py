@@ -1,10 +1,11 @@
 #!/usr/bin/env python3
-"""assumptions.py TREE [SPHERES] --- the assumptions of Lean on contracts and vocabularies, checked on the contracts.
+"""assumptions.py TREE [SPHERES [roles]] --- the assumptions of Lean on contracts and vocabularies, checked on the contracts.
 
 TREE is the directory calculus of a clone of GLP: the first lines and the Logic pragmas of the contracts of
 TREE/abstract and TREE/digital.  SPHERES is what `TREE/tools/spheres.py --tree SPHERES` writes, with
 `tools/gcsas.py` run in SPHERES/abstract and in SPHERES/digital: the implications of each contract.  Without it the
-checks of the implications are left out.
+checks of the implications are left out.  With the word roles it prints also the roles that `check_roles` leaves to a
+reader.
 
 It prints a line for each failure, then the counts.  docs/assumptions.md has the list of the assumptions, and those
 that `tools/syntax.py` of the Calculus checks.  It exits with 1 if an assumption fails, or if there is a line that it
@@ -549,6 +550,86 @@ def sub(t, s):
     return s[t[1]] if t[0] == 'v' else t if len(t) == 1 else (t[0], tuple(sub(x, s) for x in t[1]))
 
 
+def role_kinds(n):
+    """Of each name of n over agents, 'person' if each kind it is declared with is a person, 'other' if none may be, and
+    else None."""
+    out = {}
+    for q in ALL[n].sub + ALL[n].inh:
+        out.update(role_kinds(q))
+    for x, ks in names_line(n).items():
+        if all(map(of_agents, (k for a in ks for k in a))):
+            each = {'person' if under(k, 'person') else None if under('person', k) else 'other' for a in ks for k in a}
+            out[x] = each.pop() if len(each) == 1 else None
+    return out
+
+
+def under(kind, top):
+    """The kind is top, or a kind under it."""
+    seen, todo = set(), [kind]
+    while todo:
+        k = todo.pop()
+        if k == top:
+            return True
+        if k not in seen:
+            seen.add(k)
+            todo += kinds_above().get(k, ())
+    return False
+
+
+# the acts of a person that a ward takes too, by its own will: it leaves a group, and removes a member of its group
+BY_A_WARD = re.compile(r'(Digital )?Groups:3\S*( .*)? (Leave|Remove)$')
+
+
+def check_roles(imps, every=False):
+    """No ward takes the part of a person past its guardian.  A names line gives a name its kind, and only the conditions
+    of an act say that an agent is of it (Children, record item 80).  So Unfriend of Guardians:3, of Bob a person, was
+    also an act of a ward, on 2026-12-30, though Ward unfriend has that effect only by a guardian of the ward.
+
+    The failure: an agent x guards an act and is declared a person, its conditions do not say that x is a person, and
+    another act of the contract has the same effect, with a ward for x, and with a guardian of the ward among those who
+    guard it.  An act that x takes as a guardian is left out: a guardian may be a ward, and takes it by its guardians.  The conditions say it as person(x), or as an atom whose place has only persons.  Those places are found
+    by induction on the acts of the contract and of those that it is a subcontract of: a place has only persons if each
+    act that adds the atom puts there a person by its conditions.  With every, it prints also each other role of a
+    person whose conditions do not say so, once for each act: an act that has no such other act is to be read."""
+    of = collections.defaultdict(list)
+    for i in imps:
+        of[i[0]].append(i)
+    open_roles = set()
+    for n in sorted(of):
+        all_acts = of[n] + [i for q in sorted(supers(n)) for i in of.get(q, ())]
+        if 'guardian' not in declared(n):
+            continue
+        only = {(l[1], k) for i in all_acts for l in i[2] + i[3] if not l[0] for k in range(len(l[2]))}
+
+        def persons(B):
+            return {l[2][k] for l in B if not l[0] for k in range(len(l[2])) if l[1] == 'person' or (l[1], k) in only}
+        while True:
+            bad = {(l[1], k) for _, _, H, B, _, _ in all_acts for l in H if not l[0] for k, x in enumerate(l[2])
+                   if (l[1], k) in only and x not in persons(B)}
+            if not bad:
+                break
+            only -= bad
+        kind = role_kinds(n)
+        by_guardian = []
+        for _, act, H, B, G, _ in of[n]:
+            for neg, p, a in B:
+                if p == 'guardian' and not neg and a[0] in G and a[1] not in persons(B):
+                    by_guardian.append((act, H, B, a[1]))
+        for _, act, H, B, G, _ in of[n]:
+            for x in sorted(set(G) - persons(B)):
+                if kind.get(x) != 'person':
+                    continue
+                open_roles.add((act, x))
+                past = {a for a, H1, B1, w in by_guardian if a != act and any(s.get(x) == ('v', w) for s in instances(H, H1, {}))
+                        and not any(not l[0] and l[1] == 'guardian' and l[2][0] == x for l in B)}
+                if past and not BY_A_WARD.match(act):
+                    fail('a ward takes the part of a person', n, act, x, 'as in', ', '.join(sorted(past)))
+    if every:
+        for act, x in sorted(open_roles):
+            print('open:', act + ':', x)
+    print(len(open_roles), 'roles of a person that guards an act, whose conditions do not say that it is a person')
+
+
 if __name__ == '__main__':
     for c in ALL.values():
         check_vocabulary(c)
@@ -557,6 +638,7 @@ if __name__ == '__main__':
     if len(sys.argv) > 2:
         imps = list(implications(sys.argv[2]))
         check_implications(imps)
+        check_roles(imps, 'roles' in sys.argv[3:])
         print(len(imps), 'implications of', len({i[0] for i in imps}), 'contracts')
     for k, v in sorted(fails.items()):
         print('%4d  %s' % (v, k))

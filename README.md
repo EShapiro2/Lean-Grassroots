@@ -194,7 +194,7 @@ Source: `EShapiro2/IVMAT`, commit `96d8479` of its branch `revision` (2026-12-30
 
 ## Child-Safe Social Networking (CSSN)
 
-Source: `EShapiro2/SGLP`, commit `7df73bc` of its branch `revision` (2026-12-30), and the contracts Children and Child Browsing of `EShapiro2/Children`, commit `9259a2f`; these two contracts are unchanged at `0eced7f`.  Udi has not yet approved it.  Lean: `Grassroots/CSSN/`.  The statements are proved of the contracts, in the runs of the Calculus (decisions 193 to 197).
+Source: `EShapiro2/SGLP`, commit `e3a27c3` of its branch `revision` (2026-12-30), and the contracts Children and Child Browsing of `EShapiro2/Children`, commit `56451b5`.  Udi has not yet approved it.  Lean: `Grassroots/CSSN/`.  The statements are proved of the contracts, in the runs of the Calculus (decisions 193 to 200).
 
 | Statement of the paper | Lean | State |
 |---|---|---|
@@ -215,6 +215,34 @@ Source: `EShapiro2/SGLP`, commit `7df73bc` of its branch `revision` (2026-12-30)
 | A run in which the statements have an instance: two children, their guardians, friends and groups, a retired child, and a child with a site | `Play.lean`: `exists_run`, `world_setting`; `Family.lean`: `children_family`, `children_retired`, `browsing_family` | proved |
 | Section 4.6, "By Corollary Cascade of that paper, each run of the program that it defines, in which the agents created are new, induces a run of the contract", and its next sentence | `Cascade.lean`: `children_cascade`, `children_voters` | proved, for voters that pass the check of that paper; Children has such voters |
 | The compiler and its voters, the simulation and the app | | not in Lean |
+
+### The prohibitions of the clauses of Children
+
+Each prohibition of a clause of `contracts/Children/full-contract.txt`, as a theorem on a transaction of a run, of Children and of Child Browsing (`children_bound`, `browsing_bound`; decision 200).  Lean: `Prohibitions.lean`, where no other file is named.
+
+| Clause | What it forbids | Lean |
+|---|---|---|
+| Friendship:1, Children:2 | a friendship with no consent of the two, and of the guardians of a child | `new_friends`; `Consent.lean`: `befriends` |
+| Friendship:2, Guardians:3 | the end of a friendship by one who is neither of the two, nor a guardian of one | `ends_friendship` |
+| Groups:1, Warded Groups:1 | a message to one who is not a friend, or by another | `gets_message` |
+| Groups:2, Warded Groups:2, Children:3 | a child's group with no consent of a guardian; the end of a group by another | `leads` |
+| Groups:3, Warded Groups:3, Children:3 | a membership with no consent of the member, of the leader, and of a guardian of a child; one that is no friend of the leader; one who is no child, in a child's group; the end of a membership by another | `joins_group`, `joins_child`, `ends_membership` |
+| Groups:4, Warded Groups:1 | a message to a group by one who is no member; its delivery by another than the leader, or to one who is no member | `posts`, `gets_group_message` |
+| Acquaintance:1 and 2, Children:2 | to know another with no consent, and with no consent of the guardians of a child | `learns`; `Consent.lean`: `comes_to_know` |
+| Ward:1, Guardians:1, Children:1 | a child whose creator is not a person, a friend and a guardian of theirs | `enters` |
+| Ward:2, Guardians:5, Warded Groups:3 | to retire a child with no guardian of theirs; a new fact of a retired child | `Consent.lean`: `retires`; `retired_gets_nothing` |
+| Guardians:2, "Wendy may not end a friendship with her guardian" | the fault of 2026-12-30 | `ends_guardian_friendship`, `guardian_is_friend`; `Fault.lean`: `fault`, `faulty_not_bound` |
+| Guardians:2, Children:6, Make guardian | a guardian with no consent of the new one and of each present one, or who is no person or no friend | `makes_guardian`, `guardian_person`, `child_guards_no_one`, `agrees`, `agreements_current` |
+| Guardians:2, Children:6, Resign, End guardian, Guardian unfriend | the end of a guardianship with no consent of another guardian; of one by the others, with no consent of each | `ends_guardianship`, `ends_guardian_friendship` |
+| Guardians:2, Allow | an allowance, or its end, by one who is no guardian | `allows` |
+| Guardians, "A ward is not a guardian of itself, directly or through other wards" | | `ward_not_guardian`, `child_guards_no_one` |
+| Child Browsing:1, Children:4 | a site with no consent of a guardian, or its end by another | `Contracts.lean`: `site_added`, `site_ended`, `site_not_retired` |
+
+Of these no theorem on a run is in Lean:
+
+1. Ward:3, Undertake: a guardian has a child undertake a contract.  Lean decides that each such implication is guarded by a guardian (`Forbids.undertake`), and has no theorem on a run.
+2. Guardians, the judgement of a ward "follows from its facts by a rule": the contract has no rule, and the atom is computable.
+3. What the machine does not enforce: Friendship:3, Loss of Trust; Children:1, "a legal parent"; Children:4, "and not before"; Children:5, a minor who is not a ward.
 
 ## The tables
 

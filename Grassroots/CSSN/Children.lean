@@ -1,6 +1,6 @@
 /-
 The implications of Children and of Child Browsing, printed by scripts/children.py.  Do not edit.
-Source: EShapiro2/Children, commit 9259a2f, contracts/Children and contracts/Child-Browsing.
+Source: EShapiro2/Children, commit 56451b5, contracts/Children and contracts/Child-Browsing.
 -/
 import Grassroots.CSSN.Flat
 
@@ -507,6 +507,7 @@ def children27 : FImp :=
       at_ "Wendy" "allowed" [.str "WardEnd"],
       no "Wendy" "has_guardian" [.var "Bob"],
       no "Bob" "guardian" [.var "Wendy"],
+      no "Wendy" "guardian" [.var "Bob"],
       at_ "Wendy" "judges_end" [.var "Bob"],
       at_ "Wendy" "friend" [.var "Bob"],
       at_ "Bob" "friend" [.var "Wendy"],
@@ -523,6 +524,7 @@ def children27o : FImp :=
       at_ "Wendy" "allowed" [.str "WardEnd"],
       no "Wendy" "has_guardian" [.var "Bob"],
       no "Bob" "guardian" [.var "Wendy"],
+      no "Wendy" "guardian" [.var "Bob"],
       at_ "Wendy" "judges_end" [.var "Bob"],
       at_ "Wendy" "friend" [.var "Bob"],
       at_ "Bob" "friend" [.var "Wendy"]],
@@ -536,7 +538,8 @@ def children28 : FImp :=
       no "Wendy" "member" [.any, .var "Bob"],
       no "Bob" "listed" [.var "Wendy", .any],
       no "Wendy" "listed" [.var "Bob", .any]],
-     [no "Bob" "guardian" [.var "Wendy"],
+     [at_ "Bob" "person" [],
+      no "Bob" "guardian" [.var "Wendy"],
       at_ "Bob" "friend" [.var "Wendy"],
       at_ "Wendy" "friend" [.var "Bob"]],
      ["Bob"], [], [], []⟩
@@ -545,7 +548,8 @@ def children28 : FImp :=
 def children28o : FImp :=
     ⟨[no "Bob" "friend" [.var "Wendy"],
       no "Wendy" "friend" [.var "Bob"]],
-     [no "Bob" "guardian" [.var "Wendy"],
+     [at_ "Bob" "person" [],
+      no "Bob" "guardian" [.var "Wendy"],
       at_ "Bob" "friend" [.var "Wendy"],
       at_ "Wendy" "friend" [.var "Bob"]],
      ["Bob"], [], [], []⟩
@@ -563,6 +567,7 @@ def children29 : FImp :=
       at_ "Wendy" "has_guardian" [.var "Alice"],
       no "Wendy" "has_guardian" [.var "Bob"],
       no "Bob" "guardian" [.var "Wendy"],
+      no "Wendy" "guardian" [.var "Bob"],
       at_ "Wendy" "friend" [.var "Bob"],
       at_ "Bob" "friend" [.var "Wendy"]],
      ["Alice"], [], [], []⟩
@@ -576,6 +581,7 @@ def children29o : FImp :=
       at_ "Wendy" "has_guardian" [.var "Alice"],
       no "Wendy" "has_guardian" [.var "Bob"],
       no "Bob" "guardian" [.var "Wendy"],
+      no "Wendy" "guardian" [.var "Bob"],
       at_ "Wendy" "friend" [.var "Bob"],
       at_ "Bob" "friend" [.var "Wendy"]],
      ["Alice"], [], [], []⟩

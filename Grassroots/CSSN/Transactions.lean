@@ -1,7 +1,7 @@
 /-
 Child-Safe Social Networking: the transactions that the paper writes out, Children befriend and Child unfriend of
 Section 4.3 and Allow, Disallow and Of age of Section 4.7, are those that the acts of the contracts carry out.
-Source: EShapiro2/SGLP, commit 7df73bc, sections/atomic-transactions.tex, sections/artefact-txn-child-befriend.tex,
+Source: EShapiro2/SGLP, commit e3a27c3, sections/atomic-transactions.tex, sections/artefact-txn-child-befriend.tex,
 sections/artefact-txn-child-unfriend.tex and sections/browsing.tex.
 -/
 import Grassroots.CSSN.Contracts
@@ -59,7 +59,7 @@ open Classical in
 /-- **Child unfriend**`(r, q, p)`. -/
 noncomputable def childUnfriend (r q p : Ag) : VGT Ag where
   pre l := q ∈ (l p).knows ∧ p ∈ (l r).guardians ∧ r ∈ (l p).kids ∧ q ∉ (l r).guardians ∧ r ∉ (l q).kids ∧
-    q ∈ (l r).friends ∧ r ∈ (l q).friends
+    q ∉ (l r).kids ∧ q ∈ (l r).friends ∧ r ∈ (l q).friends
   post l x := if x = r then { l r with
         friends := (l r).friends \ {q}, groups := (l r).groups \ {g | g.2 = q}, members := (l r).members \ {m | m.1 = q} }
     else if x = q then { l q with
@@ -154,8 +154,9 @@ theorem childUnfriend_carries :
   have e2 := h.val_eq "Bob" (by decide) (by decide)
   have hno : ∀ {s x y}, no x s [.var y] ∈ children29.body → children29.AgentVar y → FImp.FPrim F s → s ≠ "person" →
       ¬ Rel F c s (f x) (f y) := fun hb hy hpr hs => h.neg _ hb rfl hpr hs _ ((h.match_var hy).2 rfl)
-  refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_⟩
+  refine ⟨⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_⟩
   iterate 3 holds h hp ag hk
+  · exact hno (by decide) (ag _ (by decide)) (hp _ (by decide)).1 (by decide)
   · exact hno (by decide) (ag _ (by decide)) (hp _ (by decide)).1 (by decide)
   · exact hno (by decide) (ag _ (by decide)) (hp _ (by decide)).1 (by decide)
   iterate 2 holds h hp ag hk
@@ -375,7 +376,7 @@ theorem childUnfriend_can (hC : F.HasImp children29) (hG : ∀ C ∈ F.imps, ∀
     (h : (childUnfriend x q p).pre (comp F (r.state n).conf)) :
     Can W F P (r.state n).conf (childUnfriend x q p).guards fun c' =>
       comp F c' = (childUnfriend x q p).post (comp F (r.state n).conf) := by
-  obtain ⟨h1, h2, h3, h4, h5, h6, h7⟩ := h
+  obtain ⟨h1, h2, h3, h4, h5, h8, h6, h7⟩ := h
   have hI := inv hS.ok hS.vocab hS.keeps r n
   have hp := fun s hs => (hS.vocab.prim s hs)
   have hxq := (hI.irrefl _ _ h6).1
@@ -389,7 +390,7 @@ theorem childUnfriend_can (hC : F.HasImp children29) (hG : ∀ C ∈ F.imps, ∀
     (by
       intro l hl
       simp only [children29, List.mem_cons, List.not_mem_nil, or_false] at hl
-      rcases hl with rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
+      rcases hl with rfl | rfl | rfl | rfl | rfl | rfl | rfl | rfl <;>
         simp [LTrue, at_, no, FArg.val, FImp.valOf, three, FImp.ty, children29, hp, hS.vocab.knows.1] <;>
         first | exact Or.inl ‹_› | assumption)
     (by

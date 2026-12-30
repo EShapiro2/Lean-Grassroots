@@ -65,6 +65,8 @@ structure Fire (W : World TS Ag) (F : FContract) (c c' : Config Ag) (C : FImp) (
       (FImp.FRefl F l.pred ∧ ts = [Tm.leaf (f l.agent)]))
   neg : ∀ l ∈ C.body, l.neg = true → FImp.FPrim F l.pred → l.pred ≠ "person" → ∀ ts, Match val l.args ts →
     ¬ Has F c (f l.agent) l.pred ts
+  comp : ∀ l ∈ C.body, l.neg = false → FImp.FComp F l.pred →
+    ∃ ts, Match val l.args ts ∧ W.compTrue (f l.agent) (c (f l.agent)) ⟨toPred F.text l.pred, ts⟩
   person : ∀ x, FImp.person x ∈ C.body → W.person (f x)
   typed : ∀ x ∈ C.vars, W.hasType (val x) (C.ty x)
 
@@ -148,6 +150,7 @@ theorem fire_idle {a : Act TS Ag} (ha : a.IsAct W F.set) {G : Contract TS} (h : 
       · exact fun h1 => Or.inl ⟨h1, fun l hl hn => by rw [(hhead l hl).1] at hn; cases hn⟩
     pos := by simp [idle]
     neg := by simp [idle]
+    comp := by simp [idle]
     person := by simp [idle]
     typed := by
       intro x hx
@@ -264,6 +267,20 @@ theorem fire_of_imp {a : Act TS Ag} (ha : a.IsAct W F.set) {c : Config Ag} (hc :
     neg := by
       intro l hl hn hp hne ts hm h1
       refine (hr.body _ (hbody l hl)).2 hn ((htrue l hl hp).2 ⟨_, Or.inl h1, isInstance_lit.2 ⟨rfl, hm⟩⟩)
+    comp := by
+      intro l hl hn hc
+      have hc' := (FContract.sig_computable hF).2 hc
+      rcases (hr.body _ (hbody l hl)).1 hn with (⟨h1, -⟩ | ⟨-, A, hA, h1⟩) | h1
+      · exact absurd hc' (sig_primitive_not_computable hF.wellFormed h1)
+      · obtain ⟨φ, ts⟩ := A
+        obtain ⟨h2, h3⟩ := isInstance_lit (W := W) (T := F.text) (s := l.pred) (ts := ts) |>.1 (by
+          rw [hA]
+          have : toPred F.text l.pred = φ := congrArg Atom.pred hA
+          rw [this]; exact Atom.isInstance_up _)
+        have : toPred F.text l.pred = φ := congrArg Atom.pred hA
+        exact ⟨ts, h3, this ▸ h1⟩
+      · obtain ⟨cl, h2, -⟩ := h1
+        exact absurd h2 FContract.sig_clause
     person := by
       intro x hx
       have h1 := (hr.body _ (hbody _ hx)).1 rfl

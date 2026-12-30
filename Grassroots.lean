@@ -96,7 +96,9 @@ import Grassroots.CSSN.Invariants
 import Grassroots.CSSN.Consent
 import Grassroots.CSSN.Always
 import Grassroots.CSSN.Properties
+import Grassroots.CSSN.Prohibitions
 import Grassroots.CSSN.Contracts
+import Grassroots.CSSN.Fault
 import Grassroots.CSSN.Play
 import Grassroots.CSSN.Family
 import Grassroots.CSSN.Transactions

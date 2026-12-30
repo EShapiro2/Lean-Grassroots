@@ -2,10 +2,11 @@
 Child-Safe Social Networking, Sections 4.4 and 4.7, of the contracts Children and Child Browsing: Lemma (Mutuality)
 and Propositions (Guardians' Capabilities), (The Child's Consent) and (Grassroots Property), and the claims on Child
 Browsing.  Each condition on the implications is decided by computation.
-Source: EShapiro2/SGLP, commit 7df73bc, sections/child-safe.tex, sections/browsing.tex and
-sections/appendix-cascade.tex, over EShapiro2/Children, commit 9259a2f.
+Source: EShapiro2/SGLP, commit e3a27c3, sections/child-safe.tex, sections/browsing.tex and
+sections/appendix-cascade.tex, over EShapiro2/Children, commit 56451b5.
 -/
 import Grassroots.CSSN.Properties
+import Grassroots.CSSN.Prohibitions
 import Grassroots.Calculus.Activity
 
 namespace Grassroots.CSSN
@@ -18,6 +19,14 @@ theorem children_safe : Safe children where
   vocab := by decide +kernel
   keeps := by decide +kernel
   consents := by decide +kernel
+/-- The conditions of the prohibitions hold of Children. -/
+theorem children_bound : Bound children where
+  words := by decide +kernel
+  comp := by decide +kernel
+  forbids := by
+    intro C hC hn
+    constructor <;> revert C <;> decide +kernel
+
 theorem children_acts : ChildActs children where
   unfriend := by decide +kernel
   withdraw := by decide +kernel
@@ -36,6 +45,14 @@ theorem browsing_safe : Safe browsing where
   vocab := by decide +kernel
   keeps := by decide +kernel
   consents := by decide +kernel
+/-- The conditions of the prohibitions hold of Child Browsing. -/
+theorem browsing_bound : Bound browsing where
+  words := by decide +kernel
+  comp := by decide +kernel
+  forbids := by
+    intro C hC hn
+    constructor <;> revert C <;> decide +kernel
+
 theorem browsing_acts : ChildActs browsing where
   unfriend := by decide +kernel
   withdraw := by decide +kernel
@@ -182,5 +199,17 @@ theorem site_removed (r : Run W browsing.set P) (n : ℕ) {x g : Ag} {d : Tm Ag}
         (by decide) (by decide)
       simpa [FArg.val, FImp.valOf, three, FImp.ty, browsing59] using this)
   simpa [browsing59, three, eq_comm, Set.ofPred_eq_eq_singleton] using hR
+
+/-- Child Browsing:1, Disallow, and Children:4: a site of a child is removed only by the consent of a guardian of
+theirs, by Disallow or by Of age. -/
+theorem site_ended (r : Run W browsing.set P) {n : ℕ} {a : Act TS Ag} (ht : r.Takes n a) {p : Ag} {d : Tm Ag}
+    (h0 : Has browsing (r.state n).conf p "site" [d]) (h1 : ¬ Has browsing (r.state (n + 1)).conf p "site" [d]) :
+    ∃ g ∈ a.guards W, Rel browsing (r.state n).conf "guardian" g p := by
+  have key : ∀ C ∈ browsing.imps, ∀ l ∈ C.head, l.pred = "site" → l.neg = true →
+      C.ByGuardian l.agent fun _ => True := by decide +kernel
+  obtain ⟨C, hC, h⟩ := fire_of_takes browsing_safe.ok r ht
+  obtain ⟨l, hl, hn, hs, rfl, -⟩ := h.lose (by decide) h0 h1
+  obtain ⟨g, h2, h3, -⟩ := h.by_guardian browsing_safe.vocab (key C hC l hl hs hn)
+  exact ⟨_, h2, h3⟩
 
 end Grassroots.CSSN

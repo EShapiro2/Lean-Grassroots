@@ -2,7 +2,7 @@
 
 By Lean Paper T3, 2026-12-30.  A proof shows no fault in an assumption.  So each assumption of the Lean text on contracts and vocabularies is here, with its check on the contracts themselves.
 
-The contracts are the 185 of `calculus/abstract` and `calculus/digital` of GLP, branch digital-revision, at 5dc43c1f6.  The papers are the Calculus 568615b4, the digital paper 6c74619a and IVMAT 96d8479.
+The contracts are the 185 of `calculus/abstract` and `calculus/digital` of GLP, branch digital-revision, at a21a9e985.  The papers are the Calculus 568615b4, the digital paper 6c74619a and IVMAT 96d8479.  Those of CSSN are at Children 56451b5.
 
 The checks:
 
@@ -80,6 +80,7 @@ The Digital contract of each of these contracts failed in the same way.  With co
 | The name in a new place is one name by each parent | R | holds: Denominated Currencies and Denominated Coins both have Dollar |
 | A union has one origin of each predicate | A | holds |
 | A union has one declaration of each predicate | A | **fails in three contracts** |
+| No ward takes the part of a person past its guardian (`check_roles`, decision 201); no proof has it as a hypothesis | A | **fails in Warded Groups and Digital Warded Groups**, Ward add, at GLP a21a9e985 |
 | The full text and the operations give the same implications | S | holds: "commute yes" for each contract |
 
 ### The propositions of Section 5
