@@ -1,21 +1,21 @@
 /-
 Grassroots Contracts Calculus, Section 2.1 (Facts and Parametric Acts), and of Section 2.2 the full
 text of a contract.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 4859b649, sections/01a-english.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit c7c4ab46, sections/01a-english.tex.
 -/
 import Grassroots.Calculus.Syntax
 
 namespace Grassroots.Calculus
 
-/-- "A phrase is a sequence of words and of different variables, its places, each with a type, the
-first over agents."  A word is `some w`, and a place is `none`.
-Difference: representation.  Decision 44. -/
+/-- "A phrase is a sequence of words and variables.  Its variables are its places, each with a type, the
+first over agents."  A word is `inl w`, and the variable that is place `i` is `inr i`, each time that it occurs.
+Difference: representation.  Decisions 44, 190. -/
 structure Phrase where
-  items : List (Option String)
+  items : List (String ⊕ ℕ)
   deriving DecidableEq
 
 /-- The number of the places of a phrase. -/
-def Phrase.places (ph : Phrase) : ℕ := ph.items.count none
+def Phrase.places (ph : Phrase) : ℕ := (ph.items.filterMap Sum.getRight?).dedup.length
 
 /-- What is in a place of a fact other than the first.
 "It may have 'any' in a place other than the first."  "A name is a word with a type, and a constant is a

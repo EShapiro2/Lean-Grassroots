@@ -157,3 +157,4 @@ open Grassroots.IVMAT
 #print axioms Grassroots.IVMAT.exists_choice
 #print axioms Grassroots.IVMAT.compilation_of_c4
 #print axioms Grassroots.IVMAT.cascade_of_c4
+#print axioms Grassroots.Calculus.Contract.WellFormed.superAct

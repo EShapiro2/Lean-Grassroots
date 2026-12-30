@@ -6,7 +6,7 @@ Check: `sh scripts/check.sh`.
 
 ## Grassroots Contracts Calculus
 
-Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `4859b649` of its branch `revision` (2026-12-30), the whole paper compared, which Udi has not yet approved.  Lean: `Grassroots/Calculus/`.  A row says where Lean has less than the paper, and the rows with "not in Lean" are not proved.
+Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `c7c4ab46` of its branch `revision` (2026-12-30), the whole paper compared, which Udi has not yet approved.  Lean: `Grassroots/Calculus/`.  A row says where Lean has less than the paper, and the rows with "not in Lean" are not proved.
 
 Lean is wider than the paper in one thing that each theorem has: a declaration of a predicate has no number and no types of its arguments, so an atom is not checked against it (`Decl`, decision 110).
 
@@ -16,6 +16,7 @@ Lean is wider than the paper in one thing that each theorem has: a declaration o
 | Section 3.2, Definitions (Configuration), (Act), (Computable predicate), (Truth), (Body and head in a configuration), (Ready act), (Volition and state), (Transition), (Run) | `Semantics.lean` | defined |
 | Observation (Consent) | `consent` | proved |
 | Observation (First act) | `first_act` | proved |
+| Section 1, "An act of `G` that changes a fact of a supercontract augments one act of that supercontract with conditions, effects or guards" | `SuperAct.lean`: `Contract.WellFormed.superAct` | proved, of a ground instance in which each two variables over agents with one value are possibly one; that it is well-formed after they are merged is not in Lean (decision 189) |
 | Lemma (Functional predicates) | `MayBeTaken.produce_isLocalState`, `Run.isOver` | proved |
 | Observation (Persons), not in the paper since a5251bff | `persons` | proved |
 | W5 and C4: a ready act with no guard changes a local state, which is not in the paper | `NoGuard.lean`: `Ready.changes_of_no_guard` | proved |

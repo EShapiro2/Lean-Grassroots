@@ -3,7 +3,7 @@ A set of contracts with other canonical texts is as in Definition (Set of contra
 Calculus, if the set is.  So the contracts Digital `G`, for
 `G ∈ 𝒢`, are a set of contracts as `𝒢` is.
 Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit 6c74619a, main.tex; and
-EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 4859b649, sections/01b-contract-object.tex.
+EShapiro2/GCC-Grassroots-Contracts-Calculus, commit c7c4ab46, sections/01b-contract-object.tex.
 -/
 import Grassroots.Digital.RetextSemantics
 
@@ -93,15 +93,16 @@ theorem WellFormed.retext (h : G.WellFormed 𝒢) :
         (fun hu => (Pred.retext_undertake_iff e).2 hu)
     · intro n' hn'
       obtain ⟨n, hn, rfl⟩ := List.mem_map.1 hn'
-      rcases h2 n hn with h3 | ⟨K, hK, m, hm, ρ, hρ, haug, hh⟩
+      rcases h2 n hn with h3 | ⟨K, hK, m, hm, σ, ρ, hρ, haug, hh⟩
       · left
         intro l' hl'
         obtain ⟨l, hl, rfl⟩ := List.mem_map.1 hl'
         exact (h3 l hl).imp (declares_retext e ν).2 (fun hu => (Pred.retext_undertake_iff e).2 hu)
       · right
-        refine ⟨K.retext e ν, hK.retext e ν, m.retext e ν, List.mem_map_of_mem hm, ρ, hρ, ?_, ?_⟩
-        · show (n.imp.retext e).Augments ((m.imp.retext e).rename ρ n.imp.ty)
-          rw [Imp.rename_retext]
+        refine ⟨K.retext e ν, hK.retext e ν, m.retext e ν, List.mem_map_of_mem hm,
+          fun v => Tm.retext e (σ v), ρ, hρ.retext e, ?_, ?_⟩
+        · show (n.imp.retext e).Augments ((m.imp.retext e).inst _ ρ n.imp.ty)
+          rw [Imp.inst_retext]
           exact haug.retext e
         · intro l' hl'
           obtain ⟨l, hl, rfl⟩ := List.mem_map.1 hl'
@@ -109,8 +110,8 @@ theorem WellFormed.retext (h : G.WellFormed 𝒢) :
           · exact Or.inl ((declares_retext e ν).2 h4)
           · exact Or.inr (Or.inl ((Pred.retext_undertake_iff e).2 h4))
           · refine Or.inr (Or.inr ?_)
-            show Lit.retext e l ∈ ((m.imp.retext e).rename ρ n.imp.ty).head
-            rw [Imp.rename_retext]
+            show Lit.retext e l ∈ ((m.imp.retext e).inst _ ρ n.imp.ty).head
+            rw [Imp.inst_retext]
             exact List.mem_map_of_mem h4
   c2 := by
     obtain ⟨h1, h2⟩ := h.c2

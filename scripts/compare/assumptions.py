@@ -220,8 +220,6 @@ def check_vocabulary(c):
         vs = [v for t in ts for v in tvars(t)]
         if ts[0][0] != 'v' or ts[0][1] != pl[0]:
             fail('the first place is the agent', n, ph)
-        if len(re.findall(r"(?<![A-Za-z0-9_])(?:%s)(?![A-Za-z0-9_₀-₉])" % '|'.join(set(vs)), ph)) > len(set(vs)):
-            fail('different variables (Phrase)', n, ph)
         for x in pl:
             if x not in vs:
                 print('read as a constant:', n + ':', repr(x), 'of', ph)
@@ -315,52 +313,107 @@ def implications(spheres):
                 m = re.match(r"(.*?:\d+\S*) \S+ ([^|:]+): (.*?)<-(.*)$", l.rstrip())
                 if m:
                     g = re.search(r'guarded by (.*?)(?: possibly |\.?$)', m[4])
+                    one = re.search(r' possibly (.*?)\.?$', m[4])
                     yield file[f[:-4]], m[1] + ' ' + m[2], literals(m[3]), \
                         literals(re.split(r' ?guarded by| ?possibly ', m[4])[0].rstrip('. ')), \
-                        [x.strip() for x in g[1].rstrip('.').split(',')] if g else []
+                        [x.strip() for x in g[1].rstrip('.').split(',')] if g else [], \
+                        [frozenset(x.strip().split('=')) for x in one[1].split(',')] if one else []
 
 
-def renamings(small, large, s):
-    """The renamings, one to one, that extend s and carry each literal of small to one of large."""
+def parse(x):
+    """A term of an implication: ('v', name), ('_',), or (functor or constant, the arguments)."""
+    m = re.fullmatch(r'([^(),]+)\((.*)\)', x)
+    if m:
+        return m[1], tuple(parse(a) for a in split_top(m[2]))
+    return ('_',) if x == '_' else ('v', x) if x[:1].isupper() else (x, ())
+
+
+def match(p, t, s):
+    """s extended so that the term p, with the terms of s for its variables, is t; None if there is none."""
+    if p[0] == 'v':
+        if p[1] in s:
+            return s if s[p[1]] == t else None
+        return None if '_' in repr(t) else {**s, p[1]: t}
+    if p[0] != t[0] or t[0] == 'v' or len(p) != len(t) or len(p) > 1 and len(p[1]) != len(t[1]):
+        return None
+    for x, y in zip(p[1], t[1]) if len(p) > 1 else ():
+        s = match(x, y, s)
+        if s is None:
+            return None
+    return s
+
+
+def instances(small, large, s):
+    """Each s with a term in place of each variable of small, by which each literal of small is one of large."""
     if not small:
         yield s
         return
     a = small[0]
     for b in large:
-        if a[:2] != b[:2] or len(a[2]) != len(b[2]):
-            continue
-        t = dict(s)
-        for x, y in zip(a[2], b[2]):
-            if not x[:1].isupper():
-                ok = x == y
-            elif x in t:
-                ok = t[x] == y
-            else:
-                ok = y[:1].isupper() and y not in t.values()
-                t[x] = y
-            if not ok:
-                break
-        else:
-            yield from renamings(small[1:], large, t)
+        if a[:2] == b[:2] and len(a[2]) == len(b[2]):
+            t = match(('', tuple(map(parse, a[2]))), ('', tuple(map(parse, b[2]))), s)
+            if t is not None:
+                yield from instances(small[1:], large, t)
+
+
+def created(H, B, G):
+    inside = {v for l in B for a in l[2] for v in re.findall(r'\b[A-Z]\w*', a)}
+    return {l[2][0] for l in H if G and l[2] and l[2][0] not in G and l[2][0] not in inside}
 
 
 def check_implications(imps):
     of = collections.defaultdict(list)
     for i in imps:
         of[i[0]].append(i)
-    for n, act, H, B, G in imps:
+    used = collections.Counter()
+    for n, act, H, B, G, one in imps:
         mine = declared(n) | {'undertake'}
         every = mine.union(*[declared(q) for q in supers(n)])
         for neg, p, a in H + B:
             if p not in every:
                 fail('C1, a predicate of the contract', n, act, p)
         rest = [l for l in H if l[1] not in mine]
-        if rest and not any(
-                all(g in s and s[g] in G for g in G1)
-                and all(l in [(x[0], x[1], [s.get(v, v) for v in x[2]]) for x in H1] for l in rest)
-                for q in supers(n) for _, _, H1, B1, G1 in of[q] for s in renamings(H1 + B1, H + B, {})):
-            fail('C1, the head literals of one implication of a supercontract', n, act,
+        if not rest:
+            continue
+        good = []
+        for q in supers(n):
+            for _, act1, H1, B1, G1, one1 in of[q]:
+                for s in instances(H1 + B1, H + B, {}):
+                    image = {v: ('v', v) for v in G1}
+                    image.update(s)
+                    if not all(image[g][0] == 'v' and image[g][1] in G for g in G1):
+                        continue
+                    if {image[x] for x in created(H1, B1, G1)} != \
+                            {image[l[2][0]] for l in H1 + B1 if l[2]} & {('v', x) for x in created(H, B, G)}:
+                        continue
+                    head = [(l[0], l[1], tuple(sub(parse(a), s) for a in l[2])) for l in H1]
+                    if not all((l[0], l[1], tuple(map(parse, l[2]))) in head for l in rest):
+                        continue
+                    merged = [(x, y) for x, y in itertools.combinations(sorted(s), 2)
+                              if s[x] == s[y] and s[x][0] == 'v' and frozenset((x, y)) not in one1]
+                    wider = [tuple(sorted(o)) for o in one for x, y in itertools.product(s, s)
+                             if x != y and {s[x], s[y]} == {('v', z) for z in o} and frozenset((x, y)) not in one1]
+                    good.append((len(merged), len(wider), q, act1, merged, wider, s))
+        if not good:
+            fail('C1, the head literals of one instance of an implication of a supercontract', n, act,
                  ', '.join('~' * l[0] + '%s(%s)' % (l[1], ','.join(l[2])) for l in rest))
+            continue
+        m = min(good, key=lambda g: g[:2])
+        used[m[2] + ' | ' + m[3]] += 1
+        if m[4]:
+            fail('C1, two variables with one term that are not possibly one', n, act, 'of', m[3], m[4])
+        if m[5]:
+            fail('possibly one in an act, and not in the act of the supercontract', n, act, 'of', m[3], m[5])
+        if any(t[0] != 'v' for t in m[6].values()) or len(set(map(repr, m[6].values()))) < len(m[6]):
+            print('an instance, and no renaming:', n + ':', act, 'of', m[3], m[6])
+    for u in sorted(used):
+        print("of an implication of a supercontract:", u)
+    print(sum(used.values()), 'implications with a head literal of a supercontract, of', len(used), 'implications')
+    return used
+
+
+def sub(t, s):
+    return s[t[1]] if t[0] == 'v' else t if len(t) == 1 else (t[0], tuple(sub(x, s) for x in t[1]))
 
 
 if __name__ == '__main__':

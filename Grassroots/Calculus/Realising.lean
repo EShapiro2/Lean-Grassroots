@@ -2,7 +2,7 @@
 Grassroots Contracts Calculus, Section 2.3 (Realising the Grassroots Language): Definition (Atoms of a
 vocabulary), Definition (Implication of an act, act of an implication), Definition (The two maps),
 Proposition (A contract and its implications), Observation (The set of the contracts).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 4859b649, sections/01b2-realising.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit c7c4ab46, sections/01b2-realising.tex.
 -/
 import Grassroots.Calculus.Language
 
@@ -30,7 +30,7 @@ theorem Tm.bind_eq_bind {α β : Type} {σ τ : α → Tm β} {t : Tm α} (h : b
 
 /-- "The phrase '`x` has undertaken `c`', of every vocabulary, has the atom `undertake(x, c)`".
 Difference: representation.  Decision 47. -/
-def undertakePhrase : Phrase := ⟨[none, some "has", some "undertaken", none]⟩
+def undertakePhrase : Phrase := ⟨[.inr 0, .inl "has", .inl "undertaken", .inr 1]⟩
 
 /-- "A name is a variable of its type, a constant is itself, and 'any' is the anonymous variable."
 Difference: none. -/

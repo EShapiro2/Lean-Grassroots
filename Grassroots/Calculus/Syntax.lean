@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 3.1, Definition (Syntax).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit 4859b649, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit c7c4ab46, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Terms
 
@@ -103,6 +103,10 @@ structure Clause.WellFormed {TS : TypeSystem} (cl : Clause TS) (S : Sig TS) : Pr
   computable : ∀ s ∈ cl.body, S.computable s.pred → ∀ t ∈ s.args, ¬ t.Occurs none
   bound : ∀ s ∈ cl.body, ∀ t ∈ s.args, ∀ v, t.Occurs (some v) → v = cl.self ∨ v ∈ cl.params ∨
     ∃ s' ∈ cl.body, S.primitive s'.pred ∧ ∃ t' ∈ s'.args, t'.Occurs (some v)
+
+/-- A literal with the term `σ v` in place of each variable `v` of its atom, at the agent `ρ x`. -/
+def Lit.inst (σ : Var → Tm Var) (ρ : Var → Var) (l : BLit) : BLit :=
+  ⟨l.neg, ρ l.agent, ⟨l.atom.pred, l.atom.args.map (Tm.bind (bodyVal σ))⟩⟩
 
 /-- A literal with its variables renamed by `ρ`. -/
 def Lit.ren (ρ : Var → Var) (l : BLit) : BLit :=
@@ -337,13 +341,23 @@ structure WellFormed (S : Sig TS) : Prop where
   w8 : C.W8 S
   w9 : C.W9 S
 
-/-- An implication with its variables renamed by `ρ`. -/
-def rename (ρ : Var → Var) (ty : Var → TS.Ty) : Imp TS where
-  head := C.head.map (Lit.ren ρ)
-  body := C.body.map (Lit.ren ρ)
+/-- An implication with the term `σ v` in place of each variable `v`, which is the variable `ρ x` for an
+agent `x`. -/
+def inst (σ : Var → Tm Var) (ρ : Var → Var) (ty : Var → TS.Ty) : Imp TS where
+  head := C.head.map (Lit.inst σ ρ)
+  body := C.body.map (Lit.inst σ ρ)
   guards := C.guards.map ρ
   ty := ty
   one := C.one
+
+/-- `σ` has a term in place of each variable of `C`, for the implication `C'`.  The terms are typed, so the
+term of a variable `x` over agents is a variable `ρ x` over agents.
+"Two variables over agents that have the same term, or terms that are possibly one in `C`, are possibly one."
+Difference: reading.  Decision 189. -/
+structure Terms (C' : Imp TS) (σ : Var → Tm Var) (ρ : Var → Var) : Prop where
+  over : ∀ x ∈ C.vars, TS.overAgents (C.ty x) → σ x = Tm.leaf (ρ x) ∧ TS.overAgents (C'.ty (ρ x))
+  one : ∀ x ∈ C.vars, ∀ y ∈ C.vars, TS.overAgents (C.ty x) → TS.overAgents (C.ty y) → x ≠ y →
+    ρ x = ρ y ∨ (ρ x, ρ y) ∈ C'.one ∨ (ρ y, ρ x) ∈ C'.one → (x, y) ∈ C.one ∨ (y, x) ∈ C.one
 
 end Imp
 
@@ -436,9 +450,9 @@ def HasPred (𝒢 : Set (Contract TS)) (φ : Pred) : Prop :=
 "Its implications and the clauses of its declarations are of the predicates that it declares, of the
 predicates of `G₁, …, Gₖ` and of `undertake`."  "An atom with the name of one of these predicates is an
 atom of that predicate."  "The head of each implication `C` of `G` has only literals of predicates that
-`G` declares and of `undertake`, and the head literals of one implication `C′` of `G₁, …, Gₖ` that `C`
-augments, with the variables of `C′` renamed."
-Difference: widening, reading.  Decisions 9, 111. -/
+`G` declares and of `undertake`, and the head literals of one `C′` that `C` augments."  "Here `C′` is an
+implication of a supercontract of `G`, with a term without `_` in place of each universally quantified variable."
+Difference: widening, reading.  Decisions 111, 189. -/
 def C1 (𝒢 : Set (Contract TS)) : Prop :=
   (∀ n ∈ G.imps, (∀ l ∈ n.imp.head, G.HasPred 𝒢 l.atom.pred ∨ l.atom.pred = Pred.undertake) ∧
     (∀ l ∈ n.imp.body, G.HasPred 𝒢 l.atom.pred ∨ l.atom.pred = Pred.undertake)) ∧
@@ -446,10 +460,10 @@ def C1 (𝒢 : Set (Contract TS)) : Prop :=
     G.HasPred 𝒢 s.pred ∨ s.pred = Pred.undertake) ∧
   (∀ n ∈ G.imps,
     (∀ l ∈ n.imp.head, G.Declares l.atom.pred ∨ l.atom.pred = Pred.undertake) ∨
-    ∃ K, G.IsSuper 𝒢 K ∧ ∃ m ∈ K.imps, ∃ ρ : Var → Var, Function.Injective ρ ∧
-      n.imp.Augments (m.imp.rename ρ n.imp.ty) ∧
+    ∃ K, G.IsSuper 𝒢 K ∧ ∃ m ∈ K.imps, ∃ σ ρ, m.imp.Terms n.imp σ ρ ∧
+      n.imp.Augments (m.imp.inst σ ρ n.imp.ty) ∧
       ∀ l ∈ n.imp.head, G.Declares l.atom.pred ∨ l.atom.pred = Pred.undertake ∨
-        l ∈ (m.imp.rename ρ n.imp.ty).head)
+        l ∈ (m.imp.inst σ ρ n.imp.ty).head)
 
 /-- (C2)
 "It declares `person`, a primitive predicate with no arguments, and `k = 0`; or it does not

@@ -1,5 +1,6 @@
 def:vocabulary	A \emph{name} is a word with a type, and a \emph{constant} is a number or a word, with a type.
-def:vocabulary	A \emph{phrase} is a sequence of words and of different variables, its \emph{places}, each with a type, the first over agents.
+def:vocabulary	A \emph{phrase} is a sequence of words and variables.
+def:vocabulary	Its variables are its \emph{places}, each with a type, the first over agents.
 def:vocabulary	A \emph{vocabulary} is a finite set of phrases.
 def:vocabulary	A phrase of a vocabulary may be declared \emph{reflexive}, \emph{persistent}, \emph{functional}, \emph{counted}, \emph{computable} or \emph{derived}.
 def:vocabulary	One place of a counted phrase, its \emph{number}, is over the positive integers.
@@ -102,7 +103,9 @@ def:implication	It is connected, or each of its connected components has a guard
 def:contract	A finite set of predicate declarations with a finite set of well-formed implications is a \emph{well-formed contract} $G$, a \emph{subcontract} of well-formed contracts $G_1, \ldots, G_k$, $k \ge 0$, if:
 def:contract	Its implications and the clauses of its declarations are of the predicates that it declares, of the predicates of $G_1, \ldots, G_k$ and of $\mathit{undertake}$.
 def:contract	An atom with the name of one of these predicates is an atom of that predicate.
-def:contract	The head of each implication $C$ of $G$ has only literals of predicates that $G$ declares and of $\mathit{undertake}$, and the head literals of one implication $C'$ of $G_1, \ldots, G_k$ that $C$ augments, with the variables of $C'$ renamed.
+def:contract	The head of each implication $C$ of $G$ has only literals of predicates that $G$ declares and of $\mathit{undertake}$, and the head literals of one $C'$ that $C$ augments.
+def:contract	Here $C'$ is an implication of a supercontract of $G$, with a term without $\_$ in place of each universally quantified variable.
+def:contract	Two variables over agents that have the same term, or terms that are possibly one in $C$, are possibly one.
 def:contract	It declares $\mathit{person}$, a primitive predicate with no arguments, and $k = 0$; or it does not declare $\mathit{person}$, and $k \ge 1$.
 def:contract	It has a name and each of its implications has a name, a name being a string.
 def:contract	Each implication $C$ of $G$ has an \emph{origin}, the name of $G$ or of another contract and an implication $C'$ that $C$ augments, with the name of $C'$.

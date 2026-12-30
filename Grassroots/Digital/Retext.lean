@@ -4,7 +4,7 @@ Section 3, Definition (The map μ): "The map `μ` carries the canonical text of 
 each `G ∈ 𝒢`, as a value of the type contract, also inside a compound term, and as the text of a predicate."  Here are a map of the canonical
 texts, on terms, atoms, implications, contracts and acts, and its facts.
 Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit 6c74619a, main.tex; and
-EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 4859b649, sections/01b-contract-object.tex.
+EShapiro2/GCC-Grassroots-Contracts-Calculus, commit c7c4ab46, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Meeting
 import Mathlib.Logic.Equiv.Defs
@@ -335,15 +335,36 @@ theorem Lit.ren_retext (f : String → String) (ρ : Var → Var) (l : BLit) :
   simp only [Lit.ren, Lit.retext, Atom.retext, List.map_map, Lit.mk.injEq, Atom.mk.injEq, true_and]
   exact List.map_congr_left (fun t _ => (Tm.retext_map f (Option.map ρ) t).symm)
 
+theorem Lit.inst_retext (f : String → String) (σ : Var → Tm Var) (ρ : Var → Var) (l : BLit) :
+    Lit.inst (fun v => Tm.retext f (σ v)) ρ (Lit.retext f l) = Lit.retext f (Lit.inst σ ρ l) := by
+  simp only [Lit.inst, Lit.retext, Atom.retext, List.map_map, Lit.mk.injEq, Atom.mk.injEq, true_and]
+  refine List.map_congr_left (fun t _ => ?_)
+  simp only [Function.comp, Tm.retext_bind]
+  congr 1
+  funext o
+  cases o <;> simp [bodyVal, Tm.retext_map]
+
 @[simp] theorem Imp.personLit_retext (f : String → String) (x : Var) :
     Lit.retext f (Imp.personLit x) = Imp.personLit x := by
   simp [Imp.personLit, Lit.retext, Atom.retext, Pred.retext]
 
-theorem Imp.rename_retext (f : String → String) (C : Imp TS) (ρ : Var → Var) (ty : Var → TS.Ty) :
-    (C.retext f).rename ρ ty = (C.rename ρ ty).retext f := by
-  simp only [Imp.rename, Imp.retext, List.map_map, Imp.mk.injEq, and_true]
-  exact ⟨List.map_congr_left (fun l _ => Lit.ren_retext f ρ l),
-    List.map_congr_left (fun l _ => Lit.ren_retext f ρ l)⟩
+theorem Imp.inst_retext (f : String → String) (C : Imp TS) (σ : Var → Tm Var) (ρ : Var → Var)
+    (ty : Var → TS.Ty) :
+    (C.retext f).inst (fun v => Tm.retext f (σ v)) ρ ty = (C.inst σ ρ ty).retext f := by
+  simp only [Imp.inst, Imp.retext, List.map_map, Imp.mk.injEq, and_true]
+  exact ⟨List.map_congr_left (fun l _ => Lit.inst_retext f σ ρ l),
+    List.map_congr_left (fun l _ => Lit.inst_retext f σ ρ l)⟩
+
+theorem Imp.Terms.retext (f : String → String) {C C' : Imp TS} {σ : Var → Tm Var} {ρ : Var → Var}
+    (h : C.Terms C' σ ρ) : (C.retext f).Terms (C'.retext f) (fun v => Tm.retext f (σ v)) ρ where
+  over := by
+    intro x hx tx
+    rw [Imp.retext_vars] at hx
+    exact ⟨by rw [(h.over x hx tx).1, Tm.retext_leaf], (h.over x hx tx).2⟩
+  one := by
+    intro x hx y hy
+    rw [Imp.retext_vars] at hx hy
+    exact h.one x hx y hy
 
 theorem Imp.Augments.retext (f : String → String) {C' C : Imp TS} (h : C'.Augments C) :
     (C'.retext f).Augments (C.retext f) := by

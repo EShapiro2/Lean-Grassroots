@@ -2,7 +2,7 @@
 
 By Lean Paper T3, 2026-12-30.  A proof shows no fault in an assumption.  So each assumption of the Lean text on contracts and vocabularies is here, with its check on the contracts themselves.
 
-The contracts are the 185 of `calculus/abstract` and `calculus/digital` of GLP, branch digital-revision, at 478189f16.  The papers are the Calculus 4859b649, the digital paper 6c74619a and IVMAT 38d0b53.
+The contracts are the 185 of `calculus/abstract` and `calculus/digital` of GLP, branch digital-revision, at 478189f16.  The papers are the Calculus c7c4ab46, the digital paper 6c74619a and IVMAT 38d0b53.
 
 The checks:
 
@@ -10,16 +10,18 @@ The checks:
 - **S**: `calculus/tools/gcsas.py` and `syntax.py` of GLP, on 183 contracts, as Relay and Digital Relay are suspended.  No fault.
 - **R**: read by Lean Paper T3.
 
-## Four assumptions fail
+## Four assumptions failed
 
-| | Assumption | Fails in | Proposed correction |
+The first check was against the Calculus at 4859b649.  The Calculus at c7c4ab46 has a correction for 2 and 4.
+
+| | Assumption | Failed in | Correction |
 |---|---|---|---|
-| 1 | C3: the names of the predicates of a contract and of its supercontracts are distinct | Auction: it is a subcontract of Local Overlay and of Place, and each declares `is_at`, since Local Overlay inherits from Place | "Auction is a subcontract of Local Overlay." |
-| 2 | C1: the head literals of a predicate of a supercontract are those of one implication of a supercontract | Stays:3, Cancel: Alice pays Bob back in Alice-coins, and no implication of Coins has this head | "Stays inherits from Coins and Time." |
+| 1 | C3: the names of the predicates of a contract and of its supercontracts are distinct | Auction: it is a subcontract of Local Overlay and of Place, and each declares `is_at`, since Local Overlay inherits from Place | "Auction is a subcontract of Local Overlay.", which waits for Udi |
+| 2 | C1: the head literals of a predicate of a supercontract are those of one implication of a supercontract, its variables renamed | Stays:3, Cancel: Alice pays Bob back in Alice-coins, by Pay of Notes:3 with `coin` for the type and Alice for the issuer | C1 has a term in place of each variable (decision 189), and the pragma of Cancel gets "y knows x" |
 | 3 | Union: one declaration of each predicate name | Cooperative, Consumers' Cooperative and Democratic Community: `to_admit` and `to_expel` are primitive in Organisation, and Constitution declares them computable | Organisation declares the two phrases computable, and the five contracts that now do so leave them out |
-| 4 | `Phrase`: a phrase has different variables | 48 phrases of 21 abstract contracts, as `x has opened x's website` | "A phrase is a sequence of words and variables.  Its variables are its places, each with a type, the first over agents." |
+| 4 | `Phrase`: a phrase has different variables | 48 phrases of 21 abstract contracts, as `x has opened x's website` | "A phrase is a sequence of words and variables." (decision 190) |
 
-The Digital contract of each of these contracts fails in the same way.  With corrections 1 to 3, the check A has only failure 4.
+The Digital contract of each of these contracts failed in the same way.  With corrections 1 to 3 in the pragmas, the check A has no failure.
 
 ## The Calculus
 
@@ -40,7 +42,7 @@ The Digital contract of each of these contracts fails in the same way.  With cor
 | No contract declares `undertake` (`DeclForm`) | A | holds |
 | A derived predicate has a well-formed clause | R | no contract declares a derived predicate |
 | C1: each atom is of a predicate of the contract or of a supercontract, or of `undertake` | A | holds |
-| C1: the head literals of a supercontract's predicates are of one of its implications | A | **fails in Stays** |
+| C1: the head literals of a supercontract's predicates are of one of its implications | A, of the 8 implications with such a literal | holds with the pragma of Cancel corrected |
 | C2: a contract declares `person`, or it has a supercontract | A | holds |
 | C3: an implication has an origin, and an introductory one is its origin | S | holds |
 | C3: distinct names of predicates | A | **fails in Auction** |
@@ -48,7 +50,7 @@ The Digital contract of each of these contracts fails in the same way.  With cor
 | S1: no two canonical texts are the same | R | holds: the first line of a text is the name |
 | S2: the set has each supercontract, and none is above itself | A | holds |
 
-No Lean proof uses the last sentence of C1, except that of the same sentence of the Digital contracts.
+`Contract.WellFormed.superAct` uses the last sentences of C1.
 
 ### Computable predicates (`World`, `Setting`)
 
@@ -62,7 +64,6 @@ No Lean proof uses the last sentence of C1, except that of the same sentence of 
 | Assumption | Check | Result |
 |---|---|---|
 | The first place is the agent of the atom, and each other place is in the atom | A | holds: `d`, `e`, `λ` and `t₀` of three contracts are constants |
-| A phrase has different variables (`Phrase`) | A | **fails** |
 | Of the atoms of two phrases with a common instance, exactly one is an instance of the other (`nested`) | A | holds |
 | The last place of a functional phrase, and the number of a counted one, is the last argument | A | holds |
 | The phrases of one predicate are declared alike | A | holds within each contract |

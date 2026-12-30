@@ -3,7 +3,7 @@ Grassroots Contracts Calculus: a contract that inherits an introductory implicat
 "If `C` or `C′` is introductory, then `C` is `C′`" (C3), of
 a contract that inherits from Acquaintance, as Encounters does.  The set has Acquaintance and that
 contract, each with Acquaint.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 4859b649,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit c7c4ab46,
 sections/01b-contract-object.tex and sections/01a-english.tex.
 -/
 import Grassroots.Calculus.Examples
