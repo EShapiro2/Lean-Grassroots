@@ -63,6 +63,10 @@ import Grassroots.IVMAT.OfCalculus
 import Grassroots.IVMAT.Check
 import Grassroots.IVMAT.Eventual
 import Grassroots.IVMAT.Assumptions
+import Grassroots.IVMAT.Once
+import Grassroots.IVMAT.Compiled
+import Grassroots.IVMAT.Induces
+import Grassroots.IVMAT.InducedRun
 import Grassroots.Calculus.Operations
 import Grassroots.Calculus.Citations
 import Grassroots.Calculus.Examples

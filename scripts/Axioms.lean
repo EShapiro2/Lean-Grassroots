@@ -117,3 +117,8 @@ open Grassroots.IVMAT
 #print axioms Grassroots.IVMAT.insufficient_voters_contracts
 #print axioms Grassroots.IVMAT.strong_consistency_contracts
 #print axioms Grassroots.IVMAT.check_contracts
+#print axioms Grassroots.IVMAT.PReach.send_new
+#print axioms Grassroots.IVMAT.CStep.moves
+#print axioms Grassroots.IVMAT.CRun.induces
+#print axioms Grassroots.IVMAT.CRun.induces_once
+#print axioms Grassroots.IVMAT.cascade_isRun

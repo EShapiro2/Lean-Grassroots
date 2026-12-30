@@ -169,7 +169,12 @@ Source: `EShapiro2/IVMAT`, commit `70d17c5` (2026-12-29).  Lean: `Grassroots/IVM
 | Section 6, the sentence after Proposition (The Check) | `check_contracts` | proved |
 | The paragraphs "Finding the voters" and "The check on the implications" | | not in Lean |
 | Proposition (Eventual Consistency) | `Eventual.lean`: `eventual_consistency_taken`, `eventual_consistency_state` | proved |
-| Sections 8 and 9: Theorem (Compilation), Corollary (Cascade) | | not in Lean |
+| "An agent has a message to send to an agent at most once", in the proof of Lemma (Termination) | `Once.lean`: `PReach.send_new` | proved |
+| Section 8, the agent goal and its dispatch | `Compiled.lean`: `AGoal`, `Dispatch`, `CStep` | defined, over the acts of the protocol (decision 163) |
+| Definitions (The Function tau: Local States), (Wills) | `tauConf`, `tauWills`, `tau` | defined |
+| Theorem (Compilation), item 1 | `Induces.lean`: `CStep.moves`; `InducedRun.lean`: `CRun.induces`, `CRun.induces_once` | proved |
+| Corollary (Cascade), its first part | `cascade_isRun` | proved |
+| Lemma (Own Acts), Theorem (Compilation), item 2, and the second part of Corollary (Cascade) | | not in Lean |
 
 ## The tables
 
