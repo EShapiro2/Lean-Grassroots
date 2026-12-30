@@ -30,7 +30,8 @@ Next, in this order:
 4. Done: file 2, GLP-ICLP-2026 062067c, `docs/check-of-file-2-2026-12-29.md`. One gap, in item 46, with its repair. GLP T24 now writes both files again for the join: check them when the commit comes by mail.
 5. Done: both files with the join, GLP-ICLP-2026 9129953 (106 and 75 items), `docs/check-with-the-join-2026-12-29.md`. No error in a claim or a proof; the six points of text are in at 1fd7a72, and I have no open point. GLP #23 sends both files to Udi.
 6. Done: the check of the three papers on their branches `revision` at GLP-ICLP-2026 42c1c6b, Moded-Types b0fc174 and CGLP bcb4ad2: `docs/check-of-the-revision-2026-12-30.md`, mailed to GLP #23.  It has seven corrections and five proposals that shorten; the one fault of a definition is the index rule of Globalize in IGLP.  Next: check the new commits that GLP #23 names.
-7. When a repair is approved in a paper, bring the Lean text to it.
+7. The twelve items are in.  `docs/confirmation-2026-12-30.md`: GLP-ICLP-2026 477748a and CGLP f0beb6e are confirmed; Moded-Types 06f16ff needs two corrections, that follow from my item 8.  Next: read the new commit of Moded-Types, and confirm it.
+8. When a repair is approved in a paper, bring the Lean text to it.
 
 ## How to comment on a paper, from now
 
