@@ -1,8 +1,8 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 9 (The Compilation is
 Correct): a guard of an act is not an agent that an act with the same volition creates.
-Source: EShapiro2/IVMAT, commit 70d17c5, sections/compilation-correct.tex, and the proposed condition
-C4 of file 119 of the Calculus, EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 8133a295.
+Source: EShapiro2/IVMAT, commit 310b447, sections/compilation-correct.tex, and
+C4 of the Calculus, EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 465894fd.
 -/
 import Grassroots.IVMAT.Cascade
 
@@ -14,7 +14,7 @@ open Grassroots.Calculus
 
 variable {TS : TypeSystem} {Ag : Type} {W : World TS Ag} {𝒢 : Set (Contract TS)} {P : Set Ag}
 
-/-- The proposed condition of file 119 of the Calculus, which C4 does not have: a head atom of
+/-- The condition of C4 that keeps the agent of an undertaking apart from the guards: a head atom of
 `undertake` is `x:undertake(t)` with `x` not possibly one with a guard.  Decision 167. -/
 def UndertakersApart (𝒢 : Set (Contract TS)) : Prop :=
   ∀ G ∈ 𝒢, ∀ n ∈ G.imps, ∀ l ∈ n.imp.head, l.neg = false → l.atom.pred = Pred.undertake →
@@ -36,7 +36,7 @@ theorem created_not_guard (hS : Setting W 𝒢) {a : Act TS Ag} (ha : a.IsAct W 
   exact Imp.rep_eq (Imp.agents_subset_vars hw') (hf.3 w hw') (Imp.agents_subset_vars hy) (hf.3 y hy)
     (hval.symm.trans hzu.symm)
 
-/-- With the condition of file 119, a guard of an act is not an agent that an act with the same
+/-- With this condition of C4, a guard of an act is not an agent that an act with the same
 volition creates. -/
 theorem guards_apart (hS : Setting W 𝒢) (hU : UndertakersApart 𝒢) (Ch : Choice W 𝒢 P) :
     GuardsApart Ch := by

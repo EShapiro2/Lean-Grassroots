@@ -1,9 +1,9 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): Lemma
-(Termination), Lemma (Delivery), Lemma (Attempts that Stay), and that the conditions of an act come
+(Termination), Lemma (Delivery), and that the conditions of an act come
 to hold in the local state of each voter ((e) of the proof of Proposition Liveness in a Run with
 Stopped Agents).
-Source: EShapiro2/IVMAT, commit 1b3d719, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 310b447, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Stay
 import Grassroots.IVMAT.Refusals
@@ -161,9 +161,9 @@ theorem due_taken (L : Live S M Δ r T) {q : Ag} {r₁ : Att Ag} {g : A} (hq : q
         obtain ⟨rfl, rfl⟩ := hl'
         cases hf' <;> simp at hN
 
-/-- Lemma (Delivery): each transaction of an attempt by an agent that is not in `S`, due at an agent that is
-not in `S`, is taken by that agent.  The paper has it for the empty `S`.
-Difference: widening. -/
+/-- Lemma (Delivery).  "Let `q` and `m` be agents that are not in `S`.  Each transaction of an attempt by `q`
+that is due at `m` is taken by `m`."
+Difference: none. -/
 theorem delivery (L : Live S M Δ r T) {n : ℕ} {q : Ag} {r₁ : Att Ag} {g : A} (hp : r₁.by_ ∉ T)
     (hq : q ∉ T) (h : Due (r.state n).conf q r₁ g) :
     ∃ m ≥ n, r.label m = some (.loc q (.closeCommit r₁ g)) := by
@@ -176,11 +176,12 @@ theorem delivery (L : Live S M Δ r T) {n : ℕ} {q : Ag} {r₁ : Att Ag} {g : A
 
 /-! ## The acts that the stopped agents hold in a run -/
 
-/-- "The acts of `𝒢` over `P` that `S` holds in `r` are the least set of acts with" two properties.  It has
-each act with a voter in `S` such that an agent that is not in `S` agreed to an attempt of the act, or has a
-transaction of the act due, in every state of a suffix of `r`.  "It has each act with a voter that is a
-participant of an act of the set."
-Difference: the paper has the first with no condition on the voters. -/
+/-- "The acts that `S` holds in `r` are the least set of acts of `𝒢` over `P` with three properties.  It has
+each act with a voter in `S` and with an attempt to which one agent that is not in `S` agreed in every state
+of a suffix of `r`.  It has each act with a voter in `S` and with a transaction that is due at one agent that
+is not in `S` in every state of a suffix of `r`.  It has each act with a voter that is a participant of an
+act of the set."
+Difference: none. -/
 inductive Holds (r : PRun S) (T : Set Ag) : A → Prop
   | agreed {m r₁ g v} : m ∉ T →
       Ev (fun n => .busy r₁ ∈ r.at n m ∧ .recd (.att r₁ g) ∈ r.at n m) → v ∈ S.voters g → v ∈ T →

@@ -6,7 +6,7 @@ Check: `sh scripts/check.sh`.
 
 ## Grassroots Contracts Calculus
 
-Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `465894fd` of its branch `revision` (2026-12-30), the whole paper, which Udi has not yet approved.  Lean: `Grassroots/Calculus/`.
+Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `465894fd` of its branch `revision` (2026-12-30), the whole paper compared, which Udi has not yet approved.  Lean: `Grassroots/Calculus/`.  A row says where Lean has less than the paper, and the rows with "not in Lean" are not proved.
 
 | Statement of the paper | Lean | State |
 |---|---|---|
@@ -22,16 +22,18 @@ Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `465894fd` of its 
 | Section 2.1, facts and parametric acts | `Language.lean`: `Phrase`, `Vocabulary`, `Fact`, `Effect`, `Condition`, `PAct` | defined |
 | Section 2.2, the contract that is its own full text | `Language.lean`: `OAct`, `FullText` | defined |
 | Section 2.2, the additions of a citation | `Citations.lean`: `Additions`, `ActBody.add` | defined |
-| Section 2.2, the syntax of a contract, Definitions (Acts and citations of a contract), (Full text) | | not yet |
+| Section 2.2, Definition (Acts and citations of a contract), without the words of an act and of a citation | `FullText.lean`: `Citation`, `Lang`, `Lang.Cited` | defined |
+| Section 2.2, Definitions (Full text), (Names of a full text) | `FullText.lean`: `IsFullText` | defined, as a property that a full text has; that each contract has a full text, computed from its words, is not in Lean |
+| Section 2.2, the syntax of a contract | | not in Lean |
 | Section 3.3, the vocabulary and its atoms, the agent atom of a fact | `Realising.lean`: `Lexicon`, `Lexicon.Wf`, `atomOf`, `effLit`, `condLit` | defined |
 | Definition (Implication of an act, act of an implication) | `Lexicon.impOf`, `Lexicon.actOf`; `actOf_impOf`, `impOf_actOf` | defined; the two are inverse, proved |
 | Definition (The two maps) | `Lexicon.lam`, `Lexicon.eps` | defined, `λ` on the full text |
-| Proposition (A contract and its implications) | `Lexicon.eps_lam`, `Lexicon.lam_eps`, `Lexicon.equivalent_iff` | proved, with the additions of an act read as in file 114 of the paper's repo, which is not yet in the paper |
+| Proposition (A contract and its implications) | `Lexicon.eps_lam`, `Lexicon.lam_eps`, `Lexicon.equivalent_iff` | proved, of two full texts with one vocabulary and one canonical text (decisions 46, 108) |
 | Observation (The set of the contracts) | `Lexicon.set_of_contracts` | proved |
 | Section 4.1, Definition (Operations on well-formed contracts) | `Operations.lean`: `Adding`, `Augmenting`, `Lifting`, `Including`, `Union`; `subcontract_keep` | defined |
 | Proposition (The operations produce syntactically grassroots contracts) | `operations_keep` | proved |
 | Definition (Inheritance); the inheritance graph, not in the paper since a5251bff | `Contract.Inherits`, `InheritanceGraph`; `Contract.Inherits.grassroots` | defined; a contract that inherits from grassroots contracts is grassroots, proved |
-| Section 4.2, Definition (Operations of a contract), Proposition (The operations commute) | `FullText.lean`, `Commute.lean`, `OneAct.lean`, `Square.lean`: `OperationsOf`, `operations_commute`; `Citations.lean`: `Lexicon.impOf_add`, `Lexicon.add_augments` | proved |
+| Section 4.2, Definition (Operations of a contract), Proposition (The operations commute) | `FullText.lean`, `Commute.lean`, `OneAct.lean`, `Square.lean`: `OperationsOf`, `Lang.result`, `operations_commute`; `Citations.lean`: `Lexicon.impOf_add`, `Lexicon.add_augments` | proved of the implications, the origins, the names and the supercontracts; the declarations of the result are those of the vocabulary by the definition of the operations (decision 178).  `T` is given by its vocabulary, acts, citations and full text, and not by its words |
 | Section 3.3, translation, plain text, writing, canonical text | | not in Lean; the canonical text is given |
 | Section 5, interleaving | `Interleaving`, `Interleaving.run` | defined |
 | Section 1, a grassroots contract | `Contract.Grassroots` | defined |
@@ -130,7 +132,7 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 
 ## Implementing Volition-Guarded Multiagent Atomic Transactions (IVMAT)
 
-Source: `EShapiro2/IVMAT`, commit `70d17c5` (2026-12-29).  Lean: `Grassroots/IVMAT/`.
+Source: `EShapiro2/IVMAT`, commit `310b447` of its branch `revision` (2026-12-30), Sections 2 to 9 and Appendix A of proofs, which Udi has not yet approved.  Lean: `Grassroots/IVMAT/`.
 
 | Statement of the paper | Lean | State |
 |---|---|---|
@@ -145,7 +147,7 @@ Source: `EShapiro2/IVMAT`, commit `70d17c5` (2026-12-29).  Lean: `Grassroots/IVM
 | Lemma (Invariants), item 5 | `PRun.joined` | proved |
 | Lemma (Termination), (a) and (b) of its proof | `PRun.CorrectWith.arrives`, `decided`, `decided_gone` | proved |
 | Lemma (Termination) | `Stay.lean`: `Holding`, `Stays`, `stays`, `ends`; `Delivery.lean`: `termination` | proved |
-| Definition (Holds in a Run, Free in a Run) | `Holds`, `FreeIn` | defined, with a smaller set that an act has only by a voter in `S` (decision 175) |
+| Definition (Holds, Free) | `Holds`, `FreeIn` | defined |
 | Lemma (Delivery) | `delivery` | proved |
 | Lemma (Votes Unwilling) | `votes_unwilling` | proved |
 | Proposition (Liveness in a Run with Stopped Agents) | `liveness_in_run` | proved |
@@ -161,13 +163,13 @@ Source: `EShapiro2/IVMAT`, commit `70d17c5` (2026-12-29).  Lean: `Grassroots/IVM
 | Lemma (Conditions) | `conditions` | proved |
 | Lemma (Rests) | `rests` | proved |
 | Proposition (The Check) | `the_check` | proved |
-| The first proposer, before Proposition (Completeness), and its remarks on introductory implications | `Assumptions.lean`: `FirstProposer`, `firstProposer_of`, `introductory_initiator`; `FirstProposers.lean`: `first_proposer_cases`, `exists_choice` | proved, over the Calculus |
+| The first proposer, before Proposition (Completeness), and its two items | `Assumptions.lean`: `FirstProposer`, `firstProposer_of`, `introductory_initiator`; `FirstProposers.lean`: `first_proposer_cases`, `exists_choice` | proved, over the Calculus |
 | The acts of the contracts of the Calculus have what Sections 4 and 5 assume | `Choice`, `contracts_wf`, `contracts_names`, `contracts_heads`, `contracts_firsts`, `contracts_acts`, `contracts_tests`, `countable_acts` | proved |
 | Theorem (Sufficient Voters), items 1 and 2, of the contracts of the Calculus | `sufficient_voters_contracts`, `insufficient_voters_contracts` | proved |
 | Corollary (Strong Consistency), of the contracts of the Calculus | `strong_consistency_contracts` | proved |
 | Section 6, the sentence after Proposition (The Check) | `check_contracts` | proved |
 | The paragraph "Finding the voters" | `Find.lean`: `changes_finite`, `reached_pass`, `find_voters` | proved, of the check of the acts (decision 170) |
-| The paragraph "The check on the implications" | `OnImplications.lean`: `SDirect`, `SCheck`, `implications_suffice` | proved, for every `P`, with the 2 items at IVMAT 062315d, which Udi has not approved (decisions 171, 172) |
+| The paragraph "The check on the implications" | `OnImplications.lean`: `SDirect`, `SCheck`, `implications_suffice` | proved, for every `P` (decisions 171, 172) |
 | Proposition (Eventual Consistency) | `Eventual.lean`: `eventual_consistency_taken`, `eventual_consistency_state` | proved |
 | "An agent has a message to send to an agent at most once", in the proof of Lemma (Termination) | `Once.lean`: `PReach.send_new` | proved |
 | Section 8, the agent goal and its dispatch | `Compiled.lean`: `AGoal`, `Dispatch`, `CStep` | defined, over the acts of the protocol (decision 163) |
@@ -177,7 +179,7 @@ Source: `EShapiro2/IVMAT`, commit `70d17c5` (2026-12-29).  Lean: `Grassroots/IVM
 | The runs of the compiled program that are correct, and in which each approval question is answered or decided and the machines find each act | `CorrectRun.lean`: `CRun.Correct`, `CRun.Answered`, `CRun.FindsEach` | defined (decision 166) |
 | Lemma (Ready), item 2 | `CorrectRun.lean`: `ready_of`, `Ctx.joins` | proved |
 | A guard of an attempt comes to be present, a step of the proof of Theorem (Compilation), item 2 | `Begun.lean`: `PReach.begun`; `Suffix.present` | proved |
-| Theorem (Compilation), item 2 | `compilation_correct` | proved, with the changes of the program of decision 165 |
+| Theorem (Compilation), item 2 | `compilation_correct` | proved (decision 165) |
 | Corollary (Cascade), its second part | `cascade_correct` | proved, as item 2 of the theorem |
 | Theorem (Compilation) and Corollary (Cascade), of the contracts of the Calculus | `Cascade.lean`: `compilation_contracts`, `cascade_contracts` | proved, as item 2 of the theorem; `compilation_of_c4`, `cascade_of_c4` have no hypothesis on the guards (decision 167) |
 | The order in which the dispatch takes the own acts, and how it goes on with acts of the machine (Section 8) | `OwnActs.lean`: `Order`, `Order.Rules` | defined (decision 168) |

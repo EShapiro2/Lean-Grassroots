@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): item 2
 of Theorem (Sufficient Voters).
-Source: EShapiro2/IVMAT, commit 1b3d719, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 310b447, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Complete
 
@@ -71,8 +71,7 @@ theorem sigma_quiet {q : PConf Ag Atom Vol A} (hd : ∀ x r g, ¬ Due q x r g) (
 
 /-- Theorem (Sufficient Voters), item 2: "If the voters do not suffice, then the implementation is
 not correct": some run of `𝒢^P` induces a sequence that is not a run of `𝒢`.
-Difference: the paper has one more hypothesis, that a first proposer of each implication with a guard
-has conditions that name each recipient.  It follows from the definition of a first proposer. -/
+Difference: none. -/
 theorem insufficient_voters [Finite Ag] (wf : S.WF) (hh : ∀ g x s, S.cond g x s → S.condHead g x s)
     (ha : Acts S) (F : Firsts S) (M : Names S) (hs : ¬ S.Suffice) :
     ∃ r : PRun S, ¬ S.IsRun (induced r) (inducedLab r) := by

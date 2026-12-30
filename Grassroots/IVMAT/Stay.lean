@@ -1,7 +1,7 @@
 /-
-Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): one
-lemma, from which Lemma (Termination) and Lemma (Attempts that Stay) both follow.
-Source: EShapiro2/IVMAT, commit 1b3d719, sections/cvgi-correct.tex.
+Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): the lemma
+from which Lemma (Termination) follows, of a set `X` of acts in place of those that `S` holds in the run.
+Source: EShapiro2/IVMAT, commit 310b447, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Proposals
 
@@ -14,14 +14,14 @@ namespace Grassroots.IVMAT
 variable {Ag Atom Vol A : Type} {S : Sys Ag Atom Vol A} [LinearOrder Ag] {M : Names S}
   {Δ : Ag → Set Atom} {r : PRun S} {T : Set Ag} {X : Set A}
 
-/-- "Let `X` be a set of acts of `𝒢` over `P` with two properties."  Both sets of the paper are such:
-the acts with a voter that `S` may hold, and the acts that `S` holds in the run.
-Difference: none. -/
+/-- The properties of the acts that `S` holds in the run that the proof of Lemma (Termination) uses, of a set
+`X` of acts (`holding_holds`).
+Difference: representation.  Decision 122. -/
 structure Holding (r : PRun S) (T : Set Ag) (X : Set A) : Prop where
-  /-- "It has each act with a voter that is a participant of an act of `X`." -/
+  /-- "It has each act with a voter that is a participant of an act of the set." -/
   part : ∀ g g' q, g ∈ X → q ∈ S.parts g → q ∈ S.voters g' → g' ∈ X
-  /-- "If an agent that is not in `S` agreed to an attempt of an act that is not in `X` in every state
-  of a suffix of `r`, then no voter of that act is in `S`." -/
+  /-- "It has each act with a voter in `S` and with an attempt to which one agent that is not in `S` agreed in
+  every state of a suffix of `r`." -/
   agreed : ∀ m ∉ T, ∀ r₁ g, Ev (fun n => .busy r₁ ∈ r.at n m ∧ .recd (.att r₁ g) ∈ r.at n m) →
     g ∉ X → ∀ v ∈ S.voters g, v ∉ T
 

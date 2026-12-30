@@ -1,8 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 6 (A Check of the Contracts),
 "The check on the implications".
-Source: EShapiro2/IVMAT, commit 062315d, sections/check.tex, with the 2 items of
-docs/marked-2026-12-30-check.md, which Udi has not approved.
+Source: EShapiro2/IVMAT, commit 310b447, sections/check.tex.
 -/
 import Grassroots.IVMAT.Find
 

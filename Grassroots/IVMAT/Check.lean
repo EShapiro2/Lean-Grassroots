@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 6 (A Check of the Contracts):
 Definitions (Requires, Forbids, Plain), (Rests On) and (Check of the Voters), Lemmas (Conditions) and
 (Rests), and Proposition (The Check).
-Source: EShapiro2/IVMAT, commit 1b3d719, sections/check.tex and sections/proofs.tex.
+Source: EShapiro2/IVMAT, commit 310b447, sections/check.tex and sections/proofs.tex.
 -/
 import Mathlib.Data.Set.Finite.Lattice
 import Grassroots.IVMAT.OfCalculus
@@ -93,9 +93,9 @@ def DerivesFrom (a : Act TS Ag) (m : Ag) (φ : Pred) : Prop :=
   ∃ l ∈ a.body W, l.agent = m ∧ (DependsOn W 𝒢 l.atom.pred φ ∨
     ∃ cl, (sig 𝒢).clause l.atom.pred cl ∧ ∃ s ∈ cl.body, s.pred = φ ∨ DependsOn W 𝒢 s.pred φ)
 
-/-- "The act `g` is plain at `m` if four hold.  The body of `g` has no literal of a computable or of a
-derived predicate at `m`.  No atom that `g` forbids at `m` is `person`, or has an atom of `m` as an
-instance.  The act `g` does not create `m`, and adds no undertaking at `m`."
+/-- "The act `g` is plain at `m` if each literal of its body at `m` is of a primitive predicate, no atom
+that it forbids at `m` is `person` or has an atom of `m` as an instance, it does not create `m`, and it adds
+no undertaking at `m`."
 Difference: none. -/
 structure Plain (a : Act TS Ag) (m : Ag) : Prop where
   primitive : ∀ l ∈ a.body W, l.agent = m → (sig 𝒢).primitive l.atom.pred
@@ -121,9 +121,8 @@ theorem trueWith_person {m : Ag} {s : LocalState Ag} :
   (trueWith_iff hS (u := personAtom) sig_primitive_person).symm
 
 /-- Lemma (Conditions).
-"The act `g` is ready at `m` in `s` if and only if two hold.  The local state `s` meets the conditions
-of `g` at `m`.  Each literal of a computable or of a derived predicate of the body of `g` at `m` holds
-in `s`."
+"The act `g` is ready at `m` in `s` if and only if `s` meets the conditions of `g` at `m` and each literal
+of a computable or of a derived predicate of the body of `g` at `m` holds in `s`."
 Difference: none. -/
 theorem conditions {a : Act TS Ag} {m : Ag} (hm : m ∈ a.participants W) {s : LocalState Ag} :
     ReadyAt W 𝒢 a m s ↔ Meets W 𝒢 a m s ∧ OthersHold W 𝒢 a m s := by
@@ -551,8 +550,7 @@ theorem the_check (R : Rules W 𝒢 P) {Δ : P → Set (GAtom Ag)} (h : PassChec
           (trueWith_of_mem (rests hS.wf R hs hrest (h2.resolve_right h1.not_atomOf)) hi)
 
 omit hS in
-/-- "The voters pass the check, with no deliveries, if each participant of each act is a voter of
-it." -/
+/-- "The voters pass the check, with no deliveries, if each agent of each implication is a voter of it." -/
 theorem passCheck_all {V : ActOver W 𝒢 P → Set P} (h : ∀ g, ∀ m : P, m.1 ∈ g.1.participants W → m ∈ V g) :
     PassCheck V (fun _ => ∅) :=
   ⟨by simp, fun _ _ _ => ⟨by simp, by simp, by simp⟩, fun g m hm hv => absurd (h g m hm) hv⟩

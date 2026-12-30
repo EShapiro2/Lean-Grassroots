@@ -1,8 +1,8 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): the
 proposals and the attempts of a run, over time.  The proofs of Lemma (Termination) and Lemma
-(Attempts that Stay) use these facts.
-Source: EShapiro2/IVMAT, commit 1b3d719, sections/cvgi-correct.tex.
+(Delivery) use these facts.
+Source: EShapiro2/IVMAT, commit 310b447, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Decided
 

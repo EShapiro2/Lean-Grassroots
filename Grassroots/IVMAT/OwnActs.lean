@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 9 (The Compilation is
 Correct): Lemma (Own Acts), over the order in which the dispatch takes the own acts (Section 8).
-Source: EShapiro2/IVMAT, commit 70d17c5, sections/compilation-correct.tex and
+Source: EShapiro2/IVMAT, commit 310b447, sections/compilation-correct.tex and
 sections/compilation.tex.
 -/
 import Grassroots.IVMAT.CorrectRun
@@ -544,9 +544,10 @@ theorem Order.Correct.correct (C : σ.Correct) : r.Correct σ.on where
     obtain ⟨n, hn, l, h3, h4⟩ := C.own_acts x κ N h1 h2 N
     exact ⟨n, hn, l, h3.1, h4⟩
 
-/-- "each approval question of an attempt in `r` is answered or decided".  The question is asked
-only if a yes has an effect: the Willing with the attempt is ready.
-Difference: the paper asks the question also if a yes has no effect.  Decision 165. -/
+/-- "each approval question of an attempt in `r` is answered or decided".  "The
+Willing of that volition by its implication with the attempt is ready at the agent", when the question is
+asked.
+Difference: none.  Decision 165. -/
 def Order.Answered (σ : Order r) : Prop :=
   ∀ n x e g D N, r.Step σ.on n x → S.Willer x → x ∈ S.guards g →
     .joined ∈ (r.state n x).st → .recd (.att e g) ∈ (r.state n x).st →

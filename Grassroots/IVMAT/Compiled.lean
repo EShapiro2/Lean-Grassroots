@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 8 (Compiling the Protocol
 into vGLP), and the function `τ` of Section 9.
-Source: EShapiro2/IVMAT, commit 70d17c5, sections/compilation.tex and
+Source: EShapiro2/IVMAT, commit 310b447, sections/compilation.tex and
 sections/compilation-correct.tex.
 -/
 import Grassroots.IVMAT.Once
@@ -143,10 +143,10 @@ def AGoal.make (a : AGoal Ag Atom Vol A) (D N : PLoc Ag Atom Vol A) (L : List (N
     AGoal Ag Atom Vol A :=
   { a with st := (a.st \ D) ∪ {b ∈ N | ¬ b.IsSend}, pend := none, out := a.out ++ L }
 
-/-- The own acts that the agent goal puts up: "It puts up a vote unwilling only on an attempt that
-its person refused, and Propose of an act of the machine only if the act is found."
-Difference: the agent goal of an agent that is neither a person nor operated puts up its vote
-unwilling with no question.  Decision 165. -/
+/-- The own acts that the agent goal puts up: "If the agent is a person or is operated,
+it puts up a vote unwilling only on an attempt that its person refused.  It puts up Propose of an act of the
+machine only if the act is found."
+Difference: none.  Decision 165. -/
 def PutsUp (P : Dispatch S) (x : Ag) (a : AGoal Ag Atom Vol A) : Rule Ag Vol A → Prop
   | .voteUnwilling r => ¬ S.Willer x ∨ ∃ g, (r, g) ∈ a.refd ∧ .recd (.att r g) ∈ a.st
   | .propose g => g ∈ P.mach → g ∈ a.found
@@ -176,7 +176,7 @@ inductive CStep (P : Dispatch S) : CConf Ag Atom Vol A → Option (PLabel Ag Vol
       CStep P c none (Function.update c x { c x with
         pend := none
         refd := R })
-  /-- "the agent goal keeps the last one" -/
+  /-- "The agent goal keeps the last report." -/
   | report {c x F} : (c x).pend = some (.ans .report) →
       CStep P c none (Function.update c x { c x with pend := none, found := F })
   | join {c x a} : (c x).pend = some (.ans a) → P.take x (c x).st (c x).sent a = some .join →
@@ -195,7 +195,8 @@ inductive CStep (P : Dispatch S) : CConf Ag Atom Vol A → Option (PLabel Ag Vol
       P.take x (c x).st (c x).sent a = some (.hello q) →
       CStep P c (some (.will x (.meet q x))) (Function.update c x { c x with
         pend := none, sent := insert q (c x).sent, out := (c x).out ++ [(.hello, q)] })
-  /-- An attempt that arrives may be refused with no question.  Decision 165. -/
+  /-- An attempt that arrives may be refused with no question: "the person has refused each attempt of the
+  request, also those that arrive later".  Decision 165. -/
   | dispProto {c x q μ R} : (c x).refd ⊆ R → (c x).pend = some (.msg q (.proto μ)) →
       CStep P c none (Function.update c x { c x with
         pend := none, st := insert (.recd μ) (c x).st, refd := R })

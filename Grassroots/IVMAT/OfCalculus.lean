@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Sections 2 to 4 over the contracts of
 the Calculus: the acts of `𝒢` over `P`, the conditions of an act on a participant, and Lemma
 (Locality).
-Source: EShapiro2/IVMAT, commit 1b3d719, sections/digital-contracts.tex, sections/cvgi.tex and
+Source: EShapiro2/IVMAT, commit 310b447, sections/digital-contracts.tex, sections/cvgi.tex and
 sections/cvgi-correct.tex.
 -/
 import Grassroots.Calculus.Records
@@ -46,8 +46,7 @@ theorem _root_.Grassroots.Calculus.Act.bare_bare (a : Act TS Ag) : a.bare.Bare :
 
 open Classical in
 /-- The ground instance that names an act: one of the bare ground instances that give the act, the same
-one for each of them.  "The tuple of an act of an implication is the first of those with which the
-implication gives the act."  Decision 158. -/
+one for each of them.  "The first of the tuples of an act is its tuple, and the act is proposed with it only."  Decision 158. -/
 noncomputable def _root_.Grassroots.Calculus.Act.first (a : Act TS Ag) : Act TS Ag :=
   @Classical.epsilon _ ⟨a⟩ fun b => b.IsAct W 𝒢 ∧ b.Bare ∧ a.Same W (sig 𝒢) b
 

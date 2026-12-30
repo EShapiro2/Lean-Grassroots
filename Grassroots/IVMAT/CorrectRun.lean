@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 9 (The Compilation is
 Correct): Theorem (Compilation), item 2, and Corollary (Cascade).
-Source: EShapiro2/IVMAT, commit 70d17c5, sections/compilation-correct.tex.
+Source: EShapiro2/IVMAT, commit 310b447, sections/compilation-correct.tex.
 -/
 import Grassroots.IVMAT.InducedRun
 import Grassroots.IVMAT.Kept
@@ -67,9 +67,10 @@ Difference: none. -/
 def CRun.Decided (r : CRun P) (e : Att Ag) : Prop :=
   ∃ n l, r.label n = some (.loc e.by_ l) ∧ l.cls e.by_ = .decide e.by_ e
 
-/-- "each approval question of an attempt in `r` is answered or decided".  The question is asked
-only if a yes has an effect: the Willing with the attempt is ready.
-Difference: the paper asks the question also if a yes has no effect.  Decision 165. -/
+/-- "each approval question of an attempt in `r` is answered or decided".  "The
+Willing of that volition by its implication with the attempt is ready at the agent", when the question is
+asked.
+Difference: none.  Decision 165. -/
 def CRun.Answered (r : CRun P) (on : ℕ → Ag → Prop) : Prop :=
   ∀ n x e g D N, r.Step on n x → S.Willer x → x ∈ S.guards g →
     .joined ∈ (r.state n x).st → .recd (.att e g) ∈ (r.state n x).st →
@@ -609,7 +610,8 @@ theorem Suffix.undecided (C : Ctx S M r on) (Z : Suffix S r on x e g m₁) : ¬ 
       (by intro l' y h; cases l' <;> simp [Rule.cls] at h <;> exact h.1) (by simp)
     exact Z.no_close C (by omega) h8 h6 h5 h7
 
-/-- "At each step of the suffix `x` is free, so it attempts nothing and gets no new decline.  Its
+/-- "In each state of the suffix `x` is free, since each vote of `x` requires it.  So `x` decides no attempt
+in the suffix, and gets no new decline.  Its
 declines are finitely many, and it removes each that has `i`, by Retract, which is put up at each
 step." -/
 theorem Suffix.declines (C : Ctx S M r on) (Z : Suffix S r on x e g m₁) :
@@ -685,8 +687,7 @@ theorem Suffix.declines (C : Ctx S M r on) (Z : Suffix S r on x e g m₁) :
       have := h12.2
       rw [h7] at this; simp at this
 
-/-- "The agent `x` is present from some step on: it is a person, or an act that was taken created
-it, and the transaction of that act arrives at `x` and is closed." -/
+/-- "So no act with the volition `i` creates `x`.  So `x` is present from some step on." -/
 theorem Suffix.present (C : Ctx S M r on) (Z : Suffix S r on x e g m₁)
     (hg : ∀ g', S.vol g' = S.vol g → x ∉ S.created g') :
     ∃ N ≥ m₁, ∀ n ≥ N, Present S x (r.state n x).st := by

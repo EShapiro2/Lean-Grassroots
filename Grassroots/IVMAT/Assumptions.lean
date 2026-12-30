@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 over the contracts of the
 Calculus: the acts of `𝒢` over `P` have what the proofs of Section 4 assume of them, so its theorems
 hold of the contracts of the Calculus.
-Source: EShapiro2/IVMAT, commit 70d17c5, sections/cvgi.tex and sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 310b447, sections/cvgi.tex and sections/cvgi-correct.tex.
 -/
 import Grassroots.Calculus.Countable
 import Grassroots.Calculus.NoGuard
@@ -37,9 +37,9 @@ def InitiatorAt (a : Act TS Ag) (x : Ag) : Prop :=
 /-- The body has `x:person`. -/
 def PersonIn (a : Act TS Ag) (x : Ag) : Prop := (⟨false, x, personAtom⟩ : PLit Ag) ∈ a.body W
 
-/-- "A guard `y` of `C` that is an initiator of `C` is a first proposer of `C` if one of two holds of each
-other agent `z` of `C` or of `H` that `C` does not create:" "the conditions on `y` name `z`; or" "`z` is
-a guard of `C` and `B` has `y:person` and `z:person`, so `y` and `z` meet."
+/-- "A guard of `C` that is an initiator of `C` is a first proposer of `C`."  "By W7 also, one of two holds of
+each other agent `z` of `C` or of `H` that `C` does not create:" "the conditions on `y` name `z`; or" "`z` is
+a guard of `C` and `B` has `y:person` and `z:person`, so `y` and `z` meet."  Lean has the second sentence in the definition, and `firstProposer_of` proves it.
 Difference: representation.  Decision 149. -/
 structure FirstProposer (a : Act TS Ag) (y : Ag) : Prop where
   guard : y ∈ a.guards W
@@ -189,11 +189,9 @@ theorem initiator_named {a : Act TS Ag} (ha : a.IsAct W 𝒢) {x : Var}
     rw [merged_val ha hva] at hq
     exact (Tm.occurs_leaf.1 hq).symm
 
-/-- "By W7 also, the first of the two holds of `z` unless `C` is or augments an introductory implication
-with the agent `z`."  "So an implication with a guard has a first proposer if it neither is nor augments
-an introductory implication, and each of the two persons of an introductory implication is a first
-proposer of it."  Here a guard that is an initiator is a first proposer if it is an agent of each
-introductory implication that `C` is or augments.
+/-- "A guard of `C` that is an initiator of `C` is a first proposer of `C`."  "By W7 also, one of two holds of
+each other agent `z` of `C` or of `H` that `C` does not create".  "The first of the two holds of `z` unless
+`C` is or augments an introductory implication with the agents `y` and `z`, and then the second holds."
 Difference: widening.  Decision 149. -/
 theorem firstProposer_of {a : Act TS Ag} (ha : a.IsAct W 𝒢) {x : Var}
     (hg : x ∈ (a.merged (sig 𝒢)).guards) (hx : (a.merged (sig 𝒢)).Initiator (sig 𝒢) x) :
@@ -269,8 +267,7 @@ structure Choice where
   parts : ∀ g, ∀ x ∈ voters g, x.1 ∈ g.1.participants W
   all : ∀ g, g.1.guards W = ∅ ∨ g.1.created W ≠ ∅ → ∀ x : P, x.1 ∈ g.1.participants W → x ∈ voters g
   same : ∀ g g', g.1.volition W (sig 𝒢) = g'.1.volition W (sig 𝒢) → voters g = voters g'
-  /-- "In the rest of this section, each implication with a guard of a contract of `𝒢` has a first
-  proposer."  "If `C` creates an agent, then `y` is also the guard whose Willing creates it." -/
+  /-- "By W7 of the Calculus `C` has one", a first proposer.  "If `C` creates an agent, then `y` is also the guard whose Willing creates it." -/
   first : ∀ g, g.1.guards W ≠ ∅ → FirstProposer W 𝒢 g.1 (starter g).1
   init : ∀ g, g.1.guards W = ∅ → InitiatorAt W 𝒢 g.1 (proposer g).1
 
@@ -633,8 +630,7 @@ def contracts_tests (Ch : Choice W 𝒢 P) {Δ : P → Set (GAtom Ag)} (hD : Del
     · exact (hD.others g q hq s D hDΔ l hl hag hn).1 (h3 l hl hag hn)
 
 /-- Theorem (Sufficient Voters), item 1, of the contracts of the Calculus: "Let the voters have
-deliveries.  Let each implication with a guard of a contract of `𝒢` have a first proposer."  "If the
-voters suffice, then the mapping with `σ` is a correct and complete implementation of `𝒢`."
+deliveries."  "If the voters suffice, then the mapping with `σ` is a correct and complete implementation of `𝒢`."
 Difference: representation.  Decision 150. -/
 theorem sufficient_voters_contracts [Finite P] [LinearOrder P] (Ch : Choice W 𝒢 P)
     {Δ : P → Set (GAtom Ag)} (hD : Deliveries Ch Δ) (hs : (sysOf W 𝒢 P Ch.rules).Suffice) :
@@ -659,9 +655,8 @@ theorem insufficient_voters_contracts [Finite P] [LinearOrder P] (Ch : Choice W 
     (contracts_heads (Δ := fun _ => ∅) hS Ch fun _ _ h => absurd h id).of_cond (contracts_acts hS Ch)
     (contracts_firsts hS Ch) (contracts_names hS Ch) hs
 
-/-- Corollary (Strong Consistency), of the contracts of the Calculus: "Let the voters of each act be its
-participants."  "Let the implications have first proposers"  "The mapping with `σ` is a correct and
-complete implementation of `𝒢`."
+/-- Corollary (Strong Consistency), of the contracts of the Calculus: "With each participant of
+each act a voter of it, the mapping with `σ` is a correct and complete implementation of `𝒢`."
 Difference: representation.  Decision 150. -/
 theorem strong_consistency_contracts [Finite P] [LinearOrder P] (Ch : Choice W 𝒢 P)
     (hv : ∀ g, ∀ x : P, x.1 ∈ g.1.participants W → x ∈ Ch.voters g) :
@@ -675,9 +670,8 @@ theorem strong_consistency_contracts [Finite P] [LinearOrder P] (Ch : Choice W �
     (contracts_names hS Ch) (contracts_heads (Δ := fun _ => ∅) hS Ch fun _ _ h => absurd h id).of_cond
     fun g => Set.Subset.antisymm (Ch.parts g) (hv g)
 
-/-- Section 6, after Proposition (The Check): "Let also each implication with a guard of a contract of `𝒢`
-have a first proposer, as in Section 4.  Then the mapping with `σ` is a correct and complete
-implementation of `𝒢`".
+/-- Section 6, after Proposition (The Check): "So the mapping with `σ` is a correct and
+complete implementation of `𝒢`".
 Difference: representation.  Decision 150. -/
 theorem check_contracts [Finite P] [LinearOrder P] (Ch : Choice W 𝒢 P) {Δ : P → Set (GAtom Ag)}
     (h : PassCheck Ch.voters Δ) :

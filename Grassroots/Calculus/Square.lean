@@ -28,10 +28,13 @@ structure IsImp (k : Key) (n : NamedImp TS) : Prop where
   oty : ∀ x ∈ n.originImp.vars, n.originImp.ty x = (X.act T k).ty x
   one : (∀ v, v ∈ n.imp.one ↔ v ∈ (X.act T k).one) ∧ ∀ v, v ∈ n.originImp.one ↔ v ∈ (X.act T k).one
 
-/-- `G` has the implications of `λ(T)`, its canonical text and its supercontracts.  The head, the body and
-the guards of an implication are sets here.
-Difference: representation.  Decision 161. -/
+/-- `G` is `λ(T)`: it has the name and the canonical text of `T`, "the declarations of the predicates of the
+vocabulary of `T`" and "the implications of the acts of the full text of `T`", and its supercontracts are
+those that `T` is a subcontract of.  The head, the body and the guards of an implication are sets here.
+Difference: representation.  Decisions 161, 178. -/
 structure IsLam (G : Contract TS) : Prop where
+  name : G.name = Λ.name T
+  decls : G.decls = (Λ.lex T).decls
   text : G.text = Λ.text T
   supers : ∀ U, U ∈ G.supers ↔ ∃ K ∈ Λ.sub T, U = Λ.text K
   acts : ∀ k ∈ X.dom T, ∃ n ∈ G.imps, IsImp Λ X T k n
@@ -133,6 +136,11 @@ structure OperationsOf (𝒢 : Set (Contract TS)) (G : ι → Contract TS) (R : 
   text : R.text = Λ.text T
   /-- "Each implication is named as its act in the full text of `T`." -/
   named : ∀ n ∈ R.imps, n.name = (X.act T n.key).name
+
+/-- The result of the operations of `T`, where `R` is the last contract: "For every `k`, the result has the
+declarations of the vocabulary of `T`, with the origins of its predicates."  It has the name of `T`.
+Difference: none.  Decision 178. -/
+def Lang.result (R : Contract TS) : Contract TS := { R with name := Λ.name T, decls := (Λ.lex T).decls }
 
 /-- What the implications of the contracts between the operations have: the origin of an act of the full
 text of `T`, with the types and the pairs. -/
@@ -813,10 +821,10 @@ theorem view_self {R : Contract TS} (hR : R.text = Λ.text T) (hc : ∀ K ∈ �
 Difference: representation, reading.  Decisions 159, 160, 161.
 Implies: `D` is that the operations of `T` are defined, with `R` as their result.  `hG` is that `G S` is
 `λ(S)`, for each contract `S` that `T` inherits from.  `hR` is that `R` is well-formed as each operation
-requires of its result.  "For every `k`, the result has the declarations of the vocabulary of `T`", so the
-theorem is of the implications and the supercontracts. -/
+requires of its result.  The result of the operations of `T` is `Λ.result T R`, whose declarations are those of
+the vocabulary of `T` by the definition of the operations. -/
 theorem operations_commute (hG : ∀ S, Λ.Inh T S → IsLam Λ X S (G S)) (D : OperationsOf Λ X T 𝒢 G R)
-    (hR : R.WellFormed 𝒢) (h𝒢 : ∀ K ∈ 𝒢, K.DeclForm) : IsLam Λ X T R := by
+    (hR : R.WellFormed 𝒢) (h𝒢 : ∀ K ∈ 𝒢, K.DeclForm) : IsLam Λ X T (Λ.result T R) := by
   obtain ⟨v1, v3, v4, v5⟩ := cited_reads hX hW hG D h𝒢
   have main : ∀ R', Relation.ReflTransGen
       (fun G R => ∃ c, AddSpec Λ X T c ∧ Adding 𝒢 G c R ∧ R.text ∈ Λ.Own T) D.V R' →
@@ -849,7 +857,7 @@ theorem operations_commute (hG : ∀ S, Λ.Inh T S → IsLam Λ X S (G S)) (D : 
       ⟨fun l hl => hp.1 l (a1 l hl), fun l hl => hp.2 l (a2 l hl)⟩
     exact ⟨k, hk, hr.key, (D.named n hn).trans (by rw [show n.key = k from hr.key]), e1 ▸ hr.parts, e2 ▸ hr.origin, hr.ty, hr.oty,
       fun v => (one v).trans (hr.one v), hr.one⟩
-  refine ⟨D.text, r2, fun k hk => ?_, fin⟩
+  refine ⟨rfl, rfl, D.text, r2, fun k hk => ?_, fin⟩
   have : ∃ n ∈ R.imps, n.key = k := by
     by_cases h : ∃ i ∈ Λ.parents T, k ∈ X.dom i
     · exact r4 k h

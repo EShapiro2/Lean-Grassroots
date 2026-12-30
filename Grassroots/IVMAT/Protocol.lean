@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 3 (Communicating Agents):
 volition-guarded two-phase commit, the mapping of Figure 1.
-Source: EShapiro2/IVMAT, commit 70d17c5, sections/cvgi.tex.
+Source: EShapiro2/IVMAT, commit 310b447, sections/cvgi.tex.
 -/
 import Grassroots.IVMAT.Contracts
 

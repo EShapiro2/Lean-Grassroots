@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4, from the proof of Lemma
 (Termination): "An agent has a message to send to an agent at most once."  Section 9 needs it: a
 message that arrives is then not still to be sent.
-Source: EShapiro2/IVMAT, commit 70d17c5, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 310b447, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Phases
 

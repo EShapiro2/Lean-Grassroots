@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): the
 three parts of a stage of the run of the proof of Proposition (Completeness).
-Source: EShapiro2/IVMAT, commit 1b3d719, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 310b447, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Stages
 
@@ -17,7 +17,8 @@ variable {Ag Atom Vol A : Type} {S : Sys Ag Atom Vol A} [LinearOrder Ag]
 acts, as the proof uses them.
 Difference: representation.  Decision 127. -/
 structure Firsts (S : Sys Ag Atom Vol A) : Prop where
-  /-- "each implication with a guard of a contract of `𝒢` has a first proposer": a guard that is an
+  /-- "A guard of `C` that is an initiator of `C` is a first proposer of `C`.  By W7 of the Calculus `C` has
+  one": a guard that is an
   initiator, and that names each other agent, or meets it, both being persons and guards.  "If `C`
   creates an agent, then `y` is also the guard whose Willing creates it." -/
   first : ∀ g, S.guards g ≠ ∅ → ∃ y ∈ S.guards g, y ∈ S.initiators g ∧

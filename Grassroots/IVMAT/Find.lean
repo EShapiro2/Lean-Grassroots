@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 6 (A Check of the Contracts),
 "Finding the voters".
-Source: EShapiro2/IVMAT, commit 70d17c5, sections/check.tex.
+Source: EShapiro2/IVMAT, commit 310b447, sections/check.tex.
 -/
 import Grassroots.IVMAT.FinitelyMany
 
@@ -49,7 +49,8 @@ variable (W 𝒢 P) in
 "If an act fails at one of its recipients, then we make each participant of the act a voter.  If an act
 fails at one of its voters by a delivery there, then we do the same to each act that adds that delivery at
 a recipient."
-Difference: a change is of one act, and the changes are taken in any order.  Decision 170. -/
+A change is of one act, and the changes are taken in any order.
+Difference: representation.  Decision 170. -/
 inductive Change (V : ImpVoters TS) : ImpVoters TS → Prop
   | same (g g' : ActOver W 𝒢 P) (m : P) : g.1.volition W (sig 𝒢) = g'.1.volition W (sig 𝒢) →
       m ∈ votersOf V g' → m ∉ votersOf V g → Change V (makeVoter V g m)
