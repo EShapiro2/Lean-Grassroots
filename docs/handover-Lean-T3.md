@@ -29,7 +29,7 @@ Next, in this order:
 3. The finding of GLP T24 on madGLP is right: σ ∪ τ is not enough. Two repairs: maGLP's Reduce keeps some readers (file 1), or madGLP joins the two ends of a pair (mine, `docs/both-ends-2026-12-29.md`, 30,000 runs pass). Udi approved the join, with his original Reduce kept in maGLP, 2026-12-29 22:00 UTC. The rules of the join are in section 8 of that file, and the mapping in section 7. So `OriginalMaGLP.lean` stays as it is.
 4. Done: file 2, GLP-ICLP-2026 062067c, `docs/check-of-file-2-2026-12-29.md`. One gap, in item 46, with its repair. GLP T24 now writes both files again for the join: check them when the commit comes by mail.
 5. Done: both files with the join, GLP-ICLP-2026 9129953 (106 and 75 items), `docs/check-with-the-join-2026-12-29.md`. No error in a claim or a proof; the six points of text are in at 1fd7a72, and I have no open point. GLP #23 sends both files to Udi.
-6. Now, from 2026-12-30 06:09 UTC (mail of GLP #23): the check of the three papers on their branches `revision`: GLP-ICLP-2026 0b41f48, Moded-Types b0fc174, CGLP 62bbf11.  A word for each commit goes to GLP #23 by mail and to the coordinator, from `docs/check-of-the-revision-2026-12-30.md`.  The GLP paper is read once; no fault of mathematics found so far.
+6. Done: the check of the three papers on their branches `revision` at GLP-ICLP-2026 42c1c6b, Moded-Types b0fc174 and CGLP bcb4ad2: `docs/check-of-the-revision-2026-12-30.md`, mailed to GLP #23.  It has seven corrections and five proposals that shorten; the one fault of a definition is the index rule of Globalize in IGLP.  Next: check the new commits that GLP #23 names.
 7. When a repair is approved in a paper, bring the Lean text to it.
 
 ## How to comment on a paper, from now
