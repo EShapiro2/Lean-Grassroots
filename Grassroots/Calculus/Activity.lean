@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 1 (the definition of a grassroots contract), Section 5,
 Definition (Activity), and Theorem (Grassroots) with its proof of Appendix A.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 465894fd,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0c32d2cb,
 main.tex, sections/01d-grassroots.tex and sections/appendix-grassroots-proofs.tex.
 -/
 import Grassroots.Calculus.Interleaving
@@ -69,9 +69,8 @@ def Interact (W : World TS Ag) (𝒢 : Set (Contract TS)) (G : Contract TS)
     (W.person p → p ∈ a.guards W) ∧ (W.person q → q ∈ a.guards W)
 
 open Classical in
-/-- "The subsequence of the speech acts of a run of `𝒢` over `P` that have an agent `p` as a
-participant is the activity of `p` in the run."
-Difference: representation.  Decision 19. -/
+/-- The subsequence of the speech acts of a run of `𝒢` over `P` that have an agent `p` as a participant: the
+activity of `p` in the run, which the paper does not have since 161f9718.  Decision 19. -/
 noncomputable def Run.activityOf (r : Run W 𝒢 P) (p : Ag) : ℕ → Option (Act TS Ag) :=
   subseq (fun a => if p ∈ a.participants W then some a else none) r.speechActs
 

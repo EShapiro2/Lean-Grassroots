@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, of Section 2.2 Definition (Acts and citations of a contract), and of
 Section 4.2 the step of the proof of Proposition (The operations commute) on the citations.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 465894fd, sections/01a-english.tex and of its branch revision,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0c32d2cb, sections/01a-english.tex and of its branch revision,
 sections/01c2-english-operations.tex.
 -/
 import Grassroots.Calculus.Realising
@@ -34,8 +34,8 @@ def ActBody.add (A : ActBody TS) (a : Additions) (ty : Var → TS.Ty) : ActBody 
 namespace Lexicon
 variable (L : Lexicon TS)
 
-/-- "By Definition (Implication of an act), the implication of `a` with the additions of its citations has
-the literals and the guards of `a` and of the additions."
+/-- "By Definition (Implication of an act), the implication of an act that `T` cites has the literals and the
+guards of the act and of the additions of its citations."
 Difference: none. -/
 theorem impOf_add (A : ActBody TS) (a : Additions) (ty : Var → TS.Ty) :
     L.impOf (A.add a ty) =
@@ -55,7 +55,7 @@ variable {L}
 /-- The implication of `a` with the additions of its citations augments that of `a`, `C`.  For an act with
 guards this holds if
 and only if no agent that the act creates is an added agent or in an added condition.
-Difference: narrowing.  Decision 156. -/
+Decision 156. -/
 theorem add_augments {A : ActBody TS} (hA : A.guards ≠ []) (a : Additions) (ty : Var → TS.Ty) :
     (L.impOf (A.add a ty)).Augments (L.impOf A) ↔
       ∀ x, (L.impOf A).Creates x → x ∉ a.guards ∧ ∀ k ∈ a.conditions, ¬ L.InCond k x := by

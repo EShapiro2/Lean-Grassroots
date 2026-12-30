@@ -1,0 +1,23 @@
+def:digital-x	Let $X$ be a contract of the abstract sphere.
+def:digital-x	A contract \emph{inherits} $X$ if after its first line it has the text of $X$ after the first line of $X$, with Digital $P$ in place of each contract $P$.
+def:digital-x	\emph{Digital} $X$ is a contract that inherits $X$.
+def:digital-x	Its first line names $X$, and Digital $P$ for each contract $P$ that the first line of $X$ names.
+def:digital-contracts	For each $G \in \mathcal{G}$, \emph{Digital} $G$ is $G$ with Digital $G'$ in place of each contract $G'$ among its supercontracts and in the origins of its predicates and implications.
+def:digital-contracts	Its terms of the type contract have the canonical text of Digital $G'$ in place of that of $G'$.
+def:digital-contracts	The set $\mathcal{G}^D$ has the contracts Digital $G$ for $G \in \mathcal{G}$, no two of them with the same canonical text.
+def:mu	The map $\mu$ carries the canonical text of Digital $G$ to that of $G$, for each $G \in \mathcal{G}$, as a value of the type contract, also inside a compound term, and as the text of a predicate.
+def:mu	A predicate that Digital $G$ declares, other than $\mathit{person}$, is the pair of its canonical text and a name (S3 of the Calculus).
+def:mu	So $\mu$ is applied to atoms, local states, configurations, volitions, states, transitions and runs.
+def:mu	An act of Digital $G$ is carried to an act taken with $G$.
+def:transaction	The \emph{transaction} of an act is its contract and its ground instance.
+def:transaction	If the term of the act is attested, or has an attested phrase, its transaction is \emph{signed} by each guard of the act, with the private key of the guard.
+def:correct	Let $\mathcal{H}$ be a set of contracts as in Definition Set of contracts of the Calculus.
+def:correct	For each finite nonempty $P \subset \Pi$, let $\nu$ map the transitions of $\mathcal{H}$ over $P$ to transitions of $\mathcal{G}$ over $P$, such that a transition and its image:
+def:correct	are by the same rule;
+def:correct	are of the same agent, if the rule is Will or Unwill;
+def:correct	take acts with the same participants and the same guards, if the rule is Act.
+def:correct	The map $\nu$ is applied to a run at each transition.
+def:correct	The set $\mathcal{H}$ is a \emph{correct digital realisation} of $\mathcal{G}$ by $\nu$ if, for each $P$, $\nu$ maps the runs of $\mathcal{H}$ over $P$ one-to-one onto the runs of $\mathcal{G}$ over $P$, and the correct runs onto the correct runs.
+thm:realisation	The set $\mathcal{G}^D$ is a correct digital realisation of $\mathcal{G}$ by $\mu$.
+cor:atomic	Let $P \subset \Pi$ be finite and nonempty.
+cor:atomic	The agent configurations of each run of $\mathcal{G}^D$ over $P$ are a safe run of a protocol of volition-guarded multiagent atomic transactions~\cite{lewis2026volitional}.

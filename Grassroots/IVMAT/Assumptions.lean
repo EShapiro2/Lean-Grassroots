@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 over the contracts of the
 Calculus: the acts of `𝒢` over `P` have what the proofs of Section 4 assume of them, so its theorems
 hold of the contracts of the Calculus.
-Source: EShapiro2/IVMAT, commit 310b447, sections/cvgi.tex and sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit c424c48, sections/cvgi.tex and sections/cvgi-correct.tex.
 -/
 import Grassroots.Calculus.Countable
 import Grassroots.Calculus.NoGuard

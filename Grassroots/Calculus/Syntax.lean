@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 3.1, Definition (Syntax).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit 465894fd, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit 0c32d2cb, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Terms
 
@@ -286,7 +286,7 @@ Difference: none. -/
 def Initiator (S : Sig TS) (x : Var) : Prop := x ∈ C.agents ∧ ∀ v ∈ C.vars, v ≠ x → C.GivenBy S x v
 
 /-- (W7) Initiator.
-"`C` has an initiator.  If `Q` is not empty, an initiator is in `Q`."
+"`C` has an initiator, in `Q` if `Q` is not empty."
 Difference: none. -/
 def W7 (S : Sig TS) : Prop :=
   (∃ x, C.Initiator S x) ∧ (C.guards ≠ [] → ∃ x ∈ C.guards, C.Initiator S x)
@@ -350,9 +350,13 @@ end Imp
 /-! ## Contracts -/
 
 /-- A declaration of a predicate, with its origin, the canonical text of a contract.
+"With `φ` the name of a predicate and `τᵢ` a type: declaration `D ::= [reflexive | persistent | functional |
+counted]` primitive predicate `φ(τ₁, …, τₖ) | [functional]` computable predicate `φ(τ₁, …, τₖ) |` derived
+predicate `φ(τ₁, …, τₖ)` with `x:φ(x₁, …, xₖ) ← x:s₁, …, x:sₙ`".  The number of the arguments and their types
+are not in Lean.
 "Each predicate that it declares, other than `person`, has an origin, a contract that declares a
 predicate of the same name."  "The type of argument `i` of `φ` is `τᵢ`."
-Difference: representation.  Decisions 10, 110. -/
+Difference: representation, widening.  Decisions 10, 110. -/
 structure Decl (TS : TypeSystem) where
   pred : Pred
   computable : Bool
@@ -526,8 +530,8 @@ def undertaker : Var := "x"
 /-- The head literal `x:undertake(T)`. -/
 def undLit (x : Var) (T : String) : HLit := ⟨false, x, undertakeAtom T⟩
 
-/-- "The implied undertaking of a contract `G` of `𝒢`, with canonical text `T`, is the implication
-`x:undertake(T) ← x:person, x:undertake(T₁), …, x:undertake(Tₖ)` guarded by `x`."
+/-- "The implied undertaking of a contract `G` of `𝒢`, with canonical text `T`, is the implication"
+`x:undertake(T) ← x:person, x:undertake(T₁), …, x:undertake(Tₖ)`, guarded by `x`.
 "Here `T₁, …, Tₖ` are the canonical texts of the supercontracts of `G`."
 Difference: representation.  Decision 100. -/
 def impliedUndertaking : Imp TS where
@@ -559,7 +563,7 @@ def ImpIn (C : Imp TS) : Prop :=
 
 end Contract
 
-/-- "Sets of contracts": `𝒢` is a set of well-formed contracts with S1 to S3.  S3 is in
+/-- Definition (Set of contracts): `𝒢` is a set of well-formed contracts with S1 to S3.  S3 is in
 `Contract.DeclForm`.  The supercontracts of a contract are finitely many, and it is none of
 them.
 "We consider sets `𝒢` of well-formed contracts such that:" "Each contract of `𝒢` has a string, its

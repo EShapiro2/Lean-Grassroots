@@ -1,12 +1,11 @@
 /-
 A set of contracts with other canonical texts: the operational semantics.  Grassroots Contracts:
-The Digital Sphere, Section 3, Definition (Digital contracts): "The map `μ` carries `T` to `T′` in
-each term of the type contract of each atom, also inside a compound term."  "We consider computable
+The Digital Sphere, Section 3, Definition (The map μ).  "We consider computable
 predicates such that a computable atom `s` is true of an agent in a local state if and only if `μ(s)`
 is true of the agent in `μ` of that local state."  Here the map is a one-to-one map `e` of the
 strings onto the strings, and a run of a set of contracts is carried to a run of the set of the
 contracts with `e(T)` for each canonical text `T`.
-Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit 64332bb, main.tex.
+Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit 6c74619a, main.tex.
 -/
 import Grassroots.Digital.RetextImp
 
@@ -73,8 +72,7 @@ theorem World.pull_pull (W : World TS Ag) (e : String ≃ String) :
 /-! ## Acts -/
 
 /-- An act with `f(T)` for each canonical text `T`.
-"For an act `g` of Digital `G`, `μ(g)` is the ground instance of `g` with `μ(s)` for each atom `s`, taken
-with `G`."
+"An act of Digital `G` is carried to an act taken with `G`."
 Difference: representation.  Decision 40. -/
 def Act.retext (f ν : String → String) (a : Act TS Ag) : Act TS Ag :=
   ⟨a.contract.retext f ν, a.imp.retext f, fun x => (a.val x).retext f⟩
@@ -163,8 +161,8 @@ end ActFacts
 
 /-! ## Configurations, volitions and states -/
 
-/-- A configuration with `f(T)` for each canonical text `T`: "It is applied to local states …
-atom by atom."
+/-- A configuration with `f(T)` for each canonical text `T`: "So `μ` is applied to atoms, local
+states, configurations, volitions, states, transitions and runs."
 Difference: none. -/
 def retextConf (f : String → String) (c : Config Ag) : Config Ag := fun p => Atom.retext f '' c p
 
@@ -518,7 +516,7 @@ theorem Act.IsAct.retext {a : Act TS Ag} (h : a.IsAct (W.pull e) 𝒢) :
       obtain ⟨y, hy, hyx⟩ := (h.creates (a.val x)).2 ⟨x, hx, rfl⟩
       exact ⟨y, hy, by rw [hyx]⟩
 
-/-- "The map is one-to-one on atoms, so it carries one act to one act." -/
+/-- "`μ` carries the acts of Digital `G` one-to-one onto the acts of `G`". -/
 theorem Act.Same.retext {a b : Act TS Ag} (h : a.Same (W.pull e) (sig 𝒢) b) :
     (a.retext e ν).Same W (sig (Contract.retext e ν '' 𝒢)) (b.retext e ν) where
   contract := congrArg (Contract.retext e ν) h.contract

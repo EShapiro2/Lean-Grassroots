@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 4.2: Definition (Operations of a contract) and Proposition (The
 operations commute).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit 465894fd,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit 0c32d2cb,
 sections/01c2-english-operations.tex.
 -/
 import Grassroots.Calculus.Commute
@@ -95,7 +95,8 @@ structure AddSpec (c : NamedImp TS) : Prop where
 def Contract.Uses (G : Contract TS) (φ : Pred) : Prop :=
   ∃ n ∈ G.imps, n.imp.HasPred φ ∨ n.originImp.HasPred φ
 
-/-- Definition (Operations of a contract).  `G i` is `λ(Tᵢ)`, `I i` is `Tᵢ` with the contracts `Ss i`
+/-- Definition (Operations of a contract).  "Let `T` be a contract in the grassroots language that inherits from
+`T₁, …, Tₖ`, `k ≥ 0`.  The operations of `T` are, in this order:"  `G i` is `λ(Tᵢ)`, `I i` is `Tᵢ` with the contracts `Ss i`
 included, `H i` is `I i` lifted, `U` is the union, `V` is `U` with the acts that `T` cites augmented, and `R` is the result.  The canonical texts of the
 contracts between are of no other contract.
 Difference: representation.  Decision 161. -/
@@ -120,7 +121,8 @@ structure OperationsOf (𝒢 : Set (Contract TS)) (G : ι → Contract TS) (R : 
     ∀ f, (X.act S k).Facts f → ∀ φ, (I i).Uses φ →
       φ.own (Λ.Own T) (Λ.text T) = ((Λ.lex S).pred f.phrase).own (Λ.Own T) (Λ.text T) →
         new i φ = Λ.new T S f.phrase ∧ W i n φ = X.new T S k f.phrase
-  /-- "Union, if `k > 1`" -/
+  /-- "Union of the results, if `k > 1`."  "If `k = 0`, they are applied to the declarations of the vocabulary of
+  `T`, with no implication, and with the contracts that `T` is a subcontract of as its supercontracts." -/
   union : (Λ.parents T = [] ∧ U.imps = [] ∧ (∀ u, u ∈ U.supers ↔ ∃ K ∈ Λ.sub T, u = Λ.text K) ∧
       U.text ∈ Λ.Own T) ∨
     (∃ i, Λ.parents T = [i] ∧ U = H i) ∨
@@ -137,8 +139,8 @@ structure OperationsOf (𝒢 : Set (Contract TS)) (G : ι → Contract TS) (R : 
   /-- "Each implication is named as its act in the full text of `T`." -/
   named : ∀ n ∈ R.imps, n.name = (X.act T n.key).name
 
-/-- The result of the operations of `T`, where `R` is the last contract: "For every `k`, the result has the
-declarations of the vocabulary of `T`, with the origins of its predicates."  It has the name of `T`.
+/-- The result of the operations of `T`, where `R` is the last contract: "For every `k`, each result is
+named as `T`, and the last has the declarations of the vocabulary of `T`, with the origins of its predicates."
 Difference: none.  Decision 178. -/
 def Lang.result (R : Contract TS) : Contract TS := { R with name := Λ.name T, decls := (Λ.lex T).decls }
 
@@ -690,8 +692,8 @@ theorem union_reads (hG : ∀ S, Λ.Inh T S → IsLam Λ X S (G S)) (D : Operati
       obtain ⟨n, hn, ho⟩ := h2.all _ ⟨_, ⟨i, hi, rfl⟩, n₀, hn₀, rfl⟩
       exact ⟨n, hn, (Prod.ext ho.1 ho.2.1 : _ = n.key).symm.trans hr.key⟩
 
-/-- After the fourth operation: "the implication of `a` with the additions of its citations has the literals and
-the guards of `a` and of the additions". -/
+/-- After the fourth operation: "the implication of an act that `T` cites has the literals and
+the guards of the act and of the additions of its citations". -/
 theorem cited_reads (hG : ∀ S, Λ.Inh T S → IsLam Λ X S (G S)) (D : OperationsOf Λ X T 𝒢 G R)
     (h𝒢 : ∀ K ∈ 𝒢, K.DeclForm) :
     D.V.text ∈ Λ.Own T ∧ (∀ u, u ∈ D.V.supers ↔ ∃ K ∈ Λ.sub T, u = Λ.text K) ∧
@@ -820,11 +822,11 @@ theorem view_self {R : Contract TS} (hR : R.text = Λ.text T) (hc : ∀ K ∈ �
 "The contract `λ(T)` is obtained from `λ(T₁), …, λ(Tₖ)` by the operations of `T`."
 Difference: representation, reading.  Decisions 159, 160, 161.
 Implies: `D` is that the operations of `T` are defined, with `R` as their result.  `hG` is that `G S` is
-`λ(S)`, for each contract `S` that `T` inherits from.  `hR` is that `R` is well-formed as each operation
-requires of its result.  The result of the operations of `T` is `Λ.result T R`, whose declarations are those of
-the vocabulary of `T` by the definition of the operations. -/
+`λ(S)`, for each contract `S` that `T` inherits from.  The result of the operations of `T` is `Λ.result T R`,
+whose declarations are those of the vocabulary of `T` by the definition of the operations.  `hR` is that it is a
+well-formed contract, by "whose operations are defined". -/
 theorem operations_commute (hG : ∀ S, Λ.Inh T S → IsLam Λ X S (G S)) (D : OperationsOf Λ X T 𝒢 G R)
-    (hR : R.WellFormed 𝒢) (h𝒢 : ∀ K ∈ 𝒢, K.DeclForm) : IsLam Λ X T (Λ.result T R) := by
+    (hR : (Λ.result T R).WellFormed 𝒢) (h𝒢 : ∀ K ∈ 𝒢, K.DeclForm) : IsLam Λ X T (Λ.result T R) := by
   obtain ⟨v1, v3, v4, v5⟩ := cited_reads hX hW hG D h𝒢
   have main : ∀ R', Relation.ReflTransGen
       (fun G R => ∃ c, AddSpec Λ X T c ∧ Adding 𝒢 G c R ∧ R.text ∈ Λ.Own T) D.V R' →
@@ -852,8 +854,8 @@ theorem operations_commute (hG : ∀ S, Λ.Inh T S → IsLam Λ X S (G S)) (D : 
     obtain ⟨k, hk, hr⟩ := r3 n hn
     obtain ⟨⟨a1, a2, -, -⟩, one⟩ := hR.c3.1 n hn
     have hp := hR.c1.1 n hn
-    have e1 : Λ.view T n.imp = n.imp.parts := view_self hW D.text h𝒢 hR.decls r2 hp
-    have e2 : Λ.view T n.originImp = n.originImp.parts := view_self hW D.text h𝒢 hR.decls r2
+    have e1 : Λ.view T n.imp = n.imp.parts := view_self hW (R := Λ.result T R) D.text h𝒢 hR.decls r2 hp
+    have e2 : Λ.view T n.originImp = n.originImp.parts := view_self hW (R := Λ.result T R) D.text h𝒢 hR.decls r2
       ⟨fun l hl => hp.1 l (a1 l hl), fun l hl => hp.2 l (a2 l hl)⟩
     exact ⟨k, hk, hr.key, (D.named n hn).trans (by rw [show n.key = k from hr.key]), e1 ▸ hr.parts, e2 ▸ hr.origin, hr.ty, hr.oty,
       fun v => (one v).trans (hr.one v), hr.one⟩

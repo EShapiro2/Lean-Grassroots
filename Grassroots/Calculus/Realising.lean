@@ -2,7 +2,7 @@
 Grassroots Contracts Calculus, Section 2.3 (Realising the Grassroots Language): Definition (Atoms of a
 vocabulary), Definition (Implication of an act, act of an implication), Definition (The two maps),
 Proposition (A contract and its implications), Observation (The set of the contracts).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 465894fd, sections/01b2-realising.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0c32d2cb, sections/01b2-realising.tex.
 -/
 import Grassroots.Calculus.Language
 
@@ -48,6 +48,7 @@ theorem Filler.tm_injective : Function.Injective Filler.tm := by
 atom is written `x:φ(t₁, …, tₖ)`: `pred` is `φ`, `args` is `t₁, …, tₖ`, and the leaf `i` is the place `i`
 of the phrase, with place 0 the first.  "A phrase of a contract that `T` is a subcontract of has the atom
 that it has there": these are `superPhrases`.
+"A vocabulary has the atoms of its phrases and the origins of its predicates."
 Difference: representation, reading.  Decision 47. -/
 structure Lexicon (TS : TypeSystem) where
   vocab : Vocabulary TS
@@ -70,7 +71,9 @@ variable (L : Lexicon TS)
 it is a subcontract of, or `x has undertaken c`. -/
 def Has (ph : Phrase) : Prop := ph ∈ L.vocab.phrases ∨ L.superPhrases ph ∨ ph = undertakePhrase
 
-/-- What Definition (Atoms of a vocabulary) has of the atoms. -/
+/-- What Definition (Atoms of a vocabulary) has of the atoms.  "No two of these atoms have a common instance":
+this is `apart`.
+Difference: representation.  Decision 47. -/
 structure Wf : Prop where
   /-- "Each phrase … with places `x, x₁, …, xₖ` has an atom `φ(x, x₁, …, xₖ)`". -/
   places : ∀ ph, L.Has ph → ∀ t ∈ L.args ph, ∀ i, t.Occurs i → i < ph.places
@@ -300,118 +303,197 @@ theorem impOver_impOf {A : ActBody TS} (hA : L.ActOver A) : L.ImpOver (L.impOf A
 
 variable (L)
 
-/-- "For a contract `T` in the grassroots language, `λ(T)` is the well-formed contract with the
-declarations of the predicates of the vocabulary of `T` and with the implications of the acts of the
-full text of `T` as its implications.  For an act `a` whose origin is a contract `T″` and an act `a″`,
-the origin of the implication of `a` is the name of `T″` and the implication of `a″`.  If `T` is a
-subcontract of `T′`, then `λ(T)` is a subcontract of `λ(T′)`."  Here `λ` is of the full text of `T`,
-with the canonical text of `T`, `text`.
-Difference: representation, reading.  Decisions 46, 48, 108. -/
-def lam (text : String) (F : FullText TS) : Contract TS where
-  name := F.name
-  text := text
-  decls := L.decls
-  imps := F.acts.map fun a => ⟨a.act.name, L.impOf a.act.body, a.originContract, a.originAct.name,
-    L.impOf a.originAct.body⟩
-  supers := F.subOf
-
-/-- "For a well-formed contract `G` and a vocabulary in which each atom of `G` is the agent atom
-of a fact, `ε(G)` is the set of the parametric acts of its implications.  For an implication `C` whose
-origin is the name of a contract `T″` and an implication `C″`, the origin of the parametric act of `C` is
-`T″` and the parametric act of `C″`.  If `G` is a subcontract of `G′`, then `ε(G)` is a subcontract of
-`ε(G′)`."
-Difference: representation, reading.  Decisions 46, 48, 108. -/
-noncomputable def eps (G : Contract TS) : FullText TS where
-  name := G.name
-  acts := G.imps.map fun n => ⟨⟨n.name, L.actOf n.imp⟩, n.originContract,
-    ⟨n.originName, L.actOf n.originImp⟩⟩
-  subOf := G.supers
-
-/-- The acts of the full text, and the acts of their origins, are of facts of the vocabulary. -/
-def FullOver (F : FullText TS) : Prop := 
-  ∀ a ∈ F.acts, L.ActOver a.act.body ∧ L.ActOver a.originAct.body
-
-/-- "A vocabulary in which each atom of `G` is the agent atom of a fact."
+/-- "In an origin, `λ` carries the act to its implication, `ε` carries the implication to its parametric act,
+and both keep the name": the implication of an act of a full text, with its origin.
 Difference: none. -/
-def ContractOver (G : Contract TS) : Prop :=
-  ∀ n ∈ G.imps, L.ImpOver n.imp ∧ L.ImpOver n.originImp
+def impOfAct (a : OAct TS) : NamedImp TS :=
+  ⟨a.act.name, L.impOf a.act.body, a.originContract, a.originAct.name, L.impOf a.originAct.body⟩
+
+/-- The parametric act of an implication, with its origin. -/
+noncomputable def actOfImp (n : NamedImp TS) : OAct TS :=
+  ⟨⟨n.name, L.actOf n.imp⟩, n.originContract, ⟨n.originName, L.actOf n.originImp⟩⟩
+
+/-- The act, and the act of its origin, are of facts of the vocabulary. -/
+def OActOver (a : OAct TS) : Prop := L.ActOver a.act.body ∧ L.ActOver a.originAct.body
+
+/-- "Each atom of" the implication and of its origin "is the agent atom of a fact". -/
+def NamedOver (n : NamedImp TS) : Prop := L.ImpOver n.imp ∧ L.ImpOver n.originImp
 
 variable {L}
 
+theorem actOfImp_impOfAct (hL : L.Wf) {a : OAct TS} (h : L.OActOver a) :
+    L.actOfImp (L.impOfAct a) = a := by
+  simp only [actOfImp, impOfAct]
+  rw [actOf_impOf hL h.1, actOf_impOf hL h.2]
+
+theorem impOfAct_actOfImp {n : NamedImp TS} (h : L.NamedOver n) : L.impOfAct (L.actOfImp n) = n := by
+  simp only [actOfImp, impOfAct]
+  rw [impOf_actOf h.1, impOf_actOf h.2]
+
+theorem namedOver_impOfAct {a : OAct TS} (h : L.OActOver a) : L.NamedOver (L.impOfAct a) :=
+  ⟨impOver_impOf h.1, impOver_impOf h.2⟩
+
+end Lexicon
+
+/-- A well-formed contract with no canonical text: its name, its declarations, its implications, and the
+contracts that it is a subcontract of.  "In a set of contracts, `λ(T)` also has the canonical text of `T`":
+this is `Contract`. -/
+inductive PlainContract (TS : TypeSystem) : Type
+  | mk (name : String) (decls : List (Decl TS)) (imps : List (NamedImp TS))
+      (supers : List (PlainContract TS))
+
+/-- The vocabulary of a contract, and those of the contracts that it is a subcontract of, each with the atoms
+of its phrases and the origins of its predicates.  "The vocabularies of `T` are its vocabulary and those of the
+contracts that it is a subcontract of, and the facts of `T` are of them." -/
+inductive Vocabularies (TS : TypeSystem) : Type
+  | mk (lex : Lexicon TS) (subOf : List (Vocabularies TS))
+
+namespace Vocabularies
+
+mutual
+/-- "For a contract `T` in the grassroots language, `λ(T)` is the well-formed contract with the name of `T`,
+the declarations of the predicates of the vocabulary of `T`, and the implications of the acts of the full text
+of `T`.  It is a subcontract of `λ(T′)` for each contract `T′` that `T` is a subcontract of."  "The full
+text and the vocabularies of `T` determine `λ(T)`, so `λ` is also a map of a full text with vocabularies."
+Difference: reading.  Decisions 46, 48, 180. -/
+def lam : Vocabularies TS → FullText TS → PlainContract TS
+  | .mk L Vs, .mk N acts Fs => .mk N L.decls (acts.map L.impOfAct) (lams Vs Fs)
+def lams : List (Vocabularies TS) → List (FullText TS) → List (PlainContract TS)
+  | V :: Vs, F :: Fs => lam V F :: lams Vs Fs
+  | _, _ => []
+end
+
+mutual
+/-- "For a well-formed contract `G` with vocabularies in which each atom of `G` is the agent atom of a fact,
+`ε(G)` is the full text with the name of `G`, the parametric acts of its implications, and `ε(G′)` for each
+contract `G′` that `G` is a subcontract of."
+Difference: reading.  Decisions 46, 48, 180. -/
+noncomputable def eps : Vocabularies TS → PlainContract TS → FullText TS
+  | .mk L Vs, .mk N _ imps Gs => .mk N (imps.map L.actOfImp) (epss Vs Gs)
+noncomputable def epss : List (Vocabularies TS) → List (PlainContract TS) → List (FullText TS)
+  | V :: Vs, G :: Gs => eps V G :: epss Vs Gs
+  | _, _ => []
+end
+
+mutual
+/-- The vocabularies are those of the contract with this full text: the acts, and the acts of their origins,
+are of facts of the vocabulary, and so for each contract that it is a subcontract of. -/
+def Of : Vocabularies TS → FullText TS → Prop
+  | .mk L Vs, .mk _ acts Fs => L.Wf ∧ (∀ a ∈ acts, L.OActOver a) ∧ Ofs Vs Fs
+def Ofs : List (Vocabularies TS) → List (FullText TS) → Prop
+  | [], [] => True
+  | V :: Vs, F :: Fs => Of V F ∧ Ofs Vs Fs
+  | _, _ => False
+end
+
+mutual
+/-- Each atom of the contract is the agent atom of a fact of the vocabulary, the contract declares the
+predicates of the vocabulary and no other, and so for each contract that it is a subcontract of. -/
+def Declared : Vocabularies TS → PlainContract TS → Prop
+  | .mk L Vs, .mk _ decls imps Gs => (∀ n ∈ imps, L.NamedOver n) ∧ decls = L.decls ∧ Declareds Vs Gs
+def Declareds : List (Vocabularies TS) → List (PlainContract TS) → Prop
+  | [], [] => True
+  | V :: Vs, G :: Gs => Declared V G ∧ Declareds Vs Gs
+  | _, _ => False
+end
+
 /-! ## Proposition (A contract and its implications) -/
 
+mutual
 /-- Proposition (A contract and its implications), first part.  "`ε(λ(T))` is the full text of
 `T` for every contract `T` in the grassroots language."
 Difference: reading.  Decisions 46, 48.
-Implies: By decision 48, `F` is the full text of `T`, and `L.lam text F` is `λ(T)` with the
-canonical text of `T`.  `L.FullOver F` holds of a full text: its acts, and the acts of their
-origins, are of facts of its vocabulary.  `L.Wf` is what Definition (Atoms of a vocabulary) has of
-the atoms.  By decision 46 the additions of an act are not in Lean: `F` has what `ε(λ(T))` has. -/
-theorem eps_lam (hL : L.Wf) (text : String) {F : FullText TS} (hF : L.FullOver F) :
-    L.eps (L.lam text F) = F := by
-  obtain ⟨name, acts, subOf⟩ := F
-  simp only [eps, lam, FullText.mk.injEq, true_and, and_true]
-  apply map_map_id
-  intro a ha
-  obtain ⟨h1, h2⟩ := hF a ha
-  rw [actOf_impOf hL h1, actOf_impOf hL h2]
+Implies: By decision 48, `F` is the full text of `T`, `V` its vocabularies, and `V.lam F` is `λ(T)`.
+`V.Of F` holds of a full text: the acts, and the acts of their origins, are of facts of the vocabulary, which
+has what Definition (Atoms of a vocabulary) has of the atoms, and so for each contract that `T` is a
+subcontract of.  By decision 46 the additions of an act are not in Lean: `F` has what `ε(λ(T))` has. -/
+theorem eps_lam : ∀ (V : Vocabularies TS) (F : FullText TS), V.Of F → V.eps (V.lam F) = F
+  | .mk L Vs, .mk N acts Fs, h => by
+    simp only [Of] at h
+    simp only [lam, eps, FullText.mk.injEq, true_and]
+    exact ⟨Lexicon.map_map_id fun a ha => Lexicon.actOfImp_impOfAct h.1 (h.2.1 a ha),
+      epss_lams Vs Fs h.2.2⟩
+theorem epss_lams : ∀ (Vs : List (Vocabularies TS)) (Fs : List (FullText TS)), Ofs Vs Fs →
+    epss Vs (lams Vs Fs) = Fs
+  | [], [], _ => by simp only [lams, epss]
+  | V :: Vs, F :: Fs, h => by
+    simp only [Ofs] at h
+    simp only [lams, epss, eps_lam V F h.1, epss_lams Vs Fs h.2]
+  | [], _ :: _, h => by simp only [Ofs] at h
+  | _ :: _, [], h => by simp only [Ofs] at h
+end
 
-/-- Proposition (A contract and its implications), second part.  "`λ(ε(G)) = G` for every
-well-formed contract `G` that declares the predicates of the vocabulary and no other."
-Difference: widening, reading.  Decision 49.
-Implies: `G.decls = L.decls` is that `G` declares the predicates of the vocabulary and no other,
-by decision 49.  `L.ContractOver G` is that each atom of `G` is the agent atom of a fact, which
+mutual
+/-- Proposition (A contract and its implications), second part.  "`λ(ε(G)) = G` for every well-formed
+contract `G` if `G` and each of its supercontracts declare the predicates of their vocabularies and no other."
+Difference: widening, reading.  Decisions 49, 180.
+Implies: `V.Declared G` is that `G` and each of its supercontracts declare the predicates of their
+vocabularies and no other, by decision 49, and that each of their atoms is the agent atom of a fact, which
 `ε(G)` assumes.  The Lean statement does not assume that `G` is well-formed. -/
-theorem lam_eps {G : Contract TS} (hG : L.ContractOver G) (hd : G.decls = L.decls) :
-    L.lam G.text (L.eps G) = G := by
-  obtain ⟨name, text, decls, imps, supers⟩ := G
-  simp only at hd
-  simp only [eps, lam, Contract.mk.injEq, true_and, and_true]
-  refine ⟨hd.symm, ?_⟩
-  apply map_map_id
-  intro n hn
-  obtain ⟨h1, h2⟩ := hG n hn
-  rw [impOf_actOf h1, impOf_actOf h2]
+theorem lam_eps : ∀ (V : Vocabularies TS) (G : PlainContract TS), V.Declared G → V.lam (V.eps G) = G
+  | .mk L Vs, .mk N decls imps Gs, h => by
+    simp only [Declared] at h
+    simp only [lam, eps, PlainContract.mk.injEq, true_and]
+    exact ⟨h.2.1.symm, Lexicon.map_map_id fun n hn => Lexicon.impOfAct_actOfImp (h.1 n hn),
+      lams_epss Vs Gs h.2.2⟩
+theorem lams_epss : ∀ (Vs : List (Vocabularies TS)) (Gs : List (PlainContract TS)), Declareds Vs Gs →
+    lams Vs (epss Vs Gs) = Gs
+  | [], [], _ => by simp only [lams, epss]
+  | V :: Vs, G :: Gs, h => by
+    simp only [Declareds] at h
+    simp only [lams, epss, lam_eps V G h.1, lams_epss Vs Gs h.2]
+  | [], _ :: _, h => by simp only [Declareds] at h
+  | _ :: _, [], h => by simp only [Declareds] at h
+end
 
 /-- Proposition (A contract and its implications), third part.  "Hence `T` and `T′` with the same
-vocabulary are equivalent if and only if `λ(T) = λ(T′)`."  "Two contracts in the grassroots
+vocabularies are equivalent if and only if `λ(T) = λ(T′)`."  "Two contracts in the grassroots
 language are equivalent if they have the same full text."
-Difference: reading.  Decisions 48, 108.
-Implies: By decision 48, `F` and `F'` are the full texts of `T` and `T′`, with the one vocabulary
-`L`, and `T` and `T′` are equivalent if `F = F'`.  By decision 108 the Lean statement takes `λ` of
-both with one canonical text. -/
-theorem equivalent_iff (hL : L.Wf) (text : String) {F F' : FullText TS} (hF : L.FullOver F)
-    (hF' : L.FullOver F') : F = F' ↔ L.lam text F = L.lam text F' := by
+Difference: reading.  Decisions 48, 180.
+Implies: By decision 48, `F` and `F'` are the full texts of `T` and `T′`, and `T` and `T′` are equivalent if
+`F = F'`.  `V` is the vocabularies of both. -/
+theorem equivalent_iff (V : Vocabularies TS) {F F' : FullText TS} (hF : V.Of F) (hF' : V.Of F') :
+    F = F' ↔ V.lam F = V.lam F' := by
   constructor
   · intro h
     rw [h]
   · intro h
-    rw [← eps_lam hL text hF, ← eps_lam hL text hF', h]
+    rw [← eps_lam V F hF, ← eps_lam V F' hF', h]
+
+end Vocabularies
 
 /-! ## Observation (The set of the contracts) -/
 
-/-- A contract in the grassroots language: its vocabulary, its canonical text and its full text. -/
+/-- A contract in the grassroots language, in a set of contracts: its vocabulary, its canonical text, its name,
+the acts of its full text, and the canonical texts of the contracts that it is a subcontract of. -/
 structure Text (TS : TypeSystem) where
   lex : Lexicon TS
   text : String
-  full : FullText TS
+  name : String
+  acts : List (OAct TS)
+  subOf : List String
 
-/-- `λ(T)`.  "Let each `λ(T)` have the canonical text of `T`". -/
-def Text.lam (T : Text TS) : Contract TS := T.lex.lam T.text T.full
+/-- "In a set of contracts, `λ(T)` also has the canonical text of `T`". -/
+def Text.lam (T : Text TS) : Contract TS where
+  name := T.name
+  text := T.text
+  decls := T.lex.decls
+  imps := T.acts.map T.lex.impOfAct
+  supers := T.subOf
 
 /-- Observation (The set of the contracts).  "The contracts `λ(T)`, one for each canonical text, are a set
 `𝒢` of Definition (Set of contracts)."
 Difference: reading.  Decision 141.
-Implies: `𝒯` is the contracts `T`, one for each canonical text, by `hone`.  `hwf` is "We consider
-contracts `T` for which `λ(T)` is a well-formed contract"; S3 is in it, by decision 8.  `hsub` is that
+Implies: `𝒯` is the contracts `T`, one for each canonical text, by `hone`.  `hwf` is the property
+"`λ(T)` is a well-formed contract" of the contracts considered; S3 is in it, by decision 8.  `hsub` is that
 `𝒯` has each contract that one of its contracts is a subcontract of, and that what this one is a
 subcontract of, `T` is.  `hirr` is that no contract is a subcontract of itself, by decision 8. -/
 theorem set_of_contracts (𝒯 : Set (Text TS))
     (hone : ∀ T ∈ 𝒯, ∀ T' ∈ 𝒯, T.text = T'.text → T = T')
     (hwf : ∀ T ∈ 𝒯, T.lam.WellFormed (Text.lam '' 𝒯))
-    (hsub : ∀ T ∈ 𝒯, ∀ S ∈ T.full.subOf, ∃ T' ∈ 𝒯, T'.text = S ∧
-      ∀ S' ∈ T'.full.subOf, S' ∈ T.full.subOf)
-    (hirr : ∀ T ∈ 𝒯, T.text ∉ T.full.subOf) :
+    (hsub : ∀ T ∈ 𝒯, ∀ S ∈ T.subOf, ∃ T' ∈ 𝒯, T'.text = S ∧
+      ∀ S' ∈ T'.subOf, S' ∈ T.subOf)
+    (hirr : ∀ T ∈ 𝒯, T.text ∉ T.subOf) :
     ContractSet.WellFormed (Text.lam '' 𝒯) where
   wf := by rintro _ ⟨T, hT, rfl⟩; exact hwf T hT
   s1 := by
@@ -422,7 +504,5 @@ theorem set_of_contracts (𝒯 : Set (Text TS))
     obtain ⟨T', hT', h1, h2⟩ := hsub T hT S hS
     exact ⟨_, ⟨T', hT', rfl⟩, h1, h2⟩
   irrefl := by rintro _ ⟨T, hT, rfl⟩; exact hirr T hT
-
-end Lexicon
 
 end Grassroots.Calculus

@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 9 (The Compilation is
 Correct): Lemma (Own Acts), over the order in which the dispatch takes the own acts (Section 8).
-Source: EShapiro2/IVMAT, commit 310b447, sections/compilation-correct.tex and
+Source: EShapiro2/IVMAT, commit c424c48, sections/compilation-correct.tex and
 sections/compilation.tex.
 -/
 import Grassroots.IVMAT.CorrectRun

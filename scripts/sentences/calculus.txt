@@ -1,0 +1,292 @@
+def:vocabulary	A \emph{name} is a word with a type, and a \emph{constant} is a number or a word, with a type.
+def:vocabulary	A \emph{phrase} is a sequence of words and of different variables, its \emph{places}, each with a type, the first over agents.
+def:vocabulary	A \emph{vocabulary} is a finite set of phrases.
+def:vocabulary	A phrase of a vocabulary may be declared \emph{reflexive}, \emph{persistent}, \emph{functional}, \emph{counted}, \emph{computable} or \emph{derived}.
+def:vocabulary	One place of a counted phrase, its \emph{number}, is over the positive integers.
+def:vocabulary	A phrase $s$ is declared derived by `$s$ if $S$', with $S$ a list of phrases of the vocabulary that are not derived, with variables or `any' in their places, each with the first place of $s$ as its first.
+def:vocabulary	A \emph{fact} is a phrase with a name or a constant, of the type of the place, in each of its places.
+def:vocabulary	It may have `any' in a place other than the first.
+def:vocabulary	A \emph{condition} is $s$ or `not $s$', and an \emph{effect} is $s$ or `no longer $s$', with $s$ a fact, without `any' in an effect $s$.
+def:parametric	A sentence `$N$: $P$ may jointly $E$, provided $K$.' is a \emph{parametric act} over a vocabulary if $N$ is a string, its \emph{name}, $P$ a list of different names of agents, who \emph{guard} it, $E$ a nonempty list of effects and $K$ a list of conditions, all of the vocabulary.
+def:parametric	`Jointly' is left out if $P$ has one name, `$P$ may jointly' if it has none, and `, provided $K$' if $K$ is empty.
+def:contract-language	A \emph{contract in the grassroots language} is a string of the following grammar, with $T'{:}n$ the clause $n$ of a contract $T'$:
+def:contract-language	\begin{eg}\centering\small \begin{tabular}{@{}r@{\ }c@{\ }l@{}} \textit{contract} & $::=$ & \textit{name}.\ [\textit{first line}.]\ \textit{definition}$^*$\ \textit{names}.\ \textit{clause}$^*$\\ & & \quad \textit{Logic pragmas}\ \textit{Legal pragmas}\\ \textit{first line} & $::=$ & \textit{name} (\textbf{inherits from} $\mid$ \textbf{is a subcontract of}) \textit{names of contracts}\\ \textit{names} & $::=$ & \textit{type declaration}, \ldots\\ & & \quad [, [\textbf{in clause} \textit{number}] \textit{name} \textbf{is possibly}\\ & & \quad\quad (\textit{name} $\mid$ \textbf{any of the others}), \ldots]\\ \textit{clause} & $::=$ & \textit{number}\ \textit{modality}\ \textit{natural language}.\\ \textit{Logic pragmas} & $::=$ & (\textit{number}\ \textit{term}$^+$)$^*$\ \textit{pragma}$^*$\\ \textit{term} & $::=$ & \textit{act} $\mid$ \textit{citation} $\mid$ \textit{natural language}.\\ \textit{act} & $::=$ & \textit{Name}: [\textit{agents} \textbf{may} [\textbf{jointly}]] (\textit{act phrase} $\mid$ \textit{effects})\\ & & \quad [, \textbf{with the consent of} \textit{agents}] [, \textbf{provided} \textit{conditions}].\\ \textit{citation} & $::=$ & \textit{Name}: $T'{:}n$ [\textit{Name}] [, \textbf{only if} \textit{conditions}]\\ & & \quad [, \textbf{with the consent of} \textit{agents}] [, \textbf{and then} \textit{effects}].\\ \textit{pragma} & $::=$ & \textbf{Vocabulary:} \textit{phrase} $=$ \textit{atom}; \ldots.\\ & $\mid$ & \textit{defined phrase}: \textit{facts} $\mid$ \textit{effects}.\\ & $\mid$ & \textbf{After} \textit{act phrase} [, \textbf{which requires that} \textit{conditions}]: \textit{effects}.\\ & $\mid$ & (\textbf{Reflexive} $\mid$ \textbf{Persistent} $\mid$ \textbf{Functional} $\mid$ \textbf{Counted}\\ & & \quad $\mid$ \textbf{Computable}): \textit{phrase}, \ldots.\\ & $\mid$ & \textit{phrase} \textbf{if} \textit{facts}.\\ \textit{effect} & $::=$ & \textit{fact} $\mid$ \textbf{no longer} \textit{fact}\\ \textit{condition} & $::=$ & \textit{fact} $\mid$ \textbf{not} \textit{fact}\\ \textit{definition}, \textit{Legal pragmas} & $::=$ & \textit{natural language} \end{tabular} \end{eg} Let $T$ be such a contract.
+def:contract-language	$T$ \emph{inherits} from the contracts that its first line names after `inherits from', and from each contract that one of them inherits from.
+def:contract-language	Let $T$ not inherit from $S$.
+def:contract-language	Then $T$ is a \emph{subcontract} of $S$ if its first line names $S$ after `is a subcontract of', or $T$ inherits from or is a subcontract of a contract that is a subcontract of $S$.
+def:contract-language	The \emph{vocabulary} of $T$ has the phrases of its pragma `Vocabulary' and, for each phrase $s$ of a contract that $T$ inherits from, the phrase that $T$ \emph{has for} $s$.
+def:contract-language	If a contract that $T$ inherits from has another phrase $s'$ for $s$, it is the phrase that $T$ has for $s'$.
+def:contract-language	Else it is $s$ or, if $s$ is neither computable nor reflexive nor `$x$ is a person', a phrase with one more place.
+def:contract-language	The \emph{vocabularies} of $T$ are its vocabulary and those of the contracts that it is a subcontract of, and the facts of $T$ are of them.
+def:contract-language	Two names of agents of an act of $T$ are \emph{possibly one} if the names line declares them so, for the clause of the act or for every clause.
+def:contract-language	The pragma `$s$: $S$.' \emph{defines} the phrase $s$ as the list $S$, and `not' or `no longer' before $s$ is before each member of $S$.
+def:contract-language	The pragma `After $f$, which requires that $K_f$: $E_f$.' defines the \emph{act phrase} $f$ by the conditions $K_f$ and the effects $E_f$.
+def:contract-language	The pragma `Functional: $s$, \ldots.' declares each phrase $s$ functional.
+def:contract-language	A pragma that begins with another of these five words declares its phrases in the same way.
+def:english-sentences	Let $T$ be a contract in the grassroots language, with each defined phrase replaced by its definition.
+def:english-sentences	A sentence `$N$: $A$ may jointly $f$, with the consent of $A'$, provided $K$.' of $T$ is the parametric act named $N$ that $A$ and $A'$ guard, with the effects $E_f$ and the conditions $K_f$ and $K$.
+def:english-sentences	With a list $E$ of effects in place of $f$, its effects are $E$ and its conditions $K$.
+def:english-sentences	No two such sentences of $T$ have the same name $N$.
+def:english-sentences	A sentence `$N$: $T'{:}n$ $N'$, only if $K$, with the consent of $A$, and then $E$.' of $T$ \emph{cites} the one act of clause $n$ of $T'$ named $N'$, or the one act of the clause if $N'$ is left out.
+def:english-sentences	It \emph{adds} the conditions $K$, the agents $A$ and the effects $E$ to the act, and names it $N$.
+def:english-sentences	$T$ inherits from $T'$ or is a subcontract of $T'$.
+def:english-sentences	The acts of a clause include those that it cites.
+def:full-text	Let $T$ be a contract in the grassroots language that inherits from $T_1, \ldots, T_k$, $k \ge 0$.
+def:full-text	Each act of the full text of $T$ has an \emph{origin}, the name of a contract and the act as that contract has it.
+def:full-text	The \emph{additions} of an act are those of its conditions, its agents and its effects that its origin does not have.
+def:full-text	The \emph{full text} of $T$ has:
+def:full-text	Each act of the full text of each $T_i$, the act and its origin in the phrases that $T$ has for theirs.
+def:full-text	For each type of a new place of these phrases, one name $w$ is in each new place of that type, in the act and in its origin.
+def:full-text	The name $w$ is the first name of the names line of $T$ that is of that type and is new to the act.
+def:full-text	Each act that $T$ cites of a contract $T'$ that $T$ is a subcontract of, with the origin that the act has in the full text of $T'$.
+def:full-text	The additions of each citation of $T$, added to the act it cites.
+def:full-text	Each act of $T$, with the name of $T$ and the act as its origin.
+def:full-text	The name of $T$, and the full text of each contract that $T$ is a subcontract of.
+def:full-text	Acts of one origin are one act, with the conditions, the agents and the effects of all of them.
+def:full-text	If $T$ cites the act, its name is that of its first citation in $T$.
+def:full-text	Else it is the name in the first $T_i$ that has another name for the act than its origin has, or the name in its origin if there is no such $T_i$.
+def:names	A name $w$ in $T$ has the type that the names line of $T$ declares for $w$, or else the type of $w$ in the first of $T_1, \ldots, T_k$ that has $w$.
+def:names	A name in an act of $T_i$, or in an act that $T$ cites, keeps its type in the full text of $T$.
+def:names	A word in a place of a fact of $T$ is a constant if none of these names lines declares it.
+def:names	Two names of an act of the full text of $T$ are possibly one if and only if they are so in its origin.
+def:syntax	Variables are written $x, y, z, \ldots$, and each occurrence of the \emph{anonymous variable} $\_$ is a different variable.
+def:syntax	A \emph{constant} is an integer, a rational number or a string.
+def:syntax	With $f$ a functor and $\varphi$ the name of a predicate, of arity $k$:
+def:syntax	\begin{tabular}{@{}l@{\quad}r@{\ }c@{\ }l@{}} \emph{term} & $t$ & $::=$ & $x \mid \_ \mid \textit{constant} \mid f(t_1, \ldots, t_k)$\\ \emph{atom} & $s$ & $::=$ & $\varphi(t_1, \ldots, t_k)$\\ \emph{agent literal} & $\ell$ & $::=$ & $x{:}s \mid \neg x{:}s$\\ \emph{implication} & $C$ & $::=$ & $H \leftarrow B$ \textit{guarded by} $Q$ \end{tabular}
+def:syntax	In an agent literal, $x$ is a variable over agents, and $x{:}s$ is an \emph{agent atom}.
+def:syntax	In a \emph{volition-guarded implication} $C$, or \emph{implication}, the \emph{head} $H$ is a finite nonempty set of agent literals and the \emph{body} $B$ a finite set of agent literals.
+def:syntax	The anonymous variable is only in $B$ and in the negated atoms of $H$.
+def:syntax	Each occurrence of the anonymous variable is existentially quantified within its atom, and every other variable is universally quantified.
+def:syntax	The \emph{agents} of $C$ are the variables $x$ of its literals $x{:}s$ and $\neg x{:}s$, and its \emph{guards} are the set $Q$ of agents of $C$, which may be empty.
+def:syntax	An agent atom of $H$ is a \emph{head atom}, and an agent atom of $B$ a \emph{body atom}.
+def:syntax	If $Q$ is not empty, an agent of $C$ that is not a guard and does not occur in $B$ is \emph{created} by $C$.
+def:predicates	With $\varphi$ the name of a predicate and $\tau_i$ a type:
+def:predicates	\begin{tabular}{@{}l@{\quad}r@{\ }c@{\ }l@{}} \emph{declaration} & $D$ & $::=$ & $[\textit{reflexive} \mid \textit{persistent} \mid \textit{functional} \mid \textit{counted}]$\\ & & & \quad \textit{primitive predicate} $\varphi(\tau_1, \ldots, \tau_k)$\\ & & $\mid$ & $[\textit{functional}]$ \textit{computable predicate} $\varphi(\tau_1, \ldots, \tau_k)$\\ & & $\mid$ & \textit{derived predicate} $\varphi(\tau_1, \ldots, \tau_k)$ \textit{with}\\ & & & \quad $x{:}\varphi(x_1, \ldots, x_k) \leftarrow x{:}s_1, \ldots, x{:}s_n$ \end{tabular}
+def:predicates	The type of argument $i$ of $\varphi$ is $\tau_i$.
+def:predicates	A contract \emph{declares} the predicates of its declarations.
+def:predicates	A predicate is declared \emph{primitive}, \emph{computable} or \emph{derived}, and a primitive predicate may be declared \emph{reflexive}, \emph{persistent}, \emph{functional} or \emph{counted}.
+def:predicates	The last argument of a counted predicate is a positive integer.
+def:predicates	A computable predicate may be declared \emph{functional}.
+def:predicates	The declaration of a derived predicate $\varphi$ has its \emph{clause} $x{:}\varphi(x_1, \ldots, x_k) \leftarrow x{:}s_1, \ldots, x{:}s_n$, with $n \ge 1$.
+def:predicates	In it $x, x_1, \ldots, x_k$ are different variables, $x$ over agents, and $s_1, \ldots, s_n$ are atoms of primitive and computable predicates, the computable ones with no anonymous variable.
+def:predicates	Each variable of the clause that is not $x$ or one of $x_1, \ldots, x_k$ is in a primitive atom of the clause.
+def:predicates	The variables of a clause are quantified as those of an implication.
+def:predicates	Terms, atoms, implications and clauses are typed, with the types of Typed GLP~\cite{shapiro2026types}.
+def:predicates	A variable of a type that includes an agent is an \emph{agent variable}, and a type with no recursion or parameters is an \emph{answer type}.
+def:introduction	An implication with agents $x$ and $y$, both its guards, and with body $x{:}\mathit{person}, y{:}\mathit{person}$ is \emph{introductory} if its head has only atoms, with $y$ in each head atom of $x$ and $x$ in each head atom of $y$.
+def:introduction	An implication $C'$ \emph{augments} an implication $C$ if the head, the body and the guards of $C'$ include those of $C$ and, for each agent $x$ of $C$, $C'$ creates $x$ if and only if $C$ creates $x$.
+def:implication	An implication $C = H \leftarrow B$ \textit{guarded by} $Q$ is \emph{well-formed} if:
+def:implication	\emph{Head.} Each literal of $H$ is of a primitive predicate.
+def:implication	No literal of $H$ is $x{:}\varphi(x)$ or $\neg x{:}\varphi(x)$ for a reflexive predicate $\varphi$, and no literal $\neg x{:}s$ of $H$ is of a persistent predicate.
+def:implication	\emph{Deletion.} $B$ has $x{:}s$ for each literal $\neg x{:}s$ of $H$ with no anonymous variable.
+def:implication	\emph{Functional and counted.} Let $H$ have an atom $x{:}\varphi(t_1, \ldots, t_k, v)$ of a functional predicate $\varphi$.
+def:implication	Then $H$ has no other atom of $\varphi$ at $x$, and $B$ or $H$ has $\neg x{:}\varphi(t_1, \ldots, t_k, \_)$ if $C$ does not create $x$.
+def:implication	Let $H$ have two atoms $x{:}\varphi(t_1, \ldots, t_k, n)$ and $x{:}\varphi(t'_1, \ldots, t'_k, n')$ of a counted predicate $\varphi$, or the negations of two such atoms.
+def:implication	Then $\varphi(t_1, \ldots, t_k, \_)$ and $\varphi(t'_1, \ldots, t'_k, \_)$ have no common instance.
+def:implication	\emph{Computable atoms.} No computable atom of $C$ has an anonymous variable.
+def:implication	A derived atom of $C$ has the anonymous variable as its argument $i$ only if $x_i$ is in a primitive atom of its clause.
+def:implication	\emph{No guard.} If $Q$ is empty, each agent of $C$ has a literal in $H$, and one of two holds.
+def:implication	Either $H$ has an atom $x{:}s$ and $B$ has $\neg x{:}s'$, where $s$ is $s'$ with a term in place of each anonymous variable.
+def:implication	Or $H$ has $\neg x{:}s$, $B$ has $x{:}s$, and $H$ has no atom at $x$ that has a common instance with $s$.
+def:implication	In this case $s$ has no anonymous variable if its predicate is reflexive or counted.
+def:implication	\emph{Guard.} If $Q$ is not empty, each variable of $H$ is of an answer type.
+def:implication	\emph{Initiator.} The variables \emph{given by} an agent $x$ are defined inductively.
+def:implication	A variable is given by $x$ if it occurs in a primitive body atom of $x$.
+def:implication	It is also given by $x$ if $x \in Q$, it occurs in $H$, and one of three holds: it is not an agent variable, $C$ creates it, or $x$ and it are agents of an introductory implication that $C$ is or augments.
+def:implication	The last argument of a functional computable body atom of $x$ is also given by $x$ if it has no agent variable and each variable of the other arguments of that atom is given by $x$.
+def:implication	An agent $x$ of $C$ is an \emph{initiator} if each other universally quantified variable is given by $x$.
+def:implication	$C$ has an initiator, in $Q$ if $Q$ is not empty.
+def:implication	\emph{Agent provenance.} Each agent variable in a head atom is an agent of $C$ or occurs in a primitive body atom.
+def:implication	\emph{Volition.} The \emph{graph} of $C$ has its agents as vertices, with an edge between $u$ and $v$ if $v$ occurs in a primitive body atom of $u$.
+def:implication	It is connected, or each of its connected components has a guard or an agent that $C$ creates.
+def:contract	A finite set of predicate declarations with a finite set of well-formed implications is a \emph{well-formed contract} $G$, a \emph{subcontract} of well-formed contracts $G_1, \ldots, G_k$, $k \ge 0$, if:
+def:contract	Its implications and the clauses of its declarations are of the predicates that it declares, of the predicates of $G_1, \ldots, G_k$ and of $\mathit{undertake}$.
+def:contract	An atom with the name of one of these predicates is an atom of that predicate.
+def:contract	The head of each implication $C$ of $G$ has only literals of predicates that $G$ declares and of $\mathit{undertake}$, and the head literals of one implication $C'$ of $G_1, \ldots, G_k$ that $C$ augments, with the variables of $C'$ renamed.
+def:contract	It declares $\mathit{person}$, a primitive predicate with no arguments, and $k = 0$; or it does not declare $\mathit{person}$, and $k \ge 1$.
+def:contract	It has a name and each of its implications has a name, a name being a string.
+def:contract	Each implication $C$ of $G$ has an \emph{origin}, the name of $G$ or of another contract and an implication $C'$ that $C$ augments, with the name of $C'$.
+def:contract	Each implication has also a set of pairs of its variables over agents, each pair \emph{possibly one}, and $C$ has the set of $C'$.
+def:contract	If $C$ or $C'$ is introductory, then $C$ is $C'$.
+def:contract	The names of the predicates that it declares and of the predicates of $G_1, \ldots, G_k$ are distinct.
+def:contract	Each predicate that it declares, other than $\mathit{person}$, has an \emph{origin}, a contract that declares a predicate of the same name.
+def:contract	No head of its implications has a literal of $\mathit{person}$.
+def:contract	A head atom of $\mathit{undertake}$, a persistent primitive predicate that no contract declares, is $x{:}\mathit{undertake}(t)$ with $t$ of the type contract and $x$ neither a guard nor possibly one with a guard, in an implication with guards.
+def:contract	A subcontract of a subcontract of a contract $G'$ is a subcontract of $G'$.
+def:contract	The contracts that $G$ is a subcontract of are its \emph{supercontracts}, and its \emph{predicates} are those that it declares and those of its supercontracts.
+def:contract	A well-formed contract is \emph{syntactically grassroots} if it or one of its supercontracts has an introductory implication.
+def:sets	We consider sets $\mathcal{G}$ of well-formed contracts such that:
+def:sets	Each contract of $\mathcal{G}$ has a string, its \emph{canonical text}, and no two have the same canonical text.
+def:sets	The canonical texts of the contracts of $\mathcal{G}$ are the values of the type \emph{contract}.
+def:sets	$\mathcal{G}$ has each supercontract of each of its contracts.
+def:sets	Each predicate that a contract $G$ of $\mathcal{G}$ declares, other than $\mathit{person}$, is a pair of the canonical text of $G$ and the name of the predicate.
+def:sets	The \emph{implied undertaking} of a contract $G$ of $\mathcal{G}$, with canonical text $T$, is the implication\[x{:}\mathit{undertake}(T) \leftarrow x{:}\mathit{person}, x{:}\mathit{undertake}(T_1), \ldots, x{:}\mathit{undertake}(T_k)\ \textit{guarded by}\ x.\]Here $T_1, \ldots, T_k$ are the canonical texts of the supercontracts of $G$.
+def:sets	The \emph{implications of} $G$ \emph{in} $\mathcal{G}$ are the implied undertaking $C$ of $G$, with the name of $G$ and $C$ as its origin, and the implications of $G$.
+def:sets	The head of an implication of $G$ has also $x{:}\mathit{undertake}(T), x{:}\mathit{undertake}(T_1), \ldots, x{:}\mathit{undertake}(T_k)$ for each agent $x$ that the implication creates.
+def:configuration	A \emph{ground term} is an agent of $\Pi$, a constant, or a compound term of ground terms, and an atom of ground terms is a \emph{ground atom}.
+def:configuration	A \emph{local state} is a finite set of ground primitive atoms.
+def:configuration	It has at most one atom $\varphi(t_1, \ldots, t_k, v)$ of each functional or counted predicate $\varphi$ for each $t_1, \ldots, t_k$.
+def:configuration	The empty set is the \emph{initial local state}.
+def:configuration	A function $c$ from $P$ to local states is a \emph{configuration} over $P$, with $c_p$ the local state of $p \in P$.
+def:ground-act	A \emph{ground instance} $g$ of an implication $C$ has a well-typed value, an agent or a ground term, for each universally quantified variable of $C$.
+def:ground-act	Its \emph{head}, its \emph{body}, its \emph{guards}, its \emph{participants} and the agents it \emph{creates} are the head, the body, the guards, the agents and the agents created by $C$, with these values, the head without its atoms $p{:}\varphi(p)$ of reflexive predicates.
+def:ground-act	Its literals are $p{:}s$ and $\neg p{:}s$, with $p$ an agent and $s$ an atom, which is ground if it has no existentially quantified variable.
+def:ground-act	Let $C'$ be $C$ with one variable in place of each set of variables over agents with the same value, and without its head atoms $x{:}\varphi(x)$ of reflexive predicates.
+def:ground-act	The ground instance is \emph{proper} if each two variables over agents with the same value are possibly one, and $C'$ is well-formed and creates the agents that $C$ creates.
+def:ground-act	A proper ground instance of an implication of $G$ in $\mathcal{G}$, taken with $G$, is an \emph{act} of $G$.
+def:ground-act	Two proper ground instances of one implication with the same head, body, guards, participants and created agents are one act.
+def:computable	A computable predicate has an algorithm that determines, for each agent $p$, each local state of $p$ and each of its ground atoms, whether the atom is true of $p$ in that local state.
+def:computable	This depends only on the atoms in the local state of the predicates of the contract that declares the computable predicate.
+def:computable	If the predicate is functional, at most one of its ground atoms $\varphi(t_1, \ldots, t_k, v)$ is true of $p$ in a local state for each $t_1, \ldots, t_k$.
+def:computable	The algorithm then determines this $v$, or that there is none.
+def:truth	The \emph{model} of an agent $p$ in a configuration $c$ is $c_p$ with the atom $\varphi(p)$ for each reflexive predicate $\varphi$, and with $\mathit{person}$ if $p$ is a person.
+def:truth	A primitive atom is \emph{true} in a model if it has an instance in the model.
+def:truth	An atom $\varphi(t_1, \ldots, t_k, n)$ of a counted predicate, with $n$ an integer, is \emph{true} in a model that has an instance of $\varphi(t_1, \ldots, t_k, \_)$ with the last argument $n$ or more.
+def:truth	An atom is \emph{true at} $p$ in $c$ if it is primitive and true in the model of $p$ in $c$, or computable and true of $p$ in $c_p$.
+def:truth	Let $x{:}\varphi(x_1, \ldots, x_k) \leftarrow x{:}s_1, \ldots, x{:}s_n$ be the clause of a derived predicate $\varphi$, with an agent $p$ for $x$.
+def:truth	An atom $s$ of $\varphi$ is \emph{true at} $p$ in $c$ if some well-typed values of the other variables make $\varphi(x_1, \ldots, x_k)$ an instance of $s$ and each of $s_1, \ldots, s_n$ true at $p$ in $c$.
+def:produces	The body $b$ \emph{holds} in $c$, written $c \models b$, if $s$ is true at $p$ in $c$ for each $p{:}s \in b$, and is not for each $\neg p{:}s \in b$.
+def:produces	If $b$ holds in $c$, then $c \oplus h$ is the configuration over $P$ that $h$ \emph{produces} from $c$.
+def:produces	In it the local state of each $p$ is $c_p$ with $s$ removed for each $\neg p{:}s \in h$, and then $s$ added for each $p{:}s \in h$.
+def:produces	If $s$ has the anonymous variable, each atom of the local state that is an instance of $s$ is removed.
+def:produces	To remove a ground atom $\varphi(t_1, \ldots, t_k, n)$ of a counted predicate from a local state is to subtract $n$ from the last argument of its atom $\varphi(t_1, \ldots, t_k, m)$.
+def:produces	If $m = n$, that atom is removed.
+def:produces	To add $\varphi(t_1, \ldots, t_k, n)$ is to add $n$ to that argument, or to add the atom if the local state has no atom $\varphi(t_1, \ldots, t_k, m)$.
+def:ready	An agent $p$ \emph{has undertaken} a contract $G$ of $\mathcal{G}$, with canonical text $T$, in $c$ if $c_p$ has $\mathit{undertake}(T)$.
+def:ready	It \emph{undertakes} the terms of $G$ by an act with $p{:}\mathit{undertake}(T)$ in its head.
+def:ready	An act of $G$ is \emph{ready} in $c$ if:
+def:ready	Its body holds in $c$.
+def:ready	Each of its participants has undertaken $G$ in $c$, or undertakes its terms by the act.
+def:ready	Each agent that it creates is not a person, and has the empty local state in $c$.
+def:ready	For each atom $p{:}\mathit{undertake}(T')$ of its head, with $T'$ the canonical text of a contract $G'$ of $\mathcal{G}$, $p$ has undertaken the supercontracts of $G'$ in $c$ or undertakes their terms by the act.
+def:ready	If $p$ neither guards the act nor is created by it, then $p$ is not a person and has undertaken $G$ in $c$.
+def:state	The pair $\langle A \vdash h \rangle$ is the \emph{volition} of an act with participants $A$ and head $h$.
+def:state	It is a volition \emph{over} $P$ if $A \subseteq P$ and the atoms of $h$ have only agents of $P$.
+def:state	Let $W$ be a finite set of pairs $(p, i)$ of an agent $p \in P$ that is a person or operated and a volition $i$ over $P$ of an act that $p$ guards.
+def:state	A configuration $c$ over $P$ with $W$ is a \emph{state} $(c, W)$ of $\mathcal{G}$ over $P$.
+def:state	The volitions of $W_p = \{i : (p, i) \in W\}$ are \emph{willed for} $p$.
+def:state	In the \emph{initial state} of $\mathcal{G}$ over $P$ each local state is empty and $W$ is empty.
+def:transition	A \emph{transition} of $\mathcal{G}$ over $P$ is between two states of $\mathcal{G}$ over $P$, by one of three rules, with its label on the arrow: \[\textit{Will}\quad\frac{\begin{array}{c}i \text{ a volition over } P \text{ of an act that } p \text{ guards} \qquad (p, i) \notin W\\ p \text{ a person, or operated with } c_p\ne\emptyset\end{array}}{(c, W) \xrightarrow{\;p + i\;} (c, W \cup \{(p, i)\})}\] \[\textit{Unwill}\quad\frac{(p, i) \in W}{(c, W) \xrightarrow{\;p - i\;} (c, W \setminus \{(p, i)\})}\] \[\textit{Act}\quad\frac{\begin{array}{c}g \text{ an act of } G \in \mathcal{G} \text{ with participants in } P, \text{ head } h, \text{ guards } Q \text{ and volition } i\\ g \text{ ready in } c \qquad (q, i) \in W \text{ for each } q \in Q\end{array}}{(c, W) \xrightarrow{\;g\;} (c \oplus h, \{(p, j) \in W : j \ne i\})}\] An act \emph{may be taken} in a state if the premises of Act hold of it.
+def:transition	The transition by Act \emph{takes} the act, and transitions that take different acts are different.
+def:run	A finite or infinite sequence of transitions of $\mathcal{G}$ over $P$ from the initial state of $\mathcal{G}$ over $P$ is a \emph{run} of $\mathcal{G}$ over $P$.
+def:run	A run is \emph{correct} if each act that may be taken in every state of a suffix of it is taken in that suffix; the last state of a finite run is a suffix of it.
+def:run	A \emph{run} of a contract $G$ of $\mathcal{G}$ over $P$ is a run over $P$ of $G$ with its supercontracts.
+obs:consent	If $p$ is a person, it guards the act or has undertaken its contract when the act is taken.
+obs:first-act	The first act of the run with the participant $p$ is guarded by $p$ if $p$ is a person, and creates $p$ otherwise.
+lem:functional	Each local state of $c'$ has at most one atom $\varphi(t_1, \ldots, t_k, v)$ for each $t_1, \ldots, t_k$.
+def:induced	The \emph{machine state} of an agent has a local state and a finite sequence of volitions.
+def:induced	Its initial machine state has the initial local state and the empty sequence.
+def:induced	Let an act with participants $A$, guards $Q$ and volition $i$ be ready in a configuration $d$ over $A$.
+def:induced	It \emph{induces} the volition-guarded transactions~\cite{lewis2026volitional} \textit{guarded by} $Q$ that do two things.
+def:induced	They change the local states of $A$ from $d$ to the configuration that its head produces from $d$.
+def:induced	They add $i$ at the end of the sequence of each agent of $A$.
+def:induced	Let $R$ be the set of the volition-guarded transactions that the acts of the contracts of $\mathcal{G}$ induce, and $\sim$ the equivalence of the transactions that acts with the same volition induce.
+def:agent-configurations	If the acts with a volition induce any transactions, these constitute the \emph{class} of the volition.
+def:agent-configurations	For $P \subset \Pi$, let $S(P)$ be the set of the machine states whose atoms and volitions have only agents of $P$.
+def:agent-configurations	A class is \emph{over} $P$ if it has a transaction with participants in $P$ and machine states in $S(P)$.
+def:agent-configurations	Let $\mathcal{F}$ be the volitional transactions-based protocol over $R$, $S$ and $\sim$~\cite[Definition Volitional Transactions-Based Protocol]{lewis2026volitional}.
+def:agent-configurations	The \emph{agent configuration} of a state of a run of $\mathcal{G}$ over $P$ has a machine state and a volitional state for each agent.
+def:agent-configurations	The machine state has the local state of the agent and, in their order, the volitions of the acts taken before with the agent as a participant.
+def:agent-configurations	The volitional state has the classes over $P$ of the volitions willed for the agent.
+def:agent-configurations	The \emph{agent configurations} of a run of $\mathcal{G}$ over $P$ are those of its states, in their order, with consecutive equal ones taken once.
+prop:vmat	The agent configurations of each run of $\mathcal{G}$ over $P$ are a safe run of $\mathcal{F}(P)$.
+def:atoms	Let $T$ be a contract in the grassroots language.
+def:atoms	A name is a variable of its type, a constant is itself, and `any' is the anonymous variable.
+def:atoms	Each phrase of the vocabulary of $T$ with places $x, x_1, \ldots, x_k$ has an atom $\varphi(x, x_1, \ldots, x_k)$, with the last place of a functional phrase and the number of a counted phrase as $x_k$.
+def:atoms	No two of these atoms have a common instance.
+def:atoms	A phrase of a contract that $T$ is a subcontract of has the atom that it has there.
+def:atoms	The phrase that $T$ has for a phrase $s$ of a contract that $T$ inherits from has the atom of $s$, with one more argument for each new place, at the same positions in all atoms of one predicate.
+def:atoms	The phrase `$x$ has undertaken $c$', of every vocabulary, has the atom $\mathit{undertake}(x, c)$, with $c$ of the type contract.
+def:atoms	The \emph{agent atom} of a fact is the atom $\varphi(x, t_1, \ldots, t_k)$ of its phrase with the names and the constants of the fact, and `any', in its places, written $x{:}\varphi(t_1, \ldots, t_k)$.
+def:vocabulary-predicates	The vocabulary of $T$ \emph{declares} the predicate $\varphi$ of each of its atoms $\varphi(x, x_1, \ldots, x_k)$ other than $\mathit{undertake}(x, c)$, with the types of $x_1, \ldots, x_k$.
+def:vocabulary-predicates	The predicate is computable or derived if the phrase is so declared, and otherwise primitive, and it is reflexive, persistent, functional or counted if the phrase is.
+def:vocabulary-predicates	The clause of $\varphi$, for a phrase $s$ declared derived by `$s$ if $S$', has the atom of $s$ as its head and the atoms of the members of $S$ as its body.
+def:vocabulary-predicates	The origin of the predicate of a phrase $s$ is $T$ if no contract that $T$ inherits from or is a subcontract of has $s$ or a phrase for which $T$ has $s$, and otherwise its origin there.
+def:vocabulary-predicates	A vocabulary has the atoms of its phrases and the origins of its predicates.
+def:act	The \emph{implication of the parametric act} `$N$: $P$ may jointly $E$, provided $K$.' is $H \leftarrow B$ \textit{guarded by} $P$, named $N$.
+def:act	$H$ has the agent atom of each fact of $E$, negated if the fact follows `no longer'.
+def:act	$B$ has the agent atom of each fact of $K$, negated if the fact follows `not'.
+def:act	Let $H \leftarrow B$ \textit{guarded by} $Q$ be an implication named $N$.
+def:act	The \emph{parametric act of the implication} is `$N$: $Q$ may jointly $E$, provided $K$.'
+def:act	$E$ has the fact of each $x{:}s \in H$ and, for each $\neg x{:}s \in H$, `no longer' followed by the fact of $x{:}s$.
+def:act	$K$ has the fact of each $x{:}s \in B$ and, for each $\neg x{:}s \in B$, `not' followed by the fact of $x{:}s$.
+def:act	Two variables over agents of an implication are possibly one if and only if their names are possibly one.
+def:maps	For a contract $T$ in the grassroots language, $\lambda(T)$ is the well-formed contract with the name of $T$, the declarations of the predicates of the vocabulary of $T$, and the implications of the acts of the full text of $T$.
+def:maps	It is a subcontract of $\lambda(T')$ for each contract $T'$ that $T$ is a subcontract of.
+def:maps	For a well-formed contract $G$ with vocabularies in which each atom of $G$ is the agent atom of a fact, $\varepsilon(G)$ is the full text with the name of $G$, the parametric acts of its implications, and $\varepsilon(G')$ for each contract $G'$ that $G$ is a subcontract of.
+def:maps	In an origin, $\lambda$ carries the act to its implication, $\varepsilon$ carries the implication to its parametric act, and both keep the name.
+def:maps	The full text and the vocabularies of $T$ determine $\lambda(T)$, so $\lambda$ is also a map of a full text with vocabularies.
+prop:maps	$\varepsilon(\lambda(T))$ is the full text of $T$ for every contract $T$ in the grassroots language, and $\lambda(\varepsilon(G)) = G$ for every well-formed contract $G$ if $G$ and each of its supercontracts declare the predicates of their vocabularies and no other.
+prop:maps	Hence $T$ and $T'$ with the same vocabularies are equivalent if and only if $\lambda(T) = \lambda(T')$.
+def:full-contract	Let a contract $T$ inherit from $T_1, \ldots, T_k$, $k \ge 0$.
+def:full-contract	The \emph{full contract} of $T$ is the string that has the full contract of each $T_i$, in the phrases that $T$ has for the phrases of $T_i$, and then $T$.
+def:full-contract	A contract that would be in it more than once in the same words is in it once, where it first occurs.
+def:full-contract	The \emph{plain text} of $T$ is its full contract without the Logic pragmas, with one space for each run of spaces and line breaks.
+def:canonical	A \emph{writing} of a contract $T$ in the grassroots language is a string with four parts:
+def:canonical	The plain text of $T$.
+def:canonical	The canonical text of each contract that $T$ is a subcontract of.
+def:canonical	The declarations of $\lambda(T)$, each clause with its universally quantified variables named as in item~4.
+def:canonical	The implications of $\lambda(T)$, each with its origin, with the pairs of its variables that are possibly one, and with each of its $n$ universally quantified variables named by a different one of $x_1, \ldots, x_n$.
+def:canonical	A writing has each predicate that $\lambda(T)$ declares by its name, and each predicate of a contract $T''$ that $T$ is a subcontract of as the pair of the canonical text of $T''$ and the name of the predicate.
+def:canonical	It has the members of each of the last three parts, the atoms of the body of each clause, and the literals and the guards of each implication, in any order.
+def:canonical	The \emph{canonical text} of $T$ is the first of its writings in lexicographic order.
+def:translation	Let $T$ be a contract in its primary language, and let $T'$ have the lines of $T$ in another natural language.
+def:translation	Then $T'$ is a \emph{translation} of $T$ if $\lambda(T')$ is $\lambda(T)$ up to the names of variables, of implications and of contracts.
+def:translation	Its canonical text is that of $T$.
+def:translation	Two contracts in the grassroots language are \emph{the same contract} if they have the same canonical text.
+obs:set	The contracts $\lambda(T)$, one for each canonical text, are a set $\mathcal{G}$ of Definition~\ref{def:sets}.
+def:algebra	Let $G$ and $G_1, \ldots, G_k$ be well-formed contracts, and $S$ a supercontract of $G$.
+def:algebra	\emph{Adding an implication.} $G$ with an implication $C$ \emph{added} has the implications of $G$ and $C$, with a name and an origin.
+def:algebra	The origin of $C$ is the name of the result and $C$, or the origin of an implication of a supercontract of $G$ that $C$ augments.
+def:algebra	\emph{Augmenting an implication.} Let $C'$ augment an implication $C$ of $G$.
+def:algebra	Then $G$ with $C$ \emph{augmented} has $C'$ in place of $C$, with the origin of $C$.
+def:algebra	\emph{Lifting.} Let $F$ be a set of primitive and derived predicates that $G$ declares, without $\mathit{person}$ and the reflexive ones.
+def:algebra	$G'$ is a \emph{lift} of $G$ at $F$ if it is $G$ with new arguments for each predicate of $F$, each with a type and a position.
+def:algebra	In each implication and in its origin, each new argument of a predicate is one variable, new to the implication, in every atom of the predicate.
+def:algebra	New arguments of two predicates may be one variable.
+def:algebra	So it is in each clause, with variables new to the clause.
+def:algebra	\emph{Including a supercontract.} $G$ with $S$ \emph{included} has the declarations and the implications of $G$ and of $S$, and the supercontracts of $G$ other than $S$.
+def:algebra	It requires that no other supercontract of $G$ is a subcontract of $S$.
+def:algebra	\emph{Union.} $G_1 \cup \cdots \cup G_k$ has the declarations, the implications and the supercontracts of $G_1, \ldots, G_k$.
+def:algebra	Implications of one origin are one implication, with the literals and the guards of all of them and the name of one of them.
+def:algebra	The union requires one declaration of each predicate name, with one origin.
+def:algebra	Adding, augmenting and lifting keep the supercontracts of $G$, and adding and augmenting keep its declarations.
+def:algebra	They also declare each predicate of $C$ or $C'$, other than $\mathit{undertake}$, that is not a predicate of $G$, with the result as its origin.
+def:algebra	Each other predicate of the result has the origin that it has in $G$, in $G_1, \ldots, G_k$ or in $S$.
+def:algebra	An operation is \emph{defined} if these requirements hold and its result, with a name, is a well-formed contract.
+prop:keep	Each operation of Definition~\ref{def:algebra} applied to syntactically grassroots contracts produces a syntactically grassroots contract.
+def:inheritance	A well-formed contract $G$ \emph{inherits} from well-formed contracts $G_1, \ldots, G_k$, $k \ge 1$, if $G$ is obtained from $G_1, \ldots, G_k$, all of them, by the operations.
+def:english-operations	Let $T$ be a contract in the grassroots language that inherits from $T_1, \ldots, T_k$, $k \ge 0$.
+def:english-operations	The \emph{operations of $T$} are, in this order:
+def:english-operations	\emph{Including}, in each $T_i$, the contracts that $T_i$ is a subcontract of and that $T$ inherits from, a subcontract before its supercontracts.
+def:english-operations	\emph{Lifting} each result, at the predicates of the phrases for which $T$ has a phrase with new places.
+def:english-operations	The new arguments are these places, and their variables in the implication of an act are the names that the act has there in the phrases of $T$ (Definition~\ref{def:full-text}).
+def:english-operations	\emph{Union} of the results, if $k > 1$.
+def:english-operations	\emph{Augmenting} each implication of the origin of an act that $T$ cites, with the conditions, the agents and the effects of that act and of its citations.
+def:english-operations	\emph{Adding} the implication of each parametric act of $T$, and of each other act that $T$ cites, with the additions of its citations.
+def:english-operations	If $k = 0$, they are applied to the declarations of the vocabulary of $T$, with no implication, and with the contracts that $T$ is a subcontract of as its supercontracts.
+def:english-operations	For every $k$, each result is named as $T$, and the last has the declarations of the vocabulary of $T$, with the origins of its predicates.
+def:english-operations	Each implication is named as its act in the full text of $T$.
+prop:commute	The contract $\lambda(T)$ is obtained from $\lambda(T_1), \ldots, \lambda(T_k)$ by the operations of $T$.
+def:interleaving	Let $\mathcal{G}$ be as in Definition~\ref{def:sets}, and $P$ and $P'$ disjoint.
+def:interleaving	A state of $\mathcal{G}$ over $P$ and a state of $\mathcal{G}$ over $P'$ together are a state of $\mathcal{G}$ over $P \cup P'$.
+def:interleaving	Let $r$ be a run of $\mathcal{G}$ over $P$ and $r'$ a run of $\mathcal{G}$ over $P'$.
+def:interleaving	A sequence from the initial state of $\mathcal{G}$ over $P \cup P'$ whose transitions are those of $r$ and of $r'$, each in its order, is an \emph{interleaving} of $r$ and $r'$.
+def:activity	The acts that a run takes, in their order, are its \emph{speech acts}.
+def:activity	Let $G \in \mathcal{G}$, and let $s$ be a sequence of acts.
+def:activity	The \emph{projection on $G$} of $s$ is its subsequence of the acts of $G$ and of its supercontracts, and the acts with a predicate of $G$ in their heads.
+def:activity	It also has the acts that create an agent, and the acts by which an agent undertakes the terms of a contract of $\mathcal{G}$.
+def:activity	The projection on $G$ of the speech acts of a correct run of $\mathcal{G}$ over $P \subset \Pi$ is an \emph{activity under $G$} over $P$.
+def:activity	Its \emph{participants} are the participants of its acts of $G$.
+def:activity	Two agents \emph{interact} in it if it has an act of $G$ or of a supercontract of $G$ with both as participants, which each of them that is a person guards.
+def:activity	A local state \emph{records} the agents that occur in its atoms.
+prop:projections	The sequence $s$ is the sequence of the speech acts of a correct run of $\mathcal{G}$ over $P$ if and only if its projection on each contract of $\mathcal{G}$ is an activity under that contract over $P$.
+lem:extension	Every finite run of $\mathcal{G}$ over $P$ is a prefix of a correct run of $\mathcal{G}$ over $P$.
+lem:records	Each local state of an agent of $U$ at the end of $r$ records only agents of $U$.
+prop:interleaving	Every interleaving of a correct run of $\mathcal{G}$ over $P$ and a correct run of $\mathcal{G}$ over $P'$ is a correct run of $\mathcal{G}$ over $P \cup P'$.
+prop:interaction	The run $r$ is a prefix of a correct run of $\mathcal{G}$ over $V$ that takes an act guarded by $p$ and $q$, of $G$ or of a supercontract of $G$, when both have undertaken $G$.
+thm:grassroots	Each syntactically grassroots contract of $\mathcal{G}$ is grassroots.
+prop:first-common	The first such act of the run has a guard in $P$ and a guard in $P'$, or creates each of its participants in one of them.
+prop:wards	An interleaving of the two activities is a prefix of an activity in which $p$ and $q$ interact.
+prop:anonymity	The permutation $\sigma$ carries the runs of $\mathcal{G}$ over $P$ to the runs of $\mathcal{G}$ over $\sigma(P)$, and the correct runs to the correct runs.
+lem:sides	An act of a contract of $\mathcal{G}$ with a participant in $P$ and a participant in $P'$ whose body holds in $c$ has, in each of $P$ and $P'$, a guard or only participants that it creates.

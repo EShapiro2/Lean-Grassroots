@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 5, Proposition (Wards).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 465894fd,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0c32d2cb,
 sections/01b-contract-object.tex and sections/01d-grassroots.tex.
 -/
 import Grassroots.Calculus.Projections
@@ -482,8 +482,7 @@ theorem trueAt_personLit {c : Config Ag} {C : Imp TS} {f : Var → Ag} {x : Var}
 
 include hS hG hK hKG hna hnae
 
-/-- "Extend `r` as in the proof of Proposition (Interaction) by Acquaint of `g` and `q`": the two persons
-have
+/-- "extend it as in the proof of Proposition (Interaction) by Acquaint of `g` and `g'`": the two persons have
 undertaken `G` and know each other, and no agent loses an atom. -/
 theorem reach_acquaint {V : Set Ag} (s : State Ag) {g g' : Ag} (hgV : g ∈ V) (hgV' : g' ∈ V)
     (pg : W.person g) (pg' : W.person g') (hne : g ≠ g') :
@@ -535,9 +534,8 @@ variable {nw : NamedImp TS} (hnw : nw ∈ G.imps) {ow : List (Var × Var)}
 include hnw hnwe hp
 
 omit hKG in
-/-- "Then extend it by Ward acquaint with `p` for `Wendy`, `g` for `Alice` and `q` for `Bob`, after a Will
-of its volition for each of `g` and `q`.  Its body holds, since after Acquaint `g` knows
-`q`." -/
+/-- "Then extend it by Ward acquaint with `q` for `Wendy`, `g'` for `Alice` and `g` for `Bob`, after a Will
+of its volition for each of `g` and `g'`.  Its body holds, since `g'` knows `g`." -/
 theorem reach_wardAcquaint {V : Set Ag} (s : State Ag) {x g y : Ag} (hxV : x ∈ V) (hgV : g ∈ V)
     (hyV : y ∈ V) (pg : W.person g) (py : W.person y) (h1 : x ≠ g) (h2 : x ≠ y) (h3 : g ≠ y)
     (hw : WardOf s.conf wd gd hg x g) (hk : (⟨kn, [Tm.leaf y]⟩ : GAtom Ag) ∈ s.conf g)
@@ -586,11 +584,9 @@ theorem ward_person_key {V : Set Ag} (s : State Ag) {x g y : Ag}
     hp s1 hxV hgV hyV pg py h1 h2 h3 (hw.mono hs1) hk (hs1 x hux) hu1 hu2
   exact ⟨s2, a, hr1.trans hr2, hm, ha, hpx, hpy, hgy⟩
 
-/-- "Extend `r` as in the proof of Proposition (Interaction) by Acquaint of `g` and `g'`.  Then extend it by
-two acts, each after a Will of its volition for each of `g` and `g'`.  The first is Ward acquaint with `q`
-for `Wendy`, `g'` for `Alice` and `g` for `Bob`.  The second is Wards acquaint with `p` for `Wendy`, `q` for
-`Will`, `g` for `Alice` and `g'` for `Bob`.  By Ward acquaint `g` comes to know `q`, so the body of each of
-the two acts holds." -/
+/-- "If `p` is a ward, extend it also by Wards acquaint with `p` for `Wendy`, `q` for `Will`, `g` for `Alice`
+and `g'` for `Bob`, again after a Will of its volition for each of `g` and `g'`.  Its body holds, since by
+Ward acquaint `g` knows `q`." -/
 theorem wards_key {nww : NamedImp TS} (hnww : nww ∈ G.imps) {oww : List (Var × Var)}
     (hnwwe : nww.imp = wardsAcquaint TS kn wd gd hg oww)
     {V : Set Ag} (s : State Ag) {x y g g' : Ag} (hxV : x ∈ V) (hyV : y ∈ V) (hgV : g ∈ V)

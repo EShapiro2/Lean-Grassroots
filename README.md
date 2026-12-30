@@ -6,7 +6,9 @@ Check: `sh scripts/check.sh`.
 
 ## Grassroots Contracts Calculus
 
-Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `465894fd` of its branch `revision` (2026-12-30), the whole paper compared, which Udi has not yet approved.  Lean: `Grassroots/Calculus/`.  A row says where Lean has less than the paper, and the rows with "not in Lean" are not proved.
+Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `0c32d2cb` of its branch `revision` (2026-12-30), the whole paper compared, which Udi has not yet approved.  Lean: `Grassroots/Calculus/`.  A row says where Lean has less than the paper, and the rows with "not in Lean" are not proved.
+
+Lean is wider than the paper in one thing that each theorem has: a declaration of a predicate has no number and no types of its arguments, so an atom is not checked against it (`Decl`, decision 110).
 
 | Statement of the paper | Lean | State |
 |---|---|---|
@@ -20,24 +22,25 @@ Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `465894fd` of its 
 | The induced transactions, `R`, `∼`, `S(P)`, `𝓕`, the agent configurations of a run | `VolitionGuarded.lean`: `MState`, `InducesT`, `vgSpec`, `sameVol`, `localStates`, `vgProtocol`, `Run.past`, `acfg`, `Run.agentConfigs`; `Destutter.lean`: `once` | defined |
 | Proposition (Volition-guarded transactions) | `volition_guarded_safe` | proved |
 | Section 2.1, facts and parametric acts | `Language.lean`: `Phrase`, `Vocabulary`, `Fact`, `Effect`, `Condition`, `PAct` | defined |
-| Section 2.2, the contract that is its own full text | `Language.lean`: `OAct`, `FullText` | defined |
+| Section 2.2, a full text, with the full texts of the contracts that it is a subcontract of | `Language.lean`: `OAct`, `FullText` | defined |
 | Section 2.2, the additions of a citation | `Citations.lean`: `Additions`, `ActBody.add` | defined |
 | Section 2.2, Definition (Acts and citations of a contract), without the words of an act and of a citation | `FullText.lean`: `Citation`, `Lang`, `Lang.Cited` | defined |
 | Section 2.2, Definitions (Full text), (Names of a full text) | `FullText.lean`: `IsFullText` | defined, as a property that a full text has; that each contract has a full text, computed from its words, is not in Lean |
 | Section 2.2, the syntax of a contract | | not in Lean |
 | Section 3.3, the vocabulary and its atoms, the agent atom of a fact | `Realising.lean`: `Lexicon`, `Lexicon.Wf`, `atomOf`, `effLit`, `condLit` | defined |
 | Definition (Implication of an act, act of an implication) | `Lexicon.impOf`, `Lexicon.actOf`; `actOf_impOf`, `impOf_actOf` | defined; the two are inverse, proved |
-| Definition (The two maps) | `Lexicon.lam`, `Lexicon.eps` | defined, `λ` on the full text |
-| Proposition (A contract and its implications) | `Lexicon.eps_lam`, `Lexicon.lam_eps`, `Lexicon.equivalent_iff` | proved, of two full texts with one vocabulary and one canonical text (decisions 46, 108) |
-| Observation (The set of the contracts) | `Lexicon.set_of_contracts` | proved |
+| Definition (The two maps) | `Vocabularies.lam`, `Vocabularies.eps`; `Text.lam`, in a set of contracts | defined, `λ` on the full text with its vocabularies |
+| Proposition (A contract and its implications) | `Vocabularies.eps_lam`, `Vocabularies.lam_eps`, `Vocabularies.equivalent_iff` | proved |
+| Observation (The set of the contracts) | `set_of_contracts` | proved |
 | Section 4.1, Definition (Operations on well-formed contracts) | `Operations.lean`: `Adding`, `Augmenting`, `Lifting`, `Including`, `Union`; `subcontract_keep` | defined |
 | Proposition (The operations produce syntactically grassroots contracts) | `operations_keep` | proved |
 | Definition (Inheritance); the inheritance graph, not in the paper since a5251bff | `Contract.Inherits`, `InheritanceGraph`; `Contract.Inherits.grassroots` | defined; a contract that inherits from grassroots contracts is grassroots, proved |
 | Section 4.2, Definition (Operations of a contract), Proposition (The operations commute) | `FullText.lean`, `Commute.lean`, `OneAct.lean`, `Square.lean`: `OperationsOf`, `Lang.result`, `operations_commute`; `Citations.lean`: `Lexicon.impOf_add`, `Lexicon.add_augments` | proved of the implications, the origins, the names and the supercontracts; the declarations of the result are those of the vocabulary by the definition of the operations (decision 178).  `T` is given by its vocabulary, acts, citations and full text, and not by its words |
-| Section 3.3, translation, plain text, writing, canonical text | | not in Lean; the canonical text is given |
+| Section 3.3, Definitions (Full contract), (Canonical text), (Translation) | | not in Lean; the canonical text is given (decision 48) |
+| Section 2.2, the names line: the type of a name, whether a word is a constant, the first new name `w` | | not in Lean; an act has the type of each of its names (decisions 44, 45) |
 | Section 5, interleaving | `Interleaving`, `Interleaving.run` | defined |
 | Section 1, a grassroots contract | `Contract.Grassroots` | defined |
-| Definition (Activity) | `Run.speechActs`, `projection`, `IsActivity`, `Participant`, `Interact`, `Run.activityOf` | defined |
+| Definition (Activity) | `Run.speechActs`, `projection`, `IsActivity`, `Participant`, `Interact` | defined |
 | Observation (Local state), not in the paper since a5251bff | `Run.local_state` | proved |
 | Proposition (Runs and activities) | `Projections.lean`: `PartEq`, `confSeq`, `mRun`; `runs_and_activities` | proved |
 | Lemma (Extension) | `extension` | proved |
@@ -70,11 +73,11 @@ The examples of the paper, as theorems (`Examples.lean`, `ExampleRun.lean`), for
 
 ## Digital Realisation of Grassroots Contracts
 
-Source: `EShapiro2/DigitalRealisation-of-Grassroots-Contracts`, commit `64332bb` (2026-12-30).  Lean: `Grassroots/Digital/`.
+Source: `EShapiro2/DigitalRealisation-of-Grassroots-Contracts`, commit `6c74619a` of its branch `revision` (2026-12-30), which Udi has not yet approved.  Lean: `Grassroots/Digital/`.
 
 | Statement of the paper | Lean | State |
 |---|---|---|
-| Section 3, Definition (Digital contracts): `𝒢^D` and the map `μ` | `Renaming.lean`: `digitalSet`, `mu`; `Retext.lean`, `RetextSemantics.lean`: `Contract.retext`, `World.pull`, `State.retext`, `Label.retext` | defined |
+| Section 3, Definitions (Digital contracts), (The map μ) | `Renaming.lean`: `digitalSet`, `mu`; `Retext.lean`, `RetextSemantics.lean`: `Contract.retext`, `World.pull`, `State.retext`, `Label.retext` | defined |
 | The contracts Digital `G` are a set of contracts as `𝒢` is | `RetextSetting.lean`: `Setting.pull` | proved |
 | Definition (Correct digital realisation) | `Renaming.lean`: `Trans`, `SameRule`, `Carries`, `CorrectRealisation` | defined |
 | Theorem (Digital realisation) | `digital_realisation`, from `mu_run` and `mu_run_onto` | proved |
@@ -132,7 +135,7 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 
 ## Implementing Volition-Guarded Multiagent Atomic Transactions (IVMAT)
 
-Source: `EShapiro2/IVMAT`, commit `310b447` of its branch `revision` (2026-12-30), Sections 2 to 9 and Appendix A of proofs, which Udi has not yet approved.  Lean: `Grassroots/IVMAT/`.
+Source: `EShapiro2/IVMAT`, commit `c424c48` of its branch `revision` (2026-12-30), Sections 2 to 9 and Appendix A of proofs, which Udi has not yet approved.  Lean: `Grassroots/IVMAT/`.
 
 | Statement of the paper | Lean | State |
 |---|---|---|

@@ -15,11 +15,17 @@ sentences from that source.  It fails if a quotation of any comment is not in th
 sentence of a formalised definition or theorem is in no row, if a row has no sentence, and if a
 difference is of no kind.
 
+The words of a quotation do not show a change of a formula.  So the program also compares each
+sentence of a definition or theorem, with its formulas, with scripts/sentences/NAME.txt, the
+sentences as they were when the formalisation was last compared with them.  It fails if one is
+not there.  With --accept it writes that file: only after each new sentence that the report lists
+is compared with its Lean declaration.
+
 A quotation is found by its words: the words of two letters or more, outside mathematics in the
 paper and outside backticks in the comment.  An ellipsis in a quotation parts it into pieces, each
 found by its words.
 
-Use:  python3 scripts/tables.py [--repo NAME=PATH ...] [--out DIR] [--paper NAME]
+Use:  python3 scripts/tables.py [--repo NAME=PATH ...] [--out DIR] [--paper NAME] [--accept]
 It reads scripts/tables.json, writes DIR/NAME.tex and DIR/NAME-report.md for each paper, and
 exits with 1 if any paper has a failure.
 """
@@ -374,7 +380,7 @@ def tex_escape(s):
     return s
 
 
-def run(cfg, p, repos, outdir):
+def run(cfg, p, repos, outdir, accept=False):
     repo = repos.get(p["name"]) or os.path.join(os.path.dirname(ROOT), p["dir"])
     commit = p["commit"]
     full = subprocess.run(["git", "-C", repo, "rev-parse", commit], check=True, capture_output=True,
@@ -398,6 +404,15 @@ def run(cfg, p, repos, outdir):
     not_found, no_sent, bad_diff, others = [], [], [], []
     covered = set()
     rows = []
+    skip = p.get("not_formalised", {})
+
+    def place(hits):
+        """Of the places of a quotation: one in a definition or theorem that is formalised, if there is one,
+        and of these the first whose sentence is in no row yet."""
+        env = lambda h: paper.sentences[paper.words[h][1]]["env"]
+        best = ([h for h in hits if env(h) is not None and paper.envs[env(h)]["label"] not in skip]
+                or [h for h in hits if env(h) is not None] or hits)
+        return next((h for h in best if paper.words[h][1] not in covered), best[0])
     for f in files:
         for d in lean_decls(f):
             qs = quotations(d["doc"]) + quotations(d["inner"])
@@ -411,9 +426,8 @@ def run(cfg, p, repos, outdir):
                 if not hits:
                     not_found.append((d, piece))
                     continue
-                best = [h for h in hits if paper.sentences[paper.words[h][1]]["env"] is not None] or hits
                 # words that two sentences have (without their formulas) are of the first in no row yet
-                h = next((h for h in best if paper.words[h][1] not in covered), best[0])
+                h = place(hits)
                 for s in sorted({paper.words[h + j][1] for j in range(len(ws))}):
                     if s not in sents:
                         sents.append(s)
@@ -438,7 +452,6 @@ def run(cfg, p, repos, outdir):
             if not sents:
                 no_sent.append(d)
             rows.append(dict(decl=d, sents=sents, diff=diff, decs=decs, arg=arg))
-    skip = p.get("not_formalised", {})
     # sentences of a formalised definition that are not in Lean, each with the reason
     left = []
     for x in p.get("sentences_not_formalised", []):
@@ -447,8 +460,7 @@ def run(cfg, p, repos, outdir):
             if not hits:
                 not_found.append((dict(file="scripts/tables.json", line=0, name="sentences_not_formalised"), piece))
                 continue
-            best = [h for h in hits if paper.sentences[paper.words[h][1]]["env"] is not None] or hits
-            h = next((h for h in best if paper.words[h][1] not in covered), best[0])
+            h = place(hits)
             ss = sorted({paper.words[h + j][1] for j in range(len(ws))})
             covered.update(ss)
             left.append((ss, x["reason"]))
@@ -460,6 +472,14 @@ def run(cfg, p, repos, outdir):
         if e["label"] in skip:
             continue
         uncovered.append((e, s))
+    # the sentences with their formulas
+    now = [(paper.envs[s["env"]], s, " ".join(s["text"].split())) for s in paper.sentences if s["env"] is not None]
+    path = os.path.join(ROOT, "scripts", "sentences", p["name"] + ".txt")
+    if accept:
+        os.makedirs(os.path.dirname(path), exist_ok=True)
+        open(path, "w", encoding="utf-8").write("".join(f"{e['label']}\t{t}\n" for e, _, t in now))
+    known = set(open(path, encoding="utf-8").read().split("\n")) if os.path.exists(path) else set()
+    changed = [(e, s, t) for e, s, t in now if f"{e['label']}\t{t}" not in known]
     # the LaTeX file
     os.makedirs(outdir, exist_ok=True)
     L = []
@@ -513,7 +533,8 @@ def run(cfg, p, repos, outdir):
          f"- Sentences of a formalised definition or theorem in no row: {len(uncovered)}.",
          f"- Rows with no sentence of the paper: {len(no_sent)}.",
          f"- Declarations with a quotation and no difference, which are not rows: {len(others)}.",
-         f"- Rows with a difference of no kind: {len(bad_diff)}.", ""]
+         f"- Rows with a difference of no kind: {len(bad_diff)}.",
+         f"- Sentences, with their formulas, not yet compared: {len(changed)}.", ""]
     if skip:
         R += ["## Not formalised", ""] + [f"- `{k}`: {v}" for k, v in skip.items()] + [""]
     if left:
@@ -539,10 +560,13 @@ def run(cfg, p, repos, outdir):
     if bad_diff:
         R += ["## Rows with a difference of no kind", ""]
         R += [f"- `{d['file']}:{d['line']}` `{d['name']}`: {', '.join(x)}" for d, x in bad_diff] + [""]
+    if changed:
+        R += ["## Sentences not yet compared", ""]
+        R += [f"- {s['file']}:{s['line']}: {t}" for _, s, t in changed] + [""]
     open(os.path.join(outdir, p["name"] + "-report.md"), "w", encoding="utf-8").write("\n".join(R))
-    fails = len(not_found) + len(uncovered) + len(no_sent) + len(bad_diff)
+    fails = len(not_found) + len(uncovered) + len(no_sent) + len(bad_diff) + len(changed)
     print(f"{p['name']}: {len(rows)} rows; not in the paper {len(not_found)}; sentences in no row "
-          f"{len(uncovered)}; rows with no sentence {len(no_sent)}; "
+          f"{len(uncovered)}; rows with no sentence {len(no_sent)}; not yet compared {len(changed)}; "
           f"{'FAILED' if fails else 'OK'}")
     return fails
 
@@ -552,6 +576,7 @@ def main(argv):
     repos = {}
     outdir = os.path.join(ROOT, "tables")
     only = None
+    accept = False
     i = 0
     while i < len(argv):
         if argv[i] == "--repo":
@@ -561,6 +586,9 @@ def main(argv):
         elif argv[i] == "--out":
             outdir = argv[i + 1]
             i += 2
+        elif argv[i] == "--accept":
+            accept = True
+            i += 1
         elif argv[i] == "--paper":
             only = argv[i + 1]
             i += 2
@@ -570,7 +598,7 @@ def main(argv):
     for p in cfg["papers"]:
         if only and p["name"] != only:
             continue
-        fails += run(cfg, p, repos, outdir)
+        fails += run(cfg, p, repos, outdir, accept)
     return 1 if fails else 0
 
 

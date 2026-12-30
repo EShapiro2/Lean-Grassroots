@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 4.1: the operations on well-formed contracts, inheritance, and
 Proposition "The operations produce syntactically grassroots contracts".
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit 465894fd, sections/01c-algebra.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit 0c32d2cb, sections/01c-algebra.tex.
 -/
 import Grassroots.Calculus.Syntax
 import Mathlib.Data.List.InsertIdx
@@ -110,7 +110,7 @@ def Contract.DeclaresWith (G : Contract TS) (C : Imp TS) (R : Contract TS) : Pro
 
 /-- Item 1, Adding an implication.
 "`G` with an implication `C` added has the implications of `G` and `C`, with a name and an origin.  The
-origin of `C` is `C`, or the origin of an implication of a supercontract of `G`
+origin of `C` is the name of the result and `C`, or the origin of an implication of a supercontract of `G`
 that `C` augments."
 Difference: representation.  Decision 152. -/
 structure Adding (G : Contract TS) (c : NamedImp TS) (R : Contract TS) : Prop where
@@ -118,7 +118,9 @@ structure Adding (G : Contract TS) (c : NamedImp TS) (R : Contract TS) : Prop wh
   imps : ∀ n, n ∈ R.imps ↔ (∃ n₀ ∈ G.imps, n = n₀.own {G.text} R.text) ∨ n = c
   decls : G.DeclaresWith c.imp R
   supers : ∀ T, T ∈ R.supers ↔ T ∈ G.supers
-  origin : c.originImp = c.imp ∨ ∃ K, G.IsSuper 𝒢 K ∧ ∃ m ∈ K.imps, c.originImp = m.originImp
+  origin : (c.originContract = R.name ∧ c.originName = c.name ∧ c.originImp = c.imp) ∨
+    ∃ K, G.IsSuper 𝒢 K ∧ ∃ m ∈ K.imps, c.originContract = m.originContract ∧
+      c.originName = m.originName ∧ c.originImp = m.originImp
 
 /-- Item 2, Augmenting an implication.
 "Let `C′` augment an implication `C` of `G`.  Then `G` with `C` augmented has `C′` in place of `C`, with the
@@ -144,12 +146,14 @@ noncomputable def liftLit (W : Pred → List (ℕ × Var)) (A : Set String) (T :
   ⟨l.neg, l.agent, ⟨l.atom.pred.own A T,
     insertAll (fun x => Tm.leaf (some x)) l.atom.args (W l.atom.pred)⟩⟩
 
-/-- `W` has a variable for each new argument, a position and a type, of a predicate. -/
+/-- `W` has a variable for each new argument, a position and a type, of a predicate.  "New arguments of two
+predicates may be one variable": `W` may have one variable for two predicates.
+Difference: representation.  Decision 152. -/
 def NewArgs (new : Pred → List (ℕ × TS.Ty)) (W : Pred → List (ℕ × Var)) (ty : Var → TS.Ty) : Prop :=
   ∀ φ, List.Forall₂ (fun p q => q.1 = p.1 ∧ ty q.2 = p.2) (new φ) (W φ)
 
-/-- `C′` is `C` lifted: in each implication and in its origin, each new argument of a predicate is one
-variable, new to the implication, in every atom of the predicate.
+/-- `C′` is `C` lifted.  "In each implication and in its origin, each new argument of a predicate is one
+variable, new to the implication, in every atom of the predicate."
 Difference: representation.  Decision 152. -/
 def Imp.LiftedTo (new : Pred → List (ℕ × TS.Ty)) (W : Pred → List (ℕ × Var)) (A : Set String)
     (T : String) (C C' : Imp TS) : Prop :=
@@ -163,7 +167,7 @@ def NamedImp.LiftedTo (new : Pred → List (ℕ × TS.Ty)) (W : NamedImp TS → 
   n.imp.LiftedTo new (W n) A T n'.imp ∧
   n.originImp.LiftedTo new (W n) A T n'.originImp
 
-/-- `d′` is the declaration `d` lifted: so it is in each clause, with variables new to the clause.
+/-- `d′` is the declaration `d` lifted.  "So it is in each clause, with variables new to the clause."
 Difference: representation.  Decision 152. -/
 def Decl.LiftedTo (new : Pred → List (ℕ × TS.Ty)) (A : Set String) (T : String) (d d' : Decl TS) : Prop :=
   d'.pred = d.pred.own A T ∧ d'.computable = d.computable ∧ d'.reflexive = d.reflexive ∧
@@ -179,9 +183,9 @@ def Decl.LiftedTo (new : Pred → List (ℕ × TS.Ty)) (A : Set String) (T : Str
 
 /-- Item 3, Lifting.
 "Let `F` be a set of primitive and derived predicates that `G` declares, without `person` and the reflexive
-ones."  `G′` is the lift of `G` at `F` if it is `G` with the new arguments `new φ`, each a position and
-a type, of each predicate `φ` of `F`.  `F` has the predicates that have a new argument.  "An operation is
-defined if these requirements hold and its result is a well-formed contract."
+ones.  `G′` is a lift of `G` at `F` if it is `G` with new arguments for each predicate of `F`, each with a type
+and a position."  These are `new φ` for the predicate `φ`.  `F` has the predicates that have a new argument.  "An operation is
+defined if these requirements hold and its result, with a name, is a well-formed contract."
 Difference: representation.  Decision 152. -/
 structure Lifting (G : Contract TS) (new : Pred → List (ℕ × TS.Ty))
     (W : NamedImp TS → Pred → List (ℕ × Var)) (R : Contract TS) : Prop where
@@ -504,10 +508,9 @@ theorem Contract.Inherits.grassroots (h𝒢 : ContractSet.WellFormed 𝒢) {Gs :
     (h : R.Inherits 𝒢 Gs) (hg : ∀ G ∈ Gs, G.SyntacticallyGrassroots 𝒢) :
     R.SyntacticallyGrassroots 𝒢 := h.2.2.2.2.2.grassroots h𝒢 hg
 
-/-- Not in the paper since a5251bff.  "A grassroots contracts inheritance graph has contracts as its nodes,
-each with a name unique within the
-graph.  Each of its hyperedges is from a contract to contracts it inherits from."
-Difference: none. -/
+/-- Not in the paper since a5251bff.  A grassroots contracts inheritance graph has contracts as its nodes, each
+with a name unique within the graph.  Each of its hyperedges is from a contract to contracts it inherits
+from. -/
 structure InheritanceGraph (𝒢 : Set (Contract TS)) where
   nodes : Set (Contract TS)
   edges : Set (Contract TS × Set (Contract TS))

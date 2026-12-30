@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts: The Digital Sphere, Section 3: Definition (Correct digital realisation),
 Theorem (Digital realisation) and Corollary (Atomic transactions).
-Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit 64332bb, main.tex.
+Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit 6c74619a, main.tex.
 -/
 import Grassroots.Digital.RetextSetting
 import Grassroots.Calculus.VolitionGuarded
@@ -49,7 +49,7 @@ def Carries (ν : Trans W' ℋ P → Trans W 𝒢 P) (r : Run W' ℋ P) (r' : Ru
 variable (W' W ℋ 𝒢)
 
 /-- "The set `ℋ` is a correct digital realisation of `𝒢` by `ν`".
-"Let `ℋ` be a set of contracts as in Definition Syntax of the Calculus.  For each finite nonempty
+"Let `ℋ` be a set of contracts as in Definition Set of contracts of the Calculus.  For each finite nonempty
 `P ⊂ Π`, let `ν` map the transitions of `ℋ` over `P` to transitions of `𝒢` over `P`"  "`ν` maps the
 runs of `ℋ` over `P` one-to-one onto the runs of `𝒢` over `P`, and the correct runs onto the correct
 runs."
@@ -68,8 +68,7 @@ end Definition
 
 /-- `𝒢^D`, the contracts Digital `G` for `G ∈ 𝒢`: each `G` with the `T` that `μ` carries to `T′` for
 each canonical text `T′`, and the name that `ν` carries to `n` for each name `n` of a contract.
-"Let `T` be the canonical text of Digital `G` and `T′` the canonical text of `G`, for `G ∈ 𝒢`."
-"The set `𝒢^D` has the contracts Digital `G` for `G ∈ 𝒢`"
+"The set `𝒢^D` has the contracts Digital `G` for `G ∈ 𝒢`, no two of them with the same canonical text."
 Difference: representation.  Decisions 39, 40, 41. -/
 def digitalSet (μ ν : String ≃ String) (𝒢 : Set (Contract TS)) : Set (Contract TS) :=
   Contract.retext μ.symm ν.symm '' 𝒢
@@ -82,7 +81,7 @@ theorem Label.retext_cancel {f g ν ν' : String → String} (h : ∀ s, g (f s)
 variable (μ ν : String ≃ String) {W : World TS Ag} {𝒢 : Set (Contract TS)} {P : Set Ag}
 
 /-- `μ` of a transition.
-"The map `μ` is applied to a transition at its states and at the volition or the act of its label"
+"So `μ` is applied to atoms, local states, configurations, volitions, states, transitions and runs."
 Difference: none. -/
 def mu (P : Set Ag) (t : Trans (W.pull μ) (digitalSet μ ν 𝒢) P) : Trans W 𝒢 P where
   src := t.src.retext μ
@@ -129,8 +128,9 @@ theorem run_ext {W : World TS Ag} {𝒢 : Set (Contract TS)} {r r' : Run W 𝒢 
 
 /-- `μ` carries each run of `𝒢^D` over `P` to a run of `𝒢` over `P`, and each correct run to a
 correct run.
-"So it carries each run of `𝒢^D` over `P` to a run of `𝒢` over `P`."
-Difference: widening.  Decision 142. -/
+"It carries the finite runs of `𝒢^D` over `P` one-to-one onto those of `𝒢`."  "An infinite run is determined by
+its finite prefixes, so the same holds of the infinite runs."  "So it carries the correct runs onto the
+correct runs."  Decision 142. -/
 theorem mu_run (r : Run (W.pull μ) (digitalSet μ ν 𝒢) P) :
     ∃ r' : Run W 𝒢 P, Carries (mu μ ν P) r r' ∧ (r.Correct → r'.Correct) :=
   have h := Contract.image_retext_cancel (e_cancel' μ) (e_cancel' ν) 𝒢
@@ -139,9 +139,7 @@ theorem mu_run (r : Run (W.pull μ) (digitalSet μ ν 𝒢) P) :
 
 /-- Each run of `𝒢` over `P` is `μ` of a run of `𝒢^D` over `P`, and each correct run of a correct
 run.
-"So by induction each finite run of `𝒢` over `P` is `μ` of a run of `𝒢^D` over `P`."  "By the same
-argument with the two runs exchanged, the run of `𝒢^D` is correct if the run of `𝒢` is."
-Difference: widening.  Decision 142. -/
+Decision 142. -/
 theorem mu_run_onto (r' : Run W 𝒢 P) :
     ∃ r : Run (W.pull μ) (digitalSet μ ν 𝒢) P,
       Carries (mu μ ν P) r r' ∧ (r'.Correct → r.Correct) := by

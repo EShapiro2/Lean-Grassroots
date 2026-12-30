@@ -1,11 +1,10 @@
 /-
 A set of contracts with other canonical texts.  Grassroots Contracts: The Digital Sphere,
-Section 3, Definition (Digital contracts), has "the map `μ`", which "carries `T` to `T′` in each
-term of the type contract of each atom, also inside a compound term", and each atom of a pair of
-`T` and a name "to the atom of the pair of `T′` and that name".  Here are a map of the canonical
+Section 3, Definition (The map μ): "The map `μ` carries the canonical text of Digital `G` to that of `G`, for
+each `G ∈ 𝒢`, as a value of the type contract, also inside a compound term, and as the text of a predicate."  Here are a map of the canonical
 texts, on terms, atoms, implications, contracts and acts, and its facts.
-Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit 64332bb, main.tex; and
-EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 465894fd, sections/01b-contract-object.tex.
+Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit 6c74619a, main.tex; and
+EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0c32d2cb, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Meeting
 import Mathlib.Logic.Equiv.Defs
@@ -33,8 +32,8 @@ theorem Const.retext_id (c : Const) : c.retext id = c := by
 namespace Tm
 
 /-- A term with `f(T)` for each canonical text `T`, "also inside a compound term".
-"The map `μ` carries `T` to `T′` in each term of the type contract of each atom, also inside a
-compound term."
+"The map `μ` carries the canonical text of Digital `G` to that of `G`, for each `G ∈ 𝒢`, as a value of the type
+contract, also inside a compound term, and as the text of a predicate."
 Difference: representation.  Decision 38. -/
 def retext (f : String → String) : Tm α → Tm α
   | leaf a => leaf a
@@ -130,7 +129,8 @@ theorem Pred.retext_cancel {f g : String → String} (h : ∀ s, g (f s) = s) (�
     (φ.retext f).retext g = φ := by
   cases φ <;> simp [Pred.retext, h]
 
-/-- "`μ` carries each atom of it to the atom of the pair of `T′` and that name."
+/-- "A predicate that Digital `G` declares, other than `person`, is the pair of its canonical text and a name
+(S3 of the Calculus).  So `μ` is applied to atoms".
 Difference: representation.  Decision 38. -/
 def Atom.retext (f : String → String) (a : Atom (Tm α)) : Atom (Tm α) :=
   ⟨a.pred.retext f, a.args.map (Tm.retext f)⟩
@@ -143,8 +143,7 @@ theorem Atom.retext_cancel {f g : String → String} (h : ∀ s, g (f s) = s) (a
     conv_rhs => rw [← List.map_id args]
     exact List.map_congr_left (fun t _ => Tm.retext_cancel h t)
 
-/-- "It is applied to … heads atom by atom."
-Difference: none. -/
+/-- A literal with `f(T)` for each canonical text `T`: "So `μ` is applied to atoms". -/
 def Lit.retext {A : Type} (f : String → String) (l : Lit A (Tm α)) : Lit A (Tm α) :=
   ⟨l.neg, l.agent, l.atom.retext f⟩
 
@@ -236,11 +235,9 @@ def NamedImp.retext (f ν : String → String) (n : NamedImp TS) : NamedImp TS :
   ⟨n.name, n.imp.retext f, ν n.originContract, n.originName, n.originImp.retext f⟩
 
 /-- A contract with `f(T)` for each canonical text `T` and `ν(n)` for each name `n` of a
-contract.  "For each `G ∈ 𝒢`, Digital `G` has the predicate declarations and the
-implications of `G`, with the canonical text of Digital `G′` in place of that of each `G′ ∈ 𝒢` in their
-terms of the type contract, and its supercontracts are Digital `G′` for each supercontract `G′` of `G`.  The origin of a predicate or
-of an implication of Digital `G` is its origin in `G`, with Digital `G′` for each contract
-`G′`."
+contract.  "For each `G ∈ 𝒢`, Digital `G` is `G` with Digital `G′` in place of each contract `G′` among its
+supercontracts and in the origins of its predicates and implications.  Its terms of the type contract have
+the canonical text of Digital `G′` in place of that of `G′`."
 Difference: representation.  Decisions 39, 41. -/
 def Contract.retext (f ν : String → String) (G : Contract TS) : Contract TS where
   name := ν G.name

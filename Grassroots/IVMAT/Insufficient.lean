@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): item 2
 of Theorem (Sufficient Voters).
-Source: EShapiro2/IVMAT, commit 310b447, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit c424c48, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Complete
 

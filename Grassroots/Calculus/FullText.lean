@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 2.2, Definitions (Acts and citations of a contract) and (Full text),
 as Section 4.2 uses them.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit 465894fd,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit 0c32d2cb,
 sections/01a-english.tex and sections/01c2-english-operations.tex.
 -/
 import Grassroots.Calculus.Citations
@@ -110,7 +110,8 @@ structure Citation (ι : Type) where
   act : String
   adds : Additions
 
-/-- Contracts in the grassroots language, with an index for each: their vocabularies, the contracts
+/-- Contracts in the grassroots language, with an index for each.  "Let `T` be a contract in the grassroots
+language that inherits from `T₁, …, Tₖ`".  They have their vocabularies, the contracts
 `T₁, …, Tₖ` that the first line names after 'inherits from', the contracts that each is a subcontract of,
 the parametric acts and the citations.  `has T S s` is the phrase that `T` has for the phrase `s` of `S`,
 and `new T S s` has the position in its atom and the type of each new place.
@@ -171,7 +172,8 @@ def FAct.Facts (a : FAct TS) (f : Fact) : Prop := a.parts.Facts f ∨ a.origin.F
 
 /-- The citation is of the act with the origin `k`: "the one act of clause `n` of `T′` named `N′`".  This is
 a
-parametric act of `T′`, or the act that a citation of `T′` names `N′`.
+parametric act of `T′`, or the act that a citation of `T′` names `N′`: "The acts of a clause include those that
+it cites."
 Difference: none. -/
 inductive Lang.Cited : Citation ι → Key → Prop
   | own {c : Citation ι} {a : PAct TS} : a ∈ Λ.own c.target → Λ.within c.target a.name = c.clause →
@@ -183,19 +185,25 @@ inductive Lang.Cited : Citation ι → Key → Prop
 def Lang.fromParents (T : ι) (k : Key) : Set (Parts Effect Condition) :=
   {p | ∃ i ∈ Λ.parents T, k ∈ X.dom i ∧ p = X.tr T i k (X.act i k).parts}
 
-/-- Items 2 and 3: the act that `T` cites of a contract that `T` is a subcontract of, and "the additions of
-each citation of `T`". -/
+/-- Items 2 and 3: the act that `T` cites of a contract that `T` is a subcontract of, and "The additions of
+each citation of `T`, added to the act it cites."
+Difference: representation.  Decision 159. -/
 def Lang.fromCites (T : ι) (k : Key) : Set (Parts Effect Condition) :=
   {p | ∃ c ∈ Λ.cites T, Λ.Cited c k ∧
     (p = c.adds.parts ∨ c.target ∈ Λ.sub T ∧ p = (X.act c.target k).parts)}
 
-/-- Item 4: "Each act of `T`". -/
+/-- Item 4: "Each act of `T`".  "A sentence '`N`: `A` may jointly `f`, with the consent of `A′`, provided `K`.' of
+`T` is the parametric act named `N` that `A` and `A′` guard, with the effects `E_f` and the conditions `K_f` and
+`K`.  With a list `E` of effects in place of `f`, its effects are `E` and its conditions `K`."  Here the act has
+its guards, its effects and its conditions, and not the words of the sentence.
+Difference: representation.  Decision 45. -/
 def Lang.fromOwn (T : ι) (k : Key) : Set (Parts Effect Condition) :=
   {p | ∃ a ∈ Λ.own T, k = (Λ.name T, a.name) ∧ p = a.body.parts}
 
 open Classical in
 /-- "If `T` cites the act, its name is that of its first citation in `T`.  Else it is the name in the first `Tᵢ`
-that has another name for the act than its origin has, or the name in its origin if there is no such `Tᵢ`." -/
+that has another name for the act than its origin has, or the name in its origin if there is no such `Tᵢ`."
+Difference: none. -/
 noncomputable def Lang.nameOf (T : ι) (k : Key) : String :=
   match (Λ.cites T).find? fun c => decide (Λ.Cited c k) with
   | some c => c.name
@@ -204,7 +212,7 @@ noncomputable def Lang.nameOf (T : ι) (k : Key) : String :=
     | some i => (X.act i k).name
     | none => k.2
 
-/-- Definition (Full text), of each of the contracts.
+/-- Definition (Full text), of each of the contracts.  "The full text of `T` has:"
 Difference: representation.  Decisions 159, 160. -/
 structure IsFullText : Prop where
   /-- Items 1, 2 and 4: the acts. -/
@@ -221,7 +229,7 @@ structure IsFullText : Prop where
   /-- "with the origin that the act has in the full text of `T′`" -/
   origin_cite : ∀ T, ∀ c ∈ Λ.cites T, c.target ∈ Λ.sub T → ∀ k, Λ.Cited c k →
     (X.act T k).origin = (X.act c.target k).origin ∧ (X.act T k).one = (X.act c.target k).one
-  /-- "with `T` and the act as its origin" -/
+  /-- "with the name of `T` and the act as its origin" -/
   origin_own : ∀ T, ∀ a ∈ Λ.own T, (X.act T (Λ.name T, a.name)).origin = a.body.parts ∧
     (X.act T (Λ.name T, a.name)).one = {x | x ∈ a.body.one}
   /-- "A name in an act of `Tᵢ`, or in an act that `T` cites, keeps its type in the full text of `T`." -/
@@ -280,21 +288,22 @@ theorem Lang.Cited.exists (h : ∀ T, ∀ c ∈ Λ.cites T, Λ.OneTerm c) {r : �
       exact ⟨k, .cite hb hn he hk⟩
 
 /-- What Sections 2.2 and 3.3 have of the contracts and of their vocabularies.
-Difference: representation.  Decision 160. -/
+Difference: representation, narrowing.  Decisions 160, 182. -/
 structure Lang.Wf : Prop where
   /-- The contracts that a contract names are written before it. -/
   wf : WellFounded fun i T => i ∈ Λ.parents T ∨ i ∈ Λ.sub T
+  /-- "`T` inherits from `T′` or is a subcontract of `T′`." -/
   cites_sub : ∀ T, ∀ c ∈ Λ.cites T, c.target ∈ Λ.sub T ∨ Λ.Inh T c.target
   /-- "Let `T` not inherit from `S`.  Then `T` is a subcontract of `S` if …" -/
   sub_iff : ∀ T, Λ.parents T ≠ [] → ∀ S, S ∈ Λ.sub T ↔ (∃ i ∈ Λ.parents T, S ∈ Λ.sub i) ∧ ¬ Λ.Inh T S
   sub_not : ∀ T, ∀ S ∈ Λ.sub T, ¬ Λ.Inh T S
   text_inj : ∀ S S', Λ.text S = Λ.text S' → S = S'
-  /-- An act of `T` is the origin of no act that `T` inherits or cites, and `T` has no two acts of one
-  name. -/
+  /-- "No two such sentences of `T` have the same name `N`": this is the third part.  The first two are that
+  a contract that `T` inherits from or cites has not the name of `T`, or has no act of that name. -/
   own_new : ∀ T, ∀ a ∈ Λ.own T, (∀ i ∈ Λ.parents T, (Λ.name T, a.name) ∉ X.dom i) ∧
     (∀ c ∈ Λ.cites T, ¬ Λ.Cited c (Λ.name T, a.name)) ∧ ∀ a' ∈ Λ.own T, a'.name = a.name → a' = a
-  /-- "The facts of `T` are of its vocabulary and of the vocabularies of the contracts that it is a
-  subcontract of." -/
+  /-- "The vocabularies of `T` are its vocabulary and those of the contracts that it is a subcontract of, and
+  the facts of `T` are of them." -/
   facts : ∀ S, ∀ k ∈ X.dom S, ∀ f, (X.act S k).Facts f → (Λ.lex S).Has f.phrase
   /-- "If a contract that `T` inherits from has another phrase `s′` for `s`, it is the phrase that `T` has
   for `s′`." -/
@@ -302,8 +311,9 @@ structure Lang.Wf : Prop where
     X.fact T S k f = X.fact T T' k (X.fact T' S k f)
   phrase : ∀ T S, Λ.Inh T S → ∀ k ∈ X.dom S, ∀ f, (X.act S k).Facts f →
     (X.fact T S k f).phrase = Λ.has T S f.phrase
-  /-- The atom of the phrase that `T` has for a phrase `s` of a contract that `T` inherits from is the
-  atom of `s` with one more argument for each new place.  A predicate of a contract that `T` inherits from
+  /-- "The phrase that `T` has for a phrase `s` of a contract that `T` inherits from has the atom of `s`, with
+  one more argument for each new place, at the same positions in all atoms of one predicate."  The last words
+  are `NewPlaces.places`.  A predicate of a contract that `T` inherits from
   is in `T` a predicate of `T`. -/
   atom : ∀ T S, Λ.Inh T S → ∀ k ∈ X.dom S, ∀ f, (X.act S k).Facts f →
     (X.fact T S k f).agent = f.agent ∧
@@ -327,11 +337,11 @@ structure Lang.Wf : Prop where
 
 /-! ## The names in the new places -/
 
-/-- The new places, by file 117.  `item1` is item 1 of Definition (Full text): for each type of a new place of
-the phrases that `T` has for those of `Tᵢ`, one name is in each new place of that type.  `places` is that the
+/-- The new places.  `item1` is item 1 of Definition (Full text): "For each type of a new place of these phrases,
+one name `w` is in each new place of that type, in the act and in its origin."  `places` is that the
 phrases of one predicate have their new places at the same positions.  `comp` is that the new places of the
-phrase that `T` has for a phrase of `S` are those that `Tᵢ` gives it and those that `T` gives it.  Decision
-160. -/
+phrase that `T` has for a phrase of `S` are those that `Tᵢ` gives it and those that `T` gives it.
+Difference: representation.  Decision 160. -/
 structure NewPlaces (Λ : Lang TS ι) (X : Texts TS ι) : Prop where
   item1 : ∀ T, ∀ i ∈ Λ.parents T, ∀ k, ∃ w : TS.Ty → Var, ∀ s,
     X.new T i k s = (Λ.new T i s).map fun p => (p.1, w p.2)

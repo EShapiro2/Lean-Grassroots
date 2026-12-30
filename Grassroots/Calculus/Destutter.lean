@@ -2,7 +2,7 @@
 A sequence with consecutive equal elements taken once.  It serves the agent configurations of a
 run, of the Grassroots Contracts Calculus, Section 3.2: "The agent configurations of a run of `𝒢`
 over `P` are those of its states, in their order, with consecutive equal ones taken once."
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 465894fd,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0c32d2cb,
 sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Sequences

@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): (e) of
 the proof of Proposition (Liveness in a Run with Stopped Agents): "The act `g` becomes ready at each of its voters, in the local state of the voter, and stays so."
-Source: EShapiro2/IVMAT, commit 310b447, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit c424c48, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Delivery
 

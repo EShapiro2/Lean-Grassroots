@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 2 (Grassroots Contracts) and
 the definitions of voters and deliveries of Sections 3 and 4.
-Source: EShapiro2/IVMAT, commit 310b447, sections/digital-contracts.tex, sections/cvgi.tex and
+Source: EShapiro2/IVMAT, commit c424c48, sections/digital-contracts.tex, sections/cvgi.tex and
 sections/cvgi-correct.tex.
 -/
 import Mathlib.Data.Set.Finite.Basic

@@ -19,9 +19,9 @@ open Grassroots.Calculus
 #print axioms participants_persons
 #print axioms Lexicon.actOf_impOf
 #print axioms Lexicon.impOf_actOf
-#print axioms Lexicon.eps_lam
-#print axioms Lexicon.lam_eps
-#print axioms Lexicon.equivalent_iff
+#print axioms Vocabularies.eps_lam
+#print axioms Vocabularies.lam_eps
+#print axioms Vocabularies.equivalent_iff
 #print axioms Lexicon.impOf_add
 #print axioms Lexicon.add_augments
 #print axioms Lexicon.add_not_augments
@@ -83,7 +83,7 @@ open Grassroots.Digital
 #print axioms Grassroots.Digital.mu_run_onto
 #print axioms Grassroots.Digital.digital_realisation
 #print axioms Grassroots.Digital.atomic_transactions
-#print axioms Grassroots.Calculus.Lexicon.set_of_contracts
+#print axioms Grassroots.Calculus.set_of_contracts
 #print axioms Grassroots.Calculus.Examples.not_beyond
 open Grassroots.IVMAT
 #print axioms PReach.inv

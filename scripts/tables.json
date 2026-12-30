@@ -6,18 +6,16 @@
       "title": "Grassroots Contracts Calculus",
       "repo": "EShapiro2/GCC-Grassroots-Contracts-Calculus",
       "dir": "gcc-grassroots-contracts-calculus",
-      "commit": "465894fd",
+      "commit": "0c32d2cb",
       "main": "main.tex",
       "lean": [
         "Grassroots/Calculus"
       ],
       "not_formalised": {
-        "def:english-sentences": "Section 4.2 and the syntax of a contract of Section 2.2: not yet in Lean",
-        "def:full-text": "Section 4.2 and the syntax of a contract of Section 2.2: not yet in Lean",
-        "def:english-operations": "Section 4.2 and the syntax of a contract of Section 2.2: not yet in Lean",
-        "prop:commute": "Section 4.2 and the syntax of a contract of Section 2.2: not yet in Lean",
         "def:contract-language": "the grammar of a contract, of Section 2.2: not yet in Lean",
-        "def:canonical": "the canonical text is given, by decision 48"
+        "def:canonical": "the canonical text is given, by decision 48",
+        "def:full-contract": "the canonical text is given, by decision 48",
+        "def:translation": "the canonical text is given, by decision 48"
       },
       "sentences_not_formalised": [
         {
@@ -45,10 +43,6 @@
           "reason": "Lean takes the interleaving of the transitions (decision 16)."
         },
         {
-          "quote": "is a contract in the grassroots language whose full text is",
-          "reason": "The grammar of a contract is not yet in Lean (Section 2.2)."
-        },
-        {
           "quote": "Let `T` be a contract in the grassroots language.",
           "reason": "It names the argument of the definition."
         },
@@ -63,6 +57,18 @@
         {
           "quote": "Let `T` be a contract in the grassroots language.",
           "reason": "It names the argument of the definition."
+        },
+        {
+          "quote": "A name `w` in `T` has the type that the names line of `T` declares for `w`, or else the type of `w` in the first of `T₁, …, Tₖ` that has `w`.",
+          "reason": "The names line is not in Lean: an act has the type of each of its names (decision 45)."
+        },
+        {
+          "quote": "A word in a place of a fact of `T` is a constant if none of these names lines declares it.",
+          "reason": "The names line is not in Lean: a filler of a place is a name or a constant (decision 44)."
+        },
+        {
+          "quote": "The name `w` is the first name of the names line of `T` that is of that type and is new to the act.",
+          "reason": "The names line is not in Lean: `w` is any name that is of the type and new to the act (`Lang.Wf.names`, `Lang.Wf.fresh`)."
         }
       ]
     },
@@ -71,7 +77,7 @@
       "title": "Grassroots Contracts: The Digital Sphere",
       "repo": "EShapiro2/DigitalRealisation-of-Grassroots-Contracts",
       "dir": "digitalrealisation-of-grassroots-contracts",
-      "commit": "64332bb",
+      "commit": "6c74619a",
       "main": "main.tex",
       "lean": [
         "Grassroots/Digital/Retext.lean",

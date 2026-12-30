@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters):
 Proposition (Liveness in a Run with Stopped Agents) and its two corollaries.
-Source: EShapiro2/IVMAT, commit 310b447, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit c424c48, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Unwilling
 

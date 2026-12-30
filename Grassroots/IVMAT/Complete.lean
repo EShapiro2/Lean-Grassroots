@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters):
 Proposition (Completeness), item 1 of Theorem (Sufficient Voters), and Corollary (Strong
 Consistency).
-Source: EShapiro2/IVMAT, commit 310b447, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit c424c48, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Phases
 import Mathlib.Basic.Countable.Basic

@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 2.1 (Facts and Parametric Acts), and of Section 2.2 the full
 text of a contract.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 465894fd, sections/01a-english.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0c32d2cb, sections/01a-english.tex.
 -/
 import Grassroots.Calculus.Syntax
 
@@ -95,23 +95,20 @@ structure PAct (TS : TypeSystem) where
   name : String
   body : ActBody TS
 
-/-- An act of a full text, with its origin: "Each act of the full text of `T` has an origin, a
-contract and the act as that contract has it".  The contract is by its name.  "The
-additions of an act are those of its conditions, its agents and its effects that its origin does not
-have."  So the act and its origin determine them, and they are not written.
+/-- An act of a full text, with its origin: "Each act of the full text of `T` has an origin, the name of a
+contract and the act as that contract has it."  "The additions of an act are those of its conditions, its
+agents and its effects that its origin does not have."  So the act and its origin determine them, and they
+are not written.
 Difference: reading.  Decision 46. -/
 structure OAct (TS : TypeSystem) where
   act : PAct TS
   originContract : String
   originAct : PAct TS
 
-/-- The full text of a contract: its acts, each with its origin, and "the contracts that `T` is a
-subcontract of".  It has its name, and the contracts are by their canonical texts.  Its vocabulary is in
-`Lexicon`.
+/-- The full text of a contract: its acts, each with its origin, and "The name of `T`, and the full text of
+each contract that `T` is a subcontract of."
 Difference: representation, reading.  Decisions 46, 48. -/
-structure FullText (TS : TypeSystem) where
-  name : String
-  acts : List (OAct TS)
-  subOf : List String
+inductive FullText (TS : TypeSystem) : Type
+  | mk (name : String) (acts : List (OAct TS)) (subOf : List (FullText TS))
 
 end Grassroots.Calculus
