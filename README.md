@@ -167,7 +167,8 @@ Source: `EShapiro2/IVMAT`, commit `70d17c5` (2026-12-29).  Lean: `Grassroots/IVM
 | Theorem (Sufficient Voters), items 1 and 2, of the contracts of the Calculus | `sufficient_voters_contracts`, `insufficient_voters_contracts` | proved |
 | Corollary (Strong Consistency), of the contracts of the Calculus | `strong_consistency_contracts` | proved |
 | Section 6, the sentence after Proposition (The Check) | `check_contracts` | proved |
-| The paragraphs "Finding the voters" and "The check on the implications" | | not in Lean |
+| The paragraph "Finding the voters" | `Find.lean`: `changes_finite`, `reached_pass`, `find_voters` | proved, of the check of the acts (decision 170) |
+| The paragraph "The check on the implications" | | not in Lean; decision 171 has a gap in it |
 | Proposition (Eventual Consistency) | `Eventual.lean`: `eventual_consistency_taken`, `eventual_consistency_state` | proved |
 | "An agent has a message to send to an agent at most once", in the proof of Lemma (Termination) | `Once.lean`: `PReach.send_new` | proved |
 | Section 8, the agent goal and its dispatch | `Compiled.lean`: `AGoal`, `Dispatch`, `CStep` | defined, over the acts of the protocol (decision 163) |
