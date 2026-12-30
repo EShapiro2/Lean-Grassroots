@@ -2,7 +2,7 @@
 
 By Lean Paper T3, 2026-12-30.  A proof shows no fault in an assumption.  So each assumption of the Lean text on contracts and vocabularies is here, with its check on the contracts themselves.
 
-The contracts are the 185 of `calculus/abstract` and `calculus/digital` of GLP, branch digital-revision, at f83288afa.  The papers are the Calculus 568615b4, the digital paper 6c74619a and IVMAT 96d8479.
+The contracts are the 185 of `calculus/abstract` and `calculus/digital` of GLP, branch digital-revision, at 07d6ae4c3.  The papers are the Calculus 568615b4, the digital paper 6c74619a and IVMAT 96d8479.
 
 The checks:
 

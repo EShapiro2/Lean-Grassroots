@@ -194,7 +194,7 @@ Source: `EShapiro2/IVMAT`, commit `96d8479` of its branch `revision` (2026-12-30
 
 ## Child-Safe Social Networking (CSSN)
 
-Source: `EShapiro2/SGLP`, commit `c37dab5` of its branch `revision` (2026-12-30), and the contracts Children and Child Browsing of `EShapiro2/Children`, commit `9259a2f`.  Udi has not yet approved it.  Lean: `Grassroots/CSSN/`.  The statements are proved of the contracts, in the runs of the Calculus (decisions 193 to 196).
+Source: `EShapiro2/SGLP`, commit `c37dab5` of its branch `revision` (2026-12-30), and the contracts Children and Child Browsing of `EShapiro2/Children`, commit `9259a2f`; these two contracts are unchanged at `0eced7f`.  Udi has not yet approved it.  Lean: `Grassroots/CSSN/`.  The statements are proved of the contracts, in the runs of the Calculus (decisions 193 to 197).
 
 | Statement of the paper | Lean | State |
 |---|---|---|
@@ -210,7 +210,9 @@ Source: `EShapiro2/SGLP`, commit `c37dab5` of its branch `revision` (2026-12-30)
 | Section 4.7, Child Browsing is Children with two implications and an effect of Of age | `browsing_of_children` | proved |
 | Section 4.7, "each site of a child was added with the consent of a guardian of theirs, and a guardian of the child can always remove it" | `site_added`, `site_removed` | proved |
 | Section 4.7, "A retired child has no site" | `site_not_retired` | proved |
-| The list of the transactions of Section 4.3 and of Section 4.7 | | not in Lean; the proofs are of the implications of the contracts |
+| Section 4.3, the transactions Children befriend and Child unfriend | `Transactions.lean`: `comp`, `childrenBefriend`, `childUnfriend`; `childrenBefriend_carries`, `childUnfriend_carries`, `childrenBefriend_can`, `childUnfriend_can` | defined; the acts of the contract carry them out, and each can be taken when its conditions hold, proved |
+| Section 4.7, the transactions Allow, Disallow and Of age | `allow`, `disallow`, `ofAge`; `allow_carries`, `disallow_carries`, `ofAge_carries`, `allow_can`, `disallow_can`, `ofAge_can` | the same |
+| A run in which the statements have an instance: two children, their guardians, friends and groups, a retired child, and a child with a site | `Play.lean`: `exists_run`, `world_setting`; `Family.lean`: `children_family`, `children_retired`, `browsing_family` | proved |
 | The compilation to GLP, the simulation and the app | | not in Lean |
 
 ## The tables
