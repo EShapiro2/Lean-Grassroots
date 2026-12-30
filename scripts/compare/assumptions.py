@@ -358,6 +358,35 @@ def instances(small, large, s):
                 yield from instances(small[1:], large, t)
 
 
+NAME = r'[A-Z][A-Za-z0-9]*'
+VALUES = {'le', 'ge', 'gt', 'lt', 'eq', 'ne', 'sum', 'product', 'difference', 'today', 'author'}     # their first place may have a number or a date
+
+
+@functools.lru_cache(None)
+def names_line(n):
+    """The kinds of each name in the line of the names of n, 'Alice and Bob are persons, Wendy a ward.', in the singular."""
+    out = collections.defaultdict(set)
+    line = next((l for l in ALL[n].text[2:4] if re.match(NAME + r'\b.* (?:is|are) ', l)), '')
+    names = r'%s(?:(?:, and |, | and )%s)*' % (NAME, NAME)
+    for m in re.finditer(r'(%s)(?: is| are)? (?:an? )?([a-z][a-z -]*?)(?=, | and %s|[;.]|$)' % (names, NAME), line):
+        for x in re.findall(NAME, m[1]):
+            out[x].add(re.sub(r'ie$', 'y', re.sub(r's$', '', m[2])))
+    return out
+
+
+def over_agents(imps):
+    """The names of each contract that are over agents: those that have an atom or guard, and those of a kind of agent,
+    also one that is only an argument.  A kind of agent is a kind of a name that has an atom or guards in some contract."""
+    owns = collections.defaultdict(set)
+    for n, _, H, B, G, _ in imps:
+        owns[n] |= set(G) | {l[2][0] for l in H + B if l[2] and l[1] not in VALUES}
+    kind = {'person', 'ward', 'party', 'organisation'}
+    for n in owns:
+        for x in owns[n]:
+            kind |= names_line(n).get(x, set())
+    return {n: owns[n] | {x for q in {n} | inh(n) for x, k in names_line(q).items() if k & kind} for n in owns}
+
+
 def created(H, B, G):
     inside = {v for l in B for a in l[2] for v in re.findall(r'\b[A-Z]\w*', a)}
     return {l[2][0] for l in H if G and l[2] and l[2][0] not in G and l[2][0] not in inside}
@@ -368,6 +397,7 @@ def check_implications(imps):
     for i in imps:
         of[i[0]].append(i)
     used = collections.Counter()
+    people = over_agents(imps)
     for n, act, H, B, G, one in imps:
         mine = declared(n) | {'undertake'}
         every = mine.union(*[declared(q) for q in supers(n)])
@@ -380,7 +410,10 @@ def check_implications(imps):
         good = []
         for q in supers(n):
             for _, act1, H1, B1, G1, one1 in of[q]:
-                for s in instances(H1 + B1, H + B, {}):
+                for s in (t for t0 in instances(H1, H, {}) for t in instances(B1, B, t0)):
+                    agents = sorted(x for x in s if x in people[q])
+                    if not all(s[x][0] == 'v' and s[x][1] in people[n] for x in agents):
+                        continue
                     image = {v: ('v', v) for v in G1}
                     image.update(s)
                     if not all(image[g][0] == 'v' and image[g][1] in G for g in G1):
@@ -391,9 +424,9 @@ def check_implications(imps):
                     head = [(l[0], l[1], tuple(sub(parse(a), s) for a in l[2])) for l in H1]
                     if not all((l[0], l[1], tuple(map(parse, l[2]))) in head for l in rest):
                         continue
-                    merged = [(x, y) for x, y in itertools.combinations(sorted(s), 2)
-                              if s[x] == s[y] and s[x][0] == 'v' and frozenset((x, y)) not in one1]
-                    wider = [tuple(sorted(o)) for o in one for x, y in itertools.product(s, s)
+                    merged = [(x, y) for x, y in itertools.combinations(agents, 2)
+                              if s[x] == s[y] and frozenset((x, y)) not in one1]
+                    wider = [tuple(sorted(o)) for o in one for x, y in itertools.product(agents, agents)
                              if x != y and {s[x], s[y]} == {('v', z) for z in o} and frozenset((x, y)) not in one1]
                     good.append((len(merged), len(wider), q, act1, merged, wider, s))
         if not good:
@@ -403,7 +436,7 @@ def check_implications(imps):
         m = min(good, key=lambda g: g[:2])
         used[m[2] + ' | ' + m[3]] += 1
         if m[4]:
-            fail('C1, two variables with one term that are not possibly one', n, act, 'of', m[3], m[4])
+            fail('C1, two variables over agents with one term that are not possibly one', n, act, 'of', m[3], m[4])
         if m[5]:
             fail('possibly one in an act, and not in the act of the supercontract', n, act, 'of', m[3], m[5])
         if any(t[0] != 'v' for t in m[6].values()) or len(set(map(repr, m[6].values()))) < len(m[6]):
