@@ -1,0 +1,29 @@
+PersonSays ::= init(Constant, Key, List(Key)).
+Msg ::= w(String?).
+
+exported procedure agent(Channel(Stream(PersonSays), Stream(Constant))?, Channel(Stream(NetMsg(Msg)), Stream(NetMsg(Msg)))?).
+agent(ch(In, []), ch(N, O?)) :- declare(trust(pan, open)), start(In?, N?, O).
+
+procedure start(Stream(PersonSays)?, Stream(NetMsg(Msg))?, Stream(NetMsg(Msg))).
+start([init(alice_init, _, [Bob]) | _], _, [msg(Bob?, w(W))]) :- wait_for(W?).
+start([init(bob_init, _, [Carol]) | _], N, O?) :- forward(Carol?, N?, O).
+start([init(carol_init, _, _) | _], N, []) :- carol(N?).
+start(_, _, []) :- otherwise | true.
+
+procedure wait_for(String?).
+wait_for(V) :- ground(V?) | send_to_user([V?]).
+
+procedure forward(Key?, Stream(NetMsg(Msg))?, Stream(NetMsg(Msg))).
+forward(Carol, [msg(_, w(W?)) | _], [msg(Carol?, w(W))]).
+forward(_, [], []).
+
+procedure carol(Stream(NetMsg(Msg))?).
+carol([msg(_, w(hello)) | N]) :- second(N?).
+carol([]).
+
+procedure second(Stream(NetMsg(Msg))?).
+second([]).
+second([M | _]) :- key_of(M?, K), send_to_user([K?]).
+
+procedure key_of(NetMsg(Msg)?, NetMsg(Msg)).
+key_of(M, M?) :- ground(M?) | true.

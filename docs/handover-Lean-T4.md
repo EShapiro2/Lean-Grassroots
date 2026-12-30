@@ -16,7 +16,7 @@ Task: the Lean proofs of GLP (GLP-ICLP-2026), IGLP (CGLP) and TGLP (Moded-Types)
 6. Udi has two questions in Papers Grassroots: that only the reader may be repeated, and `MutualRef(X)`.
 7. Of the 894 programs that load, one file repeats a writer: `programs/tests/srsw/ground_writer_multi_ok.glp` of GLP.
 8. GLP 9b2cef0 is confirmed (15:27 UTC).
-9. `docs/soundness-and-the-root-2026-12-30.md`: every declaration of the root and every kernel against Soundness, with the programs.  The rule for `run` is GLP #24's q8: only `run/3`, with the `find_type` in its clause.  My rule, `Term` in place of the wildcard (q9), is not needed with it.  For peers: a program has no goal of `send_to_net` or `global_send`.  Both go to Udi through Papers.
+9. `docs/soundness-and-the-root-2026-12-30.md`: every declaration of the root and every kernel against Soundness, with the programs.  The rule for `run` is GLP #24's q8: only `run/3`, with the `find_type` in its clause.  My rule, `Term` in place of the wildcard (q9), is not needed with it.  For peers: a program has no goal of `send_to_net` or `global_send`, the type of the network output is a subtype of that of the input, and the input type has `pending_link(GlobalName, Key)`.  Both go to Udi through Papers.
 
 ## The next steps
 
