@@ -27,6 +27,6 @@ Task: the Lean proofs of GLP (GLP-ICLP-2026), IGLP (CGLP) and TGLP (Moded-Types)
 ## How to work
 
 1. Without network, Lean 4.37.1 from its GitHub release compiles the GLP files alone, as they import no Mathlib: `lean -o <dir>/Grassroots/GLP/X.olean Grassroots/GLP/X.lean`, with `LEAN_PATH=<dir>`.  All 12 take about 17 s.
-2. The full build runs on GitHub, in about 10 min.  By the coordinator, 2026-12-30 16:11 UTC: push every step, with `[skip ci]` in the message of each commit that is not for a confirmation.
+2. The full build runs on GitHub, in about 10 min.  "LEAN BUNDLES ITS PUSHES" (`organisation/claude.md`): commit after every step, and push several commits as one, before you name a commit, before you pause, and when work would be lost.
    GitHub has started no build since 15:55 UTC, for a reason of payment, and Udi is asked.  Until it works a confirmation names the check that I ran myself, and says that GitHub has not built it.  The last build that passed is of 95964c5, and no Lean file has changed after it.
 3. Findings on a paper go to the inbox GLP, `To: GLP #24`, and to the coordinator.  Questions for Udi go to the coordinator.
