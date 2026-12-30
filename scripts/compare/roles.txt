@@ -1,20 +1,9 @@
-AppStore:1 Open store: Carol
 AppStore:2 Delist: Bob
 AppStore:2 Delist: Carol
-AppStore:2 Delist: Dave, of the kind service
 AppStore:2 List: Bob
 AppStore:2 List: Carol
-AppStore:2 List: Dave, of the kind service
-AppStore:3 Trust store: Alice
 AppStore:3 Trust store: Carol
-AppStore:3 Trust store: Dave, of the kind service
-AppStore:3 Untrust store: Alice
-AppStore:3 Untrust store: Dave, of the kind service
-AppStore:4 Give program: Alice
 AppStore:4 Give program: Bob
-AppStore:4 Give program: Dave, of the kind service
-AppStore:4 Install from store: Alice
-AppStore:4 Install from store: Dave, of the kind service
 Auction:1 Call: Alice
 Auction:1 Forward call: Alice
 Auction:1 Forward call: Bob
@@ -469,6 +458,8 @@ Digital Financial Organisation:1+Digital ■ Pay accepted coins to the issuer fo
 Digital Financial Organisation:1+Digital ■ Pay for Orga: Bob
 Digital Financial Organisation:1+Digital ■ Pay issuer for Orga: Bob
 Digital Financial Organisation:1+Digital ■ Pay own accepted coins for Orga: Bob
+Digital Gossip:1+Anonymous Matching:1+Digital Promoted Gossip:1 Post: Dave, of the kind service
+Digital Gossip:1+Anonymous Matching:1+Digital Promoted Gossip:1+Promoted Community Market:1 Post offer: Dave, of the kind service
 Digital Groups:1+Digital Warded Groups:1 Message: Bob
 Digital Groups:1+Provenance ■ Message: Bob
 Digital Groups:2 Close member: Alice
@@ -525,9 +516,7 @@ Digital Guardians:4+Digital Backed Community Bank:6 Wards befriend: Alice
 Digital Guardians:4+Digital Backed Community Bank:6 Wards befriend: Bob
 Digital Guardians:4+Digital Backed Community Bank:6 Wards of one guardian befriend: Alice
 Digital Guardians:5 Retired friend: Dave
-Digital Guardians:5 Retired friend: Dave, of the kind service
 Digital Guardians:5 Retired guardian: Dave
-Digital Guardians:5 Retired guardian: Dave, of the kind service
 Digital Local Overlay:4 Send location: Alice
 Digital Local Overlay:4 Send location: Bob
 Digital Local Overlay:4 Share: Alice
@@ -563,6 +552,7 @@ Digital Notes:4+Digital Denominated Currencies:2+Digital Mutual Credit:3 Deposit
 Digital Notes:4+Digital Denominated Currencies:2+Digital Mutual Credit:3 Deposit: Bob
 Digital Organisation:2 Organ act: Bob
 Digital Organisation:2+Digital Backed Community Bank:6 Organ act: Bob
+Digital Organisation:3 Leave: Orga, of the kind organisation
 Digital Organisation:4 Establish: Bob
 Digital Organisation:4 Retire: Alice
 Digital Organisation:4+Digital Backed Community Bank:1 Retire: Alice
@@ -609,8 +599,6 @@ Digital Programs:6 Left: Carol
 Digital Recommendations:2 Show: Carol
 Digital Recommendations:3 Withdraw shown: Carol
 Digital Shareholding Corporation:1 Claim: Carol
-Digital Signing:2 Carry own: Dave, of the kind service
-Digital Signing:2 Carry: Dave, of the kind service
 Digital Time:1 First time: Alice
 Digital Time:1 Next time: Alice
 Digital Trading Company:1 Buy: Frank
@@ -637,8 +625,6 @@ Digital Warded Signing:2 Ward forward: Alice
 Digital Warded Signing:2 Ward forward: Bob
 Digital Websites:3 Read homepage: Alice
 Digital Websites:3 Read: Alice
-Directory:2 Supply unshown: Dave, of the kind service
-Directory:2 Supply: Dave, of the kind service
 Enrolment:1 Enrol: Alice
 Enrolment:1 Organisation befriend: Alice
 Enrolment:1 Organisations befriend: Alice
@@ -854,10 +840,8 @@ Guardians:2+Children:6+Growing ■ End guardian: Wendy, of the kind child
 Guardians:2+Children:6+Growing ■ Guardian resign: Wendy, of the kind child
 Guardians:2+Children:6+Organisation:3 End guardian: Bob
 Guardians:2+Children:6+Organisation:3 End guardian: Carol
-Guardians:2+Children:6+Organisation:3 End guardian: Wendy, of the kind child
 Guardians:2+Children:6+Organisation:3 Guardian resign: Bob
 Guardians:2+Children:6+Organisation:3 Guardian resign: Carol
-Guardians:2+Children:6+Organisation:3 Guardian resign: Wendy, of the kind child
 Guardians:2+Children:6+Organisation:4 Make guardian: Carol
 Guardians:2+Organisation:3 End guardian: Bob
 Guardians:2+Organisation:3 End guardian: Carol
@@ -875,11 +859,9 @@ Guardians:2+Organisation:4 Make ward guardian: Bob
 Guardians:2+Organisation:4+Children:6 Make guardian: Carol
 Guardians:2+Organisation:4+Warded ■ Guardian unfriend: Bob
 Guardians:2+Organisation:4+Warded ■ Guardian unfriend: Carol
-Guardians:2+Organisation:4+Warded ■ Guardian unfriend: Wendy, of the kind child
 Guardians:2+Warded Groups:3+Children:6+Growing ■ Guardian unfriend: Wendy, of the kind child
 Guardians:2+Warded ■ Guardian unfriend: Bob
 Guardians:2+Warded ■ Guardian unfriend: Carol
-Guardians:2+Warded ■ Guardian unfriend: Wendy, of the kind child
 Guardians:3 Unfriend: Wendy, of the kind ward
 Guardians:3 Ward befriend: Alice
 Guardians:3 Ward end: Alice
@@ -892,10 +874,8 @@ Guardians:3+Backed Community Bank:6 Ward unfriend: Bob
 Guardians:3+Children:2 Child befriend: Alice
 Guardians:3+Warded ■ Child unfriend: Alice
 Guardians:3+Warded ■ Child unfriend: Bob
-Guardians:3+Warded ■ Child unfriend: Wendy, of the kind child
 Guardians:3+Warded ■ Judged end: Alice
 Guardians:3+Warded ■ Judged end: Bob
-Guardians:3+Warded ■ Unfriend: Wendy, of the kind child
 Guardians:3+Warded ■ Unfriend: Wendy, of the kind ward
 Guardians:3+Warded ■ Ward end: Alice
 Guardians:3+Warded ■ Ward end: Bob
@@ -911,9 +891,7 @@ Guardians:4+Children:2 Children befriend: Alice
 Guardians:4+Children:2 Children befriend: Bob
 Guardians:4+Children:2 Children of one guardian befriend: Alice
 Guardians:5 Retired friend: Dave
-Guardians:5 Retired friend: Wendy, of the kind child
 Guardians:5 Retired guardian: Dave
-Guardians:5 Retired guardian: Wendy, of the kind child
 Library:1 Shelve: Alice
 Library:2 Lend: Alice
 Library:2 Lend: Bob
@@ -957,14 +935,12 @@ Notes:4+Denominated ○ Deposit: Bob
 Notes:4+Denominated ○ Deposit: Carol
 Notes:4+Denominated ○ Deposit: Dave
 Organisation:2 Organ act: Bob
-Organisation:2 Organ act: Will, of the kind child
 Organisation:2+Backed Community Bank:6 Organ act: Bob
 Organisation:2+Forum:4 Organ act: Bob
-Organisation:2+Forum:4 Organ act: Will, of the kind child
 Organisation:3 Expel: Bob
+Organisation:3 Leave: Orga, of the kind organisation
 Organisation:3+Classes:2 Expel: Bob
 Organisation:4 Establish: Bob
-Organisation:4 Establish: Will, of the kind child
 Organisation:4 Retire: Alice
 Organisation:4+Backed Community Bank:1 Retire: Alice
 Organisation:4+Backed Community Bank:6 Establish: Bob
@@ -986,30 +962,14 @@ Overlay:3+Local ■ Unpoint: Alice
 Overlay:3+Local ■ Unpoint: Bob
 Place:1 Appear: Alice
 Place:1 Go: Alice
-Playdates:1 Invite: Will, of the kind child
-Playdates:2 Accept: Will, of the kind child
-Playdates:3 Call off: Wendy, of the kind child
-Playdates:3 Call off: Will, of the kind child
-Playdates:3 Decline: Will, of the kind child
-Playdates:3 Guardian call off: Wendy, of the kind child
-Playdates:3 Guardian call off: Will, of the kind child
-Playdates:3 Guardian decline: Will, of the kind child
-Playdates:3 Guardian withdraw: Will, of the kind child
-Playdates:3 Withdraw: Will, of the kind child
+Promoted Community Market:1 Post request: Dave, of the kind service
 Provenance Groups:1 Agent message: Alice
 Provenance Groups:1 Agent message: Bob
 Public Websites:2 Drop: Carol
-Quiet Hours:1 Change: Wendy, of the kind child
-Quiet Hours:2 Guardian set: Wendy, of the kind child
-Quiet Hours:3 Guardian message: Wendy, of the kind child
 Recommendations:2 Show: Carol
 Recommendations:3 Withdraw shown: Carol
-Rendezvous:2 Invite by link: Dave, of the kind service
 Rendezvous:2 Sign link: Dave, of the kind service
-Rendezvous:3 Give addresses: Dave, of the kind service
-Rendezvous:3 Use link: Dave, of the kind service
 Rendezvous:4 Permit: Dave, of the kind service
-Rendezvous:4 Reach: Dave, of the kind service
 Rendezvous:4 Withdraw: Dave, of the kind service
 Roll Call:1 Show leaving: Carol
 Roll Call:1 Show member: Carol
@@ -1017,7 +977,6 @@ Roll Call:3 Clear: Carol
 Safe Places:3 Show: Bob
 Safe Places:4 Show child: Alice
 Safe Places:4 Show on: Will, of the kind child
-Safeguarding:1 Tell: Wendy, of the kind child
 Shareholding Corporation:1 Claim: Carol
 Time:1 First time: Alice
 Time:1 Next time: Alice
@@ -1029,12 +988,9 @@ Ward:2+Guardians:5+Organisation:4 Ward retire: Alice
 Ward:2+Guardians:5+Organisation:4+Warded Groups:3+Children:4+Child ○ Ward retire: Alice
 Ward:2+Guardians:5+Organisation:4+Warded Groups:3+Children:4+Child ○ Ward retire: Wendy, of the kind child
 Ward:2+Guardians:5+Organisation:4+Warded ○ Ward retire: Alice
-Ward:2+Guardians:5+Organisation:4+Warded ○ Ward retire: Wendy, of the kind child
 Ward:2+Guardians:5+Warded ■ Retire: Alice
-Ward:2+Guardians:5+Warded ○ Of age: Wendy, of the kind child
 Ward:2+Guardians:5+Warded ○ Ward retire: Alice
 Ward:3+Guardians:6 Undertake: Alice
-Ward:3+Guardians:6 Undertake: Wendy, of the kind child
 Ward:3+Guardians:6+Backed Community Bank:6 Undertake: Alice
 Warded Groups:1 Ward message: Bob
 Warded Groups:1 Ward post: Alice
@@ -1043,11 +999,8 @@ Warded Groups:1+Children:2+Quiet ■ Child message: Bob
 Warded Groups:1+Children:3 Child post: Alice
 Warded Groups:1+Children:3+Classes:3 Child post: Alice
 Warded Groups:2 Guardian close: Alice
-Warded Groups:2 Guardian close: Wendy, of the kind child
 Warded Groups:2+Children:3 Child create: Alice
-Warded Groups:3 Retired leader: Wendy, of the kind child
 Warded Groups:3 Retired member: Dave
-Warded Groups:3 Retired member: Wendy, of the kind child
 Warded Groups:3 Ward add: Alice
 Warded Groups:3 Ward leave: Alice
 Warded Groups:3 Ward remove: Bob

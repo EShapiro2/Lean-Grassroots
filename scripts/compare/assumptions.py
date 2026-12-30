@@ -668,6 +668,18 @@ def other_kinds(n):
     return out
 
 
+@functools.lru_cache(None)
+def other_kind(act, x):
+    """The kind of the name x of an act, by the names line of the last contract of its origin 'A:1+B:2' that has x, or
+    of one that it is written after.  Another contract may have the name for another kind, as Dave, a service of
+    Rendezvous and a party of Notes."""
+    of = [c for c in re.findall(r'(?:^|\+)([^+:]+):\d+', act) if c in ALL]
+    for c in [c for c in reversed(of) if x in names_line(c)] + list(reversed(of)):
+        if x in kinds_of(c):
+            return other_kinds(c).get(x)
+    return None
+
+
 def check_roles(imps, listed, say=True):
     """No ward takes the part of a person.  A names line gives a name its kind, and only the conditions of an act say
     that an agent is of it (Children, record item 80).  So Unfriend of Guardians:3, of Bob a person, was also an act of a
@@ -695,9 +707,7 @@ def check_roles(imps, listed, say=True):
         if 'guardian' not in declared(n):
             continue
         persons = sayer(frozenset({'person'}), all_acts)
-        kind = role_kinds(n)
-        others = {x: k for x, k in other_kinds(n).items() if kind.get(x) != 'person'}
-        say_kind = {k: sayer(k[1], all_acts) for k in set(others.values())}
+        kind, say_kind = role_kinds(n), {}
         by_guardian = []
         for _, act, H, B, G, _ in of[n]:
             for neg, p, a in B:
@@ -707,9 +717,12 @@ def check_roles(imps, listed, say=True):
                     by_guardian.append((act, H, B, a[0]))
         for _, act, H, B, G, _ in of[n]:
             named = set(G) | {v for l in H + B for a in l[2] for v in re.findall(r'\b[A-Z]\w*', a)}
-            for x in sorted(named & set(others) - created(H, B, G)):
-                if x not in say_kind[others[x]](B):
-                    open_roles.add((act, x + ', of the kind ' + others[x][0]))
+            for x in sorted(named - created(H, B, G)):
+                k = other_kind(act, x)
+                if k and k[1] not in say_kind:
+                    say_kind[k[1]] = sayer(k[1], all_acts)
+                if k and x not in say_kind[k[1]](B):
+                    open_roles.add((act, x + ', of the kind ' + k[0]))
             for x in sorted(named - persons(B)):
                 if kind.get(x) != 'person':
                     continue

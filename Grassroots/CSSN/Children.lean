@@ -1,6 +1,6 @@
 /-
 The implications of Children and of Child Browsing, printed by scripts/children.py.  Do not edit.
-Source: EShapiro2/Children, commit 538334b, contracts/Children and contracts/Child-Browsing.
+Source: EShapiro2/Children, commit f1aac96, contracts/Children and contracts/Child-Browsing.
 -/
 import Grassroots.CSSN.Flat
 

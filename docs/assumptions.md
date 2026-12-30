@@ -2,7 +2,7 @@
 
 By Lean Paper T3, 2026-12-30.  A proof shows no fault in an assumption.  So each assumption of the Lean text on contracts and vocabularies is here, with its check on the contracts themselves.
 
-The contracts are the 185 of `calculus/abstract` and `calculus/digital` of GLP, branch digital-revision, at 430421f8e, and the 24 of Children at 538334b.  The papers are the Calculus 568615b4, the digital paper 3974f163 and IVMAT 96d8479.  Those of CSSN are at Children 538334b.
+The contracts are the 185 of `calculus/abstract` and `calculus/digital` of GLP, branch digital-revision, at 380b931c4, and the 24 of Children at f1aac96.  The papers are the Calculus 568615b4, the digital paper bd862e09 and IVMAT 96d8479.  Those of CSSN are at Children f1aac96.
 
 The checks:
 
@@ -79,10 +79,10 @@ The Digital contract of each of these contracts failed in the same way.  With co
 | The new places of the phrases of one predicate are at the same positions | A | holds: the denomination in `note` and `escrow_note` |
 | The name in a new place is one name by each parent | R | holds: Denominated Currencies and Denominated Coins both have Dollar |
 | A union has one origin of each predicate | A | holds |
-| A union has one declaration of each predicate | A | **fails in three contracts** |
-| No act has the effect of an act of a guardian of a ward, with the ward in place of a person; no matching act of a guardian is found (`check_roles`, decision 201); no proof has it as a hypothesis | A | holds at GLP 430421f8e; at a21a9e985 it failed: Ward add in Warded Groups and its digital form; Sign and Forward in Warded Signing, its digital form, AI Agents and Provenance Groups |
-| Each name of an act is of its declared kind by a condition of the act, or it is in `scripts/compare/roles.txt` (`check_roles`, decision 203).  The file has the 1071 roles of which no condition says it, as the contracts have them, and does not say that they are right; no proof has it as a hypothesis | A | **fails**: Open server of Rendezvous, Open directory of Directory, Open store of AppStore and Open mirror of Public Websites, "her service" |
-| A noun beside a name in a clause, as "her service Dave", is said by a condition or an effect of each act of the clause, but for 17 that are read (`check_nouns`, decision 204); no proof has it as a hypothesis | A | **fails** in the same four acts |
+| A union has one declaration of each predicate | A | holds since correction 3 above |
+| No act has the effect of an act of a guardian of a ward, with the ward in place of a person; no matching act of a guardian is found (`check_roles`, decision 201); no proof has it as a hypothesis | A | holds at GLP 380b931c4; at a21a9e985 it failed: Ward add in Warded Groups and its digital form; Sign and Forward in Warded Signing, its digital form, AI Agents and Provenance Groups |
+| Each name of an act is of its declared kind by a condition of the act, or it is in `scripts/compare/roles.txt` (`check_roles`, decision 203).  The file has the 1024 roles of which no condition says it, as the contracts have them, and does not say that they are right; no proof has it as a hypothesis | A | holds; at GLP 430421f8e it failed: Open server of Rendezvous, Open directory of Directory, Open store of AppStore and Open mirror of Public Websites, "her service" |
+| A noun beside a name in a clause, as "her service Dave", is said by a condition or an effect of each act of the clause, but for 17 that are read (`check_nouns`, decision 204); no proof has it as a hypothesis | A | holds; at GLP 430421f8e it failed in the same four acts |
 | The full text and the operations give the same implications | S | holds: "commute yes" for each contract |
 
 ### The propositions of Section 5
