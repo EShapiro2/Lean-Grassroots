@@ -323,7 +323,7 @@ def implications(spheres):
                 if '<-' in l and not m:
                     fail('unread, an implication', f, l.rstrip())
                 if m:
-                    g = re.search(r'guarded by (.*?)(?: possibly |\.?$)', m[4])
+                    g = re.search(r'guarded by (.*?)(?: possibly | must |\.?$)', m[4])
                     one = re.search(r' possibly (.*?)\.?$', m[4])
                     yield file[f[:-4]], m[1] + ' ' + m[2], literals(m[3]), \
                         literals(re.split(r' ?guarded by| ?possibly ', m[4])[0].rstrip('. ')), \
