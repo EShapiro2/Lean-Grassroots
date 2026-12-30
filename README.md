@@ -194,7 +194,7 @@ Source: `EShapiro2/IVMAT`, commit `96d8479` of its branch `revision` (2026-12-30
 
 ## Child-Safe Social Networking (CSSN)
 
-Source: `EShapiro2/SGLP`, commit `e3a27c3` of its branch `revision` (2026-12-30), and the contracts Children and Child Browsing of `EShapiro2/Children`, commit `56451b5`.  Udi has not yet approved it.  Lean: `Grassroots/CSSN/`.  The statements are proved of the contracts, in the runs of the Calculus (decisions 193 to 200).
+Source: `EShapiro2/SGLP`, commit `38b9b08` of its branch `revision` (2026-12-30), and the contracts Children and Child Browsing of `EShapiro2/Children`, commit `538334b`.  Udi has not yet approved it.  Lean: `Grassroots/CSSN/`.  The statements are proved of the contracts, in the runs of the Calculus (decisions 193 to 200).
 
 | Statement of the paper | Lean | State |
 |---|---|---|
@@ -226,7 +226,7 @@ Each prohibition of a clause of `contracts/Children/full-contract.txt`, as a the
 | Friendship:2, Guardians:3 | the end of a friendship by one who is neither of the two, nor a guardian of one | `ends_friendship` |
 | Groups:1, Warded Groups:1 | a message to one who is not a friend, or by another | `gets_message` |
 | Groups:2, Warded Groups:2, Children:3 | a child's group with no consent of a guardian; the end of a group by another | `leads` |
-| Groups:3, Warded Groups:3, Children:3 | a membership with no consent of the member, of the leader, and of a guardian of a child; one that is no friend of the leader; one who is no child, in a child's group; the end of a membership by another | `joins_group`, `joins_child`, `ends_membership` |
+| Groups:3, Warded Groups:3, Children:3 | a membership with no consent of the member, of the leader, and of a guardian of a child; one that is no friend of the leader; one who is no child, in a child's group; the end of a membership by another | `joins_group`, `joins_child`, `ends_membership`; `Fault.lean`: `withWardAdd`, `withWardAdd_not_bound` |
 | Groups:4, Warded Groups:1 | a message to a group by one who is no member; its delivery by another than the leader, or to one who is no member | `posts`, `gets_group_message` |
 | Acquaintance:1 and 2, Children:2 | to know another with no consent, and with no consent of the guardians of a child | `learns`; `Consent.lean`: `comes_to_know` |
 | Ward:1, Guardians:1, Children:1 | a child whose creator is not a person, a friend and a guardian of theirs | `enters` |

@@ -1,6 +1,6 @@
 /-
 The implications of Children and of Child Browsing, printed by scripts/children.py.  Do not edit.
-Source: EShapiro2/Children, commit 56451b5, contracts/Children and contracts/Child-Browsing.
+Source: EShapiro2/Children, commit 538334b, contracts/Children and contracts/Child-Browsing.
 -/
 import Grassroots.CSSN.Flat
 
@@ -999,45 +999,8 @@ def children45 : FImp :=
       at_ "Bob" "listed" [.var "Wendy", .var "Grupo"]],
      ["Alice"], [("Alice", "Bob")], ["Grupo"], []⟩
 
-/-- Child add of Warded Groups:3, Children:3. -/
-def children46 : FImp :=
-    ⟨[at_ "Will" "member" [.var "Grupo", .var "Wendy"],
-      at_ "Wendy" "listed" [.var "Will", .var "Grupo"]],
-     [at_ "Wendy" "leader" [.var "Grupo"],
-      at_ "Wendy" "ward" [],
-      no "Wendy" "retired" [],
-      at_ "Wendy" "has_guardian" [.var "Alice"],
-      at_ "Alice" "guardian" [.var "Wendy"],
-      at_ "Wendy" "friend" [.var "Will"],
-      at_ "Will" "friend" [.var "Wendy"],
-      at_ "Alice" "friend" [.var "Will"],
-      at_ "Will" "friend" [.var "Alice"],
-      no "Will" "member" [.var "Grupo", .var "Wendy"],
-      at_ "Wendy" "child" [],
-      at_ "Will" "child" [],
-      no "Will" "retired" [],
-      at_ "Will" "has_guardian" [.var "Bob"],
-      at_ "Bob" "guardian" [.var "Will"]],
-     ["Wendy", "Will", "Alice", "Bob"], [("Alice", "Will")], ["Grupo"], []⟩
-
-/-- Ward add of Warded Groups:3, the origin of Child add. -/
-def children46o : FImp :=
-    ⟨[at_ "Will" "member" [.var "Grupo", .var "Wendy"],
-      at_ "Wendy" "listed" [.var "Will", .var "Grupo"]],
-     [at_ "Wendy" "leader" [.var "Grupo"],
-      at_ "Wendy" "ward" [],
-      no "Wendy" "retired" [],
-      at_ "Wendy" "has_guardian" [.var "Alice"],
-      at_ "Alice" "guardian" [.var "Wendy"],
-      at_ "Wendy" "friend" [.var "Will"],
-      at_ "Will" "friend" [.var "Wendy"],
-      at_ "Alice" "friend" [.var "Will"],
-      at_ "Will" "friend" [.var "Alice"],
-      no "Will" "member" [.var "Grupo", .var "Wendy"]],
-     ["Wendy", "Will", "Alice"], [("Alice", "Will")], ["Grupo"], []⟩
-
 /-- Child leave of Warded Groups:3, Children:3. -/
-def children47 : FImp :=
+def children46 : FImp :=
     ⟨[no "Wendy" "member" [.var "Grupo", .var "Alice"],
       no "Alice" "listed" [.var "Wendy", .var "Grupo"]],
      [at_ "Wendy" "ward" [],
@@ -1048,7 +1011,7 @@ def children47 : FImp :=
      ["Wendy"], [], ["Grupo"], []⟩
 
 /-- Ward leave of Warded Groups:3, the origin of Child leave. -/
-def children47o : FImp :=
+def children46o : FImp :=
     ⟨[no "Wendy" "member" [.var "Grupo", .var "Alice"],
       no "Alice" "listed" [.var "Wendy", .var "Grupo"]],
      [at_ "Wendy" "ward" [],
@@ -1058,7 +1021,7 @@ def children47o : FImp :=
      ["Wendy"], [], ["Grupo"], []⟩
 
 /-- Child remove of Warded Groups:3, Children:3. -/
-def children48 : FImp :=
+def children47 : FImp :=
     ⟨[no "Bob" "member" [.var "Grupo", .var "Wendy"],
       no "Wendy" "listed" [.var "Bob", .var "Grupo"]],
      [at_ "Wendy" "leader" [.var "Grupo"],
@@ -1070,7 +1033,7 @@ def children48 : FImp :=
      ["Wendy"], [], ["Grupo"], []⟩
 
 /-- Ward remove of Warded Groups:3, the origin of Child remove. -/
-def children48o : FImp :=
+def children47o : FImp :=
     ⟨[no "Bob" "member" [.var "Grupo", .var "Wendy"],
       no "Wendy" "listed" [.var "Bob", .var "Grupo"]],
      [at_ "Wendy" "leader" [.var "Grupo"],
@@ -1081,7 +1044,7 @@ def children48o : FImp :=
      ["Wendy"], [], ["Grupo"], []⟩
 
 /-- Retired member of Warded Groups:3. -/
-def children49 : FImp :=
+def children48 : FImp :=
     ⟨[no "Wendy" "member" [.var "Grupo", .var "Dave"],
       no "Dave" "listed" [.var "Wendy", .var "Grupo"]],
      [at_ "Wendy" "retired" [],
@@ -1090,7 +1053,7 @@ def children49 : FImp :=
      [], [], ["Grupo"], []⟩
 
 /-- Retired leader of Warded Groups:3. -/
-def children50 : FImp :=
+def children49 : FImp :=
     ⟨[no "Wendy" "leader" [.var "Grupo"],
       no "Wendy" "member" [.var "Grupo", .var "Wendy"],
       no "Wendy" "listed" [.var "Wendy", .var "Grupo"]],
@@ -1101,7 +1064,7 @@ def children50 : FImp :=
      [], [], ["Grupo"], []⟩
 
 /-- Child end of Children:2. -/
-def children51 : FImp :=
+def children50 : FImp :=
     ⟨[no "Wendy" "friend" [.var "Dave"],
       no "Dave" "friend" [.var "Wendy"],
       no "Wendy" "member" [.any, .var "Dave"],
@@ -1117,7 +1080,7 @@ def children51 : FImp :=
      ["Wendy"], [], [], []⟩
 
 /-- Introduce friend of Children:2. -/
-def children52 : FImp :=
+def children51 : FImp :=
     ⟨[at_ "Alice" "knows" [.var "Dave"],
       at_ "Wendy" "made_known" [.var "Dave", .var "Alice"]],
      [at_ "Wendy" "child" [],
@@ -1125,6 +1088,26 @@ def children52 : FImp :=
       at_ "Wendy" "friend" [.var "Dave"],
       no "Wendy" "made_known" [.var "Dave", .var "Alice"]],
      [], [], [], []⟩
+
+/-- Child add of Children:3. -/
+def children52 : FImp :=
+    ⟨[at_ "Will" "member" [.var "Grupo", .var "Wendy"],
+      at_ "Wendy" "listed" [.var "Will", .var "Grupo"]],
+     [at_ "Wendy" "leader" [.var "Grupo"],
+      at_ "Wendy" "child" [],
+      no "Wendy" "retired" [],
+      at_ "Wendy" "has_guardian" [.var "Alice"],
+      at_ "Alice" "guardian" [.var "Wendy"],
+      at_ "Wendy" "friend" [.var "Will"],
+      at_ "Will" "friend" [.var "Wendy"],
+      at_ "Alice" "friend" [.var "Will"],
+      at_ "Will" "friend" [.var "Alice"],
+      at_ "Will" "child" [],
+      no "Will" "retired" [],
+      at_ "Will" "has_guardian" [.var "Bob"],
+      at_ "Bob" "guardian" [.var "Will"],
+      no "Will" "member" [.var "Grupo", .var "Wendy"]],
+     ["Wendy", "Will", "Alice", "Bob"], [], ["Grupo"], []⟩
 
 /-- Introduce leader of Children:3. -/
 def children53 : FImp :=
@@ -1178,8 +1161,44 @@ def children57 : FImp :=
       at_ "Wendy" "agreed_end" [.var "Carol", .var "Bob"]],
      ["Carol"], [], [], []⟩
 
-/-- Make child guardian of Guardians:2, Children:6. -/
+/-- Person add of Warded Groups:3, Children:3. -/
 def children58 : FImp :=
+    ⟨[at_ "Bob" "member" [.var "Grupo", .var "Wendy"],
+      at_ "Wendy" "listed" [.var "Bob", .var "Grupo"]],
+     [at_ "Bob" "person" [],
+      at_ "Wendy" "leader" [.var "Grupo"],
+      at_ "Wendy" "ward" [],
+      no "Wendy" "retired" [],
+      at_ "Wendy" "has_guardian" [.var "Alice"],
+      at_ "Alice" "guardian" [.var "Wendy"],
+      at_ "Wendy" "friend" [.var "Bob"],
+      at_ "Bob" "friend" [.var "Wendy"],
+      at_ "Alice" "friend" [.var "Bob"],
+      at_ "Bob" "friend" [.var "Alice"],
+      no "Bob" "member" [.var "Grupo", .var "Wendy"],
+      at_ "Bob" "child" [],
+      at_ "Bob" "person" []],
+     ["Wendy", "Bob", "Alice"], [("Alice", "Bob")], ["Grupo"], []⟩
+
+/-- Ward add of Warded Groups:3, the origin of Person add. -/
+def children58o : FImp :=
+    ⟨[at_ "Bob" "member" [.var "Grupo", .var "Wendy"],
+      at_ "Wendy" "listed" [.var "Bob", .var "Grupo"]],
+     [at_ "Bob" "person" [],
+      at_ "Wendy" "leader" [.var "Grupo"],
+      at_ "Wendy" "ward" [],
+      no "Wendy" "retired" [],
+      at_ "Wendy" "has_guardian" [.var "Alice"],
+      at_ "Alice" "guardian" [.var "Wendy"],
+      at_ "Wendy" "friend" [.var "Bob"],
+      at_ "Bob" "friend" [.var "Wendy"],
+      at_ "Alice" "friend" [.var "Bob"],
+      at_ "Bob" "friend" [.var "Alice"],
+      no "Bob" "member" [.var "Grupo", .var "Wendy"]],
+     ["Wendy", "Bob", "Alice"], [("Alice", "Bob")], ["Grupo"], []⟩
+
+/-- Make child guardian of Guardians:2, Children:6. -/
+def children59 : FImp :=
     ⟨[at_ "Will" "guardian" [.var "Wendy"],
       at_ "Wendy" "has_guardian" [.var "Will"]],
      [at_ "Wendy" "ward" [],
@@ -1204,7 +1223,7 @@ def children58 : FImp :=
      ["Alice", "Bob"], [], [], []⟩
 
 /-- Make ward guardian of Guardians:2, the origin of Make child guardian. -/
-def children58o : FImp :=
+def children59o : FImp :=
     ⟨[at_ "Will" "guardian" [.var "Wendy"],
       at_ "Wendy" "has_guardian" [.var "Will"]],
      [at_ "Wendy" "ward" [],
@@ -1225,7 +1244,7 @@ def children58o : FImp :=
       no "Wendy" "has_guardian" [.var "Will"]],
      ["Alice", "Bob"], [], [], []⟩
 
-/-- Children, with its 58 implications. -/
+/-- Children, with its 59 implications. -/
 def children : FContract where
   name := "Children"
   text := "Children"
@@ -1299,19 +1318,20 @@ def children : FContract where
     ⟨"Children join", children43, "Warded Groups", "Wards join", children43o⟩,
     ⟨"Children of one guardian join", children44, "Warded Groups", "Wards of one guardian join", children44o⟩,
     ⟨"Child withdraw", children45, "Warded Groups", "Ward withdraw", children45⟩,
-    ⟨"Child add", children46, "Warded Groups", "Ward add", children46o⟩,
-    ⟨"Child leave", children47, "Warded Groups", "Ward leave", children47o⟩,
-    ⟨"Child remove", children48, "Warded Groups", "Ward remove", children48o⟩,
-    ⟨"Retired member", children49, "Warded Groups", "Retired member", children49⟩,
-    ⟨"Retired leader", children50, "Warded Groups", "Retired leader", children50⟩,
-    ⟨"Child end", children51, "Children", "Child end", children51⟩,
-    ⟨"Introduce friend", children52, "Children", "Introduce friend", children52⟩,
+    ⟨"Child leave", children46, "Warded Groups", "Ward leave", children46o⟩,
+    ⟨"Child remove", children47, "Warded Groups", "Ward remove", children47o⟩,
+    ⟨"Retired member", children48, "Warded Groups", "Retired member", children48⟩,
+    ⟨"Retired leader", children49, "Warded Groups", "Retired leader", children49⟩,
+    ⟨"Child end", children50, "Children", "Child end", children50⟩,
+    ⟨"Introduce friend", children51, "Children", "Introduce friend", children51⟩,
+    ⟨"Child add", children52, "Children", "Child add", children52⟩,
     ⟨"Introduce leader", children53, "Children", "Introduce leader", children53⟩,
     ⟨"Agree to guardian", children54, "Children", "Agree to guardian", children54⟩,
     ⟨"Withdraw agreement to guardian", children55, "Children", "Withdraw agreement to guardian", children55⟩,
     ⟨"Agree to end", children56, "Children", "Agree to end", children56⟩,
     ⟨"Withdraw agreement to end", children57, "Children", "Withdraw agreement to end", children57⟩,
-    ⟨"Make child guardian", children58, "Guardians", "Make ward guardian", children58o⟩]
+    ⟨"Person add", children58, "Warded Groups", "Ward add", children58o⟩,
+    ⟨"Make child guardian", children59, "Guardians", "Make ward guardian", children59o⟩]
 
 /-- Of age of Ward:2, Guardians:5, Warded Groups:3, Children:4, Child Browsing:1. -/
 def browsing17 : FImp :=
@@ -1342,7 +1362,7 @@ def browsing59 : FImp :=
       at_ "Wendy" "site" [.var "Site"]],
      ["Alice"], [], ["Site"], []⟩
 
-/-- Child Browsing, with its 60 implications. -/
+/-- Child Browsing, with its 61 implications. -/
 def browsing : FContract where
   name := "Child Browsing"
   text := "Child Browsing"
@@ -1417,13 +1437,13 @@ def browsing : FContract where
     ⟨"Children join", children43, "Warded Groups", "Wards join", children43o⟩,
     ⟨"Children of one guardian join", children44, "Warded Groups", "Wards of one guardian join", children44o⟩,
     ⟨"Child withdraw", children45, "Warded Groups", "Ward withdraw", children45⟩,
-    ⟨"Child add", children46, "Warded Groups", "Ward add", children46o⟩,
-    ⟨"Child leave", children47, "Warded Groups", "Ward leave", children47o⟩,
-    ⟨"Child remove", children48, "Warded Groups", "Ward remove", children48o⟩,
-    ⟨"Retired member", children49, "Warded Groups", "Retired member", children49⟩,
-    ⟨"Retired leader", children50, "Warded Groups", "Retired leader", children50⟩,
-    ⟨"Child end", children51, "Children", "Child end", children51⟩,
-    ⟨"Introduce friend", children52, "Children", "Introduce friend", children52⟩,
+    ⟨"Child leave", children46, "Warded Groups", "Ward leave", children46o⟩,
+    ⟨"Child remove", children47, "Warded Groups", "Ward remove", children47o⟩,
+    ⟨"Retired member", children48, "Warded Groups", "Retired member", children48⟩,
+    ⟨"Retired leader", children49, "Warded Groups", "Retired leader", children49⟩,
+    ⟨"Child end", children50, "Children", "Child end", children50⟩,
+    ⟨"Introduce friend", children51, "Children", "Introduce friend", children51⟩,
+    ⟨"Child add", children52, "Children", "Child add", children52⟩,
     ⟨"Introduce leader", children53, "Children", "Introduce leader", children53⟩,
     ⟨"Agree to guardian", children54, "Children", "Agree to guardian", children54⟩,
     ⟨"Withdraw agreement to guardian", children55, "Children", "Withdraw agreement to guardian", children55⟩,
@@ -1431,6 +1451,7 @@ def browsing : FContract where
     ⟨"Withdraw agreement to end", children57, "Children", "Withdraw agreement to end", children57⟩,
     ⟨"Allow", browsing58, "Child Browsing", "Allow", browsing58⟩,
     ⟨"Disallow", browsing59, "Child Browsing", "Disallow", browsing59⟩,
-    ⟨"Make child guardian", children58, "Guardians", "Make ward guardian", children58o⟩]
+    ⟨"Person add", children58, "Warded Groups", "Ward add", children58o⟩,
+    ⟨"Make child guardian", children59, "Guardians", "Make ward guardian", children59o⟩]
 
 end Grassroots.CSSN

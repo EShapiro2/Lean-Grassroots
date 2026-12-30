@@ -469,7 +469,7 @@ theorem eps_lam : ∀ (V : Vocabularies TS) (F : FullText TS), V.Of F → V.eps 
       epss_lams Vs Fs h.2.2⟩
 theorem epss_lams : ∀ (Vs : List (Vocabularies TS)) (Fs : List (FullText TS)), Ofs Vs Fs →
     epss Vs (lams Vs Fs) = Fs
-  | [], [], _ => by simp only [lams, epss]
+  | [], [], _ => by simp only [epss]
   | V :: Vs, F :: Fs, h => by
     simp only [Ofs] at h
     simp only [lams, epss, eps_lam V F h.1, epss_lams Vs Fs h.2]
@@ -492,7 +492,7 @@ theorem lam_eps : ∀ (V : Vocabularies TS) (G : PlainContract TS), V.Declared G
       lams_epss Vs Gs h.2.2⟩
 theorem lams_epss : ∀ (Vs : List (Vocabularies TS)) (Gs : List (PlainContract TS)), Declareds Vs Gs →
     lams Vs (epss Vs Gs) = Gs
-  | [], [], _ => by simp only [lams, epss]
+  | [], [], _ => by simp only [lams]
   | V :: Vs, G :: Gs, h => by
     simp only [Declareds] at h
     simp only [lams, epss, lam_eps V G h.1, lams_epss Vs Gs h.2]

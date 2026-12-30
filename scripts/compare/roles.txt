@@ -1,0 +1,1071 @@
+AppStore:1 Open store: Carol
+AppStore:2 Delist: Bob
+AppStore:2 Delist: Carol
+AppStore:2 Delist: Dave, of the kind service
+AppStore:2 List: Bob
+AppStore:2 List: Carol
+AppStore:2 List: Dave, of the kind service
+AppStore:3 Trust store: Alice
+AppStore:3 Trust store: Carol
+AppStore:3 Trust store: Dave, of the kind service
+AppStore:3 Untrust store: Alice
+AppStore:3 Untrust store: Dave, of the kind service
+AppStore:4 Give program: Alice
+AppStore:4 Give program: Bob
+AppStore:4 Give program: Dave, of the kind service
+AppStore:4 Install from store: Alice
+AppStore:4 Install from store: Dave, of the kind service
+Auction:1 Call: Alice
+Auction:1 Forward call: Alice
+Auction:1 Forward call: Bob
+Auction:1 Forward call: Carol
+Auction:1 Send call: Alice
+Auction:1 Send call: Bob
+Auction:2 Bid: Alice
+Auction:2 Bid: Bob
+Auction:3+Second-Score ■ Close: Alice
+Auction:7 Withdraw: Alice
+Basic Democratic Organ:2 Propose: Bob
+Basic Democratic Organ:3 Vote: Bob
+Basic Democratic Organ:4 Act: Bob
+Basic Democratic Organ:5 Admit: Carol
+Basic Democratic Organ:5 Remove: Bob
+Basic Democratic Organ:5 Remove: Carol
+Bonds:1+Denominated Currencies:2+Backed Community Bank:1 Redeem bond against bond: Alice
+Bonds:1+Denominated Currencies:2+Backed Community Bank:1 Redeem bond against bond: Bob
+Bonds:1+Denominated Currencies:2+Backed Community Bank:1 Redeem bond against bond: Carol
+Bonds:1+Denominated Currencies:2+Backed Community Bank:1 Redeem bond: Alice
+Bonds:1+Denominated Currencies:2+Backed Community Bank:1 Redeem bond: Bob
+Bonds:1+Denominated Currencies:2+Backed Community Bank:1 Redeem bond: Carol
+Bonds:1+Denominated Currencies:2+Backed Community Bank:1 Redeem coin against bond: Alice
+Bonds:1+Denominated Currencies:2+Backed Community Bank:1 Redeem coin against bond: Bob
+Bonds:1+Denominated Currencies:2+Backed Community Bank:1 Redeem coin against bond: Carol
+Bonds:1+Denominated Currencies:2+Mutual ■ Redeem bond: Alice
+Bonds:1+Denominated Currencies:2+Mutual ■ Redeem bond: Bob
+Bonds:1+Denominated Currencies:2+Mutual ■ Redeem coin against bond: Alice
+Bonds:1+Denominated Currencies:2+Mutual ■ Redeem coin against bond: Bob
+Bonds:1+Denominated ○ Redeem bond against bond: Alice
+Bonds:1+Denominated ○ Redeem bond against bond: Bob
+Bonds:1+Denominated ○ Redeem bond against bond: Carol
+Bonds:1+Denominated ○ Redeem bond: Alice
+Bonds:1+Denominated ○ Redeem bond: Bob
+Bonds:1+Denominated ○ Redeem bond: Carol
+Bonds:1+Denominated ○ Redeem coin against bond: Alice
+Bonds:1+Denominated ○ Redeem coin against bond: Bob
+Bonds:1+Denominated ○ Redeem coin against bond: Carol
+Bonds:2 Name bond issuer for bond: Alice
+Bonds:2 Name bond issuer for bond: Bob
+Bonds:2 Name bond issuer for bond: Carol
+Bonds:2 Name bond issuer: Alice
+Bonds:2 Name bond issuer: Bob
+Bonds:2 Name bond issuer: Carol
+Bonds:2 Name issuer for bond: Alice
+Bonds:2 Name issuer for bond: Bob
+Bonds:2 Name issuer for bond: Carol
+Child Browsing:1 Allow: Alice
+Child Browsing:1 Disallow: Alice
+Children:2 Child end: Dave
+Children:2 Introduce friend: Alice
+Children:2 Introduce friend: Dave
+Children:3 Child add: Alice
+Children:3 Child add: Bob
+Children:3 Introduce leader: Alice
+Children:3 Introduce leader: Dave
+Children:6 Agree to end: Bob
+Children:6 Agree to end: Carol
+Children:6 Agree to guardian: Bob
+Children:6 Agree to guardian: Carol
+Children:6 Withdraw agreement to end: Bob
+Children:6 Withdraw agreement to end: Carol
+Children:6 Withdraw agreement to guardian: Bob
+Children:6 Withdraw agreement to guardian: Carol
+Classes:2 Admit child: Dave
+Classes:2 Drop: Carol
+Classes:2 Lapse: Carol
+Classes:3 Class deliver: Bob
+Classes:3 Class deliver: Carol
+Classes:4 Hand in: Carol
+Classes:5 Return: Carol
+Coins:1 Pay issuer: Alice
+Coins:1 Pay issuer: Bob
+Coins:1+Mutual ■ Pay issuer: Alice
+Coins:1+Mutual ■ Pay issuer: Bob
+Coins:2+Bonds:1+Denominated Currencies:2+Backed Community Bank:1 Redeem: Alice
+Coins:2+Bonds:1+Denominated Currencies:2+Backed Community Bank:1 Redeem: Bob
+Coins:2+Bonds:1+Denominated Currencies:2+Backed Community Bank:1 Redeem: Carol
+Coins:2+Bonds:1+Denominated Currencies:2+Mutual ■ Redeem: Alice
+Coins:2+Bonds:1+Denominated Currencies:2+Mutual ■ Redeem: Bob
+Coins:2+Bonds:1+Denominated ○ Redeem: Alice
+Coins:2+Bonds:1+Denominated ○ Redeem: Bob
+Coins:2+Bonds:1+Denominated ○ Redeem: Carol
+Coins:4+Bonds:2 Ask: Alice
+Coins:4+Bonds:2 Ask: Bob
+Coins:4+Bonds:2 Name issuer: Alice
+Coins:4+Bonds:2 Name issuer: Bob
+Coins:4+Bonds:2 Name issuer: Carol
+Commercial Bank:2 Bank deposit: Dave
+Community Network:2 Arbitrate for the customer without fee: Alice
+Community Network:2 Arbitrate for the customer without fee: Bob
+Community Network:2 Arbitrate for the customer without fee: Gov, of the kind organisation
+Community Network:2 Arbitrate for the customer: Alice
+Community Network:2 Arbitrate for the customer: Bob
+Community Network:2 Arbitrate for the customer: Gov, of the kind organisation
+Community Network:2 Arbitrate for the fee: Alice
+Community Network:2 Arbitrate for the fee: Bob
+Community Network:2 Arbitrate for the fee: Gov, of the kind organisation
+Community Network:2 Arbitrate for the provider without fee: Alice
+Community Network:2 Arbitrate for the provider without fee: Bob
+Community Network:2 Arbitrate for the provider without fee: Gov, of the kind organisation
+Community Network:2 Arbitrate for the provider: Alice
+Community Network:2 Arbitrate for the provider: Bob
+Community Network:2 Arbitrate for the provider: Gov, of the kind organisation
+Community Network:2 Arbitrate without fee: Alice
+Community Network:2 Arbitrate without fee: Bob
+Community Network:2 Arbitrate without fee: Gov, of the kind organisation
+Community Network:2 Arbitrate: Alice
+Community Network:2 Arbitrate: Bob
+Community Network:2 Arbitrate: Gov, of the kind organisation
+Community Network:2 Provider raise: Alice
+Community Network:2 Provider raise: Gov, of the kind organisation
+Community Network:2 Raise: Bob
+Community Network:2 Raise: Gov, of the kind organisation
+Consumers' Cooperative:1 Pay fee: Dave
+Denominated Coins:1 First issue: Alice
+Denominated Coins:1+Mutual ■ First issue: Alice
+Denominated Currencies:1 Issue denominated bond: Alice
+Denominated Currencies:1+Mutual ■ Issue denominated bond: Alice
+Denominated Currencies:2 Deposit bond more: Alice
+Denominated Currencies:2 Deposit bond more: Bob
+Denominated Currencies:2 Deposit bond more: Carol
+Denominated Currencies:2 Deposit bond more: Dave
+Denominated Currencies:2 Deposit bond with the issuer: Alice
+Denominated Currencies:2 Deposit bond with the issuer: Bob
+Denominated Currencies:2 Deposit bond with the issuer: Carol
+Denominated Currencies:2 Deposit more: Alice
+Denominated Currencies:2 Deposit more: Bob
+Denominated Currencies:2 Deposit more: Carol
+Denominated Currencies:2 Deposit more: Dave
+Denominated Currencies:2 Deposit own bonds: Alice
+Denominated Currencies:2 Deposit own bonds: Bob
+Denominated Currencies:2 Deposit own bonds: Carol
+Denominated Currencies:2 Deposit own coins: Alice
+Denominated Currencies:2 Deposit own coins: Bob
+Denominated Currencies:2 Deposit own coins: Carol
+Denominated Currencies:2 Deposit with the issuer: Alice
+Denominated Currencies:2 Deposit with the issuer: Bob
+Denominated Currencies:2 Deposit with the issuer: Carol
+Denominated Currencies:2+Mutual ■ Deposit more: Alice
+Denominated Currencies:2+Mutual ■ Deposit more: Bob
+Denominated Currencies:2+Mutual ■ Deposit own coins: Alice
+Denominated Currencies:2+Mutual ■ Deposit own coins: Bob
+Denominated Currencies:2+Mutual ■ Deposit with the issuer: Alice
+Denominated Currencies:2+Mutual ■ Deposit with the issuer: Bob
+Denominated Currencies:3 Accept by bond: Alice
+Denominated Currencies:3 Accept by bond: Carol
+Denominated Currencies:3 Accept: Alice
+Denominated Currencies:3 Accept: Carol
+Denominated Currencies:4 Pay accepted coins to the issuer: Alice
+Denominated Currencies:4 Pay accepted coins to the issuer: Bob
+Denominated Currencies:4 Pay accepted coins: Alice
+Denominated Currencies:4 Pay accepted coins: Bob
+Denominated Currencies:4 Pay accepted coins: Carol
+Denominated Currencies:4 Pay own accepted coins: Alice
+Denominated Currencies:4 Pay own accepted coins: Bob
+Denominated Currencies:4+Mutual ■ Pay accepted coins to the issuer: Alice
+Denominated Currencies:4+Mutual ■ Pay accepted coins to the issuer: Bob
+Denominated Currencies:4+Mutual ■ Pay accepted coins: Alice
+Denominated Currencies:4+Mutual ■ Pay accepted coins: Bob
+Denominated Currencies:4+Mutual ■ Pay own accepted coins: Alice
+Denominated Currencies:4+Mutual ■ Pay own accepted coins: Bob
+Digital Auction:1 Call: Alice
+Digital Auction:1 Forward call: Alice
+Digital Auction:1 Forward call: Bob
+Digital Auction:1 Forward call: Carol
+Digital Auction:1 Send call: Alice
+Digital Auction:1 Send call: Bob
+Digital Auction:2 Bid: Alice
+Digital Auction:2 Bid: Bob
+Digital Auction:3+Digital Second-Score Auction:2 Close: Alice
+Digital Auction:7 Withdraw: Alice
+Digital Basic Democratic Organ:2 Propose: Bob
+Digital Basic Democratic Organ:3 Vote: Bob
+Digital Basic Democratic Organ:4 Act: Bob
+Digital Basic Democratic Organ:5 Admit: Carol
+Digital Basic Democratic Organ:5 Remove: Bob
+Digital Basic Democratic Organ:5 Remove: Carol
+Digital Bonds:1+Digital Denominated Currencies:2 Redeem bond against bond: Alice
+Digital Bonds:1+Digital Denominated Currencies:2 Redeem bond against bond: Bob
+Digital Bonds:1+Digital Denominated Currencies:2 Redeem bond against bond: Carol
+Digital Bonds:1+Digital Denominated Currencies:2 Redeem bond: Alice
+Digital Bonds:1+Digital Denominated Currencies:2 Redeem bond: Bob
+Digital Bonds:1+Digital Denominated Currencies:2 Redeem bond: Carol
+Digital Bonds:1+Digital Denominated Currencies:2 Redeem coin against bond: Alice
+Digital Bonds:1+Digital Denominated Currencies:2 Redeem coin against bond: Bob
+Digital Bonds:1+Digital Denominated Currencies:2 Redeem coin against bond: Carol
+Digital Bonds:1+Digital Denominated Currencies:2+Digital Backed Community Bank:1 Redeem bond against bond: Alice
+Digital Bonds:1+Digital Denominated Currencies:2+Digital Backed Community Bank:1 Redeem bond against bond: Bob
+Digital Bonds:1+Digital Denominated Currencies:2+Digital Backed Community Bank:1 Redeem bond against bond: Carol
+Digital Bonds:1+Digital Denominated Currencies:2+Digital Backed Community Bank:1 Redeem bond: Alice
+Digital Bonds:1+Digital Denominated Currencies:2+Digital Backed Community Bank:1 Redeem bond: Bob
+Digital Bonds:1+Digital Denominated Currencies:2+Digital Backed Community Bank:1 Redeem bond: Carol
+Digital Bonds:1+Digital Denominated Currencies:2+Digital Backed Community Bank:1 Redeem coin against bond: Alice
+Digital Bonds:1+Digital Denominated Currencies:2+Digital Backed Community Bank:1 Redeem coin against bond: Bob
+Digital Bonds:1+Digital Denominated Currencies:2+Digital Backed Community Bank:1 Redeem coin against bond: Carol
+Digital Bonds:1+Digital Denominated Currencies:2+Digital Mutual Credit:3 Redeem bond: Alice
+Digital Bonds:1+Digital Denominated Currencies:2+Digital Mutual Credit:3 Redeem bond: Bob
+Digital Bonds:1+Digital Denominated Currencies:2+Digital Mutual Credit:3 Redeem coin against bond: Alice
+Digital Bonds:1+Digital Denominated Currencies:2+Digital Mutual Credit:3 Redeem coin against bond: Bob
+Digital Bonds:2 Name bond issuer for bond: Alice
+Digital Bonds:2 Name bond issuer for bond: Bob
+Digital Bonds:2 Name bond issuer for bond: Carol
+Digital Bonds:2 Name bond issuer: Alice
+Digital Bonds:2 Name bond issuer: Bob
+Digital Bonds:2 Name bond issuer: Carol
+Digital Bonds:2 Name issuer for bond: Alice
+Digital Bonds:2 Name issuer for bond: Bob
+Digital Bonds:2 Name issuer for bond: Carol
+Digital Coins:1 Pay issuer: Alice
+Digital Coins:1 Pay issuer: Bob
+Digital Coins:1+Digital Mutual Credit:3 Pay issuer: Alice
+Digital Coins:1+Digital Mutual Credit:3 Pay issuer: Bob
+Digital Coins:2+Digital Bonds:1+Digital Denominated Currencies:2 Redeem: Alice
+Digital Coins:2+Digital Bonds:1+Digital Denominated Currencies:2 Redeem: Bob
+Digital Coins:2+Digital Bonds:1+Digital Denominated Currencies:2 Redeem: Carol
+Digital Coins:2+Digital Bonds:1+Digital Denominated Currencies:2+Digital Backed Community Bank:1 Redeem: Alice
+Digital Coins:2+Digital Bonds:1+Digital Denominated Currencies:2+Digital Backed Community Bank:1 Redeem: Bob
+Digital Coins:2+Digital Bonds:1+Digital Denominated Currencies:2+Digital Backed Community Bank:1 Redeem: Carol
+Digital Coins:2+Digital Bonds:1+Digital Denominated Currencies:2+Digital Mutual Credit:3 Redeem: Alice
+Digital Coins:2+Digital Bonds:1+Digital Denominated Currencies:2+Digital Mutual Credit:3 Redeem: Bob
+Digital Coins:4+Digital ■ Ask: Alice
+Digital Coins:4+Digital ■ Ask: Bob
+Digital Coins:4+Digital ■ Name issuer: Alice
+Digital Coins:4+Digital ■ Name issuer: Bob
+Digital Coins:4+Digital ■ Name issuer: Carol
+Digital Commercial Bank:2 Bank deposit: Dave
+Digital Community Network:2 Arbitrate for the customer without fee: Alice
+Digital Community Network:2 Arbitrate for the customer without fee: Bob
+Digital Community Network:2 Arbitrate for the customer without fee: Gov, of the kind organisation
+Digital Community Network:2 Arbitrate for the customer: Alice
+Digital Community Network:2 Arbitrate for the customer: Bob
+Digital Community Network:2 Arbitrate for the customer: Gov, of the kind organisation
+Digital Community Network:2 Arbitrate for the fee: Alice
+Digital Community Network:2 Arbitrate for the fee: Bob
+Digital Community Network:2 Arbitrate for the fee: Gov, of the kind organisation
+Digital Community Network:2 Arbitrate for the provider without fee: Alice
+Digital Community Network:2 Arbitrate for the provider without fee: Bob
+Digital Community Network:2 Arbitrate for the provider without fee: Gov, of the kind organisation
+Digital Community Network:2 Arbitrate for the provider: Alice
+Digital Community Network:2 Arbitrate for the provider: Bob
+Digital Community Network:2 Arbitrate for the provider: Gov, of the kind organisation
+Digital Community Network:2 Arbitrate without fee: Alice
+Digital Community Network:2 Arbitrate without fee: Bob
+Digital Community Network:2 Arbitrate without fee: Gov, of the kind organisation
+Digital Community Network:2 Arbitrate: Alice
+Digital Community Network:2 Arbitrate: Bob
+Digital Community Network:2 Arbitrate: Gov, of the kind organisation
+Digital Community Network:2 Provider raise: Alice
+Digital Community Network:2 Provider raise: Gov, of the kind organisation
+Digital Community Network:2 Raise: Bob
+Digital Community Network:2 Raise: Gov, of the kind organisation
+Digital Consumers' Cooperative:1 Pay fee: Dave
+Digital Denominated Coins:1 First issue: Alice
+Digital Denominated Coins:1+Digital Mutual Credit:4 First issue: Alice
+Digital Denominated Currencies:1 Issue denominated bond: Alice
+Digital Denominated Currencies:1+Digital Mutual Credit:4 Issue denominated bond: Alice
+Digital Denominated Currencies:2 Deposit bond more: Alice
+Digital Denominated Currencies:2 Deposit bond more: Bob
+Digital Denominated Currencies:2 Deposit bond more: Carol
+Digital Denominated Currencies:2 Deposit bond more: Dave
+Digital Denominated Currencies:2 Deposit bond with the issuer: Alice
+Digital Denominated Currencies:2 Deposit bond with the issuer: Bob
+Digital Denominated Currencies:2 Deposit bond with the issuer: Carol
+Digital Denominated Currencies:2 Deposit more: Alice
+Digital Denominated Currencies:2 Deposit more: Bob
+Digital Denominated Currencies:2 Deposit more: Carol
+Digital Denominated Currencies:2 Deposit more: Dave
+Digital Denominated Currencies:2 Deposit own bonds: Alice
+Digital Denominated Currencies:2 Deposit own bonds: Bob
+Digital Denominated Currencies:2 Deposit own bonds: Carol
+Digital Denominated Currencies:2 Deposit own coins: Alice
+Digital Denominated Currencies:2 Deposit own coins: Bob
+Digital Denominated Currencies:2 Deposit own coins: Carol
+Digital Denominated Currencies:2 Deposit with the issuer: Alice
+Digital Denominated Currencies:2 Deposit with the issuer: Bob
+Digital Denominated Currencies:2 Deposit with the issuer: Carol
+Digital Denominated Currencies:2+Digital Mutual Credit:3 Deposit more: Alice
+Digital Denominated Currencies:2+Digital Mutual Credit:3 Deposit more: Bob
+Digital Denominated Currencies:2+Digital Mutual Credit:3 Deposit own coins: Alice
+Digital Denominated Currencies:2+Digital Mutual Credit:3 Deposit own coins: Bob
+Digital Denominated Currencies:2+Digital Mutual Credit:3 Deposit with the issuer: Alice
+Digital Denominated Currencies:2+Digital Mutual Credit:3 Deposit with the issuer: Bob
+Digital Denominated Currencies:3 Accept by bond: Alice
+Digital Denominated Currencies:3 Accept by bond: Carol
+Digital Denominated Currencies:3 Accept: Alice
+Digital Denominated Currencies:3 Accept: Carol
+Digital Denominated Currencies:4 Pay accepted coins to the issuer: Alice
+Digital Denominated Currencies:4 Pay accepted coins to the issuer: Bob
+Digital Denominated Currencies:4 Pay accepted coins: Alice
+Digital Denominated Currencies:4 Pay accepted coins: Bob
+Digital Denominated Currencies:4 Pay accepted coins: Carol
+Digital Denominated Currencies:4 Pay own accepted coins: Alice
+Digital Denominated Currencies:4 Pay own accepted coins: Bob
+Digital Denominated Currencies:4+Digital Mutual Credit:3 Pay accepted coins to the issuer: Alice
+Digital Denominated Currencies:4+Digital Mutual Credit:3 Pay accepted coins to the issuer: Bob
+Digital Denominated Currencies:4+Digital Mutual Credit:3 Pay accepted coins: Alice
+Digital Denominated Currencies:4+Digital Mutual Credit:3 Pay accepted coins: Bob
+Digital Denominated Currencies:4+Digital Mutual Credit:3 Pay own accepted coins: Alice
+Digital Denominated Currencies:4+Digital Mutual Credit:3 Pay own accepted coins: Bob
+Digital Financial Organisation:1 Accept by bond for Orga: Dave
+Digital Financial Organisation:1 Accept for Orga: Dave
+Digital Financial Organisation:1 Ask for Orga: Bob
+Digital Financial Organisation:1 Deposit between organisations: Carol
+Digital Financial Organisation:1 Deposit between organisations: Dave
+Digital Financial Organisation:1 Deposit bond more between organisations: Carol
+Digital Financial Organisation:1 Deposit bond more between organisations: Dave
+Digital Financial Organisation:1 Deposit bond more for Orga: Bob
+Digital Financial Organisation:1 Deposit bond more for Orga: Carol
+Digital Financial Organisation:1 Deposit bond more for Orga: Dave
+Digital Financial Organisation:1 Deposit bond more with Orga: Bob
+Digital Financial Organisation:1 Deposit bond more with Orga: Carol
+Digital Financial Organisation:1 Deposit bond more with Orga: Dave
+Digital Financial Organisation:1 Deposit bond with the issuer between organisations: Carol
+Digital Financial Organisation:1 Deposit bond with the issuer for Orga: Bob
+Digital Financial Organisation:1 Deposit bond with the issuer for Orga: Carol
+Digital Financial Organisation:1 Deposit bond with the issuer with Orga: Bob
+Digital Financial Organisation:1 Deposit bond with the issuer with Orga: Carol
+Digital Financial Organisation:1 Deposit for Orga: Bob
+Digital Financial Organisation:1 Deposit for Orga: Carol
+Digital Financial Organisation:1 Deposit for Orga: Dave
+Digital Financial Organisation:1 Deposit more between organisations: Carol
+Digital Financial Organisation:1 Deposit more between organisations: Dave
+Digital Financial Organisation:1 Deposit more for Orga: Bob
+Digital Financial Organisation:1 Deposit more for Orga: Carol
+Digital Financial Organisation:1 Deposit more for Orga: Dave
+Digital Financial Organisation:1 Deposit more with Orga: Bob
+Digital Financial Organisation:1 Deposit more with Orga: Carol
+Digital Financial Organisation:1 Deposit more with Orga: Dave
+Digital Financial Organisation:1 Deposit own bonds between organisations: Carol
+Digital Financial Organisation:1 Deposit own bonds for Orga: Bob
+Digital Financial Organisation:1 Deposit own bonds for Orga: Carol
+Digital Financial Organisation:1 Deposit own bonds with Orga: Bob
+Digital Financial Organisation:1 Deposit own bonds with Orga: Carol
+Digital Financial Organisation:1 Deposit own coins between organisations: Carol
+Digital Financial Organisation:1 Deposit own coins for Orga: Bob
+Digital Financial Organisation:1 Deposit own coins for Orga: Carol
+Digital Financial Organisation:1 Deposit own coins with Orga: Bob
+Digital Financial Organisation:1 Deposit own coins with Orga: Carol
+Digital Financial Organisation:1 Deposit with Orga: Bob
+Digital Financial Organisation:1 Deposit with Orga: Carol
+Digital Financial Organisation:1 Deposit with Orga: Dave
+Digital Financial Organisation:1 Deposit with the issuer between organisations: Carol
+Digital Financial Organisation:1 Deposit with the issuer for Orga: Bob
+Digital Financial Organisation:1 Deposit with the issuer for Orga: Carol
+Digital Financial Organisation:1 Deposit with the issuer with Orga: Bob
+Digital Financial Organisation:1 Deposit with the issuer with Orga: Carol
+Digital Financial Organisation:1 Pay accepted coins for Orga: Bob
+Digital Financial Organisation:1 Pay accepted coins for Orga: Dave
+Digital Financial Organisation:1 Pay accepted coins to the issuer for Orga: Bob
+Digital Financial Organisation:1 Pay between organisations: Dave
+Digital Financial Organisation:1 Pay for Orga: Bob
+Digital Financial Organisation:1 Pay for Orga: Dave
+Digital Financial Organisation:1 Pay issuer for Orga: Bob
+Digital Financial Organisation:1 Pay own accepted coins for Orga: Bob
+Digital Financial Organisation:1 Pay to Orga: Bob
+Digital Financial Organisation:1 Pay to Orga: Dave
+Digital Financial Organisation:1 Redeem bond against bond for Orga: Bob
+Digital Financial Organisation:1 Redeem bond against bond for Orga: Dave
+Digital Financial Organisation:1 Redeem bond for Orga: Bob
+Digital Financial Organisation:1 Redeem bond for Orga: Dave
+Digital Financial Organisation:1 Redeem coin against bond for Orga: Bob
+Digital Financial Organisation:1 Redeem coin against bond for Orga: Dave
+Digital Financial Organisation:1 Redeem for Orga: Bob
+Digital Financial Organisation:1 Redeem for Orga: Dave
+Digital Financial Organisation:1 Release between organisations: Carol
+Digital Financial Organisation:1 Release between organisations: Dave
+Digital Financial Organisation:1 Release for Orga: Bob
+Digital Financial Organisation:1 Release for Orga: Carol
+Digital Financial Organisation:1 Release for Orga: Dave
+Digital Financial Organisation:1 Release to Orga: Bob
+Digital Financial Organisation:1 Release to Orga: Carol
+Digital Financial Organisation:1 Release to Orga: Dave
+Digital Financial Organisation:1 Return between organisations: Carol
+Digital Financial Organisation:1 Return between organisations: Dave
+Digital Financial Organisation:1 Return for Orga: Bob
+Digital Financial Organisation:1 Return for Orga: Carol
+Digital Financial Organisation:1 Return for Orga: Dave
+Digital Financial Organisation:1 Return to Orga: Bob
+Digital Financial Organisation:1 Return to Orga: Carol
+Digital Financial Organisation:1 Return to Orga: Dave
+Digital Financial Organisation:1 Swap between organisations: Dave
+Digital Financial Organisation:1 Swap between organisations: Erin
+Digital Financial Organisation:1 Swap for Orga: Bob
+Digital Financial Organisation:1 Swap for Orga: Dave
+Digital Financial Organisation:1 Swap for Orga: Erin
+Digital Financial Organisation:1+Digital Backed Community Bank:1 Deposit between organisations: Carol
+Digital Financial Organisation:1+Digital Backed Community Bank:1 Deposit bond more between organisations: Carol
+Digital Financial Organisation:1+Digital Backed Community Bank:1 Deposit bond more for Orga: Bob
+Digital Financial Organisation:1+Digital Backed Community Bank:1 Deposit bond more for Orga: Carol
+Digital Financial Organisation:1+Digital Backed Community Bank:1 Deposit bond with the issuer between organisations: Carol
+Digital Financial Organisation:1+Digital Backed Community Bank:1 Deposit bond with the issuer for Orga: Bob
+Digital Financial Organisation:1+Digital Backed Community Bank:1 Deposit bond with the issuer for Orga: Carol
+Digital Financial Organisation:1+Digital Backed Community Bank:1 Deposit for Orga: Bob
+Digital Financial Organisation:1+Digital Backed Community Bank:1 Deposit for Orga: Carol
+Digital Financial Organisation:1+Digital Backed Community Bank:1 Deposit more between organisations: Carol
+Digital Financial Organisation:1+Digital Backed Community Bank:1 Deposit more for Orga: Bob
+Digital Financial Organisation:1+Digital Backed Community Bank:1 Deposit more for Orga: Carol
+Digital Financial Organisation:1+Digital Backed Community Bank:1 Deposit own bonds between organisations: Carol
+Digital Financial Organisation:1+Digital Backed Community Bank:1 Deposit own bonds for Orga: Bob
+Digital Financial Organisation:1+Digital Backed Community Bank:1 Deposit own bonds for Orga: Carol
+Digital Financial Organisation:1+Digital Backed Community Bank:1 Deposit own coins between organisations: Carol
+Digital Financial Organisation:1+Digital Backed Community Bank:1 Deposit own coins for Orga: Bob
+Digital Financial Organisation:1+Digital Backed Community Bank:1 Deposit own coins for Orga: Carol
+Digital Financial Organisation:1+Digital Backed Community Bank:1 Deposit with the issuer between organisations: Carol
+Digital Financial Organisation:1+Digital Backed Community Bank:1 Deposit with the issuer for Orga: Bob
+Digital Financial Organisation:1+Digital Backed Community Bank:1 Deposit with the issuer for Orga: Carol
+Digital Financial Organisation:1+Digital Backed Community Bank:1 Pay accepted coins for Orga: Bob
+Digital Financial Organisation:1+Digital Backed Community Bank:1 Pay accepted coins to the issuer for Orga: Bob
+Digital Financial Organisation:1+Digital Backed Community Bank:1 Pay for Orga: Bob
+Digital Financial Organisation:1+Digital Backed Community Bank:1 Pay issuer for Orga: Bob
+Digital Financial Organisation:1+Digital Backed Community Bank:1 Pay own accepted coins for Orga: Bob
+Digital Financial Organisation:1+Digital Backed Community Bank:1 Redeem bond against bond for Orga: Bob
+Digital Financial Organisation:1+Digital Backed Community Bank:1 Redeem bond for Orga: Bob
+Digital Financial Organisation:1+Digital Backed Community Bank:1 Redeem coin against bond for Orga: Bob
+Digital Financial Organisation:1+Digital Backed Community Bank:1 Redeem for Orga: Bob
+Digital Financial Organisation:1+Digital Backed Community Bank:1 Swap for Orga: Bob
+Digital Financial Organisation:1+Digital Backed Community Bank:6 Ask for Orga: Bob
+Digital Financial Organisation:1+Digital Backed Community Bank:6 Deposit bond more with Orga: Bob
+Digital Financial Organisation:1+Digital Backed Community Bank:6 Deposit bond more with Orga: Carol
+Digital Financial Organisation:1+Digital Backed Community Bank:6 Deposit bond with the issuer with Orga: Bob
+Digital Financial Organisation:1+Digital Backed Community Bank:6 Deposit bond with the issuer with Orga: Carol
+Digital Financial Organisation:1+Digital Backed Community Bank:6 Deposit more with Orga: Bob
+Digital Financial Organisation:1+Digital Backed Community Bank:6 Deposit more with Orga: Carol
+Digital Financial Organisation:1+Digital Backed Community Bank:6 Deposit own bonds with Orga: Bob
+Digital Financial Organisation:1+Digital Backed Community Bank:6 Deposit own bonds with Orga: Carol
+Digital Financial Organisation:1+Digital Backed Community Bank:6 Deposit own coins with Orga: Bob
+Digital Financial Organisation:1+Digital Backed Community Bank:6 Deposit own coins with Orga: Carol
+Digital Financial Organisation:1+Digital Backed Community Bank:6 Deposit with Orga: Bob
+Digital Financial Organisation:1+Digital Backed Community Bank:6 Deposit with Orga: Carol
+Digital Financial Organisation:1+Digital Backed Community Bank:6 Deposit with the issuer with Orga: Bob
+Digital Financial Organisation:1+Digital Backed Community Bank:6 Deposit with the issuer with Orga: Carol
+Digital Financial Organisation:1+Digital Backed Community Bank:6 Pay to Orga: Bob
+Digital Financial Organisation:1+Digital Backed Community Bank:6 Release between organisations: Carol
+Digital Financial Organisation:1+Digital Backed Community Bank:6 Release for Orga: Bob
+Digital Financial Organisation:1+Digital Backed Community Bank:6 Release for Orga: Carol
+Digital Financial Organisation:1+Digital Backed Community Bank:6 Release to Orga: Bob
+Digital Financial Organisation:1+Digital Backed Community Bank:6 Release to Orga: Carol
+Digital Financial Organisation:1+Digital Backed Community Bank:6 Return between organisations: Carol
+Digital Financial Organisation:1+Digital Backed Community Bank:6 Return for Orga: Bob
+Digital Financial Organisation:1+Digital Backed Community Bank:6 Return for Orga: Carol
+Digital Financial Organisation:1+Digital Backed Community Bank:6 Return to Orga: Bob
+Digital Financial Organisation:1+Digital Backed Community Bank:6 Return to Orga: Carol
+Digital Financial Organisation:1+Digital Mutual Credit:3 Deposit more with Orga: Bob
+Digital Financial Organisation:1+Digital Mutual Credit:3 Deposit own coins with Orga: Bob
+Digital Financial Organisation:1+Digital Mutual Credit:3 Deposit with Orga: Bob
+Digital Financial Organisation:1+Digital Mutual Credit:3 Pay to Orga: Bob
+Digital Financial Organisation:1+Digital Mutual Credit:3 Redeem bond for Orga: Bob
+Digital Financial Organisation:1+Digital Mutual Credit:3 Swap for Orga: Bob
+Digital Financial Organisation:1+Digital ■ Pay accepted coins for Orga: Bob
+Digital Financial Organisation:1+Digital ■ Pay accepted coins to the issuer for Orga: Bob
+Digital Financial Organisation:1+Digital ■ Pay for Orga: Bob
+Digital Financial Organisation:1+Digital ■ Pay issuer for Orga: Bob
+Digital Financial Organisation:1+Digital ■ Pay own accepted coins for Orga: Bob
+Digital Groups:1+Digital Warded Groups:1 Message: Bob
+Digital Groups:1+Provenance ■ Message: Bob
+Digital Groups:2 Close member: Alice
+Digital Groups:2 Close member: Bob
+Digital Groups:3 Leave: Alice
+Digital Groups:3 Leave: Bob
+Digital Groups:3 Remove: Alice
+Digital Groups:3 Remove: Bob
+Digital Groups:4+Digital Warded Groups:1 Deliver leader: Alice
+Digital Groups:4+Digital Warded Groups:1 Deliver leader: Bob
+Digital Groups:4+Digital Warded Groups:1 Deliver: Alice
+Digital Groups:4+Digital Warded Groups:1 Deliver: Bob
+Digital Groups:4+Digital Warded Groups:1 Post: Alice
+Digital Guardians:2 Allow: Alice
+Digital Guardians:2 Disallow: Alice
+Digital Guardians:2 End guardian: Bob
+Digital Guardians:2 End guardian: Carol
+Digital Guardians:2 Guardian unfriend: Bob
+Digital Guardians:2 Make guardian: Carol
+Digital Guardians:2 Make ward guardian: Alice
+Digital Guardians:2 Make ward guardian: Bob
+Digital Guardians:2 Resign: Bob
+Digital Guardians:2+Digital Backed Community Bank:6 Allow: Alice
+Digital Guardians:2+Digital Backed Community Bank:6 Disallow: Alice
+Digital Guardians:2+Digital Basic Democratic Organ:5 End guardian: Bob
+Digital Guardians:2+Digital Basic Democratic Organ:5 End guardian: Carol
+Digital Guardians:2+Digital Basic Democratic Organ:5 Make guardian: Carol
+Digital Guardians:2+Digital Warded Groups:3 Guardian unfriend: Bob
+Digital Guardians:2+Digital ■ End guardian: Bob
+Digital Guardians:2+Digital ■ End guardian: Carol
+Digital Guardians:2+Digital ■ Guardian resign: Bob
+Digital Guardians:2+Digital ■ Guardian unfriend: Bob
+Digital Guardians:2+Digital ■ Make guardian: Carol
+Digital Guardians:2+Digital ■ Make ward guardian: Alice
+Digital Guardians:2+Digital ■ Make ward guardian: Bob
+Digital Guardians:3 Unfriend: Wendy, of the kind ward
+Digital Guardians:3 Ward befriend: Alice
+Digital Guardians:3 Ward end: Alice
+Digital Guardians:3 Ward end: Bob
+Digital Guardians:3 Ward unfriend: Alice
+Digital Guardians:3 Ward unfriend: Bob
+Digital Guardians:3+Digital Backed Community Bank:6 Ward befriend: Alice
+Digital Guardians:3+Digital Backed Community Bank:6 Ward unfriend: Alice
+Digital Guardians:3+Digital Backed Community Bank:6 Ward unfriend: Bob
+Digital Guardians:3+Digital Warded Groups:3 Unfriend: Wendy, of the kind ward
+Digital Guardians:3+Digital Warded Groups:3 Ward end: Alice
+Digital Guardians:3+Digital Warded Groups:3 Ward end: Bob
+Digital Guardians:3+Digital Warded Groups:3 Ward unfriend: Alice
+Digital Guardians:3+Digital Warded Groups:3 Ward unfriend: Bob
+Digital Guardians:4 Wards befriend: Alice
+Digital Guardians:4 Wards befriend: Bob
+Digital Guardians:4 Wards of one guardian befriend: Alice
+Digital Guardians:4+Digital Backed Community Bank:6 Wards befriend: Alice
+Digital Guardians:4+Digital Backed Community Bank:6 Wards befriend: Bob
+Digital Guardians:4+Digital Backed Community Bank:6 Wards of one guardian befriend: Alice
+Digital Guardians:5 Retired friend: Dave
+Digital Guardians:5 Retired friend: Dave, of the kind service
+Digital Guardians:5 Retired guardian: Dave
+Digital Guardians:5 Retired guardian: Dave, of the kind service
+Digital Local Overlay:4 Send location: Alice
+Digital Local Overlay:4 Send location: Bob
+Digital Local Overlay:4 Share: Alice
+Digital Local Overlay:4 Share: Bob
+Digital Local Overlay:4 Stop sharing: Alice
+Digital Local Overlay:4 Stop sharing: Bob
+Digital Notes:1+Digital Denominated Coins:1 Issue: Alice
+Digital Notes:1+Digital Denominated Coins:1+Digital Mutual Credit:4 Issue: Alice
+Digital Notes:2+Digital Denominated Currencies:2 Swap: Alice
+Digital Notes:2+Digital Denominated Currencies:2 Swap: Bob
+Digital Notes:2+Digital Denominated Currencies:2 Swap: Carol
+Digital Notes:2+Digital Denominated Currencies:2 Swap: Dave
+Digital Notes:2+Digital Denominated Currencies:2+Digital Mutual Credit:3 Swap: Alice
+Digital Notes:2+Digital Denominated Currencies:2+Digital Mutual Credit:3 Swap: Bob
+Digital Notes:3 Pay: Alice
+Digital Notes:3 Pay: Bob
+Digital Notes:3 Pay: Carol
+Digital Notes:3+Digital Mutual Credit:3 Pay: Alice
+Digital Notes:3+Digital Mutual Credit:3 Pay: Bob
+Digital Notes:4 Release: Alice
+Digital Notes:4 Release: Bob
+Digital Notes:4 Release: Carol
+Digital Notes:4 Release: Dave
+Digital Notes:4 Return: Alice
+Digital Notes:4 Return: Bob
+Digital Notes:4 Return: Carol
+Digital Notes:4 Return: Dave
+Digital Notes:4+Digital Denominated Currencies:2 Deposit: Alice
+Digital Notes:4+Digital Denominated Currencies:2 Deposit: Bob
+Digital Notes:4+Digital Denominated Currencies:2 Deposit: Carol
+Digital Notes:4+Digital Denominated Currencies:2 Deposit: Dave
+Digital Notes:4+Digital Denominated Currencies:2+Digital Mutual Credit:3 Deposit: Alice
+Digital Notes:4+Digital Denominated Currencies:2+Digital Mutual Credit:3 Deposit: Bob
+Digital Organisation:2 Organ act: Bob
+Digital Organisation:2+Digital Backed Community Bank:6 Organ act: Bob
+Digital Organisation:4 Establish: Bob
+Digital Organisation:4 Retire: Alice
+Digital Organisation:4+Digital Backed Community Bank:1 Retire: Alice
+Digital Organisation:4+Digital Backed Community Bank:6 Establish: Bob
+Digital Organisation:4+Digital Shareholding Corporation:2 Establish: Bob
+Digital Organisation:4+Digital Shareholding Corporation:2 Retire: Alice
+Digital Overlay:1 Point friend: Alice
+Digital Overlay:1 Point friend: Bob
+Digital Overlay:1+Digital Local Overlay:1 Point friend: Alice
+Digital Overlay:1+Digital Local Overlay:1 Point friend: Bob
+Digital Overlay:2 Point transitive: Alice
+Digital Overlay:2 Point transitive: Bob
+Digital Overlay:2 Point transitive: Carol
+Digital Overlay:2+Digital Local Overlay:2+Digital Second-Score Auction:1 Point transitive: Alice
+Digital Overlay:2+Digital Local Overlay:2+Digital Second-Score Auction:1 Point transitive: Bob
+Digital Overlay:2+Digital Local Overlay:2+Digital Second-Score Auction:1 Point transitive: Carol
+Digital Overlay:3 Unpoint: Alice
+Digital Overlay:3 Unpoint: Bob
+Digital Overlay:3+Digital Local Overlay:3 Unpoint: Alice
+Digital Overlay:3+Digital Local Overlay:3 Unpoint: Bob
+Digital Place:1 Appear: Alice
+Digital Place:1 Go: Alice
+Digital Programs:1 Publish: Carol
+Digital Programs:2 Trust: Alice
+Digital Programs:2 Trust: Carol
+Digital Programs:2 Untrust: Alice
+Digital Programs:2 Untrust: Carol
+Digital Programs:3 Carry: Carol
+Digital Programs:3 Offer: Alice
+Digital Programs:3 Offer: Carol
+Digital Programs:4 Install own: Alice
+Digital Programs:4 Install: Alice
+Digital Programs:4 Install: Carol
+Digital Programs:5 Invite: Alice
+Digital Programs:5 Invite: Bob
+Digital Programs:5 Invite: Carol
+Digital Programs:6 Leave participant: Alice
+Digital Programs:6 Leave participant: Bob
+Digital Programs:6 Leave participant: Carol
+Digital Programs:6 Leave: Alice
+Digital Programs:6 Leave: Carol
+Digital Programs:6 Left: Alice
+Digital Programs:6 Left: Carol
+Digital Recommendations:2 Show: Carol
+Digital Recommendations:3 Withdraw shown: Carol
+Digital Shareholding Corporation:1 Claim: Carol
+Digital Signing:2 Carry own: Dave, of the kind service
+Digital Signing:2 Carry: Dave, of the kind service
+Digital Time:1 First time: Alice
+Digital Time:1 Next time: Alice
+Digital Trading Company:1 Buy: Frank
+Digital Trading Company:3 Sell: Frank
+Digital Trading Company:3+Digital Consumers' Cooperative:2 Sell: Frank
+Digital Ward:2+Digital Guardians:5+Digital Warded Groups:3 Retire: Alice
+Digital Ward:2+Digital Guardians:5+Digital ■ Ward retire: Alice
+Digital Ward:2+Digital ■ Retire: Alice
+Digital Ward:3+Digital Guardians:6+Digital Backed Community Bank:6 Undertake: Alice
+Digital Ward:3+Digital ■ Undertake: Alice
+Digital Warded Groups:1 Ward message: Bob
+Digital Warded Groups:1 Ward post: Alice
+Digital Warded Groups:2 Guardian close: Alice
+Digital Warded Groups:3 Ward add: Alice
+Digital Warded Groups:3 Ward leave: Alice
+Digital Warded Groups:3 Ward remove: Bob
+Digital Warded Groups:3 Ward withdraw: Alice
+Digital Warded Groups:3 Ward withdraw: Bob
+Digital Warded Groups:3 Wards join: Alice
+Digital Warded Groups:3 Wards join: Bob
+Digital Warded Groups:3 Wards of one guardian join: Alice
+Digital Warded Signing:1 Ward sign: Alice
+Digital Warded Signing:2 Ward forward: Alice
+Digital Warded Signing:2 Ward forward: Bob
+Digital Websites:3 Read homepage: Alice
+Digital Websites:3 Read: Alice
+Directory:2 Supply unshown: Dave, of the kind service
+Directory:2 Supply: Dave, of the kind service
+Enrolment:1 Enrol: Alice
+Enrolment:1 Organisation befriend: Alice
+Enrolment:1 Organisations befriend: Alice
+Enrolment:1 Organisations befriend: Carol
+Enrolment:1 Organisations of one officer befriend: Alice
+Enrolment:1+Council:2 Enrol: Alice
+Enrolment:2 Introduce organisation: Alice
+Enrolment:2 Of age: Wendy, of the kind child
+Enrolment:2 Withdraw: Alice
+Enrolment:2 Withdraw: Wendy, of the kind child
+Enrolment:2+Classes:2 Of age: Wendy, of the kind child
+Enrolment:2+Classes:2 Withdraw: Alice
+Enrolment:2+Classes:2 Withdraw: Wendy, of the kind child
+Financial Organisation:1 Accept by bond for Orga: Dave
+Financial Organisation:1 Accept for Orga: Dave
+Financial Organisation:1 Ask for Orga: Bob
+Financial Organisation:1 Deposit between organisations: Carol
+Financial Organisation:1 Deposit between organisations: Dave
+Financial Organisation:1 Deposit bond more between organisations: Carol
+Financial Organisation:1 Deposit bond more between organisations: Dave
+Financial Organisation:1 Deposit bond more for Orga: Bob
+Financial Organisation:1 Deposit bond more for Orga: Carol
+Financial Organisation:1 Deposit bond more for Orga: Dave
+Financial Organisation:1 Deposit bond more with Orga: Bob
+Financial Organisation:1 Deposit bond more with Orga: Carol
+Financial Organisation:1 Deposit bond more with Orga: Dave
+Financial Organisation:1 Deposit bond with the issuer between organisations: Carol
+Financial Organisation:1 Deposit bond with the issuer for Orga: Bob
+Financial Organisation:1 Deposit bond with the issuer for Orga: Carol
+Financial Organisation:1 Deposit bond with the issuer with Orga: Bob
+Financial Organisation:1 Deposit bond with the issuer with Orga: Carol
+Financial Organisation:1 Deposit for Orga: Bob
+Financial Organisation:1 Deposit for Orga: Carol
+Financial Organisation:1 Deposit for Orga: Dave
+Financial Organisation:1 Deposit more between organisations: Carol
+Financial Organisation:1 Deposit more between organisations: Dave
+Financial Organisation:1 Deposit more for Orga: Bob
+Financial Organisation:1 Deposit more for Orga: Carol
+Financial Organisation:1 Deposit more for Orga: Dave
+Financial Organisation:1 Deposit more with Orga: Bob
+Financial Organisation:1 Deposit more with Orga: Carol
+Financial Organisation:1 Deposit more with Orga: Dave
+Financial Organisation:1 Deposit own bonds between organisations: Carol
+Financial Organisation:1 Deposit own bonds for Orga: Bob
+Financial Organisation:1 Deposit own bonds for Orga: Carol
+Financial Organisation:1 Deposit own bonds with Orga: Bob
+Financial Organisation:1 Deposit own bonds with Orga: Carol
+Financial Organisation:1 Deposit own coins between organisations: Carol
+Financial Organisation:1 Deposit own coins for Orga: Bob
+Financial Organisation:1 Deposit own coins for Orga: Carol
+Financial Organisation:1 Deposit own coins with Orga: Bob
+Financial Organisation:1 Deposit own coins with Orga: Carol
+Financial Organisation:1 Deposit with Orga: Bob
+Financial Organisation:1 Deposit with Orga: Carol
+Financial Organisation:1 Deposit with Orga: Dave
+Financial Organisation:1 Deposit with the issuer between organisations: Carol
+Financial Organisation:1 Deposit with the issuer for Orga: Bob
+Financial Organisation:1 Deposit with the issuer for Orga: Carol
+Financial Organisation:1 Deposit with the issuer with Orga: Bob
+Financial Organisation:1 Deposit with the issuer with Orga: Carol
+Financial Organisation:1 Pay accepted coins for Orga: Bob
+Financial Organisation:1 Pay accepted coins for Orga: Dave
+Financial Organisation:1 Pay accepted coins to the issuer for Orga: Bob
+Financial Organisation:1 Pay between organisations: Dave
+Financial Organisation:1 Pay for Orga: Bob
+Financial Organisation:1 Pay for Orga: Dave
+Financial Organisation:1 Pay issuer for Orga: Bob
+Financial Organisation:1 Pay own accepted coins for Orga: Bob
+Financial Organisation:1 Pay to Orga: Bob
+Financial Organisation:1 Pay to Orga: Dave
+Financial Organisation:1 Redeem bond against bond for Orga: Bob
+Financial Organisation:1 Redeem bond against bond for Orga: Dave
+Financial Organisation:1 Redeem bond for Orga: Bob
+Financial Organisation:1 Redeem bond for Orga: Dave
+Financial Organisation:1 Redeem coin against bond for Orga: Bob
+Financial Organisation:1 Redeem coin against bond for Orga: Dave
+Financial Organisation:1 Redeem for Orga: Bob
+Financial Organisation:1 Redeem for Orga: Dave
+Financial Organisation:1 Release between organisations: Carol
+Financial Organisation:1 Release between organisations: Dave
+Financial Organisation:1 Release for Orga: Bob
+Financial Organisation:1 Release for Orga: Carol
+Financial Organisation:1 Release for Orga: Dave
+Financial Organisation:1 Release to Orga: Bob
+Financial Organisation:1 Release to Orga: Carol
+Financial Organisation:1 Release to Orga: Dave
+Financial Organisation:1 Return between organisations: Carol
+Financial Organisation:1 Return between organisations: Dave
+Financial Organisation:1 Return for Orga: Bob
+Financial Organisation:1 Return for Orga: Carol
+Financial Organisation:1 Return for Orga: Dave
+Financial Organisation:1 Return to Orga: Bob
+Financial Organisation:1 Return to Orga: Carol
+Financial Organisation:1 Return to Orga: Dave
+Financial Organisation:1 Swap between organisations: Dave
+Financial Organisation:1 Swap between organisations: Erin
+Financial Organisation:1 Swap for Orga: Bob
+Financial Organisation:1 Swap for Orga: Dave
+Financial Organisation:1 Swap for Orga: Erin
+Financial Organisation:1+Backed Community Bank:1 Deposit between organisations: Carol
+Financial Organisation:1+Backed Community Bank:1 Deposit bond more between organisations: Carol
+Financial Organisation:1+Backed Community Bank:1 Deposit bond more for Orga: Bob
+Financial Organisation:1+Backed Community Bank:1 Deposit bond more for Orga: Carol
+Financial Organisation:1+Backed Community Bank:1 Deposit bond with the issuer between organisations: Carol
+Financial Organisation:1+Backed Community Bank:1 Deposit bond with the issuer for Orga: Bob
+Financial Organisation:1+Backed Community Bank:1 Deposit bond with the issuer for Orga: Carol
+Financial Organisation:1+Backed Community Bank:1 Deposit for Orga: Bob
+Financial Organisation:1+Backed Community Bank:1 Deposit for Orga: Carol
+Financial Organisation:1+Backed Community Bank:1 Deposit more between organisations: Carol
+Financial Organisation:1+Backed Community Bank:1 Deposit more for Orga: Bob
+Financial Organisation:1+Backed Community Bank:1 Deposit more for Orga: Carol
+Financial Organisation:1+Backed Community Bank:1 Deposit own bonds between organisations: Carol
+Financial Organisation:1+Backed Community Bank:1 Deposit own bonds for Orga: Bob
+Financial Organisation:1+Backed Community Bank:1 Deposit own bonds for Orga: Carol
+Financial Organisation:1+Backed Community Bank:1 Deposit own coins between organisations: Carol
+Financial Organisation:1+Backed Community Bank:1 Deposit own coins for Orga: Bob
+Financial Organisation:1+Backed Community Bank:1 Deposit own coins for Orga: Carol
+Financial Organisation:1+Backed Community Bank:1 Deposit with the issuer between organisations: Carol
+Financial Organisation:1+Backed Community Bank:1 Deposit with the issuer for Orga: Bob
+Financial Organisation:1+Backed Community Bank:1 Deposit with the issuer for Orga: Carol
+Financial Organisation:1+Backed Community Bank:1 Pay accepted coins for Orga: Bob
+Financial Organisation:1+Backed Community Bank:1 Pay accepted coins to the issuer for Orga: Bob
+Financial Organisation:1+Backed Community Bank:1 Pay for Orga: Bob
+Financial Organisation:1+Backed Community Bank:1 Pay issuer for Orga: Bob
+Financial Organisation:1+Backed Community Bank:1 Pay own accepted coins for Orga: Bob
+Financial Organisation:1+Backed Community Bank:1 Redeem bond against bond for Orga: Bob
+Financial Organisation:1+Backed Community Bank:1 Redeem bond for Orga: Bob
+Financial Organisation:1+Backed Community Bank:1 Redeem coin against bond for Orga: Bob
+Financial Organisation:1+Backed Community Bank:1 Redeem for Orga: Bob
+Financial Organisation:1+Backed Community Bank:1 Swap for Orga: Bob
+Financial Organisation:1+Backed Community Bank:6 Ask for Orga: Bob
+Financial Organisation:1+Backed Community Bank:6 Deposit bond more with Orga: Bob
+Financial Organisation:1+Backed Community Bank:6 Deposit bond more with Orga: Carol
+Financial Organisation:1+Backed Community Bank:6 Deposit bond with the issuer with Orga: Bob
+Financial Organisation:1+Backed Community Bank:6 Deposit bond with the issuer with Orga: Carol
+Financial Organisation:1+Backed Community Bank:6 Deposit more with Orga: Bob
+Financial Organisation:1+Backed Community Bank:6 Deposit more with Orga: Carol
+Financial Organisation:1+Backed Community Bank:6 Deposit own bonds with Orga: Bob
+Financial Organisation:1+Backed Community Bank:6 Deposit own bonds with Orga: Carol
+Financial Organisation:1+Backed Community Bank:6 Deposit own coins with Orga: Bob
+Financial Organisation:1+Backed Community Bank:6 Deposit own coins with Orga: Carol
+Financial Organisation:1+Backed Community Bank:6 Deposit with Orga: Bob
+Financial Organisation:1+Backed Community Bank:6 Deposit with Orga: Carol
+Financial Organisation:1+Backed Community Bank:6 Deposit with the issuer with Orga: Bob
+Financial Organisation:1+Backed Community Bank:6 Deposit with the issuer with Orga: Carol
+Financial Organisation:1+Backed Community Bank:6 Pay to Orga: Bob
+Financial Organisation:1+Backed Community Bank:6 Release between organisations: Carol
+Financial Organisation:1+Backed Community Bank:6 Release for Orga: Bob
+Financial Organisation:1+Backed Community Bank:6 Release for Orga: Carol
+Financial Organisation:1+Backed Community Bank:6 Release to Orga: Bob
+Financial Organisation:1+Backed Community Bank:6 Release to Orga: Carol
+Financial Organisation:1+Backed Community Bank:6 Return between organisations: Carol
+Financial Organisation:1+Backed Community Bank:6 Return for Orga: Bob
+Financial Organisation:1+Backed Community Bank:6 Return for Orga: Carol
+Financial Organisation:1+Backed Community Bank:6 Return to Orga: Bob
+Financial Organisation:1+Backed Community Bank:6 Return to Orga: Carol
+Financial Organisation:1+Mutual ■ Deposit more with Orga: Bob
+Financial Organisation:1+Mutual ■ Deposit own coins with Orga: Bob
+Financial Organisation:1+Mutual ■ Deposit with Orga: Bob
+Financial Organisation:1+Mutual ■ Pay to Orga: Bob
+Financial Organisation:1+Mutual ■ Redeem bond for Orga: Bob
+Financial Organisation:1+Mutual ■ Swap for Orga: Bob
+Financial Organisation:1+Nonprofit:1 Pay accepted coins for Orga: Bob
+Financial Organisation:1+Nonprofit:1 Pay accepted coins to the issuer for Orga: Bob
+Financial Organisation:1+Nonprofit:1 Pay for Orga: Bob
+Financial Organisation:1+Nonprofit:1 Pay issuer for Orga: Bob
+Financial Organisation:1+Nonprofit:1 Pay own accepted coins for Orga: Bob
+Forum:1 Deliver: Alice
+Forum:1 Deliver: Bob
+Forum:1 Speak: Alice
+Forum:2 Clear: Alice
+Forum:2 Clear: Bob
+Forum:2 Take back: Alice
+Forum:3 Moderate: Alice
+Forum:4 Appeal: Alice
+Forum:4 Restore: Alice
+Groups:1+Warded Groups:1+Quiet ■ Message: Bob
+Groups:1+Warded ■ Message: Bob
+Groups:2 Close member: Alice
+Groups:2 Close member: Bob
+Groups:3 Leave: Alice
+Groups:3 Leave: Bob
+Groups:3 Remove: Alice
+Groups:3 Remove: Bob
+Groups:4+Warded Groups:1+Quiet Hours:3+Mute:1+Roll ■ Deliver: Carol
+Groups:4+Warded Groups:1+Quiet ■ Deliver leader: Alice
+Groups:4+Warded Groups:1+Quiet ■ Deliver leader: Bob
+Groups:4+Warded Groups:1+Quiet ■ Deliver: Alice
+Groups:4+Warded Groups:1+Quiet ■ Deliver: Bob
+Groups:4+Warded Groups:1+Roll ■ Deliver: Carol
+Groups:4+Warded ■ Deliver leader: Alice
+Groups:4+Warded ■ Deliver leader: Bob
+Groups:4+Warded ■ Deliver: Alice
+Groups:4+Warded ■ Deliver: Bob
+Groups:4+Warded ■ Deliver: Carol
+Groups:4+Warded ■ Post: Alice
+Guardians:2 Allow: Alice
+Guardians:2 Disallow: Alice
+Guardians:2 End guardian: Bob
+Guardians:2 End guardian: Carol
+Guardians:2 Guardian unfriend: Bob
+Guardians:2 Make guardian: Carol
+Guardians:2 Make ward guardian: Alice
+Guardians:2 Make ward guardian: Bob
+Guardians:2 Resign: Bob
+Guardians:2+Backed Community Bank:6 Allow: Alice
+Guardians:2+Backed Community Bank:6 Disallow: Alice
+Guardians:2+Basic Democratic Organ:5 End guardian: Bob
+Guardians:2+Basic Democratic Organ:5 End guardian: Carol
+Guardians:2+Basic Democratic Organ:5 Make guardian: Carol
+Guardians:2+Children:6 Allow: Alice
+Guardians:2+Children:6+Growing ■ End guardian: Wendy, of the kind child
+Guardians:2+Children:6+Growing ■ Guardian resign: Wendy, of the kind child
+Guardians:2+Children:6+Organisation:3 End guardian: Bob
+Guardians:2+Children:6+Organisation:3 End guardian: Carol
+Guardians:2+Children:6+Organisation:3 End guardian: Wendy, of the kind child
+Guardians:2+Children:6+Organisation:3 Guardian resign: Bob
+Guardians:2+Children:6+Organisation:3 Guardian resign: Carol
+Guardians:2+Children:6+Organisation:3 Guardian resign: Wendy, of the kind child
+Guardians:2+Children:6+Organisation:4 Make guardian: Carol
+Guardians:2+Organisation:3 End guardian: Bob
+Guardians:2+Organisation:3 End guardian: Carol
+Guardians:2+Organisation:3 Guardian resign: Bob
+Guardians:2+Organisation:3+Children:6 End guardian: Bob
+Guardians:2+Organisation:3+Children:6 End guardian: Carol
+Guardians:2+Organisation:3+Children:6 End guardian: Wendy, of the kind child
+Guardians:2+Organisation:3+Children:6 Guardian resign: Bob
+Guardians:2+Organisation:3+Children:6 Guardian resign: Carol
+Guardians:2+Organisation:3+Children:6 Guardian resign: Wendy, of the kind child
+Guardians:2+Organisation:4 Guardian unfriend: Bob
+Guardians:2+Organisation:4 Make guardian: Carol
+Guardians:2+Organisation:4 Make ward guardian: Alice
+Guardians:2+Organisation:4 Make ward guardian: Bob
+Guardians:2+Organisation:4+Children:6 Make guardian: Carol
+Guardians:2+Organisation:4+Warded ■ Guardian unfriend: Bob
+Guardians:2+Organisation:4+Warded ■ Guardian unfriend: Carol
+Guardians:2+Organisation:4+Warded ■ Guardian unfriend: Wendy, of the kind child
+Guardians:2+Warded Groups:3+Children:6+Growing ■ Guardian unfriend: Wendy, of the kind child
+Guardians:2+Warded ■ Guardian unfriend: Bob
+Guardians:2+Warded ■ Guardian unfriend: Carol
+Guardians:2+Warded ■ Guardian unfriend: Wendy, of the kind child
+Guardians:3 Unfriend: Wendy, of the kind ward
+Guardians:3 Ward befriend: Alice
+Guardians:3 Ward end: Alice
+Guardians:3 Ward end: Bob
+Guardians:3 Ward unfriend: Alice
+Guardians:3 Ward unfriend: Bob
+Guardians:3+Backed Community Bank:6 Ward befriend: Alice
+Guardians:3+Backed Community Bank:6 Ward unfriend: Alice
+Guardians:3+Backed Community Bank:6 Ward unfriend: Bob
+Guardians:3+Children:2 Child befriend: Alice
+Guardians:3+Warded ■ Child unfriend: Alice
+Guardians:3+Warded ■ Child unfriend: Bob
+Guardians:3+Warded ■ Child unfriend: Wendy, of the kind child
+Guardians:3+Warded ■ Judged end: Alice
+Guardians:3+Warded ■ Judged end: Bob
+Guardians:3+Warded ■ Unfriend: Wendy, of the kind child
+Guardians:3+Warded ■ Unfriend: Wendy, of the kind ward
+Guardians:3+Warded ■ Ward end: Alice
+Guardians:3+Warded ■ Ward end: Bob
+Guardians:3+Warded ■ Ward unfriend: Alice
+Guardians:3+Warded ■ Ward unfriend: Bob
+Guardians:4 Wards befriend: Alice
+Guardians:4 Wards befriend: Bob
+Guardians:4 Wards of one guardian befriend: Alice
+Guardians:4+Backed Community Bank:6 Wards befriend: Alice
+Guardians:4+Backed Community Bank:6 Wards befriend: Bob
+Guardians:4+Backed Community Bank:6 Wards of one guardian befriend: Alice
+Guardians:4+Children:2 Children befriend: Alice
+Guardians:4+Children:2 Children befriend: Bob
+Guardians:4+Children:2 Children of one guardian befriend: Alice
+Guardians:5 Retired friend: Dave
+Guardians:5 Retired friend: Wendy, of the kind child
+Guardians:5 Retired guardian: Dave
+Guardians:5 Retired guardian: Wendy, of the kind child
+Library:1 Shelve: Alice
+Library:2 Lend: Alice
+Library:2 Lend: Bob
+Library:3 Return: Alice
+Library:3 Return: Bob
+Local Overlay:4 Send location: Alice
+Local Overlay:4 Send location: Bob
+Local Overlay:4 Share: Alice
+Local Overlay:4 Share: Bob
+Local Overlay:4 Stop sharing: Alice
+Local Overlay:4 Stop sharing: Bob
+Mute:1 Leader mute: Carol
+Mute:1 Leader unmute: Carol
+Mute:1 Mute: Carol
+Mute:1 Unmute: Carol
+Notes:1+Denominated Coins:1+Mutual ■ Issue: Alice
+Notes:1+Denominated ■ Issue: Alice
+Notes:2+Denominated Currencies:2+Mutual ■ Swap: Alice
+Notes:2+Denominated Currencies:2+Mutual ■ Swap: Bob
+Notes:2+Denominated ○ Swap: Alice
+Notes:2+Denominated ○ Swap: Bob
+Notes:2+Denominated ○ Swap: Carol
+Notes:2+Denominated ○ Swap: Dave
+Notes:3 Pay: Alice
+Notes:3 Pay: Bob
+Notes:3 Pay: Carol
+Notes:3+Mutual ■ Pay: Alice
+Notes:3+Mutual ■ Pay: Bob
+Notes:4 Release: Alice
+Notes:4 Release: Bob
+Notes:4 Release: Carol
+Notes:4 Release: Dave
+Notes:4 Return: Alice
+Notes:4 Return: Bob
+Notes:4 Return: Carol
+Notes:4 Return: Dave
+Notes:4+Denominated Currencies:2+Mutual ■ Deposit: Alice
+Notes:4+Denominated Currencies:2+Mutual ■ Deposit: Bob
+Notes:4+Denominated ○ Deposit: Alice
+Notes:4+Denominated ○ Deposit: Bob
+Notes:4+Denominated ○ Deposit: Carol
+Notes:4+Denominated ○ Deposit: Dave
+Organisation:2 Organ act: Bob
+Organisation:2 Organ act: Will, of the kind child
+Organisation:2+Backed Community Bank:6 Organ act: Bob
+Organisation:2+Forum:4 Organ act: Bob
+Organisation:2+Forum:4 Organ act: Will, of the kind child
+Organisation:3 Expel: Bob
+Organisation:3+Classes:2 Expel: Bob
+Organisation:4 Establish: Bob
+Organisation:4 Establish: Will, of the kind child
+Organisation:4 Retire: Alice
+Organisation:4+Backed Community Bank:1 Retire: Alice
+Organisation:4+Backed Community Bank:6 Establish: Bob
+Organisation:4+Shareholding ■ Establish: Bob
+Organisation:4+Shareholding ■ Retire: Alice
+Overlay:1 Point friend: Alice
+Overlay:1 Point friend: Bob
+Overlay:1+Local ■ Point friend: Alice
+Overlay:1+Local ■ Point friend: Bob
+Overlay:2 Point transitive: Alice
+Overlay:2 Point transitive: Bob
+Overlay:2 Point transitive: Carol
+Overlay:2+Local Overlay:2+Second-Score ■ Point transitive: Alice
+Overlay:2+Local Overlay:2+Second-Score ■ Point transitive: Bob
+Overlay:2+Local Overlay:2+Second-Score ■ Point transitive: Carol
+Overlay:3 Unpoint: Alice
+Overlay:3 Unpoint: Bob
+Overlay:3+Local ■ Unpoint: Alice
+Overlay:3+Local ■ Unpoint: Bob
+Place:1 Appear: Alice
+Place:1 Go: Alice
+Playdates:1 Invite: Will, of the kind child
+Playdates:2 Accept: Will, of the kind child
+Playdates:3 Call off: Wendy, of the kind child
+Playdates:3 Call off: Will, of the kind child
+Playdates:3 Decline: Will, of the kind child
+Playdates:3 Guardian call off: Wendy, of the kind child
+Playdates:3 Guardian call off: Will, of the kind child
+Playdates:3 Guardian decline: Will, of the kind child
+Playdates:3 Guardian withdraw: Will, of the kind child
+Playdates:3 Withdraw: Will, of the kind child
+Provenance Groups:1 Agent message: Alice
+Provenance Groups:1 Agent message: Bob
+Public Websites:2 Drop: Carol
+Quiet Hours:1 Change: Wendy, of the kind child
+Quiet Hours:2 Guardian set: Wendy, of the kind child
+Quiet Hours:3 Guardian message: Wendy, of the kind child
+Recommendations:2 Show: Carol
+Recommendations:3 Withdraw shown: Carol
+Rendezvous:2 Invite by link: Dave, of the kind service
+Rendezvous:2 Sign link: Dave, of the kind service
+Rendezvous:3 Give addresses: Dave, of the kind service
+Rendezvous:3 Use link: Dave, of the kind service
+Rendezvous:4 Permit: Dave, of the kind service
+Rendezvous:4 Reach: Dave, of the kind service
+Rendezvous:4 Withdraw: Dave, of the kind service
+Roll Call:1 Show leaving: Carol
+Roll Call:1 Show member: Carol
+Roll Call:3 Clear: Carol
+Safe Places:3 Show: Bob
+Safe Places:4 Show child: Alice
+Safe Places:4 Show on: Will, of the kind child
+Safeguarding:1 Tell: Wendy, of the kind child
+Shareholding Corporation:1 Claim: Carol
+Time:1 First time: Alice
+Time:1 Next time: Alice
+Trading Company:1 Buy: Frank
+Trading Company:3 Sell: Frank
+Trading Company:3+Consumers' ■ Sell: Frank
+Ward:2+Guardians:5 Retire: Alice
+Ward:2+Guardians:5+Organisation:4 Ward retire: Alice
+Ward:2+Guardians:5+Organisation:4+Warded Groups:3+Children:4+Child ○ Ward retire: Alice
+Ward:2+Guardians:5+Organisation:4+Warded Groups:3+Children:4+Child ○ Ward retire: Wendy, of the kind child
+Ward:2+Guardians:5+Organisation:4+Warded ○ Ward retire: Alice
+Ward:2+Guardians:5+Organisation:4+Warded ○ Ward retire: Wendy, of the kind child
+Ward:2+Guardians:5+Warded ■ Retire: Alice
+Ward:2+Guardians:5+Warded ○ Of age: Wendy, of the kind child
+Ward:2+Guardians:5+Warded ○ Ward retire: Alice
+Ward:3+Guardians:6 Undertake: Alice
+Ward:3+Guardians:6 Undertake: Wendy, of the kind child
+Ward:3+Guardians:6+Backed Community Bank:6 Undertake: Alice
+Warded Groups:1 Ward message: Bob
+Warded Groups:1 Ward post: Alice
+Warded Groups:1+Children:2 Child message: Bob
+Warded Groups:1+Children:2+Quiet ■ Child message: Bob
+Warded Groups:1+Children:3 Child post: Alice
+Warded Groups:1+Children:3+Classes:3 Child post: Alice
+Warded Groups:2 Guardian close: Alice
+Warded Groups:2 Guardian close: Wendy, of the kind child
+Warded Groups:2+Children:3 Child create: Alice
+Warded Groups:3 Retired leader: Wendy, of the kind child
+Warded Groups:3 Retired member: Dave
+Warded Groups:3 Retired member: Wendy, of the kind child
+Warded Groups:3 Ward add: Alice
+Warded Groups:3 Ward leave: Alice
+Warded Groups:3 Ward remove: Bob
+Warded Groups:3 Ward withdraw: Alice
+Warded Groups:3 Ward withdraw: Bob
+Warded Groups:3 Wards join: Alice
+Warded Groups:3 Wards join: Bob
+Warded Groups:3 Wards of one guardian join: Alice
+Warded Groups:3+Children:3 Child leave: Alice
+Warded Groups:3+Children:3 Child remove: Bob
+Warded Groups:3+Children:3 Child withdraw: Alice
+Warded Groups:3+Children:3 Child withdraw: Bob
+Warded Groups:3+Children:3 Child withdraw: Wendy, of the kind child
+Warded Groups:3+Children:3 Children join: Alice
+Warded Groups:3+Children:3 Children join: Bob
+Warded Groups:3+Children:3 Children of one guardian join: Alice
+Warded Groups:3+Children:3+Upbringing:3 Child withdraw: Bob
+Warded Groups:3+Children:3+Upbringing:3 Child withdraw: Wendy, of the kind child
+Warded Signing:1 Ward sign: Alice
+Warded Signing:2 Ward forward: Alice
+Warded Signing:2 Ward forward: Bob

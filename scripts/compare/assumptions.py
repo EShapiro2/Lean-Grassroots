@@ -1,11 +1,12 @@
 #!/usr/bin/env python3
-"""assumptions.py TREE [SPHERES [roles]] --- the assumptions of Lean on contracts and vocabularies, checked on the contracts.
+"""assumptions.py TREE [SPHERES [roles] [delete] [list=FILE]] --- the assumptions of Lean on contracts and vocabularies, checked on the contracts.
 
 TREE is the directory calculus of a clone of GLP: the first lines and the Logic pragmas of the contracts of
 TREE/abstract and TREE/digital.  SPHERES is what `TREE/tools/spheres.py --tree SPHERES` writes, with
 `tools/gcsas.py` run in SPHERES/abstract and in SPHERES/digital: the implications of each contract.  Without it the
-checks of the implications are left out.  With the word roles it prints also the roles that `check_roles` leaves to a
-reader.
+checks of the implications are left out.  FILE is the list of the open roles of `check_roles`, by default roles.txt
+beside this script.  With the word roles it prints those that it finds.  With the word delete it takes out each condition
+is/person in turn, and prints those that the check does not find.
 
 It prints a line for each failure, then the counts.  docs/assumptions.md has the list of the assumptions, and those
 that `tools/syntax.py` of the Calculus checks.  It exits with 1 if an assumption fails, or if there is a line that it
@@ -13,6 +14,7 @@ does not read.  test_assumptions.py has its tests."""
 import collections, functools, itertools, os, re, sys
 
 TREE = sys.argv[1]
+ROLES = next((a[5:] for a in sys.argv if a.startswith('list=')), os.path.join(os.path.dirname(os.path.abspath(__file__)), 'roles.txt'))
 KINDS = ('Counted', 'Functional', 'Persistent', 'Reflexive', 'Computable', 'Environment')
 fails = collections.Counter()
 
@@ -137,6 +139,8 @@ for sphere in ('abstract', 'digital'):
             m = re.match(r'\s*(inherits from|inherits|is a subcontract of|is (?!a subcontract)|)\s*(.*)', part)
             names = [x.strip() for x in re.split(r', and |, | and ', m[2]) if x.strip()]
             (c.sub if 'subcontract' in part else c.inh).extend(names)
+        f = os.path.join(base, d, 'contract.txt')
+        c.clauses = [l for l in open(f).read().split('\n') if re.match(r'\d+\. ', l)] if os.path.exists(f) else []
         ALL[c.name] = c
 
 
@@ -320,7 +324,7 @@ def implications(spheres):
         for f in sorted(os.listdir(d)):
             for l in open(os.path.join(d, f)):
                 m = re.match(r"(.*?:\d+\S*) \S+ ([^|:]+): (.*?)<-(.*)$", l.rstrip())
-                if '<-' in l and not m:
+                if not m and not re.match(r'.*?:\d+\S* \S+ \| |.* \(expanded schemas\)$|$', l.rstrip()):
                     fail('unread, an implication', f, l.rstrip())
                 if m:
                     g = re.search(r'guarded by (.*?)(?: possibly | must |\.?$)', m[4])
@@ -388,8 +392,27 @@ def sentences(n):
     return out
 
 
-def singular(k):
-    return {'children': 'child', 'parties': 'party'}.get(k) or re.sub(r'ie$', 'y', re.sub(r'(?<!s)s$', '', k))
+# the kinds of the names that are over no agent, and that the contracts use with no definition 'A *K* is a K2'
+OF_NO_AGENT = set('''act, ad, agreement, answer, bid, call, code, condition, contract, copy, date, dispute, dividend, email address,
+fiat currency, freedom, game, good, group, hours, incident, invitation link, item, job, joint account, list, listing, market, maturity date,
+meeting key, message, motion, name, night, number, page, path, permission, place, position, post, profile, proposal, request,
+reason, remarks, resource, role, rule, ruling, serial, site, skill, slot, something wanted, text, thing, time, type, visibility, web address'''.replace('\n', ' ').split(', '))
+
+
+def plural(k):
+    return 'children' if k == 'child' else re.sub(r'(?<=[^aeiou])y$', 'ie', k) + 'es' * bool(re.search(r'(s|x|z|ch|sh)$', k)) \
+        + 's' * (not re.search(r'(s|x|z|ch|sh)$', k))
+
+
+def kind_of(word, n):
+    """The known kind that word names, in the singular or in the plural.  A word that names none, or two, is a failure:
+    'branches' was once cut to 'branche', which is of no agent, with nothing said (Grassroots-Audit, pull request 384)."""
+    known = set(kinds_above()) | {'party'} | OF_NO_AGENT | {k for k, _ in definitions()}
+    found = {k for k in known if word in (k, plural(k))}
+    if len(found) != 1:
+        fail('unread, a kind', n, word, sorted(found))
+        return word
+    return found.pop()
 
 
 @functools.lru_cache(None)
@@ -398,7 +421,7 @@ def names_line(n):
     is a set of alternatives, 'a person or a ward'.  A definition, 'A *pet* is a ward.', is no declaration of a name."""
     out = collections.defaultdict(set)
     for s in sentences(n):
-        if '*' in s or not re.match(r'%s(?:,| and| is| are) ' % NAME, s):
+        if '*' in s or re.match('(An?|It|Each|The) ', s) or not re.match(r'%s(?:,| and| is| are) ' % NAME, s):
             continue
         waits, maybe = [], False
         for item in re.split(r', and (?=[A-Z])|, (?=[A-Z])| and (?=[A-Z])', re.split(r'; ', s.rstrip('.'))[0]):
@@ -408,7 +431,7 @@ def names_line(n):
             elif m:
                 kind = re.split(r' (?:that|who|whom|which|whose|with|of|for|in|at|by|and|named|may)\b|, ', m[2])[0]
                 for x in waits + [m[1]]:
-                    out[x].add(frozenset(singular(re.sub(r'^an? ', '', k)) for k in kind.split(' or ')))
+                    out[x].add(frozenset(kind_of(re.sub(r'^an? ', '', k), n) for k in kind.split(' or ')))
                 waits, maybe = [], False
             elif re.fullmatch(NAME, item) and not maybe:
                 waits.append(item)
@@ -420,10 +443,16 @@ def names_line(n):
 
 
 @functools.lru_cache(None)
+def definitions():
+    """The definitions of all the contracts, 'A *K* is a K2 ...': each kind K, with the words after 'is a'."""
+    return [(k, m) for n in ALL for s in sentences(n) for k, m in re.findall(r"\*([A-Za-z][A-Za-z'’ -]*)\*(?:,| is) an? ([^,;:.]+)", s)]
+
+
+@functools.lru_cache(None)
 def kinds_above():
-    """The kinds that each kind is under: UNDER, and the definitions 'A *K* is a K2 ...' of all the contracts."""
+    """The kinds that each kind is under: UNDER, and the definitions."""
     up = {k: set(v) for k, v in UNDER.items()}
-    found = [(k, m) for n in ALL for s in sentences(n) for k, m in re.findall(r"\*([A-Za-z][A-Za-z'’ -]*)\*(?:,| is) an? ([^,;:.]+)", s)]
+    found = definitions()
     known = set(up) | {'party'} | {k for k, _ in found}
     for k, phrase in found:
         for part in re.split(r' that is an? | and an? ', phrase):
@@ -511,7 +540,8 @@ def check_implications(imps):
             for _, act1, H1, B1, G1, one1 in of[q]:
                 for s in (t for t0 in instances(H1, H, {}) for t in instances(B1, B, t0)):
                     agents = sorted(x for x in s if x in people[q])
-                    if not all(s[x][0] == 'v' and s[x][1] in people[n] for x in agents):
+                    # and in the other direction, as tools/syntax.py has it; no proof of Lean needs this one
+                    if not all((x in people[q]) == (s[x][0] == 'v' and s[x][1] in people[n]) for x in s):
                         continue
                     image = {v: ('v', v) for v in G1}
                     image.update(s)
@@ -581,19 +611,81 @@ def under(kind, top):
 BY_A_WARD = re.compile(r'(Digital )?(Groups:3\S*( .*)? (Leave|Remove)|Organisation:3\S*( .*)? Leave)$')
 
 
-def check_roles(imps, every=False):
-    """No ward takes the part of a person past its guardian.  A names line gives a name its kind, and only the conditions
-    of an act say that an agent is of it (Children, record item 80).  So Unfriend of Guardians:3, of Bob a person, was
-    also an act of a ward, on 2026-12-30, though Ward unfriend has that effect only by a guardian of the ward.
+def sayer(says, acts):
+    """The function that gives, of the conditions B of an act, the names of which B says that they are of a kind.  says has
+    the predicates that say it, as person of a person; no act takes such an atom out, or else only these say it.  The
+    others are the places that have only agents of the kind, by induction on acts: each act that adds the atom puts there
+    an agent of the kind, by its conditions or since the act makes it one."""
+    lost = any(l[0] and l[1] in says for i in acts for l in i[2])
+    only = set() if lost else {(l[1], k) for i in acts for l in i[2] if not l[0] for k in range(len(l[2]))}
 
-    The failure: an agent x guards an act and is declared a person, its conditions do not say that x is a person, and
-    another act of the contract has the same effect, with a ward for x, and with a guardian of the ward among those
-    who guard it, or by its judgement, which a guardian allowed. An act that x takes as a guardian is left out: a
-    guardian may be a ward, and takes it by its guardians. The conditions say it as person(x), or as an atom whose
-    place has only persons. Those places are found by induction on the acts of the contract and of those that it is a
-    subcontract of: a place has only persons if an act adds the atom, which is then not computable, and each act that
-    adds it puts there a person by its conditions. With every, it prints also each other role of a person whose
-    conditions do not say so, once for each act: an act that has no such other act is to be read."""
+    def of_kind(B):
+        return {l[2][k] for l in B if not l[0] for k in range(len(l[2])) if l[1] in says or (l[1], k) in only}
+    while True:
+        bad = {(l[1], k) for _, _, H, B, _, _ in acts for l in H if not l[0] for k, x in enumerate(l[2])
+               if (l[1], k) in only and x not in of_kind(B + [h for h in H if h[1] in says])}
+        if not bad:
+            return of_kind
+        only -= bad
+
+
+# the kinds that no phrase 'x is a K' says.  An organisation of a contract is of the kind that its contract gives it.  An
+# AI agent and a service are wards of which no condition says more (Maths #54, 2026-12-30, on a service)
+NO_PHRASE = {'AI agent', 'service'}
+
+
+@functools.lru_cache(None)
+def kinds_of(n):
+    """The kinds of each name of n, by its names line, or else by those of the contracts above it."""
+    out = {}
+    for q in ALL[n].sub + ALL[n].inh:
+        out.update(kinds_of(q))
+    return {**out, **names_line(n)}
+
+
+@functools.lru_cache(None)
+def other_kinds(n):
+    """Of each name of n of a kind of agent other than a person: the kind, and the predicates that say it, by a phrase
+    'x is a K' of the vocabulary, of the kind or of one under it.  A kind that no phrase says is a failure, but for
+    those of NO_PHRASE and the kinds under organisation; the check of its names is then left out."""
+    out, says = {}, collections.defaultdict(set)
+    for q in ALL[n].sub + ALL[n].inh:
+        out.update(other_kinds(q))
+    for q in {n} | inh(n) | supers(n):
+        for _, ph, _, p, ts in OWN[q]:
+            m = re.fullmatch(r"[a-z] is an? ([A-Za-z' -]+)", ph)
+            if m and len(ts) == 1:
+                says[m[1]].add(p)
+    for x, ks in names_line(n).items():
+        out.pop(x, None)
+        for alt in ks:
+            if all(map(of_agents, alt)) and 'party' not in alt and not alt >= {'person', 'ward'} and not all(under(k, 'person') for k in alt):
+                by = frozenset(p for k in alt for k1, ps in says.items() if under(k1, k) for p in ps)
+                if by:
+                    out[x] = ' or '.join(sorted(alt)), by
+                elif not any(k in NO_PHRASE or under(k, 'organisation') and k != 'organisation' for k in alt):
+                    fail('a kind that no phrase says', n, x, sorted(alt))
+    return out
+
+
+def check_roles(imps, listed, say=True):
+    """No ward takes the part of a person.  A names line gives a name its kind, and only the conditions of an act say
+    that an agent is of it (Children, record item 80).  So Unfriend of Guardians:3, of Bob a person, was also an act of a
+    ward, on 2026-12-30, though Ward unfriend has that effect only by a guardian of the ward.
+
+    An open role is a name of an act that is declared a person, and the conditions of the act do not say that it is; and
+    so of each other kind of agent, as a child.
+    They say it as person(x), or as an atom whose place has only persons.  Those places are found by
+    induction on the acts of the contract and of those that it is a subcontract of: an act adds the atom, which is then
+    not computable, and each act that adds it puts there a person by its conditions.
+
+    Two failures.  One is an open role that is not of listed, the file roles.txt.  So each condition is/person that an
+    act loses is a failure, unless its other conditions say it, and so is each open role of a new act.  The file has the
+    open roles as the contracts have them.  It does not say that a ward may take them: that is for a reader to decide.
+    The other failure holds of listed roles too: x guards the act, and another act of the contract has the same effect,
+    with a ward for x, and with a guardian of the ward among those who guard it, or by its judgement, which a guardian
+    allowed.  An act that x takes as a guardian is left out of this one: a guardian that is a ward takes its acts by its
+    guardians in turn."""
     of = collections.defaultdict(list)
     for i in imps:
         of[i[0]].append(i)
@@ -602,17 +694,10 @@ def check_roles(imps, every=False):
         all_acts = of[n] + [i for q in sorted(supers(n)) for i in of.get(q, ())]
         if 'guardian' not in declared(n):
             continue
-        only = {(l[1], k) for i in all_acts for l in i[2] if not l[0] for k in range(len(l[2]))}
-
-        def persons(B):
-            return {l[2][k] for l in B if not l[0] for k in range(len(l[2])) if l[1] == 'person' or (l[1], k) in only}
-        while True:
-            bad = {(l[1], k) for _, _, H, B, _, _ in all_acts for l in H if not l[0] for k, x in enumerate(l[2])
-                   if (l[1], k) in only and x not in persons(B)}
-            if not bad:
-                break
-            only -= bad
+        persons = sayer(frozenset({'person'}), all_acts)
         kind = role_kinds(n)
+        others = {x: k for x, k in other_kinds(n).items() if kind.get(x) != 'person'}
+        say_kind = {k: sayer(k[1], all_acts) for k in set(others.values())}
         by_guardian = []
         for _, act, H, B, G, _ in of[n]:
             for neg, p, a in B:
@@ -621,18 +706,107 @@ def check_roles(imps, every=False):
                 if p == 'allowed' and not neg and a[0] not in persons(B):
                     by_guardian.append((act, H, B, a[0]))
         for _, act, H, B, G, _ in of[n]:
-            for x in sorted(set(G) - persons(B)):
+            named = set(G) | {v for l in H + B for a in l[2] for v in re.findall(r'\b[A-Z]\w*', a)}
+            for x in sorted(named & set(others) - created(H, B, G)):
+                if x not in say_kind[others[x]](B):
+                    open_roles.add((act, x + ', of the kind ' + others[x][0]))
+            for x in sorted(named - persons(B)):
                 if kind.get(x) != 'person':
                     continue
                 open_roles.add((act, x))
-                past = {a for a, H1, B1, w in by_guardian if a != act and any(s.get(x) == ('v', w) for s in instances(H, H1, {}))
-                        and not any(not l[0] and l[1] == 'guardian' and l[2][0] == x for l in B)}
-                if past and not BY_A_WARD.match(act):
+                if any(not l[0] and l[1] == 'guardian' and l[2][0] == x for l in B):
+                    continue
+                past = {a for a, H1, B1, w in by_guardian if a != act and any(s.get(x) == ('v', w) for s in instances(H, H1, {}))}
+                if say and x in G and past and not BY_A_WARD.match(act):
                     fail('a ward takes the part of a person', n, act, x, 'as in', ', '.join(sorted(past)))
-    if every:
-        for act, x in sorted(open_roles):
-            print('open:', act + ':', x)
-    print(len(open_roles), 'roles of a person that guards an act, whose conditions do not say that it is a person')
+    if say:
+        for act, x in sorted(open_roles - listed):
+            fail('a kind of a name that no condition says', act, x)
+        print(len(open_roles), 'open roles,', len(open_roles - listed), 'of them not in roles.txt')
+    return open_roles
+
+
+# the noun of a clause, and the predicates that say it of an agent, if the noun is not in the name of one
+SAID_BY = {'advertiser': 'participant ad_posted ad_received', 'member': 'participant market_member', 'counterparty': 'participant', 'customer': 'participant customer_lock',
+           'treasurer': 'role', 'keeper': 'role', 'officer': 'role has_role', 'seller': 'role listing_posted listing_received participant',
+           'buyer': 'role listing_posted participant', 'client': 'participant job_posted job_received', 'worker': 'participant job_posted',
+           'host': 'participant lodging_posted lodging_received', 'traveller': 'participant nights_booked', 'party': 'customer_lock',
+           'child': 'ward', 'parent': 'guardian', 'ward': 'guardian', 'partner': 'participant', 'shareholder': 'participant'}
+# nouns that no condition says, read by Lean Paper T3 on 2026-12-30: of another act of the clause, or an act that needs no such condition
+NOT_OF_THE_ACT = {
+    'Backed Community Bank:5 Carol treasurer': 'End insolvency ends the record, and only Record insolvency names a treasurer',
+    'Community Network:2 Bob party': 'the parties are of Raise and Arbitrate',
+    'Enrolment:2 Wendy guardian': 'the guardian is of Withdraw',
+    'Forum:1 Alice participant': 'the participant is of Speak',
+    'Growing Up:6 Alice guardian': 'Answer: Alice has the request that Wendy made to her as a guardian',
+    'Making Together:1 Bob friend': 'the friend is of Add maker',
+    'Mute:1 Bob member': 'Unmute ends a mute',
+    'Mute:1 Carol member': 'Unmute ends a mute, and Leader mute is of a member that the leader lists',
+    'Roll Call:3 Alice member': 'Alice has posted in the group',
+    'Safe Places:1 Alice guardian': 'the guardian is of Declare safe',
+    'Groups:3 Alice leader': 'Leave: Bob is a member of the group of Alice',
+    'Groups:3 Bob friend': 'the friend is of Add',
+    'Guardians:2 Bob friend': 'the friend is of Make guardian',
+    'Guardians:3 Wendy ward': 'Unfriend ends a friendship of the person Bob with any other',
+    'Organisation:4 Bob participant': 'the participant is of Appoint',
+    'Promoted Community Market:1 Alice buyer': 'the buyer is of another act of the clause',
+    'Warded Groups:3 Alice guardian': 'the guardian is of Ward withdraw'}
+
+
+def check_nouns(imps):
+    """Each noun that a clause puts beside the name of an agent, 'her service Dave' or 'Bob, a customer', is said by a
+    condition or an effect of each act of the clause that names the agent: by a predicate that has the noun in its name,
+    or one of SAID_BY; or else it is in NOT_OF_THE_ACT.  So Open server of Rendezvous:1, 'her service Dave', was an act on
+    any ward of hers (Grassroots-Audit, pull request 384).  A noun that is not beside a name is not read."""
+    beside = r"(?:his|her|their|its|an?|the|another|[A-Z][a-z]+['’]s) "
+    of, read = collections.defaultdict(list), 0
+    for i in imps:
+        of[i[0]].append(i)
+    known = set(kinds_above()) | set(SAID_BY) | {'friend', 'guardian', 'member', 'participant', 'leader', 'steward', 'creator', 'founder', 'arbiter'}
+    for n in sorted(of):
+        c, d = ALL[n], kinds_of(n)
+        for l in c.clauses:
+            number = l.split('.')[0]
+            found = {(m[2], m[1]) for m in re.finditer(r'\b' + beside + r"((?:[a-zA-Z'’-]+ ){1,4}?)([A-Z][a-z]+)\b(?!['’])", l)}
+            found |= {(m[1], m[2]) for m in re.finditer(r'\b([A-Z][a-z]+)(?:,| is| are)(?: not)? ' + beside + r"((?:[a-zA-Z'’-]+ ?){1,4})", l)}
+            for x, words in sorted(found):
+                if re.search(r'\b(of|to|from|with|for|and|by|in|at|that|while)\b', words) and re.search(r' $', words):
+                    continue
+                words = re.split(r' (?:of|who|whom|that|and|in|to|he|she|on|if|for|by|with|may)\b', words)[0].strip().split(' ')
+                noun = next((' '.join(words[k:]) for k in range(len(words)) if any(' '.join(words[k:]) in (w, plural(w)) for w in known)), None)
+                if x not in d or not noun or not any(all(map(of_agents, a)) for a in d[x]):
+                    continue
+                noun = next(w for w in sorted(known) if noun in (w, plural(w)))
+                stems = [noun.replace(' ', '_').lower()] + SAID_BY.get(noun, '').split()
+                for _, act, H, B, G, _ in of[n]:
+                    if not re.match(re.escape(n) + ':' + number + r'(?!\d)', act) or \
+                            x not in set(G) | {v for m in H + B for a in m[2] for v in re.findall(r'\b[A-Z]\w*', a)}:
+                        continue
+                    read += 1
+                    if not any(x in m[2] and any(t in m[1] for t in stems) for m in H + B) \
+                            and '%s:%s %s %s' % (re.sub('^Digital ', '', n), number, x, noun) not in NOT_OF_THE_ACT:
+                        fail('a noun of a clause that no condition says', act, x, 'is a', noun)
+    print(read, 'nouns beside a name of an agent, in the clauses')
+
+
+def delete_each(imps, listed):
+    """The test of the check: it takes out each condition is/person, of one act and one name, from all the copies of the
+    act, and `check_roles` is to find it.  It prints those that it does not find, since other conditions say it."""
+    def has(i, x):
+        return (False, 'person', [x]) in i[3]
+    roles = sorted({(i[1], l[2][0]) for i in imps for l in i[3] if l[1] == 'person' and not l[0]
+                    and 'guardian' in declared(i[0]) and role_kinds(i[0]).get(l[2][0]) == 'person'})
+    missed = 0
+    for act, x in roles:
+        where = {i[0] for i in imps if i[1] == act and has(i, x)}
+        near = where.union(*[supers(n) for n in where])
+        less = [(i[0], i[1], i[2], [l for l in i[3] if l != (False, 'person', [x])], *i[4:]) if i[1] == act else i
+                for i in imps if i[0] in near]
+        if (act, x) not in check_roles(less, listed, say=False):
+            missed += 1
+            print('other conditions say it:', act + ':', x)
+    print(len(roles), 'conditions is/person taken out, one at a time:', len(roles) - missed, 'found,', missed,
+          'that other conditions of the act say')
 
 
 if __name__ == '__main__':
@@ -643,7 +817,13 @@ if __name__ == '__main__':
     if len(sys.argv) > 2:
         imps = list(implications(sys.argv[2]))
         check_implications(imps)
-        check_roles(imps, 'roles' in sys.argv[3:])
+        listed = {tuple(l.rstrip('\n').rsplit(': ', 1)) for l in open(ROLES) if l.strip()} if os.path.exists(ROLES) else set()
+        found = check_roles(imps, listed)
+        check_nouns(imps)
+        if 'roles' in sys.argv[3:]:
+            print(*('open: %s: %s' % r for r in sorted(found)), sep='\n')
+        if 'delete' in sys.argv[3:]:
+            delete_each(imps, listed)
         print(len(imps), 'implications of', len({i[0] for i in imps}), 'contracts')
     for k, v in sorted(fails.items()):
         print('%4d  %s' % (v, k))

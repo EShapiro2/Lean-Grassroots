@@ -44,4 +44,14 @@ theorem faulty_not_bound : ¬ Bound faulty := by
   have := h.forbids children28.anyBob (by decide +kernel) (by decide +kernel)
   exact absurd this.keeps_guardian (by decide +kernel)
 
+/-- Children with Ward add of Warded Groups:3 as an act, as it was in a print of 2026-12-30: by it a child adds a person
+to their group. -/
+def withWardAdd : FContract := { children with
+  acts := children.acts ++ [⟨"Ward add", children58o, "Warded Groups", "Ward add", children58o⟩] }
+
+/-- The conditions of the prohibitions do not hold of it, by Children:3, "Only a child, Will, may join the group". -/
+theorem withWardAdd_not_bound : ¬ Bound withWardAdd := by
+  intro h
+  exact absurd (h.forbids children58o (by decide +kernel) (by decide +kernel)).child_group (by decide +kernel)
+
 end Grassroots.CSSN

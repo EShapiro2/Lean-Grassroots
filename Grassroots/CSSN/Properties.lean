@@ -1,7 +1,7 @@
 /-
 Child-Safe Social Networking, Section 4.4: Propositions (Guardians' Capabilities) (4) and (The Child's Consent) (4),
 of a contract with the implications of Children.
-Source: EShapiro2/SGLP, commit e3a27c3, sections/child-safe.tex and sections/appendix-cascade.tex.
+Source: EShapiro2/SGLP, commit 38b9b08, sections/child-safe.tex and sections/appendix-cascade.tex.
 -/
 import Grassroots.CSSN.Always
 import Grassroots.CSSN.Children
@@ -20,10 +20,10 @@ structure ChildActs (F : FContract) : Prop where
   unfriend : F.HasImp children29
   withdraw : F.HasImp children45
   guardianClose : F.HasImp children40
-  introduceFriend : F.HasImp children52
+  introduceFriend : F.HasImp children51
   introduceLeader : F.HasImp children53
-  childEnd : F.HasImp children51
-  childLeave : F.HasImp children47
+  childEnd : F.HasImp children50
+  childLeave : F.HasImp children46
   childClose : F.HasImp children39
   withdraw1 : (children45.ren (sub "Alice" "Bob")).Ok F
   withdraw2 : (children45.ren (sub "Bob" "Alice")).Ok F
@@ -219,19 +219,19 @@ theorem introduces_friend {x g q : Ag} (hx : Is F (r.state n).conf "child" x)
   have h1 := hI.guardian _ _ hg
   have h3 : ¬ Has F (r.state n).conf x "made_known" [Tm.leaf q, Tm.leaf g] := fun h => hk (hI.made _ _ _ h)
   have hR := can_of hS.ok hA.introduceFriend (by decide) (by decide) (by decide)
-    (f := three "Alice" "Wendy" g x q) (g := children52.valOf (three "Alice" "Wendy" g x q) (Tm.leaf g))
+    (f := three "Alice" "Wendy" g x q) (g := children51.valOf (three "Alice" "Wendy" g x q) (Tm.leaf g))
     (isAct_of hS.ok hA.introduceFriend (by decide)
       (three_ne (z := "Dave") (by decide) (by decide) (by decide) (by decide) hgx hgq hxq)
       (fun v hv h => absurd (by revert v; decide) h)) r n
     (by
       intro v hv
-      have : children52.ty v = .agent := by revert v; decide
+      have : children51.ty v = .agent := by revert v; decide
       simp [FImp.valOf, this])
     (by
       intro l hl
-      simp only [children52, List.mem_cons, List.not_mem_nil, or_false] at hl
+      simp only [children51, List.mem_cons, List.not_mem_nil, or_false] at hl
       rcases hl with rfl | rfl | rfl | rfl <;>
-        simp [LTrue, at_, no, FArg.val, FImp.valOf, three, FImp.ty, children52, hp] <;> assumption)
+        simp [LTrue, at_, no, FArg.val, FImp.valOf, three, FImp.ty, children51, hp] <;> assumption)
     (by
       intro v hv
       have : v = "Alice" ∨ v = "Wendy" := by revert v; decide
@@ -241,8 +241,8 @@ theorem introduces_friend {x g q : Ag} (hx : Is F (r.state n).conf "child" x)
     (R := fun c' => Knows F c' g q)
     (fun c' h => by
       have := h.knows_head (x := "Alice") (y := "Dave") (by decide) (by decide)
-      simpa [FImp.valOf, three, FImp.ty, children52] using this)
-  simpa [children52] using hR
+      simpa [FImp.valOf, three, FImp.ty, children51] using this)
+  simpa [children51] using hR
 
 /-- **Proposition (Guardians' Capabilities)** (4), the leader of a group. -/
 theorem introduces_leader {x g q : Ag} {m : Tm Ag} (hx : Is F (r.state n).conf "child" x)
@@ -297,22 +297,22 @@ theorem child_ends_friendship {x q : Ag} (hx : Is F (r.state n).conf "child" x)
   have h2 := hI.friend _ _ hq
   have h3 : ¬ Rel F (r.state n).conf "has_guardian" x q := fun h => hnq (hI.has _ _ h)
   have hR := can_of hS.ok hA.childEnd (by decide) (by decide) (by decide) (f := three "Wendy" "Dave" x q q)
-    (g := children51.valOf (three "Wendy" "Dave" x q q) (Tm.leaf x))
+    (g := children50.valOf (three "Wendy" "Dave" x q q) (Tm.leaf x))
     (isAct_of hS.ok hA.childEnd (by decide) (by
-        have hv : ∀ v ∈ children51.vars, children51.ty v = .agent → v = "Wendy" ∨ v = "Dave" := by decide
+        have hv : ∀ v ∈ children50.vars, children50.ty v = .agent → v = "Wendy" ∨ v = "Dave" := by decide
         intro u hu v hv' tu tv huv
         rcases hv u hu tu with rfl | rfl <;> rcases hv v hv' tv with rfl | rfl <;>
           simp_all [three, Ne.symm, eq_comm])
       (fun v hv h => absurd (by revert v; decide) h)) r n
     (by
       intro v hv
-      have : children51.ty v = .agent := by revert v; decide
+      have : children50.ty v = .agent := by revert v; decide
       simp [FImp.valOf, this])
     (by
       intro l hl
-      simp only [children51, List.mem_cons, List.not_mem_nil, or_false] at hl
+      simp only [children50, List.mem_cons, List.not_mem_nil, or_false] at hl
       rcases hl with rfl | rfl | rfl | rfl | rfl | rfl <;>
-        simp [LTrue, at_, no, FArg.val, FImp.valOf, three, FImp.ty, children51, hp] <;> assumption)
+        simp [LTrue, at_, no, FArg.val, FImp.valOf, three, FImp.ty, children50, hp] <;> assumption)
     (by
       intro v hv
       have : v = "Wendy" ∨ v = "Dave" := by revert v; decide
@@ -323,8 +323,8 @@ theorem child_ends_friendship {x q : Ag} (hx : Is F (r.state n).conf "child" x)
     (fun c' h => by
       have := h.removes (s := "friend") (x := "Wendy") (as := [.var "Dave"]) (by decide) (by decide) (by decide)
         (by decide)
-      simpa [Rel, FArg.val, FImp.valOf, three, FImp.ty, children51] using this)
-  simpa [children51, three, eq_comm, Set.ofPred_eq_eq_singleton] using hR
+      simpa [Rel, FArg.val, FImp.valOf, three, FImp.ty, children50] using this)
+  simpa [children50, three, eq_comm, Set.ofPred_eq_eq_singleton] using hR
 
 /-- **Proposition (The Child's Consent)** (4), a membership in a group that the child does not lead. -/
 theorem child_leaves {x q : Ag} {m : Tm Ag} (hx : Is F (r.state n).conf "child" x)
@@ -336,24 +336,24 @@ theorem child_leaves {x q : Ag} {m : Tm Ag} (hx : Is F (r.state n).conf "child" 
   have hm := member_typed hS r n hq
   have h1 := (hI.child _ hx).2
   have h2 := (hI.member _ _ _).1 hq
-  have hty : ∀ v ∈ children47.vars, children47.ty v ≠ .agent → children47.ty v = .data := by decide
+  have hty : ∀ v ∈ children46.vars, children46.ty v ≠ .agent → children46.ty v = .data := by decide
   have hR := can_of hS.ok hA.childLeave (by decide) (by decide) (by decide) (f := three "Wendy" "Alice" x q q)
-    (g := children47.valOf (three "Wendy" "Alice" x q q) m)
+    (g := children46.valOf (three "Wendy" "Alice" x q q) m)
     (isAct_of hS.ok hA.childLeave (by decide) (by
-        have hv : ∀ v ∈ children47.vars, children47.ty v = .agent → v = "Wendy" ∨ v = "Alice" := by decide
+        have hv : ∀ v ∈ children46.vars, children46.ty v = .agent → v = "Wendy" ∨ v = "Alice" := by decide
         intro u hu v hv' tu tv huv
         rcases hv u hu tu with rfl | rfl <;> rcases hv v hv' tv with rfl | rfl <;>
           simp_all [three, Ne.symm, eq_comm])
         (fun v hv h => by rw [hty v hv h]; exact hm)) r n
     (by
       intro v hv
-      have : children47.ty v = .agent := by revert v; decide
+      have : children46.ty v = .agent := by revert v; decide
       simp [FImp.valOf, this])
     (by
       intro l hl
-      simp only [children47, List.mem_cons, List.not_mem_nil, or_false] at hl
+      simp only [children46, List.mem_cons, List.not_mem_nil, or_false] at hl
       rcases hl with rfl | rfl | rfl | rfl | rfl <;>
-        simp [LTrue, at_, no, FArg.val, FImp.valOf, three, FImp.ty, children47, hp] <;> assumption)
+        simp [LTrue, at_, no, FArg.val, FImp.valOf, three, FImp.ty, children46, hp] <;> assumption)
     (by
       intro v hv
       have : v = "Wendy" ∨ v = "Alice" := by revert v; decide
@@ -364,8 +364,8 @@ theorem child_leaves {x q : Ag} {m : Tm Ag} (hx : Is F (r.state n).conf "child" 
     (fun c' h => by
       have := h.removes (s := "member") (x := "Wendy") (as := [.var "Grupo", .var "Alice"]) (by decide) (by decide)
         (by decide) (by decide)
-      simpa [FArg.val, FImp.valOf, three, FImp.ty, children47] using this)
-  simpa [children47, three, eq_comm, Set.ofPred_eq_eq_singleton] using hR
+      simpa [FArg.val, FImp.valOf, three, FImp.ty, children46] using this)
+  simpa [children46, three, eq_comm, Set.ofPred_eq_eq_singleton] using hR
 
 /-- **Proposition (The Child's Consent)** (4), a membership in a group that the child leads. -/
 theorem child_closes {x : Ag} {m : Tm Ag} (hx : Is F (r.state n).conf "child" x)
