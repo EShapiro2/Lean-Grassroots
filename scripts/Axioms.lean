@@ -133,6 +133,10 @@ open Grassroots.IVMAT
 #print axioms Grassroots.IVMAT.Order.Correct.reads_msg
 #print axioms Grassroots.IVMAT.Order.Correct.reads_ans
 #print axioms Grassroots.IVMAT.Order.Correct.own_acts
+#print axioms Grassroots.IVMAT.acts_finite
+#print axioms Grassroots.IVMAT.CRun.up_finite
+#print axioms Grassroots.IVMAT.contracts_finitary
+#print axioms Grassroots.IVMAT.vote_free
 #print axioms Grassroots.IVMAT.Order.Correct.correct
 #print axioms Grassroots.IVMAT.created_not_guard
 #print axioms Grassroots.IVMAT.guards_apart

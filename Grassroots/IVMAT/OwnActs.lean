@@ -98,7 +98,7 @@ inductive Order.Goes {r : CRun P} (σ : Order r) (n : ℕ) (x : Ag) : Rule Ag Vo
 
 /-- The run is correct, and the dispatch takes the own acts in the order of Section 8.
 Difference: representation.  Decision 168. -/
-structure Order.Correct {r : CRun P} (σ : Order r) : Prop where
+structure Order.Rules {r : CRun P} (σ : Order r) : Prop where
   /-- The reduction of a dispatch clause is "enabled until taken". -/
   dispatched : ∀ n x, (r.state n x).pend ≠ none → ∃ m ≥ n, (r.state m x).pend = none
   cnt_zero : ∀ x, σ.cnt 0 x = 0
@@ -117,8 +117,6 @@ structure Order.Correct {r : CRun P} (σ : Order r) : Prop where
   /-- "It waits until an act of it is taken, or until the agent may take no act of it." -/
   began_keep : ∀ n x κ b, σ.began n x κ = some b → σ.began (n + 1) x κ = some b ∨ r.Taken n x κ ∨
     r.Step σ.on (n + 1) x ∧ ¬ r.May (n + 1) x κ
-  /-- "its acts that are ready at the agent in an agent state are finitely many" -/
-  finite : ∀ n x, r.Step σ.on n x → {κ | r.IsUp n x κ}.Finite
   /-- "The dispatch takes, among the acts put up whose class began to wait no later than the last
   reading of an input, one of the class that has waited longest". -/
   takes : ∀ n x κ, r.Step σ.on n x → r.Taken n x κ → ∃ b ≤ σ.last n x, σ.began n x κ = some b ∧
@@ -140,6 +138,12 @@ structure Order.Correct {r : CRun P} (σ : Order r) : Prop where
   merge_ans : ∀ x, (∀ k, ∃ m ≥ k, r.Reads m x) → ∀ n a, σ.given n x a →
     ∃ k ≥ n, (r.state k x).pend = some (.ans a)
   given_keep : ∀ n x a, σ.given n x a → σ.given (n + 1) x a ∨ (r.state (n + 1) x).pend = some (.ans a)
+
+/-- The run is correct, and the own acts that are put up at a step are finitely many.  `Order.Rules.correct`
+proves the second from the first, where 𝒢 has what W7 of the Calculus gives. -/
+structure Order.Correct {r : CRun P} (σ : Order r) : Prop extends σ.Rules where
+  /-- "its acts that are ready at the agent in an agent state are finitely many" -/
+  finite : ∀ n x, r.Step σ.on n x → {κ | r.IsUp n x κ}.Finite
 
 /-! ## Between two acts of an agent goal -/
 

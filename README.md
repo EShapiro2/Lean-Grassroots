@@ -180,8 +180,10 @@ Source: `EShapiro2/IVMAT`, commit `70d17c5` (2026-12-29).  Lean: `Grassroots/IVM
 | Theorem (Compilation), item 2 | `compilation_correct` | proved, with the changes of the program of decision 165 |
 | Corollary (Cascade), its second part | `cascade_correct` | proved, as item 2 of the theorem |
 | Theorem (Compilation) and Corollary (Cascade), of the contracts of the Calculus | `Cascade.lean`: `compilation_contracts`, `cascade_contracts` | proved, as item 2 of the theorem, with the hypothesis `GuardsApart` (decision 167) |
-| The order in which the dispatch takes the own acts, and how it goes on with acts of the machine (Section 8) | `OwnActs.lean`: `Order`, `Order.Correct` | defined (decision 168) |
+| The order in which the dispatch takes the own acts, and how it goes on with acts of the machine (Section 8) | `OwnActs.lean`: `Order`, `Order.Rules` | defined (decision 168) |
 | Lemma (Own Acts) | `Order.Correct.reads_msg`, `Order.Correct.reads_ans`, `Order.Correct.own_acts` | proved (decision 168) |
+| "At each step the agent goal puts up finitely many own acts", in the proof of Lemma (Own Acts) | `FinitelyMany.lean`: `acts_finite`; `PutUp.lean`: `CRun.up_finite`; `Cascade.lean`: `contracts_finitary` | proved, by W7 of the Calculus (decision 169) |
+| An agent that may vote is free, a step in the proof of Theorem (Compilation) | `CorrectRun.lean`: `vote_free` | proved |
 | A guard of an act is not an agent that an act with the same volition creates | `GuardsApart.lean`: `guards_apart` | proved, from the condition C4 of file 119 of the Calculus (decision 167) |
 
 ## The tables

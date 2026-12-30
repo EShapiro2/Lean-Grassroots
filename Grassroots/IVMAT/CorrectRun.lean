@@ -833,6 +833,22 @@ theorem Ctx.ready_later (C : Ctx S M r on) {κ : Cls Ag Vol A} {N : ℕ}
   obtain ⟨-, l, D, N, h2, h3, h4⟩ := key n (by omega)
   exact ⟨l, D, N, h2, h3, ready_of (C.inv n) (h1 n hn') hp.1 h4⟩
 
+/-- An agent that may vote is free, in each state and not only at a step: each vote requires it. -/
+theorem vote_free {c : CConf Ag Atom Vol A} (h : EnabledApart S ∅ (.vote x e) (tau P c)) :
+    Free (c x).st := by
+  obtain ⟨l, s', hl, hs, -⟩ := h
+  cases l with
+  | loc y l =>
+    generalize he : tau P c = s at hs
+    cases hs with
+    | loc h1 h2 h3 =>
+      simp only [tau, PState.mk.injEq] at he
+      obtain ⟨rfl, -⟩ := he
+      simp only [PLabel.cls, Option.some.injEq] at hl
+      have key : ∀ y, Free (tauConf c y) → Free (c y).st := fun y h r hr => h r (.inl hr)
+      cases h2 <;> simp [Rule.cls] at hl <;> obtain ⟨rfl, -⟩ := hl <;> exact key _ (by assumption)
+  | _ => simp [PLabel.cls] at hl
+
 /-- "Otherwise the one act of the class that is ready at each later step is the vote unwilling of
 `x` on an attempt `e`." -/
 theorem Ctx.votes (C : Ctx S M r on) (hA : r.Answered on)
