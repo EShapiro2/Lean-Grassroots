@@ -6,18 +6,9 @@ Lean T3, 2026-12-30.  It follows `docs/check-of-the-revision-2026-12-30.md`, who
 |---|---|---|
 | GLP | GLP-ICLP-2026 477748a | Confirmed. |
 | IGLP | CGLP f0beb6e | Confirmed. |
-| TGLP | Moded-Types 06f16ff | Not yet: two places need a correction, below.  The rest is right. |
+| TGLP | Moded-Types b552c02 | Confirmed. |
 
 The proposed text of the five questions that wait for Udi is checked as mathematics, and is not taken as approved.
-
-## Two corrections of TGLP
-
-Both follow from my item 8, one condition for a variable pair.  I missed these two places when I proposed it.
-
-1. `full/typed-constant-readers.tex`, Type checking of guards.  "Let S be the type of the occurrence and T the type declared for the position it occupies in the guard."  By the new Definition Type Assignment the type of a head writer is an output type, and the type that a guard declares is an input type, so S and T have no path in common.
-Correction: "Let S be the type of the head writer X, and T? the type declared for the position of X? in the guard."  And, in the next sentence, "and X has that meet as its type in the whole clause" in place of "and the variable has that meet as its type in the whole clause, its head included, where condition 3 of Definition Well-Typed Clause is applied to it".
-2. `appendix-implementation-notes.tex`, the paragraph on Definition Instantiation.  "in the body (3(b)) or in the head (3(a))".  Condition 3 has no cases now.
-Correction: "in the body or in the head".
 
 ## What is checked in Lean
 
