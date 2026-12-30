@@ -139,6 +139,8 @@ open Grassroots.IVMAT
 #print axioms Grassroots.IVMAT.changes_finite
 #print axioms Grassroots.IVMAT.reached_pass
 #print axioms Grassroots.IVMAT.find_voters
+#print axioms Grassroots.IVMAT.implications_suffice
+#print axioms Grassroots.IVMAT.sCheck_all
 #print axioms Grassroots.IVMAT.vote_free
 #print axioms Grassroots.IVMAT.Order.Correct.correct
 #print axioms Grassroots.IVMAT.created_not_guard
