@@ -73,6 +73,7 @@ import Grassroots.IVMAT.Begun
 import Grassroots.IVMAT.CorrectRun
 import Grassroots.IVMAT.OwnActs
 import Grassroots.IVMAT.FinitelyMany
+import Grassroots.IVMAT.FirstProposers
 import Grassroots.IVMAT.PutUp
 import Grassroots.IVMAT.Find
 import Grassroots.IVMAT.OnImplications

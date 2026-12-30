@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 4.2: Definition (Operations of a contract) and Proposition (The
 operations commute).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit c2cd243d,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit a5251bff,
 sections/01c2-english-operations.tex.
 -/
 import Grassroots.Calculus.Commute

@@ -518,12 +518,16 @@ theorem Act.IsAct.retext {a : Act TS Ag} (h : a.IsAct (W.pull e) 𝒢) :
       obtain ⟨y, hy, hyx⟩ := (h.creates (a.val x)).2 ⟨x, hx, rfl⟩
       exact ⟨y, hy, by rw [hyx]⟩
 
-theorem Act.Same.retext {a b : Act TS Ag} (h : a.Same b) :
-    (a.retext e ν).Same (b.retext e ν) := by
-  obtain ⟨h1, h2, h3⟩ := h
-  refine ⟨congrArg (Contract.retext e ν) h1, congrArg (Imp.retext e) h2, fun x hx => ?_⟩
-  simp only [Act.retext, Imp.retext_vars] at hx
-  exact congrArg (Tm.retext e) (h3 x hx)
+/-- "The map is one-to-one on atoms, so it carries one act to one act." -/
+theorem Act.Same.retext {a b : Act TS Ag} (h : a.Same (W.pull e) (sig 𝒢) b) :
+    (a.retext e ν).Same W (sig (Contract.retext e ν '' 𝒢)) (b.retext e ν) where
+  contract := congrArg (Contract.retext e ν) h.contract
+  imp := congrArg (Imp.retext e) h.imp
+  head l := by simp only [Act.retext_head W e ν _ (sig_retext e ν 𝒢), List.mem_map, h.head]
+  body l := by simp only [Act.retext_body, List.mem_map, h.body]
+  guards := by rw [Act.retext_guards, Act.retext_guards, h.guards]
+  participants := by rw [Act.retext_participants, Act.retext_participants, h.participants]
+  created := by rw [Act.retext_created, Act.retext_created, h.created]
 
 theorem GuardsVolition.retext {p : Ag} {i : Volition Ag} (h : GuardsVolition (W.pull e) 𝒢 p i) :
     GuardsVolition W (Contract.retext e ν '' 𝒢) p (i.retext e) := by

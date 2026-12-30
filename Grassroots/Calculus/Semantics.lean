@@ -198,10 +198,21 @@ structure IsAct (𝒢 : Set (Contract TS)) : Prop where
   creates : ∀ t, (∃ x, (a.imp.merge (sig 𝒢) a.val).Creates x ∧ a.val x = t) ↔
     ∃ x, a.imp.Creates x ∧ a.val x = t
 
-/-- The two are one act: they are of one contract and one implication, with the same value of each
-universally quantified variable.  By decision 137. -/
-def Same (a b : Act TS Ag) : Prop :=
+/-- The two are one ground instance: they are of one contract and one implication, with the same value of
+each universally quantified variable.  By decision 137. -/
+def Agree (a b : Act TS Ag) : Prop :=
   a.contract = b.contract ∧ a.imp = b.imp ∧ ∀ x ∈ a.imp.vars, a.val x = b.val x
+
+/-- The two are one act: they are ground instances of one implication of one contract, with the same head,
+body, guards, participants and created agents.  By decision 157. -/
+structure Same (S : Sig TS) (a b : Act TS Ag) : Prop where
+  contract : a.contract = b.contract
+  imp : a.imp = b.imp
+  head : ∀ l, l ∈ a.head W S ↔ l ∈ b.head W S
+  body : ∀ l, l ∈ a.body W ↔ l ∈ b.body W
+  guards : a.guards W = b.guards W
+  participants : a.participants W = b.participants W
+  created : a.created W = b.created W
 
 end Act
 
@@ -451,7 +462,7 @@ def Run.Takes (r : Run W 𝒢 P) (n : ℕ) (a : Act TS Ag) : Prop := r.label n =
 suffix; the last state of a finite run is a suffix of it."
 Difference: representation.  Decisions 14, 137. -/
 def Run.Correct (r : Run W 𝒢 P) : Prop :=
-  ∀ a n, (∀ m, n ≤ m → MayBeTaken W 𝒢 P (r.state m) a) → ∃ m, n ≤ m ∧ ∃ b, r.Takes m b ∧ a.Same b
+  ∀ a n, (∀ m, n ≤ m → MayBeTaken W 𝒢 P (r.state m) a) → ∃ m, n ≤ m ∧ ∃ b, r.Takes m b ∧ a.Same W (sig 𝒢) b
 
 /-- A finite run `r` is a prefix of `r'`: `r` has `n` transitions, the first `n` of `r'`. -/
 def Run.IsPrefix (r r' : Run W 𝒢 P) : Prop :=

@@ -1,5 +1,5 @@
 /-
-Grassroots Contracts Calculus, Section 3.2: two representations of one act (decision 137) have the
+Grassroots Contracts Calculus, Section 3.2: two representations of one ground instance (decision 137) have the
 same head, body, participants, guards and volition, and may be taken in the same states.
 Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 29b5f61d, sections/01b-contract-object.tex.
 -/
@@ -30,16 +30,16 @@ theorem Imp.merge_congr {C : Imp TS} {S : Sig TS} {f g : Var → Tm Ag}
 namespace Act
 variable {a b : Act TS Ag}
 
-theorem same_refl (a : Act TS Ag) : a.Same a := ⟨rfl, rfl, fun _ _ => rfl⟩
+theorem agree_refl (a : Act TS Ag) : a.Agree a := ⟨rfl, rfl, fun _ _ => rfl⟩
 
-theorem Same.symm (h : a.Same b) : b.Same a :=
+theorem Agree.symm (h : a.Agree b) : b.Agree a :=
   ⟨h.1.symm, h.2.1.symm, fun x hx => (h.2.2 x (by rw [h.2.1]; exact hx)).symm⟩
 
-theorem Same.trans {c : Act TS Ag} (h : a.Same b) (h' : b.Same c) : a.Same c :=
+theorem Agree.trans {c : Act TS Ag} (h : a.Agree b) (h' : b.Agree c) : a.Agree c :=
   ⟨h.1.trans h'.1, h.2.1.trans h'.2.1,
     fun x hx => (h.2.2 x hx).trans (h'.2.2 x (by rw [← h.2.1]; exact hx))⟩
 
-theorem Same.bodyLit (h : a.Same b) {l : BLit} (hl : l ∈ a.imp.head ∨ l ∈ a.imp.body) :
+theorem Agree.bodyLit (h : a.Agree b) {l : BLit} (hl : l ∈ a.imp.head ∨ l ∈ a.imp.body) :
     a.bodyLit W l = b.bodyLit W l := by
   have hag : l.agent ∈ a.imp.vars := Imp.agents_subset_vars
     (hl.imp (fun h => ⟨l, h, rfl⟩) (fun h => ⟨l, h, rfl⟩))
@@ -50,33 +50,33 @@ theorem Same.bodyLit (h : a.Same b) {l : BLit} (hl : l ∈ a.imp.head ∨ l ∈ 
   | none => rfl
   | some v => simp only [bodyVal, h.2.2 v (occurs_vars hl ht ho)]
 
-theorem Same.head (h : a.Same b) (S : Sig TS) : a.head W S = b.head W S := by
+theorem Agree.head (h : a.Agree b) (S : Sig TS) : a.head W S = b.head W S := by
   simp only [Act.head, ← h.2.1]
   rw [List.map_congr_left (fun l hl => h.bodyLit (W := W) (Or.inl hl))]
 
-theorem Same.body (h : a.Same b) : a.body W = b.body W := by
+theorem Agree.body (h : a.Agree b) : a.body W = b.body W := by
   simp only [Act.body, ← h.2.1]
   exact List.map_congr_left (fun l hl => h.bodyLit (W := W) (Or.inr hl))
 
-theorem Same.participants (h : a.Same b) : a.participants W = b.participants W := by
+theorem Agree.participants (h : a.Agree b) : a.participants W = b.participants W := by
   ext p
   simp only [Act.participants, ← h.2.1, Set.mem_ofPred_eq]
   refine exists_congr (fun x => and_congr_right (fun hx => ?_))
   rw [h.2.2 x (Imp.agents_subset_vars hx)]
 
-theorem Same.guards (h : a.Same b) : a.guards W = b.guards W := by
+theorem Agree.guards (h : a.Agree b) : a.guards W = b.guards W := by
   ext p
   simp only [Act.guards, ← h.2.1, Set.mem_ofPred_eq]
   refine exists_congr (fun x => and_congr_right (fun hx => ?_))
   rw [h.2.2 x (Or.inr hx)]
 
-theorem Same.created (h : a.Same b) : a.created W = b.created W := by
+theorem Agree.created (h : a.Agree b) : a.created W = b.created W := by
   ext p
   simp only [Act.created, ← h.2.1, Set.mem_ofPred_eq]
   refine exists_congr (fun x => and_congr_right (fun hx => ?_))
   rw [h.2.2 x (Imp.agents_subset_vars hx.2.1)]
 
-theorem Same.volition (h : a.Same b) (S : Sig TS) : a.volition W S = b.volition W S := by
+theorem Agree.volition (h : a.Agree b) (S : Sig TS) : a.volition W S = b.volition W S := by
   simp only [Act.volition, h.head, h.participants]
 
 theorem merge_agents_vars {C : Imp TS} {S : Sig TS} {val : Var → Tm Ag} (hf : C.Form) {x : Var}
@@ -84,7 +84,7 @@ theorem merge_agents_vars {C : Imp TS} {S : Sig TS} {val : Var → Tm Ag} (hf : 
   obtain ⟨y, hy, rfl⟩ := Imp.merge_agents hx
   exact (Imp.rep_spec (Imp.agents_subset_vars hy) (hf.3 _ hy)).1
 
-theorem Same.isAct (hS : ContractSet.WellFormed 𝒢) (h : a.Same b) (ha : a.IsAct W 𝒢) :
+theorem Agree.isAct (hS : ContractSet.WellFormed 𝒢) (h : a.Agree b) (ha : a.IsAct W 𝒢) :
     b.IsAct W 𝒢 := by
   have hf := ha.impIn.form hS ha.mem
   obtain ⟨h1, h2, h3, h4, h5, h6⟩ := ha
@@ -103,12 +103,51 @@ theorem Same.isAct (hS : ContractSet.WellFormed 𝒢) (h : a.Same b) (ha : a.IsA
     · rw [e3 x (merge_agents_vars hf hx.2.1)]
     · rw [e3 x (Imp.agents_subset_vars hx.2.1)]
 
-theorem Same.mayBeTaken (hS : ContractSet.WellFormed 𝒢) (h : a.Same b) {s : State Ag}
+theorem Agree.mayBeTaken (hS : ContractSet.WellFormed 𝒢) (h : a.Agree b) {s : State Ag}
     (ha : MayBeTaken W 𝒢 P s a) : MayBeTaken W 𝒢 P s b := by
   obtain ⟨h1, h2, ⟨r1, r2, r3, r4⟩, h4⟩ := ha
   simp only [Act.Undertakes, h.head, h.body, h.participants, h.guards, h.created, h.1,
     h.volition] at h2 r1 r2 r3 r4 h4
   exact ⟨h.isAct hS h1, h2, ⟨r1, r2, r3, r4⟩, h4⟩
+
+/-- One ground instance is one act. -/
+theorem Agree.same (h : a.Agree b) (S : Sig TS) : a.Same W S b where
+  contract := h.1
+  imp := h.2.1
+  head l := by rw [h.head]
+  body l := by rw [h.body]
+  guards := h.guards
+  participants := h.participants
+  created := h.created
+
+theorem Same.refl (a : Act TS Ag) (S : Sig TS) : a.Same W S a := (agree_refl a).same S
+
+theorem Same.symm {S : Sig TS} (h : a.Same W S b) : b.Same W S a :=
+  ⟨h.contract.symm, h.imp.symm, fun l => (h.head l).symm, fun l => (h.body l).symm, h.guards.symm,
+    h.participants.symm, h.created.symm⟩
+
+theorem Same.trans {S : Sig TS} {c : Act TS Ag} (h : a.Same W S b) (h' : b.Same W S c) :
+    a.Same W S c :=
+  ⟨h.contract.trans h'.contract, h.imp.trans h'.imp, fun l => (h.head l).trans (h'.head l),
+    fun l => (h.body l).trans (h'.body l), h.guards.trans h'.guards,
+    h.participants.trans h'.participants, h.created.trans h'.created⟩
+
+theorem Same.volition {S : Sig TS} (h : a.Same W S b) : a.volition W S = b.volition W S := by
+  simp only [Act.volition, h.participants, h.head]
+
+/-- One act produces one configuration. -/
+theorem Same.produce {S : Sig TS} (h : a.Same W S b) (c : Config Ag) :
+    Calculus.produce S c (a.head W S) = Calculus.produce S c (b.head W S) := by
+  funext p
+  simp only [Calculus.produce, Calculus.add, Calculus.remove, h.head]
+
+/-- The conditions of an act are of the act, and of no ground instance of it. -/
+theorem Same.mayBeTaken (h : a.Same W (sig 𝒢) b) (hb : b.IsAct W 𝒢) {s : State Ag}
+    (ha : MayBeTaken W 𝒢 P s a) : MayBeTaken W 𝒢 P s b := by
+  obtain ⟨h1, h2, ⟨r1, r2, r3, r4⟩, h4⟩ := ha
+  simp only [Act.Undertakes, h.head, h.participants, h.guards, h.created, h.contract,
+    h.volition] at h2 r2 r3 r4 h4
+  exact ⟨hb, h2, ⟨fun l hl => r1 l ((h.body l).2 hl), r2, r3, r4⟩, h4⟩
 
 end Act
 

@@ -1,13 +1,13 @@
 /-
 Grassroots Contracts Calculus, Section 3.3, the contracts considered.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit c2cd243d,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit a5251bff,
 sections/01b2-realising.tex.
 -/
 import Grassroots.Calculus.Commute
 
 /-! "Let `T` have an act `a` of a contract through two contracts, by inheritance or by citation.  Then each fact
-of `a` is one fact of `T` through both, and each name has one type in both."  This condition gives the two hypotheses `coherent` of `Lang.Wf` and `ty_keep`
-of `IsFullText`, and it gives that the two acts have one origin.  Decision 173. -/
+of `a` is one fact of `T` through both, and each name has one type in the two acts."  This
+condition gives the two hypotheses `coherent` of `Lang.Wf` and `ty_keep` of `IsFullText`, and it gives that the two acts have one origin.  Decision 173. -/
 
 namespace Grassroots.Calculus
 

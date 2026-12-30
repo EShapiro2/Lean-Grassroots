@@ -538,9 +538,21 @@ theorem Act.IsAct.perm {a : Act TS Ag} (h : a.IsAct W 𝒢) : (a.perm σ).IsAct 
       obtain ⟨y, hy, he⟩ := (h.creates _).2 ⟨x, hx, rfl⟩
       exact ⟨y, hy, congrArg (Tm.map σ) he⟩
 
-omit hS hσ in
-theorem Act.Same.perm {a b : Act TS Ag} (h : a.Same b) : (a.perm σ).Same (b.perm σ) :=
-  ⟨h.1, h.2.1, fun x hx => congrArg (Tm.map σ) (h.2.2 x hx)⟩
+omit hσ in
+/-- The permutation carries one act to one act. -/
+theorem Act.Same.perm {a b : Act TS Ag} (h : a.Same W (sig 𝒢) b) (ha : a.IsAct W 𝒢)
+    (hb : b.IsAct W 𝒢) : (a.perm σ).Same W (sig 𝒢) (b.perm σ) := by
+  have fa := ha.impIn.form hS ha.mem
+  have fb := hb.impIn.form hS hb.mem
+  have ta := ha.wellTyped
+  have tb := hb.wellTyped
+  refine ⟨h.contract, h.imp, fun l => ?_, fun l => ?_, ?_, ?_, ?_⟩
+  · simp only [Act.perm_head σ fa ta (s_cancel σ), Act.perm_head σ fb tb (s_cancel σ), List.mem_map,
+      h.head]
+  · simp only [Act.perm_body σ fa ta, Act.perm_body σ fb tb, List.mem_map, h.body]
+  · rw [Act.perm_guards σ fa ta, Act.perm_guards σ fb tb, h.guards]
+  · rw [Act.perm_participants σ fa ta, Act.perm_participants σ fb tb, h.participants]
+  · rw [Act.perm_created σ fa ta, Act.perm_created σ fb tb, h.created]
 
 theorem GuardsVolition.perm {p : Ag} {i : Volition Ag} (h : GuardsVolition W 𝒢 p i) :
     GuardsVolition W 𝒢 (σ p) (i.perm σ) := by
@@ -646,7 +658,8 @@ theorem Run.perm_correct (r : Run W 𝒢 P) (hc : r.Correct) : (r.perm σ hS hσ
   · show (r.label m).map (Label.perm σ) = some (.act (b.perm σ))
     rw [show r.label m = some (.act b) from hb]
     rfl
-  · have := hsame.perm σ
+  · have := hsame.perm σ hS ((hen n (Nat.le_refl _)).isAct.perm σ.symm (hσ.symm σ))
+      (r.mayBeTaken hb).isAct
     rwa [Act.perm_cancel (s_cancel' σ)] at this
 
 /-- A run of `𝒢` over a set, as a run over an equal set. -/

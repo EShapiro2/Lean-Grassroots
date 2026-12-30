@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 3.1, Definition (Syntax).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit c2cd243d, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit a5251bff, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Terms
 
@@ -274,7 +274,7 @@ inductive GivenBy (S : Sig TS) (x : Var) : Var → Prop
       t.Occurs (some v) → GivenBy S x v
   | head {v : Var} : x ∈ C.guards → v ∈ C.headVars →
       (¬ TS.includesAgent (C.ty v) ∨ C.Creates v ∨
-        ∃ I : Imp TS, I.Introductory ∧ C.Augments I ∧ v ∈ I.agents) → GivenBy S x v
+        ∃ I : Imp TS, I.Introductory ∧ C.Augments I ∧ x ∈ I.agents ∧ v ∈ I.agents) → GivenBy S x v
   | comp {l : BLit} {ts : List (Tm (Option Var))} {u : Tm (Option Var)} {v : Var} :
       l ∈ C.body → l.neg = false → l.agent = x → S.computable l.atom.pred →
       S.functional l.atom.pred → l.atom.args = ts ++ [u] →
@@ -476,14 +476,15 @@ def C3 (𝒢 : Set (Contract TS)) : Prop :=
 /-- (C4)
 "No head of its implications has a literal of `person`.  A head atom of `undertake`, a persistent
 primitive predicate that no contract declares, is `x:undertake(t)` with `t` of the type contract
-and `x` not a guard, in an implication with guards."
+and `x` neither a guard nor possibly one with a guard, in an implication with guards."
 Difference: reading.  Decisions 4, 98. -/
 def C4 (𝒢 : Set (Contract TS)) : Prop :=
   ∀ n ∈ G.imps, ∀ l ∈ n.imp.head, l.atom.pred ≠ Pred.person ∧
     (l.neg = false → l.atom.pred = Pred.undertake →
       (∃ t, l.atom.args = [t] ∧
         ((∃ K ∈ 𝒢, t = textTm K.text) ∨ ∃ v, t = Tm.leaf (some v) ∧ TS.contract (n.imp.ty v))) ∧
-      l.agent ∉ n.imp.guards ∧ n.imp.guards ≠ [])
+      (l.agent ∉ n.imp.guards ∧ ∀ y ∈ n.imp.guards, (l.agent, y) ∉ n.imp.one ∧ (y, l.agent) ∉ n.imp.one) ∧
+      n.imp.guards ≠ [])
 
 /-- The form of the declarations: a computable predicate is declared neither reflexive nor
 persistent; no contract declares `undertake`; (S3) each declared predicate other than `person`

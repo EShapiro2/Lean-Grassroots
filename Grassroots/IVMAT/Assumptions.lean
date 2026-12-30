@@ -94,7 +94,7 @@ theorem given_named {a : Act TS Ag} (ha : a.IsAct W 𝒢) {x v : Var}
     (hq : (a.val v).Occurs q) :
     NamedAt W 𝒢 a (W.agentOf (a.val x)) q ∨ q ∈ a.created W ∨
       (x ∈ (a.merged (sig 𝒢)).guards ∧ ∃ I : Imp TS, I.Introductory ∧
-        (a.merged (sig 𝒢)).Augments I ∧ v ∈ I.agents) := by
+        (a.merged (sig 𝒢)).Augments I ∧ x ∈ I.agents ∧ v ∈ I.agents) := by
   have hno : ¬ ¬ TS.includesAgent (a.imp.ty v) := fun hi =>
     W.no_agent _ hi _ (ha.wellTyped v (merged_vars hv)) q hq
   cases h with
@@ -171,16 +171,16 @@ theorem initiator_named {a : Act TS Ag} (ha : a.IsAct W 𝒢) {x : Var}
     (hz : AgentOf (a.volition W (sig 𝒢)) z) (hne : z ≠ W.agentOf (a.val x)) (hc : z ∉ a.created W) :
     NamedAt W 𝒢 a (W.agentOf (a.val x)) z ∨
       (x ∈ (a.merged (sig 𝒢)).guards ∧ ∃ I : Imp TS, I.Introductory ∧
-        (a.merged (sig 𝒢)).Augments I ∧ ∃ v ∈ I.agents, v ≠ x ∧ W.agentOf (a.val v) = z) := by
+        (a.merged (sig 𝒢)).Augments I ∧ x ∈ I.agents ∧ ∃ v ∈ I.agents, v ≠ x ∧ W.agentOf (a.val v) = z) := by
   obtain ⟨v, hv, hq⟩ := (agent_var hS ha hz).resolve_left hc
   have hvx : v ≠ x := by
     rintro rfl
     rw [merged_val ha hx.1] at hq
     exact hne (Tm.occurs_leaf.1 hq)
-  rcases given_named ha (hx.2 v hv hvx) hv hq with h | h | ⟨h1, I, h2, h3, h4⟩
+  rcases given_named ha (hx.2 v hv hvx) hv hq with h | h | ⟨h1, I, h2, h3, h5, h4⟩
   · exact Or.inl h
   · exact absurd h hc
-  · refine Or.inr ⟨h1, I, h2, h3, v, h4, hvx, ?_⟩
+  · refine Or.inr ⟨h1, I, h2, h3, h5, v, h4, hvx, ?_⟩
     obtain ⟨p, r, -, hag, -, -, hb, -⟩ := h2
     have hva : v ∈ (a.merged (sig 𝒢)).agents := by
       rcases (hag v).1 h4 with rfl | rfl
@@ -196,8 +196,7 @@ proposer of it."  Here a guard that is an initiator is a first proposer if it is
 introductory implication that `C` is or augments.
 Difference: widening.  Decision 149. -/
 theorem firstProposer_of {a : Act TS Ag} (ha : a.IsAct W 𝒢) {x : Var}
-    (hg : x ∈ (a.merged (sig 𝒢)).guards) (hx : (a.merged (sig 𝒢)).Initiator (sig 𝒢) x)
-    (hI : ∀ I : Imp TS, I.Introductory → (a.merged (sig 𝒢)).Augments I → x ∈ I.agents) :
+    (hg : x ∈ (a.merged (sig 𝒢)).guards) (hx : (a.merged (sig 𝒢)).Initiator (sig 𝒢) x) :
     FirstProposer W 𝒢 a (W.agentOf (a.val x)) := by
   have guard : ∀ {v}, v ∈ (a.merged (sig 𝒢)).guards → W.agentOf (a.val v) ∈ a.guards W := by
     intro v hv
@@ -205,8 +204,7 @@ theorem firstProposer_of {a : Act TS Ag} (ha : a.IsAct W 𝒢) {x : Var}
     exact ⟨y, hy, by rw [Imp.val_rep (C := a.imp) (val := a.val)]⟩
   refine ⟨guard hg, ⟨x, hx, rfl⟩, fun z hz hne hc => ?_⟩
   refine (initiator_named hS ha hx hz hne hc).imp id ?_
-  rintro ⟨-, I, h2, h3, v, h4, hvx, rfl⟩
-  have h5 := hI I h2 h3
+  rintro ⟨-, I, h2, h3, h5, v, h4, hvx, rfl⟩
   obtain ⟨p, r, -, hag, hgp, hgr, hb, -⟩ := h2
   have per : ∀ u ∈ I.agents, u ∈ (a.merged (sig 𝒢)).guards ∧ PersonIn W a (W.agentOf (a.val u)) := by
     intro u hu
@@ -236,7 +234,7 @@ theorem introductory_initiator {C : Imp TS} {S : Sig TS} (hw : C.WellFormed S) {
     refine fun u hu hua => ⟨hua, fun v hv hne => ?_⟩
     have intro : v ∈ C.agents → C.GivenBy S u v := fun h =>
       .head hu (hhead v h) (Or.inr (Or.inr ⟨C, hI, ⟨fun _ h => h, fun _ h => h, fun _ h => h,
-        fun _ _ => Iff.rfl⟩, h⟩))
+        fun _ _ => Iff.rfl⟩, hua, h⟩))
     rcases hv with (hv | ⟨l, hl, hv⟩) | hv
     · obtain ⟨l, hl, hv'⟩ := hv
       rcases hv' with rfl | ⟨t, ht, ho⟩
@@ -566,7 +564,7 @@ theorem countable_acts : Countable (ActOver W 𝒢 P) := by
   have := W.countable
   choose f hf using fun g : ActOver W 𝒢 P => exists_actOf hS.wf g.2.1
   refine Function.Injective.countable (f := f) fun g g' h => Subtype.ext ?_
-  exact ((hf g).trans (h ▸ (hf g').symm)).eq g.2.2.2 g'.2.2.2
+  exact congrArg Subtype.val (ActOver.eq_of_same (((hf g).trans (h ▸ (hf g').symm)).same _))
 
 /-! ## The theorems of Section 4, of the contracts of the Calculus -/
 

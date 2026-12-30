@@ -88,7 +88,7 @@ theorem guards_apart (hS : Setting W 𝒢) (hU : UndertakersApart 𝒢) (Ch : Ch
     rcases Contract.mem_withUndertakings_head.1 hl1 with hin | ⟨u, hu, -, T', -, rfl⟩
     · have hne : l0.agent ≠ w := by
         intro h
-        exact (((hS.wf.wf _ ha.mem).c4 n hn l0 hin).2 hneg hpred).2.1 (h ▸ hw1)
+        exact (((hS.wf.wf _ ha.mem).c4 n hn l0 hin).2 hneg hpred).2.1.1 (h ▸ hw1)
       have h1 := ha.one _ (Imp.agents_subset_vars hl0') _ (Imp.agents_subset_vars hw')
         (hfa.3 _ hl0') (hfa.3 _ hw') hne hval
       have h2 := hU _ ha.mem n hn l0 hin hneg hpred w hw1
@@ -98,5 +98,30 @@ theorem guards_apart (hS : Setting W 𝒢) (hU : UndertakersApart 𝒢) (Ch : Ch
       · exact h2.2 h1
     · refine created_not_guard hS ha ⟨u, ?_, hag⟩ ⟨w, hw, hwp⟩
       rw [himp]; exact Contract.withUndertakings_creates.2 hu
+
+/-- C4 has the condition. -/
+theorem undertakers_apart (hS : Setting W 𝒢) : UndertakersApart 𝒢 :=
+  fun G hG n hn l hl hneg hp => ((hS.wf.wf G hG).c4 n hn l hl |>.2 hneg hp).2.1.2
+
+/-- Theorem (Compilation), of the contracts of the Calculus, with no hypothesis on the guards.
+Difference: representation.  Decisions 166, 168. -/
+theorem compilation_of_c4 [Finite P] [LinearOrder P] (hS : Setting W 𝒢) (h𝒢 : 𝒢.Finite) (Ch : Choice W 𝒢 P)
+    {D : Dispatch (sysOf W 𝒢 P Ch.rules)} (r : CRun D) (σ : Order r) (hn : r.CreatesNew) :
+    ∃ R : PRun (sysOf W 𝒢 P Ch.rules),
+      (∀ k s, once (fun n => tau D (r.state n)) k = some s → R.state k = s) ∧
+      (σ.Rules → σ.Answered → r.FindsEach → R.CorrectWith ∅) :=
+  compilation_contracts hS h𝒢 Ch (guards_apart hS (undertakers_apart hS) Ch) r σ hn
+
+/-- Corollary (Cascade), of the contracts of the Calculus, with no hypothesis on the guards.
+Difference: representation.  Decisions 166, 168. -/
+theorem cascade_of_c4 [Finite P] [LinearOrder P] (hS : Setting W 𝒢) (h𝒢 : 𝒢.Finite) (Ch : Choice W 𝒢 P)
+    {Δ : P → Set (GAtom Ag)} (hD : Deliveries Ch Δ) (hs : (sysOf W 𝒢 P Ch.rules).Suffice)
+    {D : Dispatch (sysOf W 𝒢 P Ch.rules)} (r : CRun D) (σ : Order r) (hn : r.CreatesNew) :
+    ∃ R : PRun (sysOf W 𝒢 P Ch.rules),
+      (∀ k s, once (fun n => tau D (r.state n)) k = some s → R.state k = s) ∧
+      (sysOf W 𝒢 P Ch.rules).IsRun (induced R) (inducedLab R) ∧
+      (σ.Rules → σ.Answered → r.FindsEach →
+        (sysOf W 𝒢 P Ch.rules).CorrectFor (induced R) (inducedLab R) Set.univ) :=
+  cascade_contracts hS h𝒢 Ch (guards_apart hS (undertakers_apart hS) Ch) hD hs r σ hn
 
 end Grassroots.IVMAT

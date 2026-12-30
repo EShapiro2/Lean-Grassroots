@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 4.1: the operations on well-formed contracts, inheritance, and
 Proposition "The operations produce syntactically grassroots contracts".
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit c2cd243d, sections/01c-algebra.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit a5251bff, sections/01c-algebra.tex.
 -/
 import Grassroots.Calculus.Syntax
 import Mathlib.Data.List.InsertIdx

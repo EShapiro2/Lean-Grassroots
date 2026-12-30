@@ -152,7 +152,7 @@ theorem extRun_isPrefix {r : Run W 𝒢 P} {L : ℕ} {hL : ∀ m, m < L → r.la
 /-- The extension is correct, if each act is at infinitely many places of `σ`. -/
 theorem extRun_correct (hS : ContractSet.WellFormed 𝒢) {r : Run W 𝒢 P} {L : ℕ}
     {hL : ∀ m, m < L → r.label m ≠ none}
-    (hσ : ∀ a : Act TS Ag, a.IsAct W 𝒢 → ∀ N, ∃ k, N ≤ k ∧ a.Same (σ k)) :
+    (hσ : ∀ a : Act TS Ag, a.IsAct W 𝒢 → ∀ N, ∃ k, N ≤ k ∧ a.Agree (σ k)) :
     (extRun W 𝒢 P σ r L hL).Correct := by
   intro g n hen
   by_contra hno
@@ -181,7 +181,7 @@ theorem extRun_correct (hS : ContractSet.WellFormed 𝒢) {r : Run W 𝒢 P} {L 
           rintro rfl
           have hl := extRun_label (r := r) (L := L) (hL := hL) (σ := σ) (d0 + j)
           rw [hn] at hl
-          exact hno (L + (d0 + j)) (by omega) a hl (h2 ▸ hσK)
+          exact hno (L + (d0 + j)) (by omega) a hl ((h2 ▸ hσK : g.Agree a).same _)
         have hseq : (extSeq W 𝒢 P σ (r.state L) (d0 + (j + 1))).2 = k + 1 := by
           show (extSeq W 𝒢 P σ (r.state L) ((d0 + j) + 1)).2 = _
           simp only [extSeq, hn]

@@ -533,8 +533,8 @@ theorem introAct_facts {K : Contract TS} (hK : K ∈ 𝒢) {n : NamedImp TS} (hn
       have hpred : l0.atom.pred = Pred.undertake := congrArg (fun l : GLit Ag => l.atom.pred) e
       have h4 := (((hS.wf K hK).c4 n hn l0 hl0').2 (hpos l0 hl0') hpred).2.1
       rcases (hag l0.agent).1 (Or.inl ⟨l0, hl0', rfl⟩) with hx | hy
-      · exact h4 (hx ▸ hxg)
-      · exact h4 (hy ▸ hyg)
+      · exact h4.1 (hx ▸ hxg)
+      · exact h4.1 (hy ▸ hyg)
 
 /-- Theorem (Grassroots), item 2.  "Let `r` be a finite run of `𝒢` over `V`, and `p` and `q` two
 persons of `V`.  …  For each syntactically grassroots

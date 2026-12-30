@@ -68,35 +68,6 @@ theorem ends [Finite Ag] (L : Live S M Δ r T) (hX : Holding r T X) {k : ℕ} {p
   subst e
   exact hn a (hB _ _ _ hat) hh
 
-/-! ## The agents that the stopped agents may hold -/
-
-/-- "The agents that `S` may hold are the least set of agents that has `S` and that has, with a
-voter of an act of `𝒢` over `P`, each participant of that act."
-Difference: none. -/
-inductive MayHold (S : Sys Ag Atom Vol A) (T : Set Ag) : Ag → Prop
-  | stop {x} : x ∈ T → MayHold S T x
-  | part {g q x} : q ∈ S.voters g → MayHold S T q → x ∈ S.parts g → MayHold S T x
-
-/-- "An act of `𝒢` over `P` is free of `S` if `S` may hold none of its voters."
-Difference: none. -/
-def FreeOf (S : Sys Ag Atom Vol A) (T : Set Ag) (g : A) : Prop := ∀ v ∈ S.voters g, ¬ MayHold S T v
-
-theorem holding_mayHold : Holding r T {g | ¬ FreeOf S T g} where
-  part g g' q h hq hq' := by
-    simp only [FreeOf, Set.mem_ofPred_eq, not_forall, not_not] at h ⊢
-    obtain ⟨v, h1, h2⟩ := h
-    exact ⟨q, hq', .part h1 h2 hq⟩
-  agreed m _ r₁ g _ hg v hv ht := by
-    simp only [Set.mem_ofPred_eq, not_not] at hg
-    exact hg v hv (.stop ht)
-
-/-- Lemma (Termination), item 3, for the acts with a voter that `S` may hold: a proposal in `r` of an
-act that is free of `S` ends. -/
-theorem termination [Finite Ag] (L : Live S M Δ r T) {n k a : ℕ} {p : Ag} {g : A}
-    (h : .prop k a g ∈ r.at n p) (hg : FreeOf S T g) : ∃ N, ∀ m ≥ N, ∀ a g', .prop k a g' ∉ r.at m p :=
-  ends L (holding_mayHold (r := r)) ⟨n, a, h⟩ (by simpa using hg)
-    fun ht => hg _ ((r.inv L n).prop_voter _ _ _ _ h) (.stop ht)
-
 /-! ## Transactions that are due -/
 
 /-- An agent takes a transaction that is due at it by Close, and it is not due there later. -/
@@ -190,13 +161,12 @@ theorem due_taken (L : Live S M Δ r T) {q : Ag} {r₁ : Att Ag} {g : A} (hq : q
         obtain ⟨rfl, rfl⟩ := hl'
         cases hf' <;> simp at hN
 
-/-- Lemma (Delivery): "Each transaction of an act that is free of `S` that is due at an agent that
-is not in `S` is taken by that agent." -/
-theorem delivery (L : Live S M Δ r T) {n : ℕ} {q : Ag} {r₁ : Att Ag} {g : A} (hg : FreeOf S T g)
+/-- Lemma (Delivery): each transaction of an attempt by an agent that is not in `S`, due at an agent that is
+not in `S`, is taken by that agent.  The paper has it for the empty `S`.
+Difference: widening. -/
+theorem delivery (L : Live S M Δ r T) {n : ℕ} {q : Ag} {r₁ : Att Ag} {g : A} (hp : r₁.by_ ∉ T)
     (hq : q ∉ T) (h : Due (r.state n).conf q r₁ g) :
     ∃ m ≥ n, r.label m = some (.loc q (.closeCommit r₁ g)) := by
-  have hp : r₁.by_ ∉ T := fun ht =>
-    hg _ ((r.inv L n).atts_voter _ _ ((r.inv L n).due h).1) (.stop ht)
   by_contra hno
   push Not at hno
   refine due_taken (g := g) L hq hp ⟨n, fun m hm => ?_⟩
@@ -206,13 +176,17 @@ theorem delivery (L : Live S M Δ r T) {n : ℕ} {q : Ag} {r₁ : Att Ag} {g : A
 
 /-! ## The acts that the stopped agents hold in a run -/
 
-/-- "The acts of `𝒢` over `P` that `S` holds in `r` are the least set of acts with three
-properties."
-Difference: none. -/
+/-- "The acts of `𝒢` over `P` that `S` holds in `r` are the least set of acts with" two properties.  It has
+each act with a voter in `S` such that an agent that is not in `S` agreed to an attempt of the act, or has a
+transaction of the act due, in every state of a suffix of `r`.  "It has each act with a voter that is a
+participant of an act of the set."
+Difference: the paper has the first with no condition on the voters. -/
 inductive Holds (r : PRun S) (T : Set Ag) : A → Prop
-  | agreed {m r₁ g} : m ∉ T →
-      Ev (fun n => .busy r₁ ∈ r.at n m ∧ .recd (.att r₁ g) ∈ r.at n m) → Holds r T g
-  | due {m r₁ g} : m ∉ T → Ev (fun n => Due (r.state n).conf m r₁ g) → Holds r T g
+  | agreed {m r₁ g v} : m ∉ T →
+      Ev (fun n => .busy r₁ ∈ r.at n m ∧ .recd (.att r₁ g) ∈ r.at n m) → v ∈ S.voters g → v ∈ T →
+      Holds r T g
+  | due {m r₁ g v} : m ∉ T → Ev (fun n => Due (r.state n).conf m r₁ g) → v ∈ S.voters g → v ∈ T →
+      Holds r T g
   | part {g g' q} : Holds r T g → q ∈ S.parts g → q ∈ S.voters g' → Holds r T g'
 
 /-- "An act is free in `r` if none of its voters is in `S` and `S` does not hold it in `r`."
@@ -221,39 +195,31 @@ def FreeIn (r : PRun S) (T : Set Ag) (g : A) : Prop := (∀ v ∈ S.voters g, v 
 
 theorem holding_holds : Holding r T {g | Holds r T g} where
   part g g' q h hq hq' := .part h hq hq'
-  agreed m hm r₁ g h hg := absurd (.agreed hm h) hg
+  agreed m hm r₁ g h hg v hv ht := hg (.agreed hm h hv ht)
 
-/-- Lemma (Attempts that Stay). -/
-theorem attempts_that_stay [Finite Ag] (L : Live S M Δ r T) {p : Ag} {k : ℕ} {g : A}
-    (hact : ActOf r p k g) :
-    ((¬ ∃ B, ∀ n a g', ((⟨p, k, a⟩ : Att Ag), g') ∈ (r.hist n).atts → a ≤ B) → Holds r T g) ∧
-    (p ∉ T → Ev (fun n => (∃ a, .prop k a g ∈ r.at n p) ∧
-      ∀ a g', .recd (.att ⟨p, k, a⟩ g') ∉ r.at n p) → Holds r T g) ∧
-    ∀ m ∉ T, ∀ a, Ev (fun n => .recd (.att ⟨p, k, a⟩ g) ∈ r.at n m) → Holds r T g := by
-  have h := fun hg => stays L (holding_holds (r := r)) k p g hact hg
-  refine ⟨fun h1 => ?_, fun hp h1 => ?_, fun m hm a h1 => ?_⟩ <;> by_contra hg
-  · exact h1 (h hg).1
-  · exact (h hg).2.2 hp h1
-  · exact (h hg).2.1 m hm a h1
+/-- A transaction that is due without end at an agent that did not stop is of an attempt by an agent of `S`. -/
+theorem holds_due (L : Live S M Δ r T) {q : Ag} (hq : q ∉ T) {r₁ : Att Ag} {g : A}
+    (h : Ev fun n => Due (r.state n).conf q r₁ g) : Holds r T g := by
+  by_cases hp : r₁.by_ ∈ T
+  · obtain ⟨N, h1⟩ := id h
+    exact .due hq h ((r.inv L N).atts_voter _ _ ((r.inv L N).due (h1 N le_rfl)).1) hp
+  · exact (due_taken L hq hp h).elim
 
-/-- An act that is free of `S` is free in `r`. -/
-theorem FreeOf.freeIn [Finite Ag] (L : Live S M Δ r T) {g : A} (h : FreeOf S T g) : FreeIn r T g := by
-  refine ⟨fun v hv ht => h v hv (.stop ht), fun hh => ?_⟩
-  have key : ¬ FreeOf S T g := by
-    clear h
-    induction hh with
-    | @agreed m r₁ g hm h =>
-      intro hg
-      obtain ⟨N, h0⟩ := id h
-      have hat := ((r.inv L N).rec_att _ _ _ (h0 N le_rfl).2).1
-      exact (stays L (holding_mayHold (r := r)) r₁.num r₁.by_ g (r.atts_act L hat)
-        (by simpa using hg)).2.1 m hm r₁.try_ (h.mono fun n h => h.2)
-    | @due m r₁ g hm h =>
-      intro hg
-      obtain ⟨N, h0⟩ := id h
-      exact due_taken L hm (fun ht => hg _ ((r.inv L N).atts_voter _ _
-        ((r.inv L N).due (h0 N le_rfl)).1) (.stop ht)) h
-    | part _ hq hq' ih => exact (holding_mayHold (r := r)).part _ _ _ ih hq hq'
-  exact key h
+/-- Agents of the empty set hold no act. -/
+theorem not_holds_empty (g : A) : ¬ Holds r ∅ g := by
+  intro h
+  induction h with
+  | agreed _ _ _ h => exact h
+  | due _ _ _ h => exact h
+  | part _ _ _ ih => exact ih
+
+/-- Lemma (Termination), items 1 to 3, of the proposal `k` of `p`, of an act that `S` does not hold in `r`. -/
+theorem termination [Finite Ag] (L : Live S M Δ r T) {p : Ag} {k : ℕ} {g : A} (hact : ActOf r p k g)
+    (hg : ¬ Holds r T g) :
+    (∃ B, ∀ n a g', ((⟨p, k, a⟩ : Att Ag), g') ∈ (r.hist n).atts → a ≤ B) ∧
+    (∀ m ∉ T, ∀ a, ¬ Ev fun n => .recd (.att ⟨p, k, a⟩ g) ∈ r.at n m) ∧
+    (p ∉ T → Ev fun n => ∀ a g', .prop k a g' ∉ r.at n p) := by
+  obtain ⟨h1, h2, -⟩ := stays L (holding_holds (r := r)) k p g hact hg
+  exact ⟨h1, h2, ends L holding_holds hact hg⟩
 
 end Grassroots.IVMAT

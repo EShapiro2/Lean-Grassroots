@@ -281,7 +281,7 @@ theorem initiator_acquaintI : acquaintI.Initiator (sig 𝒢) "Alice" := by
   refine ⟨agents_acquaintI.2 (by simp), fun v hv hne => ?_⟩
   exact .head (by simp [acquaintI, acquaint, knImp]) (headVars_acquaintI (vars_acquaintI hv) hne)
     (Or.inr (Or.inr ⟨acquaintI, ⟨_, _, acquaint_introductory knows []⟩, Imp.Augments.refl _,
-      agents_acquaintI.2 (vars_acquaintI hv)⟩))
+      agents_acquaintI.2 (by simp), agents_acquaintI.2 (vars_acquaintI hv)⟩))
 
 theorem initiator_introduce : introduce.Initiator (sig 𝒢) "Alice" := by
   refine ⟨agents_introduce.2 (by simp), fun v hv hne => ?_⟩

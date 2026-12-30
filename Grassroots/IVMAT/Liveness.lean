@@ -572,25 +572,13 @@ theorem live_of [Finite Ag] (L : Live S M Δ r T) (C : Contracts S Δ) (hX : Hol
 theorem live_freeIn [Finite Ag] (L : Live S M Δ r T) (C : Contracts S Δ) {g : A} (hg : FreeIn r T g) :
     ¬ Ev fun n => S.MayBeTaken (sigma S (r.state n)) g ∧
       ∀ x r₁, r.label n ≠ some (.loc x (.commit r₁ g)) :=
-  live_of L C (holding_holds (r := r)) (fun _ hq _ _ h => .due hq h) hg.2 hg.1
-
-/-- Corollary (Liveness with Stopped Agents): "The sequence `σ(r)` is correct for the acts that are
-free of `S`." -/
-theorem live_freeOf [Finite Ag] (L : Live S M Δ r T) (C : Contracts S Δ) {g : A} (hg : FreeOf S T g) :
-    ¬ Ev fun n => S.MayBeTaken (sigma S (r.state n)) g ∧
-      ∀ x r₁, r.label n ≠ some (.loc x (.commit r₁ g)) :=
-  live_freeIn L C (hg.freeIn L)
+  live_of L C (holding_holds (r := r)) (fun _ hq _ _ h => holds_due L hq h) hg.2 hg.1
 
 /-- Corollary (Liveness): "For each correct run of `𝒢^P` over `P`, the sequence that it induces is a
 correct run of `𝒢` over `P`." -/
 theorem live_correct [Finite Ag] (L : Live S M Δ r ∅) (C : Contracts S Δ) (g : A) :
     ¬ Ev fun n => S.MayBeTaken (sigma S (r.state n)) g ∧
-      ∀ x r₁, r.label n ≠ some (.loc x (.commit r₁ g)) := by
-  have none : ∀ v, ¬ MayHold S (∅ : Set Ag) v := by
-    intro v h
-    induction h with
-    | stop h => exact h
-    | part _ _ _ ih => exact ih
-  exact live_freeOf L C fun v _ => none v
+      ∀ x r₁, r.label n ≠ some (.loc x (.commit r₁ g)) :=
+  live_freeIn L C ⟨fun _ _ h => h, not_holds_empty g⟩
 
 end Grassroots.IVMAT

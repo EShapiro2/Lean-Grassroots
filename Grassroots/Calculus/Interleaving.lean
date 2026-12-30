@@ -271,7 +271,7 @@ theorem not_correct_of_sequence {P : Set Ag} (r : Run W 𝒢 P) (f : ℕ → ℕ
     (hadv : ∀ m, f (m + 1) = f m + 1 → label m = r.label (f m))
     (hfair : ∀ k, r.label k ≠ none → ∃ m, k < f m)
     {g : Act TS Ag} {n : ℕ} (hen : ∀ m, n ≤ m → MayBeTaken W 𝒢 P (r.state (f m)) g)
-    (hno : ∀ m, n ≤ m → ∀ a, label m = some (.act a) → ¬ g.Same a) : ¬ r.Correct := by
+    (hno : ∀ m, n ≤ m → ∀ a, label m = some (.act a) → ¬ g.Same W (sig 𝒢) a) : ¬ r.Correct := by
   have hmono : ∀ m m', m ≤ m' → f m ≤ f m' := by
     intro m m' h
     induction m', h using Nat.le_induction with

@@ -153,13 +153,6 @@ theorem liveness_in_run [Finite Ag] (L : Live S M Δ r T) (C : Contracts S Δ) :
     fun k hk => (h k hk).1).and (not_taken_of_induced L.wf L.hΔ C.suffice C.acts h0
       fun k hk => (h k hk).2))
 
-/-- Corollary (Liveness with Stopped Agents): "The sequence `σ(r)` is correct for the acts that are
-free of `S`." -/
-theorem liveness_with_stopped [Finite Ag] (L : Live S M Δ r T) (C : Contracts S Δ) :
-    S.CorrectFor (induced r) (inducedLab r) {g | FreeOf S T g} := by
-  rintro ⟨g, hg, h⟩
-  exact (liveness_in_run L C).2 ⟨g, FreeOf.freeIn L hg, h⟩
-
 /-- Corollary (Liveness): "For each correct run of `𝒢^P` over `P`, the sequence that it induces is a
 correct run of `𝒢` over `P`."  A run is correct if it is correct with the empty set stopped, and a
 run of `𝒢` is correct if it is correct for each act. -/

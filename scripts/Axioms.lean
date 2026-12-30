@@ -89,11 +89,9 @@ open Grassroots.IVMAT
 #print axioms stays
 #print axioms termination
 #print axioms delivery
-#print axioms attempts_that_stay
 #print axioms votes_unwilling
 #print axioms induced_isRun
 #print axioms liveness_in_run
-#print axioms liveness_with_stopped
 #print axioms liveness
 #print axioms strong_consistency
 #print axioms completeness
@@ -152,3 +150,7 @@ open Grassroots.IVMAT
 #print axioms Grassroots.Calculus.coherent_of
 #print axioms Grassroots.Calculus.one_origin
 #print axioms Grassroots.Calculus.ty_keep_of
+#print axioms Grassroots.IVMAT.first_proposer_cases
+#print axioms Grassroots.IVMAT.exists_choice
+#print axioms Grassroots.IVMAT.compilation_of_c4
+#print axioms Grassroots.IVMAT.cascade_of_c4

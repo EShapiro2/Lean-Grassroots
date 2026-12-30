@@ -1,0 +1,61 @@
+/-
+Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4, the first proposer: by W7 each
+implication with a guard has one, so the mapping has its choices.
+Source: EShapiro2/IVMAT, branch revision, commit e82bc8b, sections/cvgi-correct.tex.
+-/
+import Grassroots.IVMAT.Assumptions
+namespace Grassroots.IVMAT
+open Grassroots.Calculus
+variable {TS : TypeSystem} {Ag : Type} {W : World TS Ag} {𝒢 : Set (Contract TS)} {P : Set Ag}
+
+/-- A guard `y` of `C` that is an initiator of `C`, and each other agent `z` of `C` or of
+its head that `C` does not create. -/
+theorem first_proposer_cases {C : Imp TS} {S : Sig TS} {y z : Var} (hg : y ∈ C.guards)
+    (hy : C.Initiator S y) (hz : z ∈ C.agents ∨ z ∈ C.headVars) (ho : TS.overAgents (C.ty z))
+    (hne : z ≠ y) (hc : ¬ C.Creates z) :
+    C.InPrimBodyAtomOf S y z ∨
+      (z ∈ C.guards ∧ Imp.personLit y ∈ C.body ∧ Imp.personLit z ∈ C.body) := by
+  have hv : z ∈ C.vars := hz.elim (fun h => Imp.agents_subset_vars h) (fun h => Or.inl (Or.inl h))
+  cases hy.2 z hv hne with
+  | body hl ht ho => exact Or.inl ⟨_, hl, _, ht, ho⟩
+  | head _ _ h =>
+    rcases h with h | h | ⟨I, ⟨p, q, -, hag, hp, hq, hb, -⟩, h2, h3, h4⟩
+    · exact absurd (TS.over_includes _ ho) h
+    · exact absurd h hc
+    · have k : ∀ u ∈ I.agents, u ∈ C.guards ∧ Imp.personLit u ∈ C.body := by
+        intro u hu
+        rcases (hag u).1 hu with rfl | rfl
+        · exact ⟨h2.2.2.1 _ hp, h2.2.1 _ ((hb _).2 (Or.inl rfl))⟩
+        · exact ⟨h2.2.2.1 _ hq, h2.2.1 _ ((hb _).2 (Or.inr rfl))⟩
+      exact Or.inr ⟨(k z h4).1, (k y h3).2, (k z h4).2⟩
+  | comp _ _ _ _ _ _ hi _ hoc => exact absurd (TS.over_includes _ ho) (hi z hoc)
+
+/-- For voters as Definition (Voters, Recipient) has them the mapping has its choices, with
+no hypothesis on first proposers. -/
+theorem exists_choice (hS : ContractSet.WellFormed 𝒢) (V : ActOver W 𝒢 P → Set P)
+    (h1 : ∀ g, ∀ x : P, x.1 ∈ g.1.guards W → x ∈ V g)
+    (h2 : ∀ g, ∀ x ∈ V g, x.1 ∈ g.1.participants W)
+    (h3 : ∀ g, g.1.guards W = ∅ ∨ g.1.created W ≠ ∅ → ∀ x : P, x.1 ∈ g.1.participants W → x ∈ V g)
+    (h4 : ∀ g g', g.1.volition W (sig 𝒢) = g'.1.volition W (sig 𝒢) → V g = V g') :
+    ∃ Ch : Choice W 𝒢 P, Ch.voters = V := by
+  have hi : ∀ g : ActOver W 𝒢 P, ∃ x : P, InitiatorAt W 𝒢 g.1 x.1 := fun g => by
+    obtain ⟨v, hv⟩ := g.2.1.wf.w7.1
+    exact ⟨⟨_, g.2.2.1.1 (initiator_part ⟨v, hv, rfl⟩)⟩, v, hv, rfl⟩
+  have hf : ∀ g : ActOver W 𝒢 P, ∃ x : P, g.1.guards W ≠ ∅ → FirstProposer W 𝒢 g.1 x.1 := fun g => by
+    by_cases h : g.1.guards W = ∅
+    · exact ⟨(hi g).choose, fun h' => absurd h h'⟩
+    · have hne : (g.1.merged (sig 𝒢)).guards ≠ [] := by
+        intro e
+        refine h (Set.eq_empty_of_forall_notMem ?_)
+        rintro _ ⟨y, hy, -⟩
+        have : g.1.imp.rep g.1.val y ∈ (g.1.merged (sig 𝒢)).guards :=
+          Imp.mem_merge_guards.2 ⟨y, hy, rfl⟩
+        rw [e] at this
+        simp at this
+      obtain ⟨v, hvg, hv⟩ := g.2.1.wf.w7.2 hne
+      exact ⟨⟨_, g.2.2.1.1 (initiator_part ⟨v, hv, rfl⟩)⟩, fun _ => firstProposer_of hS g.2.1 hvg hv⟩
+  choose st hst using hf
+  choose pr hpr using hi
+  exact ⟨⟨V, st, pr, h1, h2, h3, h4, hst, fun g _ => hpr g⟩, rfl⟩
+
+end Grassroots.IVMAT

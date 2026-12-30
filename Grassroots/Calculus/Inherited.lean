@@ -111,7 +111,7 @@ theorem initiator (T : String) : (acquaint TS (kn T) []).Initiator (sig 𝒢) "A
   refine ⟨agents.2 (by simp), fun v hv hne => ?_⟩
   exact .head (by simp [acquaint, knImp]) (headVars (vars hv))
     (Or.inr (Or.inr ⟨acquaint TS (kn T) [], ⟨_, _, acquaint_introductory (kn T) []⟩,
-      Imp.Augments.refl _, agents.2 (vars hv)⟩))
+      Imp.Augments.refl _, agents.2 (by simp), agents.2 (vars hv)⟩))
 
 theorem wf_acquaint {T : String} (hT : T = TA ∨ T = TE ∨ T = TB) :
     (acquaint TS (kn T) []).WellFormed (sig 𝒢) where

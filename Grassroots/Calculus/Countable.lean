@@ -160,7 +160,7 @@ noncomputable def actOf (𝒢 : Set (Contract TS)) (x : String × ℕ × List (T
     fun v => x.2.2.getD ((Classical.choose C.exists_vars).idxOf v) (Tm.const (.int 0))⟩
 
 theorem exists_actOf (hS : ContractSet.WellFormed 𝒢) {a : Act TS Ag} (ha : a.IsAct W 𝒢) :
-    ∃ x, a.Same (actOf 𝒢 x) := by
+    ∃ x, a.Agree (actOf 𝒢 x) := by
   have h1 : contractOf 𝒢 a.contract.text = a.contract := by
     have hex : ∃ G ∈ 𝒢, G.text = a.contract.text := ⟨_, ha.mem, rfl⟩
     simp only [contractOf, hex, dite_true]
@@ -186,7 +186,7 @@ theorem exists_actOf (hS : ContractSet.WellFormed 𝒢) {a : Act TS Ag} (ha : a.
 /-- "Let `g₁, g₂, …` enumerate them, with repetitions": each act is at infinitely many places of the
 enumeration. -/
 theorem exists_schedule (hS : ContractSet.WellFormed 𝒢) (W : World TS Ag) :
-    ∃ σ : ℕ → Act TS Ag, ∀ a : Act TS Ag, a.IsAct W 𝒢 → ∀ N, ∃ k, N ≤ k ∧ a.Same (σ k) := by
+    ∃ σ : ℕ → Act TS Ag, ∀ a : Act TS Ag, a.IsAct W 𝒢 → ∀ N, ∃ k, N ≤ k ∧ a.Agree (σ k) := by
   have := W.countable
   obtain ⟨f, hf⟩ := exists_surjective_nat (String × ℕ × List (Tm Ag))
   refine ⟨fun k => actOf 𝒢 (f (Nat.unpair k).1), fun a ha N => ?_⟩

@@ -509,7 +509,8 @@ theorem acts_finite (h𝒢 : 𝒢.Finite) (x : Ag) {s : LocalState Ag} (hs : s.F
     h𝒢.biUnion fun G _ => (hC G).biUnion fun C _ => (merged_finite C).biUnion fun C' _ =>
       (vars_finite C').biUnion fun v₀ _ => hT G C C' v₀
   refine (hall.preimage (f := fun g : ActOver W 𝒢 P => g.1) Subtype.val_injective.injOn).subset ?_
-  rintro ⟨a, ha, ho, hb⟩ ⟨⟨v₀, h1, h2⟩, h3, h4⟩
+  rintro ⟨a, ha, ho, hf⟩ ⟨⟨v₀, h1, h2⟩, h3, h4⟩
+  have hb : a.Bare := hf ▸ (Act.first_spec hS.wf ha).2.1
   have hgi : a.imp.guards ≠ [] → a.volition W (sig 𝒢) ∈ I' := by
     intro h
     refine ⟨h4 fun h' => ?_, a, rfl⟩

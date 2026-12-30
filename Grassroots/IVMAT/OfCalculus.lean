@@ -21,15 +21,8 @@ variable {TS : TypeSystem} {Ag : Type} (W : World TS Ag) (𝒢 : Set (Contract T
 def _root_.Grassroots.Calculus.Act.Bare (a : Act TS Ag) : Prop :=
   ∀ v, v ∉ a.imp.vars → a.val v = Tm.const (.int 0)
 
-/-- An act of `𝒢` over `P`.
-"The acts of `𝒢` over `P` are the acts of its contracts whose volition is over `P`"
-An act has the values of the universally quantified variables of its implication.  A representation of
-it in Lean has a value of each other variable too, and here that value is one constant.
-Difference: representation.  Decision 147. -/
-abbrev ActOver : Type := {a : Act TS Ag // a.IsAct W 𝒢 ∧ (a.volition W (sig 𝒢)).Over P ∧ a.Bare}
-
-/-- Each two representations of one act that are bare are equal. -/
-theorem _root_.Grassroots.Calculus.Act.Same.eq {a b : Act TS Ag} (h : a.Same b) (ha : a.Bare)
+/-- Each two representations of one ground instance that are bare are equal. -/
+theorem _root_.Grassroots.Calculus.Act.Agree.eq {a b : Act TS Ag} (h : a.Agree b) (ha : a.Bare)
     (hb : b.Bare) : a = b := by
   obtain ⟨G, C, f⟩ := a
   obtain ⟨G', C', f'⟩ := b
@@ -41,15 +34,50 @@ theorem _root_.Grassroots.Calculus.Act.Same.eq {a b : Act TS Ag} (h : a.Same b) 
   rw [this]
 
 open Classical in
-/-- The bare representation of an act. -/
+/-- The bare representation of a ground instance. -/
 noncomputable def _root_.Grassroots.Calculus.Act.bare (a : Act TS Ag) : Act TS Ag :=
   ⟨a.contract, a.imp, fun v => if v ∈ a.imp.vars then a.val v else Tm.const (.int 0)⟩
 
-theorem _root_.Grassroots.Calculus.Act.bare_same (a : Act TS Ag) : a.Same a.bare :=
+theorem _root_.Grassroots.Calculus.Act.bare_agree (a : Act TS Ag) : a.Agree a.bare :=
   ⟨rfl, rfl, fun x hx => by simp [Act.bare, hx]⟩
 
 theorem _root_.Grassroots.Calculus.Act.bare_bare (a : Act TS Ag) : a.bare.Bare :=
   fun v hv => by simp only [Act.bare] at hv ⊢; simp [hv]
+
+open Classical in
+/-- The ground instance that names an act: one of the bare ground instances that give the act, the same
+one for each of them.  "The tuple of an act of an implication is the first of those with which the
+implication gives the act."  Decision 158. -/
+noncomputable def _root_.Grassroots.Calculus.Act.first (a : Act TS Ag) : Act TS Ag :=
+  @Classical.epsilon _ ⟨a⟩ fun b => b.IsAct W 𝒢 ∧ b.Bare ∧ a.Same W (sig 𝒢) b
+
+variable {W 𝒢} in
+theorem _root_.Grassroots.Calculus.Act.first_spec (hS : ContractSet.WellFormed 𝒢) {a : Act TS Ag}
+    (ha : a.IsAct W 𝒢) : (a.first W 𝒢).IsAct W 𝒢 ∧ (a.first W 𝒢).Bare ∧
+      a.Same W (sig 𝒢) (a.first W 𝒢) :=
+  Classical.epsilon_spec (p := fun b => b.IsAct W 𝒢 ∧ b.Bare ∧ a.Same W (sig 𝒢) b)
+    ⟨a.bare, a.bare_agree.isAct hS ha, a.bare_bare, a.bare_agree.same _⟩
+
+variable {W 𝒢} in
+/-- Two ground instances of one act have one first. -/
+theorem _root_.Grassroots.Calculus.Act.Same.first {a b : Act TS Ag} (h : a.Same W (sig 𝒢) b) :
+    a.first W 𝒢 = b.first W 𝒢 := by
+  unfold Act.first
+  congr 1
+  funext c
+  exact propext (and_congr_right fun _ => and_congr_right fun _ =>
+    ⟨fun h' => h.symm.trans h', fun h' => h.trans h'⟩)
+
+/-- An act of `𝒢` over `P`, by the ground instance that names it.
+"The acts of `𝒢` over `P` are the acts of its contracts whose volition is over `P`"
+Difference: representation.  Decisions 147, 158. -/
+abbrev ActOver : Type := {a : Act TS Ag // a.IsAct W 𝒢 ∧ (a.volition W (sig 𝒢)).Over P ∧
+  a.first W 𝒢 = a}
+
+variable {W 𝒢 P} in
+/-- Two ground instances that name an act, and give one act, are equal: an act has one name. -/
+theorem ActOver.eq_of_same {g g' : ActOver W 𝒢 P} (h : g.1.Same W (sig 𝒢) g'.1) : g = g' :=
+  Subtype.ext (g.2.2.2.symm.trans (h.first.trans g'.2.2.2))
 
 /-- A literal at `m` holds in the local state `s` of `m`. -/
 def LitAt (m : Ag) (s : LocalState Ag) (l : PLit Ag) : Prop :=
@@ -348,10 +376,10 @@ theorem sysOf_run_reach (r : Run W 𝒢 P) (n : ℕ) :
       cases hstep with
       | @will c' w' p i h1 h2 h3 h4 =>
         obtain ⟨a, ha, rfl, hg, hbare⟩ : ∃ a : Act TS Ag, a.IsAct W 𝒢 ∧ a.volition W (sig 𝒢) = i ∧
-            p ∈ a.guards W ∧ a.Bare := by
+            p ∈ a.guards W ∧ a.first W 𝒢 = a := by
           obtain ⟨a, ha, h5, hg⟩ := h1
-          exact ⟨a.bare, a.bare_same.isAct hS.wf ha, (a.bare_same.volition _) ▸ h5,
-            a.bare_same.guards ▸ hg, a.bare_bare⟩
+          obtain ⟨h6, -, h7⟩ := Act.first_spec hS.wf ha
+          exact ⟨_, h6, h7.volition ▸ h5, h7.guards ▸ hg, h7.first.symm⟩
         have hpP : p ∈ P := h2.1 (Act.guards_subset (ha.impIn.form hS.wf ha.mem) hg)
         refine ⟨_, _, .will (S := sysOf W 𝒢 P R) (p := ⟨p, hpP⟩) (g := ⟨a, ha, h2, hbare⟩) hg
           (Or.imp (id : W.person p → W.person p) (fun h => ⟨h.1, ?_⟩) h3)
@@ -367,9 +395,12 @@ theorem sysOf_run_reach (r : Run W 𝒢 P) (n : ℕ) :
         have : (x, j) ∈ w ↔ (x.1, j) ∈ w' := hs.wills x j
         simp only [Set.mem_sdiff, Set.mem_singleton_iff, Prod.mk.injEq, this, Subtype.ext_iff]
       | @act _ a h1 =>
-        obtain ⟨b, hsame, hbare⟩ : ∃ b, a.Same b ∧ b.Bare := ⟨_, a.bare_same, a.bare_bare⟩
-        replace h1 := hsame.mayBeTaken hS.wf h1
-        rw [hsame.head, hsame.volition]
+        obtain ⟨b, hbact, hsame, hbare⟩ : ∃ b : Act TS Ag, b.IsAct W 𝒢 ∧ a.Same W (sig 𝒢) b ∧
+            b.first W 𝒢 = b := by
+          obtain ⟨h6, -, h7⟩ := Act.first_spec hS.wf h1.isAct
+          exact ⟨_, h6, h7, h7.first.symm⟩
+        replace h1 := hsame.mayBeTaken hbact h1
+        rw [hsame.produce, hsame.volition]
         clear hsame hl
         clear a
         rename' b => a

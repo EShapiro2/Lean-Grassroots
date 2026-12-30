@@ -181,14 +181,6 @@ theorem eventual_consistency_state (wf : S.WF) (hΔ : S.HasDeliveries Δ) (r : P
   ext a
   simp only [Set.mem_ofPred_eq, hl.mem_iff]
 
-omit [LinearOrder Ag] in
-/-- With no stopped agent each act is free. -/
-theorem freeOf_empty (g : A) : FreeOf S ∅ g := by
-  rintro v - h
-  induction h with
-  | stop h => exact h
-  | part _ _ _ ih => exact ih
-
 /-- Proposition (Eventual Consistency), item 1.
 "In a correct run of `𝒢^P` over `P`, each transaction that is decided is taken by each participant of its
 act."
@@ -205,7 +197,7 @@ theorem eventual_consistency_taken [Finite Ag] (L : Live S M Δ r ∅) {n : ℕ}
         refine .inr ⟨p, ?_⟩
         rw [he, mem_upd]
         simp [hq, hqp]
-    obtain ⟨m, hm, hl⟩ := delivery L (freeOf_empty g) (by simp) hdue
+    obtain ⟨m, hm, hl⟩ := delivery L (by simp) (by simp) hdue
     exact ⟨m, by omega, .inr hl⟩
 
 end Grassroots.IVMAT

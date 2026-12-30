@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 2.2, Definitions (Acts and citations of a contract) and (Full text),
 as Section 4.2 uses them.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit c2cd243d,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit a5251bff,
 sections/01a-english.tex and sections/01c2-english-operations.tex.
 -/
 import Grassroots.Calculus.Citations
@@ -192,9 +192,8 @@ def Lang.fromOwn (T : ι) (k : Key) : Set (Parts Effect Condition) :=
   {p | ∃ a ∈ Λ.own T, k = (Λ.name T, a.name) ∧ p = a.body.parts}
 
 open Classical in
-/-- "If `T` cites it, it has the name that the first such citation gives it.  Else let `N` be its name in
-its origin.  If some `Tᵢ` has another name than `N` for the act, the one act has the name that the first
-such `Tᵢ` has for it, and else `N`." -/
+/-- "If `T` cites the act, its name is that of its first citation in `T`.  Else it is the name in the first `Tᵢ`
+that has another name for the act than its origin has, or the name in its origin if there is no such `Tᵢ`." -/
 noncomputable def Lang.nameOf (T : ι) (k : Key) : String :=
   match (Λ.cites T).find? fun c => decide (Λ.Cited c k) with
   | some c => c.name

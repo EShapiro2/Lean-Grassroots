@@ -6,16 +6,16 @@ Check: `sh scripts/check.sh`.
 
 ## Grassroots Contracts Calculus
 
-Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `29b5f61d` (2026-12-29).  Lean: `Grassroots/Calculus/`.  C3 and Sections 2.2, 3.3 and 4 are at `c2cd243d` of its branch `revision` (2026-12-30), which Udi has not yet approved.
+Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `29b5f61d` (2026-12-29).  Lean: `Grassroots/Calculus/`.  C3, C4, W7 and Sections 2.2, 3.3 and 4 are at `a5251bff` of its branch `revision` (2026-12-30), which Udi has not yet approved.
 
 | Statement of the paper | Lean | State |
 |---|---|---|
-| Section 3.1, Definition (Syntax) | `Terms.lean`, `Syntax.lean` | defined |
-| Section 3.2, Definition (Operational semantics) | `Semantics.lean` | defined |
+| Section 3.1, Definitions (Syntax), (Predicates and types), (Introduction and augmentation), (Well-formed implication), (Well-formed contract), (Set of contracts) | `Terms.lean`, `Syntax.lean` | defined |
+| Section 3.2, Definitions (Configuration), (Act), (Computable predicate), (Truth), (Body and head in a configuration), (Ready act), (Volition and state), (Transition), (Run) | `Semantics.lean` | defined |
 | Observation (Consent) | `consent` | proved |
 | Observation (First act) | `first_act` | proved |
 | Lemma (Functional predicates) | `MayBeTaken.produce_isLocalState`, `Run.isOver` | proved |
-| Observation (Persons) | `persons` | proved |
+| Observation (Persons), not in the paper since a5251bff | `persons` | proved |
 | W5 and C4: a ready act with no guard changes a local state, which is not in the paper | `NoGuard.lean`: `Ready.changes_of_no_guard` | proved |
 | The induced transactions, `R`, `∼`, `S(P)`, `𝓕`, the agent configurations of a run | `VolitionGuarded.lean`: `MState`, `InducesT`, `vgSpec`, `sameVol`, `localStates`, `vgProtocol`, `Run.past`, `acfg`, `Run.agentConfigs`; `Destutter.lean`: `once` | defined |
 | Proposition (Volition-guarded transactions) | `volition_guarded_safe` | proved |
@@ -30,22 +30,22 @@ Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `29b5f61d` (2026-1
 | Observation (The set of the contracts) | `Lexicon.set_of_contracts` | proved |
 | Section 4.1, Definition (Operations on well-formed contracts) | `Operations.lean`: `Adding`, `Augmenting`, `Lifting`, `Including`, `Union`; `subcontract_keep` | defined |
 | Proposition (The operations produce syntactically grassroots contracts) | `operations_keep` | proved |
-| Definitions (Inheritance), (Grassroots contracts inheritance graph) | `Contract.Inherits`, `InheritanceGraph`; `Contract.Inherits.grassroots` | defined; a contract that inherits from grassroots contracts is grassroots, proved |
+| Definition (Inheritance); the inheritance graph, not in the paper since a5251bff | `Contract.Inherits`, `InheritanceGraph`; `Contract.Inherits.grassroots` | defined; a contract that inherits from grassroots contracts is grassroots, proved |
 | Section 4.2, Definition (Operations of a contract), Proposition (The operations commute) | `FullText.lean`, `Commute.lean`, `OneAct.lean`, `Square.lean`: `OperationsOf`, `operations_commute`; `Citations.lean`: `Lexicon.impOf_add`, `Lexicon.add_augments` | proved |
 | Section 3.3, translation, plain text, writing, canonical text | | not in Lean; the canonical text is given |
 | Section 5, interleaving | `Interleaving`, `Interleaving.run` | defined |
 | Section 1, a grassroots contract | `Contract.Grassroots` | defined |
 | Definition (Activity) | `Run.speechActs`, `projection`, `IsActivity`, `Participant`, `Interact`, `Run.activityOf` | defined |
-| Observation (Local state) | `Run.local_state` | proved |
+| Observation (Local state), not in the paper since a5251bff | `Run.local_state` | proved |
 | Proposition (Runs and activities) | `Projections.lean`: `PartEq`, `confSeq`, `mRun`; `runs_and_activities` | proved |
 | Lemma (Extension) | `extension` | proved |
 | Lemma (Records) | `records` | proved |
 | Lemma (A guard on each side) | `sides` | proved |
-| Theorem (Grassroots), item 1 | `grassroots_item1` | proved |
-| Theorem (Grassroots), item 2 | `grassroots_item2` | proved |
-| Theorem (Grassroots), item 3 | `grassroots_item3` | proved |
-| Corollary (Grassroots contracts) | `grassroots_contracts` | proved |
-| Observation (Participants are persons) | `participants_persons` | proved |
+| Proposition (Interleaving) | `grassroots_item1` | proved |
+| Proposition (Interaction) | `grassroots_item2` | proved |
+| Proposition (First common act) | `grassroots_item3` | proved |
+| Theorem (Grassroots) | `grassroots_contracts` | proved |
+| Observation (Participants are persons), not in the paper since a5251bff | `participants_persons` | proved |
 | Proposition (Wards) | `Wards.lean`: `acquaint`, `wardAcquaint`, `wardsAcquaint`, `WardAtEnd`; `wards` | proved |
 | Proposition (No privileged agent) | `no_privileged_agent`, `no_privileged_agent_onto` | proved |
 
@@ -54,8 +54,8 @@ The examples of the paper, as theorems (`Examples.lean`, `ExampleRun.lean`), for
 | Example of the paper | Lean | State |
 |---|---|---|
 | A type system and a world | `Examples.TS`, `Examples.W` | defined |
-| Identity, Acquaintance and Friendship (Section 1.1, Appendix A) are a set of contracts of Definition (Syntax), with the assumptions of Definition (Operational semantics) | `identity`, `acquaintance`, `friendship`, `𝒢`; `wf_𝒢`, `setting` | proved |
-| Acquaintance with its first act, a contract that inherits that act as Encounters does, and one that inherits it from these two, are with Identity a set of contracts of Definition (Syntax) (C3) | `Inherited.lean`: `withAcquaint`; `wf_inherited`, `inherited_grassroots` | proved |
+| Identity, Acquaintance and Friendship (Section 1.1, Appendix A) are a set of contracts of Definition (Set of contracts), with the assumptions of Section 3.2 | `identity`, `acquaintance`, `friendship`, `𝒢`; `wf_𝒢`, `setting` | proved |
+| Acquaintance with its first act, a contract that inherits that act as Encounters does, and one that inherits it from these two, are with Identity a set of contracts of Definition (Set of contracts) (C3) | `Inherited.lean`: `withAcquaint`; `wf_inherited`, `inherited_grassroots` | proved |
 | Acquaintance and Friendship are syntactically grassroots; "Identity is well-formed and has no introductory implication" (Section 6.2) | `acquaintance_grassroots`, `friendship_grassroots`, `wf_identity`, `identity_not_grassroots` | proved |
 | Acquaint is introductory; Introduce is not | `acquaintI_introductory`, `introduce_not_introductory` | proved |
 | The implication with no guard of Section 3.1 "fails Volition"; "It also has no initiator" | `noGuard`; `noGuard_not_w9`, `noGuard_no_initiator`, `noGuard_not_w7` | proved |
@@ -144,13 +144,12 @@ Source: `EShapiro2/IVMAT`, commit `70d17c5` (2026-12-29).  Lean: `Grassroots/IVM
 | Definition (Stops, Correct with Stopped Agents), the liveness classes | `Runs.lean`: `PRun`, `Cls`, `PRun.CorrectWith` | defined |
 | Lemma (Invariants), item 5 | `PRun.joined` | proved |
 | Lemma (Termination), (a) and (b) of its proof | `PRun.CorrectWith.arrives`, `decided`, `decided_gone` | proved |
-| Lemma (Termination) | `Stay.lean`: `Holding`, `Stays`, `stays`, `ends`; `termination` | proved |
-| Lemma (Attempts that Stay) | `attempts_that_stay` | proved, from Lemma (Termination) |
-| Definitions (May Hold, Free), (Holds in a Run, Free in a Run) | `MayHold`, `FreeOf`, `Holds`, `FreeIn` | defined |
+| Lemma (Termination) | `Stay.lean`: `Holding`, `Stays`, `stays`, `ends`; `Delivery.lean`: `termination` | proved |
+| Definition (Holds in a Run, Free in a Run) | `Holds`, `FreeIn` | defined, with a smaller set that an act has only by a voter in `S` (decision 175) |
 | Lemma (Delivery) | `delivery` | proved |
 | Lemma (Votes Unwilling) | `votes_unwilling` | proved |
 | Proposition (Liveness in a Run with Stopped Agents) | `liveness_in_run` | proved |
-| Corollaries (Liveness with Stopped Agents), (Liveness) | `liveness_with_stopped`, `liveness` | proved |
+| Corollary (Liveness) | `liveness` | proved |
 | Proposition (Completeness) | `completeness` | proved |
 | Theorem (Sufficient Voters), item 1 | `sufficient_voters` | proved |
 | Theorem (Sufficient Voters), item 2 | `insufficient_voters` | proved |
@@ -162,7 +161,7 @@ Source: `EShapiro2/IVMAT`, commit `70d17c5` (2026-12-29).  Lean: `Grassroots/IVM
 | Lemma (Conditions) | `conditions` | proved |
 | Lemma (Rests) | `rests` | proved |
 | Proposition (The Check) | `the_check` | proved |
-| The first proposer, before Proposition (Completeness), and its remarks on introductory implications | `Assumptions.lean`: `FirstProposer`, `firstProposer_of`, `introductory_initiator` | proved, over the Calculus |
+| The first proposer, before Proposition (Completeness), and its remarks on introductory implications | `Assumptions.lean`: `FirstProposer`, `firstProposer_of`, `introductory_initiator`; `FirstProposers.lean`: `first_proposer_cases`, `exists_choice` | proved, over the Calculus |
 | The acts of the contracts of the Calculus have what Sections 4 and 5 assume | `Choice`, `contracts_wf`, `contracts_names`, `contracts_heads`, `contracts_firsts`, `contracts_acts`, `contracts_tests`, `countable_acts` | proved |
 | Theorem (Sufficient Voters), items 1 and 2, of the contracts of the Calculus | `sufficient_voters_contracts`, `insufficient_voters_contracts` | proved |
 | Corollary (Strong Consistency), of the contracts of the Calculus | `strong_consistency_contracts` | proved |
@@ -180,12 +179,12 @@ Source: `EShapiro2/IVMAT`, commit `70d17c5` (2026-12-29).  Lean: `Grassroots/IVM
 | A guard of an attempt comes to be present, a step of the proof of Theorem (Compilation), item 2 | `Begun.lean`: `PReach.begun`; `Suffix.present` | proved |
 | Theorem (Compilation), item 2 | `compilation_correct` | proved, with the changes of the program of decision 165 |
 | Corollary (Cascade), its second part | `cascade_correct` | proved, as item 2 of the theorem |
-| Theorem (Compilation) and Corollary (Cascade), of the contracts of the Calculus | `Cascade.lean`: `compilation_contracts`, `cascade_contracts` | proved, as item 2 of the theorem, with the hypothesis `GuardsApart` (decision 167) |
+| Theorem (Compilation) and Corollary (Cascade), of the contracts of the Calculus | `Cascade.lean`: `compilation_contracts`, `cascade_contracts` | proved, as item 2 of the theorem; `compilation_of_c4`, `cascade_of_c4` have no hypothesis on the guards (decision 167) |
 | The order in which the dispatch takes the own acts, and how it goes on with acts of the machine (Section 8) | `OwnActs.lean`: `Order`, `Order.Rules` | defined (decision 168) |
 | Lemma (Own Acts) | `Order.Correct.reads_msg`, `Order.Correct.reads_ans`, `Order.Correct.own_acts` | proved (decision 168) |
 | "At each step the agent goal puts up finitely many own acts", in the proof of Lemma (Own Acts) | `FinitelyMany.lean`: `acts_finite`; `PutUp.lean`: `CRun.up_finite`; `Cascade.lean`: `contracts_finitary` | proved, by W7 of the Calculus (decision 169) |
 | An agent that may vote is free, a step in the proof of Theorem (Compilation) | `CorrectRun.lean`: `vote_free` | proved |
-| A guard of an act is not an agent that an act with the same volition creates | `GuardsApart.lean`: `guards_apart` | proved, from the condition C4 of file 119 of the Calculus (decision 167) |
+| A guard of an act is not an agent that an act with the same volition creates | `GuardsApart.lean`: `guards_apart` | proved, from C4 (`undertakers_apart`, decision 167) |
 
 ## The tables
 
