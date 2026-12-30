@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 5 and Appendix A: Lemma (Records), Lemma (A guard on each
 side), and item 3 of Theorem (Grassroots).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0c32d2cb,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 7f371dea,
 sections/01d-grassroots.tex and sections/appendix-grassroots-proofs.tex.
 -/
 import Grassroots.Calculus.Observations

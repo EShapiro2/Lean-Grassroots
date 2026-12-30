@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 2.2, Definitions (Acts and citations of a contract) and (Full text),
 as Section 4.2 uses them.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit 0c32d2cb,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit 7f371dea,
 sections/01a-english.tex and sections/01c2-english-operations.tex.
 -/
 import Grassroots.Calculus.Citations

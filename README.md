@@ -6,7 +6,7 @@ Check: `sh scripts/check.sh`.
 
 ## Grassroots Contracts Calculus
 
-Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `0c32d2cb` of its branch `revision` (2026-12-30), the whole paper compared, which Udi has not yet approved.  Lean: `Grassroots/Calculus/`.  A row says where Lean has less than the paper, and the rows with "not in Lean" are not proved.
+Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `7f371dea` of its branch `revision` (2026-12-30), the whole paper compared, which Udi has not yet approved.  Lean: `Grassroots/Calculus/`.  A row says where Lean has less than the paper, and the rows with "not in Lean" are not proved.
 
 Lean is wider than the paper in one thing that each theorem has: a declaration of a predicate has no number and no types of its arguments, so an atom is not checked against it (`Decl`, decision 110).
 
@@ -27,7 +27,7 @@ Lean is wider than the paper in one thing that each theorem has: a declaration o
 | Section 2.2, Definition (Acts and citations of a contract), without the words of an act and of a citation | `FullText.lean`: `Citation`, `Lang`, `Lang.Cited` | defined |
 | Section 2.2, Definitions (Full text), (Names of a full text) | `FullText.lean`: `IsFullText` | defined, as a property that a full text has; that each contract has a full text, computed from its words, is not in Lean |
 | Section 2.2, the syntax of a contract | | not in Lean |
-| Section 3.3, the vocabulary and its atoms, the agent atom of a fact | `Realising.lean`: `Lexicon`, `Lexicon.Wf`, `atomOf`, `effLit`, `condLit` | defined |
+| Section 3.3, the vocabulary and its atoms, the agent atom of a fact | `Realising.lean`: `Lexicon`, `Lexicon.Wf`, `Lexicon.IsPhraseOf`, `Lexicon.IsFact`, `atomOf`, `effLit`, `condLit`; `Lexicon.exists_phrase` | defined; that each atom has one phrase, and only one, proved (decision 186) |
 | Definition (Implication of an act, act of an implication) | `Lexicon.impOf`, `Lexicon.actOf`; `actOf_impOf`, `impOf_actOf` | defined; the two are inverse, proved |
 | Definition (The two maps) | `Vocabularies.lam`, `Vocabularies.eps`; `Text.lam`, in a set of contracts | defined, `λ` on the full text with its vocabularies |
 | Proposition (A contract and its implications) | `Vocabularies.eps_lam`, `Vocabularies.lam_eps`, `Vocabularies.equivalent_iff` | proved |
@@ -135,7 +135,7 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 
 ## Implementing Volition-Guarded Multiagent Atomic Transactions (IVMAT)
 
-Source: `EShapiro2/IVMAT`, commit `4b854c8` of its branch `revision` (2026-12-30), which differs from `259839e`, the commit that the Lean files name, only in Definition (Answer) of Section 7 and in a sentence of Appendix B, neither of them in Lean.  The Lean files are of its Sections 2 to 9 and its Appendix A of proofs.  Udi has not yet approved it.  Lean: `Grassroots/IVMAT/`.
+Source: `EShapiro2/IVMAT`, commit `38d0b53` of its branch `revision` (2026-12-30), which differs from `259839e`, the commit that the Lean files name, only in Definition (Answer) of Section 7 and in two sentences of Appendix B, none of them in Lean.  The Lean files are of its Sections 2 to 9 and its Appendix A of proofs.  Udi has not yet approved it.  Lean: `Grassroots/IVMAT/`.
 
 | Statement of the paper | Lean | State |
 |---|---|---|

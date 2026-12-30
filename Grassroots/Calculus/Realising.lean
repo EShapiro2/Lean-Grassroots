@@ -2,7 +2,7 @@
 Grassroots Contracts Calculus, Section 2.3 (Realising the Grassroots Language): Definition (Atoms of a
 vocabulary), Definition (Implication of an act, act of an implication), Definition (The two maps),
 Proposition (A contract and its implications), Observation (The set of the contracts).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 0c32d2cb, sections/01b2-realising.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 7f371dea, sections/01b2-realising.tex.
 -/
 import Grassroots.Calculus.Language
 
@@ -44,8 +44,8 @@ theorem Filler.tm_injective : Function.Injective Filler.tm := by
   cases a <;> cases b <;> simp_all [Filler.tm]
 
 /-- The vocabulary of a contract in the grassroots language, with the atom of each phrase.
-"Each phrase of the vocabulary of `T` with places `x, x₁, …, xₖ` has an atom `φ(x, x₁, …, xₖ)`".  The
-atom is written `x:φ(t₁, …, tₖ)`: `pred` is `φ`, `args` is `t₁, …, tₖ`, and the leaf `i` is the place `i`
+"In the pragma 'Vocabulary' of `T` each phrase, with first place `x`, has an atom `φ(x, t₁, …, tₖ)`, whose
+variables are the places of the phrase."  The atom is written `x:φ(t₁, …, tₖ)`: `pred` is `φ`, `args` is `t₁, …, tₖ`, and the leaf `i` is the place `i`
 of the phrase, with place 0 the first.  "A phrase of a contract that `T` is a subcontract of has the atom
 that it has there": these are `superPhrases`.
 "A vocabulary has the atoms of its phrases and the origins of its predicates."
@@ -55,9 +55,9 @@ structure Lexicon (TS : TypeSystem) where
   superPhrases : Phrase → Prop
   pred : Phrase → Pred
   args : Phrase → List (Tm ℕ)
-  /-- "The origin of the predicate of a phrase `s` is `T` if no contract that `T` inherits from or is a
-  subcontract of has `s` or a phrase for which `T` has `s`, and otherwise its origin there." -/
-  origin : Phrase → String
+  /-- "The origin of `φ` is `T` if no contract that `T` inherits from declares a predicate named `φ`, and
+  otherwise its origin there." -/
+  origin : Pred → String
 
 /-- The filler of each place of a fact. -/
 def Fact.fillerAt (f : Fact) : ℕ → Filler
@@ -71,18 +71,34 @@ variable (L : Lexicon TS)
 it is a subcontract of, or `x has undertaken c`. -/
 def Has (ph : Phrase) : Prop := ph ∈ L.vocab.phrases ∨ L.superPhrases ph ∨ ph = undertakePhrase
 
-/-- What Definition (Atoms of a vocabulary) has of the atoms.  "No two of these atoms have a common instance":
-this is `apart`.
-Difference: representation.  Decision 47. -/
+/-- The atom of the phrase `ph` is an instance of the atom of `ph'`. -/
+def Inst (ph ph' : Phrase) : Prop :=
+  L.pred ph = L.pred ph' ∧ ∃ σ : ℕ → Tm ℕ, σ 0 = Tm.leaf 0 ∧ (L.args ph').map (Tm.bind σ) = L.args ph
+
+/-- The atom `x:s` is an instance of the atom of the phrase `ph`. -/
+def AtomInst (x : Var) (s : Atom (Tm (Option Var))) (ph : Phrase) : Prop :=
+  L.pred ph = s.pred ∧
+    ∃ σ : ℕ → Tm (Option Var), σ 0 = Tm.leaf (some x) ∧ (L.args ph).map (Tm.bind σ) = s.args
+
+/-- "The phrase of an atom `s` is the one whose atom has `s` as an instance and is an instance of each other
+such atom."  There is one, and only one, by `exists_phrase`.
+Difference: none. -/
+def IsPhraseOf (x : Var) (s : Atom (Tm (Option Var))) (ph : Phrase) : Prop :=
+  L.Has ph ∧ L.AtomInst x s ph ∧ ∀ ph', L.Has ph' → L.AtomInst x s ph' → ph' ≠ ph → L.Inst ph ph'
+
+/-- What Definition (Atoms of a vocabulary) has of the atoms.  "Of two of these atoms with a common instance,
+exactly one is an instance of the other": this is `nested`.
+Difference: representation.  Decisions 47, 186. -/
 structure Wf : Prop where
-  /-- "Each phrase … with places `x, x₁, …, xₖ` has an atom `φ(x, x₁, …, xₖ)`". -/
+  /-- "Whose variables are the places of the phrase." -/
   places : ∀ ph, L.Has ph → ∀ t ∈ L.args ph, ∀ i, t.Occurs i → i < ph.places
   occurs : ∀ ph, L.Has ph → ∀ i, 0 < i → i < ph.places → ∃ t ∈ L.args ph, t.Occurs i
-  /-- "No two of these atoms have a common instance." -/
-  apart : ∀ ph ph', L.Has ph → L.Has ph' → ∀ σ σ' : ℕ → Tm (Option Var),
+  /-- "Of two of these atoms with a common instance, exactly one is an instance of the other." -/
+  nested : ∀ ph ph', L.Has ph → L.Has ph' → ph ≠ ph' → ∀ σ σ' : ℕ → Tm (Option Var),
     L.pred ph = L.pred ph' → σ 0 = σ' 0 →
-    (L.args ph).map (Tm.bind σ) = (L.args ph').map (Tm.bind σ') → ph = ph'
-  /-- "With the last place of a functional phrase and the number of a counted phrase as `xₖ`." -/
+    (L.args ph).map (Tm.bind σ) = (L.args ph').map (Tm.bind σ') →
+      (L.Inst ph ph' ∧ ¬ L.Inst ph' ph) ∨ (L.Inst ph' ph ∧ ¬ L.Inst ph ph')
+  /-- "The last place of a functional phrase and the number of a counted phrase is `tₖ`." -/
   functional : ∀ ph ∈ L.vocab.phrases, L.vocab.functional ph = true →
     ∃ ts, L.args ph = ts ++ [Tm.leaf (ph.places - 1)]
   counted : ∀ ph ∈ L.vocab.phrases, L.vocab.counted ph = true →
@@ -111,11 +127,11 @@ def clauseOf (ph : Phrase) (d : DerivedBy TS) : Clause TS where
   body := d.facts.map L.atomOf
   ty := d.ty
 
-/-- "The vocabulary of `T` declares the predicate `φ` of each of its atoms `φ(x, x₁, …, xₖ)` other than
-`undertake(x, c)`, with the types of `x₁, …, xₖ`.  The predicate is computable or derived if the phrase is
+/-- "The vocabulary of `T` declares the predicate `φ` of each of its atoms `φ(x, t₁, …, tₖ)` other than
+`undertake(x, c)`, with the types of `t₁, …, tₖ`.  The predicate is computable or derived if the phrase is
 so declared, and otherwise primitive, and it is reflexive, persistent, functional or counted if the phrase
-is."
-Difference: none. -/
+is."  A predicate of several phrases has a declaration for each, all equal if the phrases are declared alike.
+Difference: widening, reading.  Decisions 110, 186. -/
 def decls : List (Decl TS) :=
   L.vocab.phrases.map fun ph =>
     { pred := L.pred ph
@@ -123,34 +139,90 @@ def decls : List (Decl TS) :=
       reflexive := L.vocab.reflexive ph
       persistent := L.vocab.persistent ph
       functional := L.vocab.functional ph
-      origin := L.origin ph
+      origin := L.origin (L.pred ph)
       counted := L.vocab.counted ph
       clause := (L.vocab.derived ph).map (L.clauseOf ph) }
 
-/-- A fact of the vocabulary. -/
-def IsFact (f : Fact) : Prop := L.Has f.phrase ∧ f.Full
+/-- A fact of the vocabulary.  "The phrase of each fact of `T` is that of its agent atom."
+Difference: none. -/
+def IsFact (f : Fact) : Prop := f.Full ∧ L.IsPhraseOf f.agent (L.atomOf f) f.phrase
 
 variable {L}
 
-/-- "Each fact is read in one way": from its agent atom. -/
+theorem Inst.trans {a b c : Phrase} (h : L.Inst a b) (h' : L.Inst b c) : L.Inst a c := by
+  obtain ⟨hp, σ, h0, hσ⟩ := h
+  obtain ⟨hp', τ, h0', hτ⟩ := h'
+  refine ⟨hp.trans hp', fun i => Tm.bind σ (τ i), by simp only [h0', Tm.bind_leaf, h0], ?_⟩
+  rw [← hσ, ← hτ, List.map_map]
+  exact List.map_congr_left fun t _ => (Tm.bind_bind τ σ t).symm
+
+/-- An atom has at most one phrase. -/
+theorem IsPhraseOf.unique (hL : L.Wf) {x : Var} {s : Atom (Tm (Option Var))} {ph ph' : Phrase}
+    (h : L.IsPhraseOf x s ph) (h' : L.IsPhraseOf x s ph') : ph = ph' := by
+  by_contra hne
+  obtain ⟨p, σ, h0, hσ⟩ := h.2.1
+  obtain ⟨p', σ', h0', hσ'⟩ := h'.2.1
+  have a := h.2.2 ph' h'.1 h'.2.1 (Ne.symm hne)
+  have b := h'.2.2 ph h.1 h.2.1 hne
+  rcases hL.nested ph ph' h.1 h'.1 hne σ σ' (p.trans p'.symm) (h0.trans h0'.symm) (hσ.trans hσ'.symm) with
+    h | h
+  · exact h.2 b
+  · exact h.2 a
+
+/-- "Each atom has one phrase": in a vocabulary of finitely many phrases, an atom that is an instance of the
+atom of a phrase has a phrase, and only one. -/
+theorem exists_phrase (hL : L.Wf) (hfin : {ph | L.Has ph}.Finite) {x : Var} {s : Atom (Tm (Option Var))}
+    (h : ∃ ph, L.Has ph ∧ L.AtomInst x s ph) : ∃! ph, L.IsPhraseOf x s ph := by
+  have key : ∀ S : Set Phrase, S.Finite → (∀ ph ∈ S, L.Has ph ∧ L.AtomInst x s ph) → S.Nonempty →
+      ∃ m ∈ S, ∀ ph ∈ S, ph ≠ m → L.Inst m ph := by
+    intro S hS
+    induction S, hS using Set.Finite.induction_on with
+    | empty => intro _ h; exact absurd h Set.not_nonempty_empty
+    | @insert a S ha _ ih =>
+      intro hg _
+      rcases S.eq_empty_or_nonempty with rfl | hne
+      · refine ⟨a, Set.mem_insert _ _, fun ph hph hn => ?_⟩
+        rcases hph with rfl | hph
+        · exact absurd rfl hn
+        · exact absurd hph (Set.notMem_empty _)
+      · obtain ⟨m, hm, hmin⟩ := ih (fun ph hph => hg ph (Set.mem_insert_of_mem _ hph)) hne
+        obtain ⟨hA, pA, σ, h0, hσ⟩ := hg a (Set.mem_insert _ _)
+        obtain ⟨hM, pM, σ', h0', hσ'⟩ := hg m (Set.mem_insert_of_mem _ hm)
+        have hne' : a ≠ m := fun e => ha (e ▸ hm)
+        rcases hL.nested a m hA hM hne' σ σ' (pA.trans pM.symm) (h0.trans h0'.symm) (hσ.trans hσ'.symm) with
+          h | h
+        · refine ⟨a, Set.mem_insert _ _, fun ph hph hn => ?_⟩
+          rcases hph with rfl | hph
+          · exact absurd rfl hn
+          · by_cases e : ph = m
+            · rw [e]; exact h.1
+            · exact h.1.trans (hmin ph hph e)
+        · refine ⟨m, Set.mem_insert_of_mem _ hm, fun ph hph hn => ?_⟩
+          rcases hph with rfl | hph
+          · exact h.1
+          · exact hmin ph hph hn
+  obtain ⟨m, hm, hmin⟩ := key {ph | L.Has ph ∧ L.AtomInst x s ph}
+    (hfin.subset fun _ h => h.1) (fun _ h => h) h
+  exact ⟨m, ⟨hm.1, hm.2, fun ph h1 h2 hn => hmin ph ⟨h1, h2⟩ hn⟩, fun ph h => h.unique hL ⟨hm.1, hm.2,
+    fun ph h1 h2 hn => hmin ph ⟨h1, h2⟩ hn⟩⟩
+
+/-- "Each fact is read in one way, and each atom has one phrase": a fact is read from its agent atom. -/
 theorem atomOf_inj (hL : L.Wf) {f f' : Fact} (hf : L.IsFact f) (hf' : L.IsFact f')
     (hag : f.agent = f'.agent) (h : L.atomOf f = L.atomOf f') : f = f' := by
+  have hph : f.phrase = f'.phrase := hf.2.unique hL (by rw [hag, h]; exact hf'.2)
+  have hF := hf.2.1
   obtain ⟨ph, ag, rest⟩ := f
   obtain ⟨ph', ag', rest'⟩ := f'
-  simp only at hag
-  subst hag
+  simp only at hag hph hF
+  subst hag hph
   simp only [atomOf, Atom.mk.injEq] at h
-  obtain ⟨hp, ha⟩ := h
-  have hph : ph = ph' := hL.apart ph ph' hf.1 hf'.1
-    (fun i => ((⟨ph, ag, rest⟩ : Fact).fillerAt i).tm)
-    (fun i => ((⟨ph', ag, rest'⟩ : Fact).fillerAt i).tm) hp rfl ha
-  subst hph
+  obtain ⟨-, ha⟩ := h
   have hrest : ∀ i, i + 1 < ph.places → rest.getD i .any = rest'.getD i .any := by
     intro i hi
-    obtain ⟨t, ht, ho⟩ := hL.occurs ph hf.1 (i + 1) (Nat.succ_pos i) hi
+    obtain ⟨t, ht, ho⟩ := hL.occurs ph hF (i + 1) (Nat.succ_pos i) hi
     exact Filler.tm_injective (Tm.bind_eq_bind (List.map_inj_left.1 ha t ht) (i + 1) ho)
-  have h1 : rest.length + 1 = ph.places := hf.2
-  have h2 : rest'.length + 1 = ph.places := hf'.2
+  have h1 : rest.length + 1 = ph.places := hf.1
+  have h2 : rest'.length + 1 = ph.places := hf'.1
   have hlen : rest.length = rest'.length := by omega
   have : rest = rest' := by
     apply List.ext_getElem hlen

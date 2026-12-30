@@ -6,7 +6,7 @@
       "title": "Grassroots Contracts Calculus",
       "repo": "EShapiro2/GCC-Grassroots-Contracts-Calculus",
       "dir": "gcc-grassroots-contracts-calculus",
-      "commit": "0c32d2cb",
+      "commit": "7f371dea",
       "main": "main.tex",
       "lean": [
         "Grassroots/Calculus"

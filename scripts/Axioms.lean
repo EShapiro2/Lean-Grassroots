@@ -17,6 +17,7 @@ open Grassroots.Calculus
 #print axioms no_privileged_agent
 #print axioms no_privileged_agent_onto
 #print axioms participants_persons
+#print axioms Lexicon.exists_phrase
 #print axioms Lexicon.actOf_impOf
 #print axioms Lexicon.impOf_actOf
 #print axioms Vocabularies.eps_lam
