@@ -1,21 +1,25 @@
 # Handover of Lean T4
 
-Written by Lean T4 after its 1st compaction, 2026-12-30.
+Written by Lean T4 after its 2nd compaction, 2026-12-30.
 
 Task: the Lean proofs of GLP (GLP-ICLP-2026), IGLP (CGLP) and TGLP (Moded-Types).
 
 ## Where the work stands
 
 1. Branch `claude/project-thread-xe0he9` of this repo has the work, based on Lean T3's 7580c21.
-2. Confirmed: GLP 2a42eb3, IGLP d6345ba, TGLP 6abc2a0.  `docs/confirmation-2026-12-30-T4.md` says what was checked, and how.
-3. The quotations of the Lean files are of these commits.  `docs/decisions.md`, 138, has the one difference, `V_p`.
-4. TGLP is now at 0426178.  The confirmation stands there, and `docs/assumptions-GLP-papers-2026-12-30.md` has the assumptions, each with its check.
+2. Confirmed: IGLP d6345ba, GLP 2a42eb3.  `docs/confirmation-2026-12-30-T4.md` says what was checked, and how.
+3. **TGLP d2d1eba is not confirmed**: Soundness does not hold of clauses with guards.  Two programs load and have an outcome of the wrong type.
+   - `F1 ::= f(Integer?). F2 ::= f(Real). procedure p(F1?, F2?). p(X, X) :- ground(X?) | true. procedure main(Integer). main(Y?) :- p(f(Y), f(0.5)).` has the outcome 0.5.
+   - `main(Out?) :- allocate_mutual_reference(Ref, Out), stream_append(0.5, Ref?, Ref1), close_mutual_reference(Ref1?).` with `procedure main(Stream(Integer))` has the outcome [0.5].
+4. Mails of 2026-12-30 with GLP #24: 13:47 UTC, its new text; 13:50 UTC, my answer.  The coordinator has a question for Udi: that only the reader of a ground-guarded writer may be repeated.
+5. Of the 894 programs that load, one file repeats a writer: `programs/tests/srsw/ground_writer_multi_ok.glp` of GLP.
 
 ## The next steps
 
-1. GLP #24 has five proposed texts by mail.  Check the commit that has them.
-2. When a paper changes, run `docs/check-srsw-of-examples.py`, and load each changed example with the compiler of GLP.
-3. At Udi's approval bring the Lean text to the approved commits, and merge with the papers.
+1. Prove Soundness with guards in Lean, `Grassroots/GLP/Guards.lean`: a run with guarded clauses is a run with their ground instantiations, each well-typed by the type of the unit goal that it reduces.
+2. Correct decision 139, item 2 of the assumptions file and the README row: that the ground instantiation of a well-typed clause is well-typed is false of a clause alone.
+3. Bring the quotations to the next commit of GLP and TGLP, and confirm it, or send each fault.
+4. At Udi's approval bring the Lean text to the approved commits, and merge with the papers.
 
 ## How to work
 
