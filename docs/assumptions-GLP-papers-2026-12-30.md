@@ -32,14 +32,13 @@ I propose that each of these clauses gets a guard, as `integer(N?)`.
 ### 2. Clauses have no guards
 
 Lean had this assumption.  GLP and IGLP have guards.
-It fails of the social graph, of `:=` and of both monitors.
+It is now gone for cGLP, SO Preservation, Computation is Deduction and Soundness: `Guards.lean`, decision 140.
 
-- Lean has it no more, decision 139.
-- A Reduce with a guarded clause is a Reduce with a ground instantiation of the clause, without its guards.
-- The theorems on cGLP, maGLP and typed GLP now hold of a program that has such clauses, and a Reduce may pass them over.
-- By hand: that the two Reduces have the same result, and that a defined guard is a Reduce with its unit clause.
-- **The proof of Theorem Soundness of TGLP has the same gap.**  It takes one occurrence of each variable in a clause.  In the monitor of TGLP `N?` occurs three times.
-- The theorem holds of the monitor too.  Proposed, at the start of the proof: "A Reduce with a guarded clause is a Reduce with a ground instantiation of the clause, without its guards, and by Transfer the instantiation is well-typed.  So let the clauses of $P$ have no guards."
+- A writer occurs once, and only the reader of a ground-guarded writer is repeated.
+- With a repeated writer Soundness is false: `repeated_writer_unsound`.  GLP #24 found the program, and Udi has the question.
+- By hand: a defined guard is replaced by its unit clause; maGLP and dGLP with guards.
+- The first text of this item said that a ground instantiation of a well-typed clause is well-typed.  This is false.  It holds with the values of a goal that is typed.
+- The calls of MutualRef by a program break Soundness: `main(Out?) :- allocate_mutual_reference(Ref, Out), stream_append(0.5, Ref?, Ref1), close_mutual_reference(Ref1?).` with `procedure main(Stream(Integer))` has the outcome `[0.5]`.  GLP #24 proposes `MutualRef(X)`, and Udi has the question.
 
 ### 3. The types have no wildcard
 

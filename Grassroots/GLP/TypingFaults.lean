@@ -11,11 +11,12 @@ namespace Grassroots.GLP.Faults
 
 /-- The types of the example, and the lists of the types of the arguments of their functors and of
 the procedures: `R ::= r(Integer?).  Q ::= r(Number?).`, and
-`procedure q(Q).  procedure c(R?, R).  procedure main(R).`  Of the constants of `Integer` and
+`procedure q(Q).  procedure c(R?, R).  procedure main(R).`, and `procedure p(Number?, Q).` of
+`GuardsFaults.lean`.  Of the constants of `Integer` and
 `Number` it has the two that a clause of the example or of the text on condition 4 has, `5` and
 `0.5`. -/
 inductive Ty where
-  | int | num | r | q | done | argR | argQ | argP | argC | argC' | argMain
+  | int | num | r | q | done | argR | argQ | argP | argC | argC' | argMain | argG
   deriving DecidableEq
 
 /-- The functors of each type. -/
@@ -34,6 +35,7 @@ def tyPair : Ty → Option ((Ty × Bool) × Ty)
   | .argC => some ((.r, false), .argC')
   | .argC' => some ((.r, true), .done)
   | .argMain => some ((.r, true), .done)
+  | .argG => some ((.num, false), .argP)
   | _ => none
 
 /-- `Integer <: Number` and `Q <: R`, the second since `Integer <: Number` at an inverted position. -/

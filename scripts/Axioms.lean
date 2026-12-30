@@ -128,3 +128,9 @@ open Grassroots.Digital
 #print axioms Grassroots.GLP.original_maglp_so_preservation
 #print axioms Grassroots.GLP.original_maglp_deduction
 #print axioms Grassroots.GLP.original_maglp_solution
+#print axioms Grassroots.GLP.GReduce.reduce
+#print axioms Grassroots.GLP.GClauseT.inst
+#print axioms Grassroots.GLP.guarded_so_preservation
+#print axioms Grassroots.GLP.guarded_deduction
+#print axioms Grassroots.GLP.guarded_soundness
+#print axioms Grassroots.GLP.Faults.repeated_writer_unsound

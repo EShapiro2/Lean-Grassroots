@@ -165,7 +165,9 @@ Sources, on the branches `revision`: `EShapiro2/GLP-ICLP-2026`, commit `2a42eb3`
 | GLP, Definition (Multiagent GLP), with Start, its person-to-machine and machine-to-person streams, Reduce, Communicate, Cold-call and Input, and with the Reduce of the paper | `OriginalMaGLP.lean`: `MA`, `AStep`, `AReach` | defined, with fewer conditions on Input |
 | GLP, Propositions (maGLP SO Preservation), (maGLP Computation is Deduction) | `original_maglp_so_preservation`, `original_maglp_deduction`, `original_maglp_solution` | proved, the second for each agent, from the clauses of `M` |
 | TGLP, the example for condition 4 of Definition (Well-Typed Clause), at 0426178 | `Faults.subtyping_unsound`, `Faults.exP_rejected` | proved: the program has the other conditions and an output that does not conform, and condition 4 rejects it |
-| Clauses with guards, in all the statements on cGLP, maGLP and typed GLP | `Clause.guarded` | by the ground instantiations of the clause, decision 139; `docs/assumptions-GLP-papers-2026-12-30.md` has each assumption and its check |
+| GLP, Definitions (Guarded Clause), (SRSW of a Guarded Clause), (GLP Reduction of a Guarded Clause), with only the reader repeated; Corollary (SO Preservation with Guards); Computation is Deduction and TGLP, Theorem (Soundness of Well-Typing), with guards | `Guards.lean`: `GClause`, `GReduce`, `GClauseT`, `guarded_so_preservation`, `guarded_deduction`, `guarded_soundness` | proved for cGLP; decision 140 |
+| The program with a repeated writer, `p(X, r(X)) :- number(X?)`, whose outcome has the wrong type | `GuardsFaults.lean`: `repeated_writer_unsound` | proved |
+| Clauses with guards, in the statements on maGLP | `Clause.guarded` | by hand, decisions 139 and 140; `docs/assumptions-GLP-papers-2026-12-30.md` has each assumption and its check |
 
 ## The tables
 

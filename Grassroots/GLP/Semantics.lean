@@ -8,8 +8,8 @@ import Grassroots.GLP.Terms
 
 namespace Grassroots.GLP
 
-/-- "A clause `A :- B` has head `A` (a unit goal) and body `B` (a goal)."  `guarded` holds of a
-ground instantiation of a guarded clause, without its guards.  A Reduce may pass it over, as its
+/-- "A clause `A :- B` has head `A` (a unit goal) and body `B` (a goal)."  `guarded` holds of an
+instantiation of a guarded clause, without its guards.  A Reduce may pass it over, as its
 guard may not succeed.
 Difference: representation.  Decisions 114 and 139. -/
 structure Clause where
