@@ -88,3 +88,7 @@ import Grassroots.Calculus.Square
 import Grassroots.Calculus.Examples
 import Grassroots.Calculus.ExampleRun
 import Grassroots.Calculus.OneAct
+import Grassroots.CSSN.Flat
+import Grassroots.CSSN.Children
+import Grassroots.CSSN.Acts
+import Grassroots.CSSN.Mutual
