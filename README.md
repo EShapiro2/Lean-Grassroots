@@ -164,7 +164,7 @@ Sources: `EShapiro2/GLP-ICLP-2026`, commit `23f5421`; `EShapiro2/CGLP` (IGLP), c
 | IGLP, Lemma (τ is Correct), "Image", with the Reduce of the GLP paper | `OriginalDGLP.lean`: `original_dglp_image` | proved for acyclic runs, with `σ ∘ τ` and with `σ ∪ τ` |
 | GLP, Definition (Multiagent GLP) as rewritten, with Start, Reduce, Communicate, Cold-call and Input, and with the Reduce of the paper | `OriginalMaGLP.lean`: `MA`, `AStep`, `AReach` | defined, with fewer conditions on Input |
 | GLP, Propositions (maGLP SO Preservation), (maGLP Computation is Deduction), as rewritten | `original_maglp_so_preservation`, `original_maglp_deduction`, `original_maglp_solution` | proved, the second for each agent, from the clauses of `M` |
-| | `Faults.subtyping_unsound` | the statement as it is: an example against it |
+| TGLP, the example for condition 4 of Definition (Well-Typed Clause), at 6abc2a0 | `Faults.subtyping_unsound`, `Faults.exP_rejected` | proved: the program has the other conditions and an output that does not conform, and condition 4 rejects it |
 
 ## The tables
 
