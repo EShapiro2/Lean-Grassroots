@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, of Section 2.2 Definition (Acts and citations of a contract), and of
 Section 4.2 the step of the proof of Proposition (The operations commute) on the citations.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 29b5f61d, sections/01a-english.tex, and, for Section 4.2, commit 72ddbcb4 of its branch revision,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 29b5f61d, sections/01a-english.tex, and, for Section 4.2, commit 465894fd of its branch revision,
 sections/01c2-english-operations.tex.
 -/
 import Grassroots.Calculus.Realising
