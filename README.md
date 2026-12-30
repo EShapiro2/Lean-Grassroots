@@ -132,7 +132,7 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 
 ## GLP, IGLP and TGLP
 
-Sources: `EShapiro2/GLP-ICLP-2026`, commit `23f5421`; `EShapiro2/CGLP` (IGLP), commit `f0baae5`; `EShapiro2/Moded-Types` (TGLP), commit `95fb7ab`.  Lean: `Grassroots/GLP/`; decisions 114 to 135.  Some statements fail as the papers have them: the examples are in `Faults.lean` and `TypingFaults.lean`.
+Sources, on the branches `revision`: `EShapiro2/GLP-ICLP-2026`, commit `2a42eb3`; `EShapiro2/CGLP` (IGLP), commit `d6345ba`; `EShapiro2/Moded-Types` (TGLP), commit `6abc2a0`.  `Original.lean`, `OriginalMaGLP.lean`, `OriginalDGLP.lean` and `TypingFaults.lean` have the text of these commits.  The other files have the text before the revision: GLP `23f5421`, IGLP `f0baae5` and `d04bfa4`, TGLP `95fb7ab`.  The examples of `Faults.lean` are against statements of that text.  Lean: `Grassroots/GLP/`; decisions 114 to 138.
 
 | Statement of the paper | Lean | State |
 |---|---|---|
@@ -160,10 +160,10 @@ Sources: `EShapiro2/GLP-ICLP-2026`, commit `23f5421`; `EShapiro2/CGLP` (IGLP), c
 | TGLP, Lemma (Well-Typing Preservation) | `typing_preservation` | proved |
 | TGLP, Theorem (Soundness of Well-Typing) | `soundness` | proved, with exact types |
 | TGLP, Corollary (Extension to Subtyping) | `TypingSub.lean`: `soundness_subtyping`; `value_soundness` | proved, with one more condition, that mode inversions occur at most once per path |
-| GLP, the Reduce of Definition (cGLP Transition System) as the paper has it, with `σ ∘ τ` and with `σ ∪ τ`; Propositions (SO Preservation), (cGLP Computation is Deduction); TGLP, Corollary (Extension to Subtyping) | `Original.lean`: `OReduce`, `original_so_preservation`, `original_computation_is_deduction`, `original_solution`, `original_soundness_subtyping` | proved, for both |
+| GLP, the Reduce of Definition (cGLP Transition System) as the paper has it, with `σ ∪ τ`, and as it was, with `σ ∘ τ`; Propositions (SO Preservation), (cGLP Computation is Deduction); TGLP, Theorem (Soundness of Well-Typing), with subtyping | `Original.lean`: `OReduce`, `original_so_preservation`, `original_computation_is_deduction`, `original_solution`, `original_soundness_subtyping` | proved, for both |
 | IGLP, Lemma (τ is Correct), "Image", with the Reduce of the GLP paper | `OriginalDGLP.lean`: `original_dglp_image` | proved for acyclic runs, with `σ ∘ τ` and with `σ ∪ τ` |
-| GLP, Definition (Multiagent GLP) as rewritten, with Start, Reduce, Communicate, Cold-call and Input, and with the Reduce of the paper | `OriginalMaGLP.lean`: `MA`, `AStep`, `AReach` | defined, with fewer conditions on Input |
-| GLP, Propositions (maGLP SO Preservation), (maGLP Computation is Deduction), as rewritten | `original_maglp_so_preservation`, `original_maglp_deduction`, `original_maglp_solution` | proved, the second for each agent, from the clauses of `M` |
+| GLP, Definition (Multiagent GLP), with Start, its person-to-machine and machine-to-person streams, Reduce, Communicate, Cold-call and Input, and with the Reduce of the paper | `OriginalMaGLP.lean`: `MA`, `AStep`, `AReach` | defined, with fewer conditions on Input |
+| GLP, Propositions (maGLP SO Preservation), (maGLP Computation is Deduction) | `original_maglp_so_preservation`, `original_maglp_deduction`, `original_maglp_solution` | proved, the second for each agent, from the clauses of `M` |
 | TGLP, the example for condition 4 of Definition (Well-Typed Clause), at 6abc2a0 | `Faults.subtyping_unsound`, `Faults.exP_rejected` | proved: the program has the other conditions and an output that does not conform, and condition 4 rejects it |
 
 ## The tables

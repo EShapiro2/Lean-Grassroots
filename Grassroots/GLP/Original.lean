@@ -2,7 +2,7 @@
 GLP, Section 2.2: Definition (cGLP Transition System), with Reduce as the paper has it: the body
 `B(σ̂?)⋆`, and `σ` with the values of this step, each with the others applied in it.  The rule of
 `Semantics.lean` is a means of proof: each run of the paper's rule has the goals of a run of it.
-Source: EShapiro2/GLP-ICLP-2026, commit 23f5421, sections/glp.tex.
+Source: EShapiro2/GLP-ICLP-2026, branch revision, commit 2a42eb3, sections/glp.tex.
 -/
 import Grassroots.GLP.DGLP
 import Grassroots.GLP.TypingSub
@@ -14,18 +14,18 @@ namespace Grassroots.GLP
 /-- No variable of the term has a value. -/
 def Done (s : Asg) (t : Term) : Prop := ∀ v, t.occ v ≠ 0 → look s v.name = none
 
-/-- The assignments `σ` with `τ`.  `comp` is "`σ ∘ τ`": the values of `τ` are applied in the terms
-of `σ`.  Without it the result is `σ ∪ τ`.
+/-- "`σ ∪ τ`", the assignments `σ` with `τ`, is the case `comp = false`.  With `comp` it is `σ ∘ τ`,
+as the paper had it at 23f5421: the values of `τ` are applied in the terms of `σ`.
 Difference: none.  Decision 133. -/
 def Asg.join (comp : Bool) (σ τ : Asg) : Asg :=
   (if comp then σ.map fun p => (p.1, p.2.bind τ.onR) else σ) ++ τ
 
 /-- "Reduce: there exists unit goal `A ∈ G` such that `C ∈ P` is the first clause for which the
-GLP reduction of `A` with `C` succeeds with result `(B, σ̂)`, `σ̂` is acyclic,
-`G′ = (G \ {A}) ∪ B(σ̂?)⋆`, and `σ′ = σ ∘ τ` is acyclic, where `τ` is the restriction of `(σ̂?)⋆` to
-the readers of the writers of `A`."  The fixed point is reached at `k` applications.  The clause is
+GLP reduction of `A` with `C`, renamed apart from `G` and `σ`, succeeds with result `(B, σ̂)`, `σ̂` is
+acyclic, `G′ = (G \ {A}) ∪ B(σ̂?)⋆`, and `σ′ = σ ∪ τ` is acyclic, where `τ` is the restriction of
+`(σ̂?)⋆` to the readers of the writers of `A`."  The fixed point is reached at `k` applications.  The clause is
 renamed apart from the configuration and from the goal `F`; a proper run has the initial goal as `F`.
-Difference: widening, `σ ∘ τ` or `σ ∪ τ` by `comp`.  Decision 133. -/
+Difference: widening, `σ ∪ τ` or `σ ∘ τ` by `comp`.  Decision 133. -/
 inductive OReduce (comp : Bool) (P : List Clause) (F : List Term) : Config → Config → Prop where
   | mk (G₁ G₂ : List Term) (A : Term) (σ : Asg) (P₁ P₂ : List Clause) (C : Clause)
       (ρ : Nat → Nat) (m : MGU) (k : Nat) :
@@ -723,7 +723,7 @@ theorem original_so_preservation {comp : Bool} {P : List Clause} (hP : ∀ C ∈
   exact this
 
 /-- Proposition (cGLP Computation is Deduction), of the rule of the paper: "Let `(G₀ :- Gₙ)σₙ⋆` be
-the outcome of a proper cGLP run. Then `(G₀ :- Gₙ)σₙ⋆/?` is a logical consequence of `P/?`."
+the outcome of a proper cGLP run `ρ`. Then `(G₀ :- Gₙ)σₙ⋆/?` is a logical consequence of `P/?`."
 Difference: widening.  Decisions 128 and 133. -/
 theorem original_computation_is_deduction {comp : Bool} {P : List Clause} (hP : ∀ C ∈ P, C.SO)
     {F G₀ : List Term} (h₀ : GoalSO G₀) {c : Config} (r : OReach comp P F G₀ c) {θ : Nat → Term}

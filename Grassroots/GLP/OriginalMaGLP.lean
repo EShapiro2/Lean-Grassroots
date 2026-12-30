@@ -2,8 +2,8 @@
 GLP, Section Multiagent GLP: Definition (Multiagent GLP), with the transactions Start, Reduce,
 Communicate, Cold-call and Input, and the Reduce of the paper with `σ ∪ τ`; Propositions (maGLP SO
 Preservation) and (maGLP Computation is Deduction).
-Source: EShapiro2/GLP-ICLP-2026, commit 32e9f17,
-docs/pending-2026-12-29/lean-findings/file-1-marked-items.md, items 11, 27 and 28.
+Source: EShapiro2/GLP-ICLP-2026, branch revision, commit 2a42eb3, sections/maglp.tex and
+appendix-proofs.tex.
 -/
 import Grassroots.GLP.Original
 
@@ -452,10 +452,12 @@ def MGoal.bind (s : Var → Term) : MGoal → MGoal
 
 def gterms (G : List (String × MGoal)) : List Term := G.flatMap fun g => g.2.terms
 
-/-- "local states being asynchronous resolvents `(G_p, σ_p)`", for all agents in one list, each goal
-and each assignment with its agent.  `past` has each assignment that a transaction of the run added,
-"the readers substitution `σ_r`"; no transaction reads it but for renaming apart.
-Difference: representation.  Decision 136. -/
+/-- "local states being triples `(G_p, σ_p, V_p)`, with `(G_p, σ_p)` an asynchronous resolvent", for
+all agents in one list, each goal and each assignment with its agent.  In the place of `V_p`, a fresh
+variable is one that occurs in no goal and in no assignment of the run so far.  `past` has each
+assignment that a transaction of the run added, "the readers substitution `σ_r`"; no transaction reads
+it but for renaming apart.
+Difference: representation.  Decisions 136 and 138. -/
 structure MA where
   goals : List (String × MGoal)
   sub : List (String × (Nat × Term))
@@ -490,8 +492,8 @@ def cell (t u : Term) : Term := .fn "." (.pair t (.pair u .nil))
 /-- `msg(q,T)`; an agent is a constant. -/
 def msg (d T : Term) : Term := .fn "msg" (.pair d (.pair T .nil))
 
-/-- "`S = [msg(q₁,T₁),…,msg(q_k,T_k)|S₀]`, `k ≥ 1`, with each `q_i` ground, `msg(q,T)` is one of
-these `k` messages", and the last term is `S` "with this message removed".
+/-- "`S = [msg(q₁,T₁),…,msg(q_k,T_k),msg(q,T)|S₀]` with `k ≥ 0` and `q₁,…,q_k` ground", and the last
+term is `S` "with `msg(q,T)` removed".
 Difference: none.  Decision 136. -/
 inductive Take (q : String) (T : Term) : Term → Term → Prop where
   | here (S : Term) : Take q T (cell (msg (.fn q .nil) T) S) S
@@ -503,18 +505,19 @@ def Var.mate : Var → Var
   | .w n => .r n
   | .r n => .w n
 
-/-- "the term `T` with each of its variables replaced by its paired variable". -/
+/-- "`T` with each variable replaced by its paired variable". -/
 def Term.dual (T : Term) : Term := T.bind fun v => .var v.mate
 
 /-- `G_q{X? := T}`. -/
 def hand (q : String) (x : Nat) (T : Term) (G : List (String × MGoal)) : List (String × MGoal) :=
   G.map fun g => if g.1 = q then (g.1, g.2.bind (put (.r x) T)) else g
 
-/-- Definition (Multiagent GLP), the transactions.  Reduce is stated of the one goal, so the agent is
+/-- Definition (Multiagent GLP), the transactions.  In Start, "`U` is the person-to-machine stream of
+`p`, and `V` is its machine-to-person stream."  Reduce is stated of the one goal, so the agent is
 that of the goal.  A new variable is of no goal and no assignment of the run so far.  Input has not
 the two conditions on the form of `T`, that it is of the type of `X`, and that it is a list cell if
-`X` is the tail of the stream.
-Difference: widening.  Decision 136. -/
+`X` is the tail of the person-to-machine stream.
+Difference: widening.  Decisions 136 and 138. -/
 inductive AStep (M : List Clause) : MA → MA → Prop where
   | start (p : String) (G₁ G₂ : List (String × MGoal)) (σ : List (String × (Nat × Term)))
       (past : Asg) (U V N O : Nat) :
@@ -600,7 +603,7 @@ theorem New.seen {m : MA} {v : Var} (h : New m.seen v.name) :
     · rename_i e; subst e; simp at h₁
     · omega
 
-/-- The claims of the proof: "every variable occurs at most once in `E`, and … for every assignment
+/-- The claims of the proof: "every variable occurs at most once in `E`, and that for every assignment
 `{X? := T}` added so far, `X` does not occur in `E`, nor does `X?` if the assignment is not pending."
 `E` is the goals of all agents and the terms of the pending assignments, `live`.
 Difference: none.  Decision 136. -/
@@ -940,9 +943,8 @@ theorem AReach.inv {M : List Clause} (hM : ∀ C ∈ M, C.SO) {P : List String} 
   | init => exact ⟨[], .start P⟩
   | step _ s ih => obtain ⟨_, i⟩ := ih; exact i.step hM s
 
-/-- Proposition (maGLP SO Preservation): "Throughout a proper maGLP run, every variable occurs at most
-once in the goals of all agents and the terms of their pending assignments, taken together, …  In
-particular, every goal in every agent's resolvent satisfies SO."
+/-- Proposition (maGLP SO Preservation): "Throughout a maGLP run, every variable occurs at most
+once in the goals of all agents and the terms of their pending assignments, taken together."
 Difference: none.  Decision 136. -/
 theorem original_maglp_so_preservation {M : List Clause} (hM : ∀ C ∈ M, C.SO) {P : List String}
     {m : MA} (r : AReach M (.start P) m) :
@@ -1049,9 +1051,9 @@ theorem AStep.proves {M : List Clause} (hM : ∀ C ∈ M, C.SO) {m m' : MA} {liv
     refine keep ?_
     simpa only [goalsOf, List.filterMap_append, List.filterMap_cons] using ht
 
-/-- Proposition (maGLP Computation is Deduction): "the outcome of a finite proper acyclic run `r` is
-the tuple, for `p ∈ P`, of `(G_p :- G′_p)σ_r⋆`", and each `(G_p :- G′_p)σ_r⋆/?` is a logical
-consequence of `M/?`.  `m` is the configuration after Start `p`, or any other of the run, and `m'` the
+/-- Proposition (maGLP Computation is Deduction): the outcome "of a finite acyclic run `r` is the
+tuple, for `p ∈ P`, of `(G_p :- G′_p)σ_r⋆`", and "`(G_p :- G′_p)σ_r⋆/?` is a logical consequence of
+`M/?`, for every `p ∈ P`."  `m` is the configuration after Start `p`, or any other of the run, and `m'` the
 last.  The run need not be acyclic; its assignments have a solution if they are acyclic
 (`original_maglp_solution`).
 Difference: widening.  Decision 136. -/

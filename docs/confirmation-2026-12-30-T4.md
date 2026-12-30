@@ -60,3 +60,13 @@ madGLP against maGLP, by Lean T3 at f0beb6e: `docs/confirmation-2026-12-30.md`. 
 
 1. GLP, `appendix-guards.tex`, the table of guards, `term_text`: "the reader reads the argument as one ground term".  In the same table a reader is a variable `X?`.  Proposed: "the argument is a text of one ground term".
 2. IGLP, `concurrent-glp.tex`, after Definition Guarded Clause: delete "A waiting guard (Remark) suspends also while it may still come to succeed."  Remark Waiting Guards has it.
+
+## The commits GLP 2a42eb3 and IGLP d6345ba
+
+The confirmation stands at GLP-ICLP-2026 2a42eb3 and CGLP d6345ba, with Moded-Types 6abc2a0.  I read the whole change since 8963204 and cb71068.
+
+1. The two streams of the person have names, person-to-machine for `U` and machine-to-person for `V`.  The names are right: `U` is the stream that the person writes and the agent reads, and `V` is the stream that the agent writes.
+2. No transaction, statement or proof step changed.
+3. The old names are nowhere left in the two papers.
+4. The two shorter texts above are in.
+5. The quotations of the Lean files and the README have the new text, decision 138.
