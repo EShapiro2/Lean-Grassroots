@@ -6,7 +6,7 @@ Check: `sh scripts/check.sh`.
 
 ## Grassroots Contracts Calculus
 
-Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `29b5f61d` (2026-12-29).  Lean: `Grassroots/Calculus/`.  C3, C4, W7 and Sections 2.2, 3.3 and 4 are at `a5251bff` of its branch `revision` (2026-12-30), which Udi has not yet approved.
+Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `29b5f61d` (2026-12-29).  Lean: `Grassroots/Calculus/`.  C3, C4, W7 and Sections 2.2, 3.3 and 4 are at `72ddbcb4` of its branch `revision` (2026-12-30), which Udi has not yet approved.
 
 | Statement of the paper | Lean | State |
 |---|---|---|

@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 4.2: Definition (Operations of a contract) and Proposition (The
 operations commute).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit a5251bff,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit 72ddbcb4,
 sections/01c2-english-operations.tex.
 -/
 import Grassroots.Calculus.Commute
@@ -63,7 +63,7 @@ def AugEach (𝒢 : Set (Contract TS)) (need : Key → Prop) (q : Key → Parts 
 def together (Gs : Set (Contract TS)) (k : Key) : Parts BLit BLit :=
   Parts.all {p | ∃ G ∈ Gs, ∃ n ∈ G.imps, n.key = k ∧ p = Λ.view T n.imp}
 
-/-- "The conditions, the agents and the effects of that act and of the citation", for each citation of the
+/-- "The conditions, the agents and the effects of that act and of its citations", for each citation of the
 act by `T`, in the phrases of `T`. -/
 def citedParts (k : Key) : Set (Parts Effect Condition) :=
   {p | ∃ c ∈ Λ.cites T, Λ.Cited c k ∧ (p = c.adds.parts ∨
@@ -123,10 +123,11 @@ structure OperationsOf (𝒢 : Set (Contract TS)) (G : ι → Contract TS) (R : 
     (∃ i, Λ.parents T = [i] ∧ U = H i) ∨
     (Λ.parents T ≠ [] ∧ Union 𝒢 {K | ∃ i ∈ Λ.parents T, K = H i} U ∧ U.text ∈ Λ.Own T)
   /-- "Augmenting each implication of the origin of an act that `T` cites, with the conditions, the agents
-  and the effects of that act and of the citation." -/
+  and the effects of that act and of its citations." -/
   augmenting : AugEach Λ X T 𝒢 (Λ.Cites T) (fun k => Parts.all
     ({together Λ T {U} k} ∪ (Λ.lex T).litParts '' citedParts Λ X T k)) U V
-  /-- "Adding the implication of each parametric act of `T`, and of each other act that `T` cites" -/
+  /-- "Adding the implication of each parametric act of `T`, and of each other act that `T` cites,
+  with the additions of its citations." -/
   adding : Relation.ReflTransGen (fun G R => ∃ c, AddSpec Λ X T c ∧ Adding 𝒢 G c R ∧ R.text ∈ Λ.Own T) V R
   added : ∀ k, Λ.NewAct X T k → ∃ n ∈ R.imps, n.key = k
   text : R.text = Λ.text T
@@ -682,7 +683,7 @@ theorem union_reads (hG : ∀ S, Λ.Inh T S → IsLam Λ X S (G S)) (D : Operati
       obtain ⟨n, hn, ho⟩ := h2.all _ ⟨_, ⟨i, hi, rfl⟩, n₀, hn₀, rfl⟩
       exact ⟨n, hn, (Prod.ext ho.1 ho.2.1 : _ = n.key).symm.trans hr.key⟩
 
-/-- After the fourth operation: "the implication of `a` with the additions of the citation has the literals and
+/-- After the fourth operation: "the implication of `a` with the additions of its citations has the literals and
 the guards of `a` and of the additions". -/
 theorem cited_reads (hG : ∀ S, Λ.Inh T S → IsLam Λ X S (G S)) (D : OperationsOf Λ X T 𝒢 G R)
     (h𝒢 : ∀ K ∈ 𝒢, K.DeclForm) :
