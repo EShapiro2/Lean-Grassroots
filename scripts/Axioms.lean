@@ -177,6 +177,8 @@ open Grassroots.IVMAT
 #print axioms Grassroots.CSSN.browsing_safe
 #print axioms Grassroots.CSSN.browsing_acts
 #print axioms Grassroots.CSSN.children_grassroots
+#print axioms Grassroots.CSSN.children_cascade
+#print axioms Grassroots.CSSN.children_voters
 #print axioms Grassroots.CSSN.browsing_grassroots
 #print axioms Grassroots.CSSN.browsing_of_children
 #print axioms Grassroots.CSSN.site_added
