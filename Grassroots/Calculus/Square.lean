@@ -12,7 +12,7 @@ variable {TS : TypeSystem} {ι : Type}
 
 /-! ## The contract `λ(T)` and the operations of `T` -/
 
-/-- The origin of an implication: "an act named `N` of a contract". -/
+/-- The origin of an implication: "an act of a contract". -/
 def NamedImp.key (n : NamedImp TS) : Key := (n.originContract, n.originName)
 
 section
@@ -108,8 +108,8 @@ structure OperationsOf (𝒢 : Set (Contract TS)) (G : ι → Contract TS) (R : 
   mem : ∀ i ∈ Λ.parents T, ∀ S, S ∈ Ss i ↔ S ∈ Λ.sub i ∧ Λ.Inh T S
   including : ∀ i ∈ Λ.parents T, Includes Λ T 𝒢 (G i) ((Ss i).map G) (I i)
   lifting : ∀ i ∈ Λ.parents T, Lifting 𝒢 (I i) (new i) (W i) (H i) ∧ (H i).text ∈ Λ.Own T
-  /-- "at the predicates of the phrases `s` for which `T` has a phrase `s′` with new places, with the types of
-  these places and their positions in the atom of `s′`".  In the implication of an act of `Tᵢ`, or of a contract
+  /-- "at the predicates of the phrases for which `T` has a phrase with new places.  The new arguments are
+  these places".  Below, `T` has the phrase `s′` for `s`.  In the implication of an act of `Tᵢ`, or of a contract
   so included, the variables for the predicate of `s` are the names in the new places of `s′` in the act, in the
   phrases of `T`. -/
   places : ∀ i ∈ Λ.parents T, ∀ S, S = i ∨ S ∈ Ss i → ∀ k ∈ X.dom S, ∀ n ∈ (I i).imps, n.key = k →
@@ -210,9 +210,8 @@ section
 variable (hX : IsFullText Λ X) (hW : Λ.Wf X)
 include hW
 
-/-- "By Definition (Atoms of a vocabulary) and the second operation, the implication of an act of the full
-text of `Tᵢ` in the phrases of `T` is the implication of the act lifted, and so is each implication of
-`S`." -/
+/-- "Let `S` be `Tᵢ` or a contract included in it.  By Definition (Atoms of a vocabulary), the implication of
+an act of `S` in the phrases of `T` is the implication of the act lifted." -/
 theorem lift_parts {S : ι} (hS : Λ.Inh T S) {k : Key} (hk : k ∈ X.dom S) {C C' : Imp TS}
     {q : Parts Effect Condition} (hq : ∀ f, q.Facts f → (X.act S k).Facts f)
     (hC : Λ.view T C = ((Λ.lex S).litParts q).map (Λ.rd T) (Λ.rd T))

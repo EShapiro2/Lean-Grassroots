@@ -126,7 +126,7 @@ Each decision of how a definition of a paper is written in Lean.  Lean T1 took 1
 87. Identity declares `person` and has no implication: its one term, Accountability, is an undertaking, which is "in the natural language only" (Section 2.2).  Friendship is a subcontract of Acquaintance and, by S2, of Identity.
 88. The paper has Introduce and Befriend as parametric acts in the Logic pragmas (Appendix A), and not as implications.  The Lean implications are those of Definition (Implication of an act), with the act read by Definition (Acts and citations of a contract): Introduce is guarded by Alice and Bob and has the effect `Bob:knows(Carol)`; Befriend has the conditions `¬Alice:friend(Bob)` and `¬Bob:friend(Alice)` of "which requires that `x` and `y` are not friends".
 89. Deliver proposal of DAO:3 is proved well-formed as an implication, with its four predicates declared primitive and nothing else, and with `Prop` and `Delos` of the type of the strings.  The paper does not have the declarations of DAO in its text; DAO as a contract is not in Lean.
-90. The run of Section 3.2: `p` is the agent 0 and `q` the agent 2.  The twelve steps are twenty transitions, since a step "Will and Act" is two and steps 4 and 8 are four each; the state after step 5 is `s9`.  The volitions `i₁` to `i₄` are the volitions of the acts.
+90. The run of Section 3.2: `p` is the agent 0 and `q` the agent 2.  The eight steps are twenty transitions, since a step "Will and Act" has two, three, four or six; the state after step 4 is `s9`.  The volitions `i₁` to `i₄` are the volitions of the acts.
 91. The run that is not correct: `p` wills `i₁` and no transition follows; `i₁` is enabled in its last state.
 
 ## Digital Sphere, the examples
@@ -150,7 +150,7 @@ Decisions 93 to 104 are of definitions that Lean T1 and Lean T2 wrote before; th
 103. An instance of an atom with the anonymous variable has a term at each occurrence of it.  A computable atom that is true is ground.
 104. `produce` is defined of any configuration and any head: it removes at each agent, and then adds (`remove`, `add`).  A transition is between any two states; that the states of a run are over `P` is `Run.isOver`.  A label has the act.
 105. Observation (Local state): the Lean statement is of two transitions `n < n′` of a run with no transition between them that takes an act with the participant `p`.  It does not assume that the two transitions take acts with the participant `p`.
-106. Theorem (Grassroots), item 2: "`p` and `q` two persons of `V`" are two persons that differ.
+106. Proposition (Interaction): "`p` and `q` two distinct persons of `V`", as the paper has it since a5251bff.
 107. The implication of an act and the act of an implication are without the name; `λ` and `ε` carry the name.  The fact of a literal (`effOf`, `condOf`) is a fact whose literal it is, chosen; a literal of no fact has a default.
 108. `λ(T)` is the contract with these declarations and implications; that it is well-formed is not stated in Lean.  Its supercontracts are the contracts that `T` is a subcontract of, and those of `ε(G)` are the supercontracts of `G`.  In the third part of Proposition (A contract and its implications), `λ` is taken of the two full texts with one canonical text.
 109. Lemma (A guard on each side): the act has its participants in `P ∪ P′`, as an act that may be taken in a state over `P ∪ P′` has.  That `c` is over `P ∪ P′` is not assumed.
@@ -258,3 +258,7 @@ Decisions 134 to 141 are of 0ac70ad3, 7055551f and 29b5f61d (Lean Paper T2, 2026
 
 175. The acts that `S` holds in `r` (`Holds`) are a smaller set than that of IVMAT at e82bc8b.  An act is in it by an attempt or a transaction only if it has a voter in `S`.  With `S` empty the set is empty by its definition (`not_holds_empty`), so Corollary (Liveness) follows from Proposition (Liveness in a Run with Stopped Agents), and the proposition is of more acts.  Lemma (Termination) is of the acts that `S` does not hold (`termination`), and Lemma (Attempts that Stay) is not needed.  May Hold, Free and Corollary (Liveness with Stopped Agents) are deleted, as in the paper.  Proposed to Distributed #20 (Lean Paper T2, 2026-12-30).
 176. W7 and C4 are those of the Calculus at a5251bff (files 116, 119).  By W7 a guard that is an initiator is a first proposer, with no hypothesis (`firstProposer_of`), so for voters as Definition (Voters, Recipient) has them there is a `Choice` (`exists_choice`) (Lean Paper T2, 2026-12-30).
+
+## The Calculus at 465894fd
+
+177. The quotations of `Grassroots/Calculus/` are of 465894fd, the whole paper compared.  A statement of an earlier commit that the paper has no more (Observations (Local state), (Persons) and (Participants are persons), and the inheritance graph) stays proved, and its docstring says so (Lean Paper T2, 2026-12-30).

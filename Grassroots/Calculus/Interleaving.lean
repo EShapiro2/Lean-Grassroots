@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 5 and Appendix A: interleavings, and item 1 of Theorem
 (Grassroots).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 29b5f61d,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 465894fd,
 sections/01d-grassroots.tex and sections/appendix-grassroots-proofs.tex.
 -/
 import Grassroots.Calculus.Records
@@ -342,7 +342,7 @@ theorem not_correct_of_sequence {P : Set Ag} (r : Run W 𝒢 P) (f : ℕ → ℕ
     rw [hfm, hta] at hl
     exact hno m hm a hl hvol
 
-/-! ## Theorem (Grassroots), item 1 -/
+/-! ## Proposition (Interleaving) -/
 
 section
 variable (hS : ContractSet.WellFormed 𝒢) (hdisj : ∀ p, p ∈ P → p ∉ P')
@@ -386,7 +386,7 @@ theorem participants_one_side {r : Run W 𝒢 P} {r' : Run W 𝒢 P'} {k k' : �
   · exact hdisj p1 ((hs.wills _ hw).2.2.2.1 hp1) hp1P'
   · exact hdisj p2 hp2P ((ht.wills _ hw).2.2.2.1 hp2)
 
-/-- Theorem (Grassroots), item 1.  "Every interleaving of a correct run of `𝒢` over `P` and a
+/-- Proposition (Interleaving).  "Every interleaving of a correct run of `𝒢` over `P` and a
 correct run of `𝒢` over `P'` is a correct run of `𝒢` over `P ∪ P'`."  `P` and `P'` are
 disjoint.
 Difference: widening, reading.  Decisions 15, 16.

@@ -6,7 +6,7 @@ Check: `sh scripts/check.sh`.
 
 ## Grassroots Contracts Calculus
 
-Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `29b5f61d` (2026-12-29).  Lean: `Grassroots/Calculus/`.  C3, C4, W7 and Sections 2.2, 3.3 and 4 are at `465894fd` of its branch `revision` (2026-12-30), which Udi has not yet approved.
+Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `465894fd` of its branch `revision` (2026-12-30), the whole paper, which Udi has not yet approved.  Lean: `Grassroots/Calculus/`.
 
 | Statement of the paper | Lean | State |
 |---|---|---|
@@ -56,14 +56,14 @@ The examples of the paper, as theorems (`Examples.lean`, `ExampleRun.lean`), for
 | A type system and a world | `Examples.TS`, `Examples.W` | defined |
 | Identity, Acquaintance and Friendship (Section 1.1, Appendix A) are a set of contracts of Definition (Set of contracts), with the assumptions of Section 3.2 | `identity`, `acquaintance`, `friendship`, `𝒢`; `wf_𝒢`, `setting` | proved |
 | Acquaintance with its first act, a contract that inherits that act as Encounters does, and one that inherits it from these two, are with Identity a set of contracts of Definition (Set of contracts) (C3) | `Inherited.lean`: `withAcquaint`; `wf_inherited`, `inherited_grassroots` | proved |
-| Acquaintance and Friendship are syntactically grassroots; "Identity is well-formed and has no introductory implication" (Section 6.2) | `acquaintance_grassroots`, `friendship_grassroots`, `wf_identity`, `identity_not_grassroots` | proved |
+| Acquaintance and Friendship are syntactically grassroots; "Identity, Time and Place are well-formed and have no introductory implication", of Identity (Section 6.2) | `acquaintance_grassroots`, `friendship_grassroots`, `wf_identity`, `identity_not_grassroots` | proved |
 | Acquaint is introductory; Introduce is not | `acquaintI_introductory`, `introduce_not_introductory` | proved |
-| The implication with no guard of Section 3.1 "fails Volition"; "It also has no initiator" | `noGuard`; `noGuard_not_w9`, `noGuard_no_initiator`, `noGuard_not_w7` | proved |
+| The implication with no guard of Section 3.1 "fails W7 and W9" | `noGuard`; `noGuard_not_w9`, `noGuard_no_initiator`, `noGuard_not_w7` | proved |
 | Unfriend of Friendship:2 and Deliver proposal of DAO:3 are well-formed | `wf_unfriend`, `wf_deliver` | proved |
-| The run of twelve steps of Section 3.2 is a run | `theRun`, of the transitions `step_0` to `step_19` | proved |
+| The run of eight steps of Section 3.2 is a run | `theRun`, of the transitions `step_0` to `step_19` | proved |
 | No act may be taken in the last state, so the run is correct | `last_not_may`, `theRun_correct` | proved |
-| The local states after steps 2, 7 and 12 | `conf_s2`, `conf_s11`, `conf_s20` | proved |
-| After step 5, no act of the volition `i₂` may be taken, since `q` does not will it | `i2_not_may` | proved |
+| The local states after steps 2, 3, 5, 6 and 8 | `conf_s2`, `conf_s8`, `conf_s11`, `conf_s15`, `conf_s20` | proved |
+| After step 4, no act of the volition `i₂` may be taken, since `q` does not will it | `i2_not_may` | proved |
 | A run that is not correct | `badRun`, `badRun_not_correct` | proved |
 
 ## Digital Realisation of Grassroots Contracts

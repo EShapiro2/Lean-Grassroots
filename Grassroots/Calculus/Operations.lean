@@ -86,9 +86,9 @@ the predicates of the result, in it and in its origin. -/
 noncomputable def NamedImp.own (A : Set String) (T : String) (n : NamedImp TS) : NamedImp TS :=
   { n with imp := n.imp.mapLits (ownLit A T), originImp := n.originImp.mapLits (ownLit A T) }
 
-/-- The declaration of the result for a declaration `d` of a contract with a text of `A`.  "A predicate
-declared or lifted by an operation has the result as its origin, and each other predicate of the result has
-the origin that it has in `G`, in `G′` or in `S`."
+/-- The declaration of the result for a declaration `d` of a contract with a text of `A`.  "with the result
+as its origin.  Each other predicate of the result has the origin that it has in `G`, in `G₁, …, Gₖ` or in
+`S`."
 Difference: none. -/
 noncomputable def Decl.own (A : Set String) (T : String) (d : Decl TS) : Decl TS :=
   { d with
@@ -100,8 +100,8 @@ noncomputable def Decl.own (A : Set String) (T : String) (d : Decl TS) : Decl TS
 def Imp.HasPred (C : Imp TS) (φ : Pred) : Prop :=
   (∃ l ∈ C.head, l.atom.pred = φ) ∨ ∃ l ∈ C.body, l.atom.pred = φ
 
-/-- "It has the declarations of `G`, and declarations of the predicates of `C`, other than `undertake`,
-that are not predicates of `G`."
+/-- "adding and augmenting keep its declarations.  They also declare each predicate of `C` or `C′`, other
+than `undertake`, that is not a predicate of `G`, with the result as its origin."
 Difference: representation.  Decision 152. -/
 def Contract.DeclaresWith (G : Contract TS) (C : Imp TS) (R : Contract TS) : Prop :=
   (∀ d ∈ G.decls, d.own {G.text} R.text ∈ R.decls) ∧
@@ -109,9 +109,8 @@ def Contract.DeclaresWith (G : Contract TS) (C : Imp TS) (R : Contract TS) : Pro
     (C.HasPred d.pred ∧ d.pred ≠ Pred.undertake ∧ d.origin = R.text)
 
 /-- Item 1, Adding an implication.
-"`G` with an implication `C` added has the implications of `G` and `C`, with a name and an origin.  It has
-the declarations of `G`, and declarations of the predicates of `C`, other than `undertake`, that are not
-predicates of `G`.  The origin of `C` is `C`, or the origin of an implication of a supercontract of `G`
+"`G` with an implication `C` added has the implications of `G` and `C`, with a name and an origin.  The
+origin of `C` is `C`, or the origin of an implication of a supercontract of `G`
 that `C` augments."
 Difference: representation.  Decision 152. -/
 structure Adding (G : Contract TS) (c : NamedImp TS) (R : Contract TS) : Prop where
@@ -179,10 +178,10 @@ def Decl.LiftedTo (new : Pred → List (ℕ × TS.Ty)) (A : Set String) (T : Str
     cl'.body = cl.body.map fun s => (liftLit W A T ⟨false, cl.self, s⟩).atom
 
 /-- Item 3, Lifting.
-"Let `F` be a set of primitive and derived predicates that `G` declares, other than `person`, none of them
-reflexive."  `G′` is the lift of `G` at `F` if it is `G` with the new arguments `new φ`, each a position and
-a type, of each predicate `φ` of `F`.  `F` has the predicates that have a new argument.  "The lift is defined
-if its implications and its clauses are as Section requires."
+"Let `F` be a set of primitive and derived predicates that `G` declares, without `person` and the reflexive
+ones."  `G′` is the lift of `G` at `F` if it is `G` with the new arguments `new φ`, each a position and
+a type, of each predicate `φ` of `F`.  `F` has the predicates that have a new argument.  "An operation is
+defined if these requirements hold and its result is a well-formed contract."
 Difference: representation.  Decision 152. -/
 structure Lifting (G : Contract TS) (new : Pred → List (ℕ × TS.Ty))
     (W : NamedImp TS → Pred → List (ℕ × Var)) (R : Contract TS) : Prop where
@@ -197,7 +196,7 @@ structure Lifting (G : Contract TS) (new : Pred → List (ℕ × TS.Ty))
 
 /-- Item 4, Including a supercontract.
 "`G` with `S` included has the declarations and the implications of `G` and of `S`, and the supercontracts
-of `G` other than `S`.  It is defined if no other supercontract of `G` is a subcontract of `S`."
+of `G` other than `S`.  It requires that no other supercontract of `G` is a subcontract of `S`."
 Difference: representation.  Decision 152. -/
 structure Including (G S R : Contract TS) : Prop where
   defined : R.WellFormed 𝒢
@@ -445,8 +444,7 @@ theorem Operation.makes {Gs : Set (Contract TS)} (h : Operation 𝒢 Gs R) (hA :
     exact h.makes hA (hG (Or.inl rfl)) (fun e => hne (Or.inl e.symm)) fun e => hne (Or.inr e.symm)
   | union h => exact h.makes hA hne
 
-/-- "Adding, augmenting and lifting applied to a subcontract of a contract `H` produce a subcontract of
-`H`."
+/-- "Adding, augmenting and lifting keep the supercontracts of `G`".
 Difference: none. -/
 theorem subcontract_keep {G H : Contract TS} (hG : G.IsSuper 𝒢 H)
     (h : (∃ c, Adding 𝒢 G c R) ∨ (∃ n c, Augmenting 𝒢 G n c R) ∨ ∃ new W, Lifting 𝒢 G new W R) :
@@ -506,8 +504,8 @@ theorem Contract.Inherits.grassroots (h𝒢 : ContractSet.WellFormed 𝒢) {Gs :
     (h : R.Inherits 𝒢 Gs) (hg : ∀ G ∈ Gs, G.SyntacticallyGrassroots 𝒢) :
     R.SyntacticallyGrassroots 𝒢 := h.2.2.2.2.2.grassroots h𝒢 hg
 
-/-- Definition (Grassroots contracts inheritance graph).
-"A grassroots contracts inheritance graph has contracts as its nodes, each with a name unique within the
+/-- Not in the paper since a5251bff.  "A grassroots contracts inheritance graph has contracts as its nodes,
+each with a name unique within the
 graph.  Each of its hyperedges is from a contract to contracts it inherits from."
 Difference: none. -/
 structure InheritanceGraph (𝒢 : Set (Contract TS)) where

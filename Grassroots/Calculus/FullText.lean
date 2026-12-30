@@ -97,9 +97,10 @@ theorem Imp.vars_parts (C : Imp TS) : C.vars = C.parts.vars := by
 
 /-! ## The contracts in the grassroots language -/
 
-/-- "A sentence '`N`: `T′:n N′`, only if `K`, with the consent of `A`, and then `E`.' of `T` cites the act
-named `N′` of clause `n` of `T′`, adds to it the conditions `K`, the agents `A` and the effects `E`, and
-names it `N`."  `within` is the clause of `T` that has the citation, and `clause` is `n`.
+/-- "A sentence '`N`: `T′:n N′`, only if `K`, with the consent of `A`, and then `E`.' of `T` cites the one
+act of clause `n` of `T′` named `N′`, or the one act of the clause if `N′` is left out.  It adds the
+conditions `K`, the agents `A` and the effects `E` to the act, and names it `N`."  `within` is the clause of
+`T` that has the citation, and `clause` is `n`.
 Difference: representation.  Decision 160. -/
 structure Citation (ι : Type) where
   within : ℕ
@@ -126,7 +127,7 @@ structure Lang (TS : TypeSystem) (ι : Type) where
   has : ι → ι → Phrase → Phrase
   new : ι → ι → Phrase → List (ℕ × TS.Ty)
 
-/-- The name of a contract and the name of an act: "an act named `N` of a contract". -/
+/-- The name of a contract and the name of an act of it. -/
 abbrev Key := String × String
 
 /-- An act of a full text: its name, its parts, the parts of its origin, the types of its names and the
@@ -138,8 +139,8 @@ structure FAct (TS : TypeSystem) where
   ty : Var → TS.Ty
   one : Set (Var × Var)
 
-/-- The full texts of the contracts.  "with no two acts in the full text of `T` whose origins are acts of
-one name of one contract": so an act of a full text is given by the name of the contract and the name of
+/-- The full texts of the contracts.  "Acts of one origin are one act": so an act of a full text is given by
+the name of the contract and the name of
 the act that is its origin.  `fact T S k f` is the fact `f` of the act `k` of `S` in the phrase that `T`
 has for the phrase of `f`, and `new T S k s` has the position and the name of each new place of the phrase
 that `T` has for `s`.
@@ -168,7 +169,8 @@ def Parts.Facts (p : Parts Effect Condition) (f : Fact) : Prop :=
 /-- A fact of an act of the full text, or of its origin. -/
 def FAct.Facts (a : FAct TS) (f : Fact) : Prop := a.parts.Facts f ∨ a.origin.Facts f
 
-/-- The citation is of the act with the origin `k`: "the act named `N′` of clause `n` of `T′`".  This is a
+/-- The citation is of the act with the origin `k`: "the one act of clause `n` of `T′` named `N′`".  This is
+a
 parametric act of `T′`, or the act that a citation of `T′` names `N′`.
 Difference: none. -/
 inductive Lang.Cited : Citation ι → Key → Prop
@@ -222,7 +224,7 @@ structure IsFullText : Prop where
   /-- "with `T` and the act as its origin" -/
   origin_own : ∀ T, ∀ a ∈ Λ.own T, (X.act T (Λ.name T, a.name)).origin = a.body.parts ∧
     (X.act T (Λ.name T, a.name)).one = {x | x ∈ a.body.one}
-  /-- "A name in an act of `Tᵢ` keeps its type in the full text of `T`." -/
+  /-- "A name in an act of `Tᵢ`, or in an act that `T` cites, keeps its type in the full text of `T`." -/
   ty_keep : ∀ T S, Λ.Inh T S → ∀ k ∈ X.dom S,
     ∀ x ∈ ((Λ.lex S).litParts (X.act S k).parts).vars ∪ ((Λ.lex S).litParts (X.act S k).origin).vars,
       (X.act T k).ty x = (X.act S k).ty x
@@ -235,7 +237,8 @@ theorem IsFullText.dom_cited (hX : IsFullText Λ X) {c : Citation ι} {k : Key} 
   | own ha _ _ => exact (hX.dom _ _).2 (Or.inr (Or.inr ⟨_, ha, rfl⟩))
   | cite hc _ _ h => exact (hX.dom _ _).2 (Or.inr (Or.inl ⟨_, hc, h⟩))
 
-/-- "The clause has one act or citation of the name `N′`."  The clause is `n` of `T′`, for the citation `c`.
+/-- The clause has one act or citation of the name `N′`: "the one act of clause `n` of `T′` named `N′`".
+The clause is `n` of `T′`, for the citation `c`.
 Section 2.2. -/
 structure Lang.OneTerm (c : Citation ι) : Prop where
   some : (∃ a ∈ Λ.own c.target, Λ.within c.target a.name = c.clause ∧ a.name = c.act) ∨
@@ -293,8 +296,8 @@ structure Lang.Wf : Prop where
   /-- "The facts of `T` are of its vocabulary and of the vocabularies of the contracts that it is a
   subcontract of." -/
   facts : ∀ S, ∀ k ∈ X.dom S, ∀ f, (X.act S k).Facts f → (Λ.lex S).Has f.phrase
-  /-- "If a contract that `T` inherits from has another phrase `s′` for `s`, this is the phrase that `T`
-  has for `s′`." -/
+  /-- "If a contract that `T` inherits from has another phrase `s′` for `s`, it is the phrase that `T` has
+  for `s′`." -/
   coherent : ∀ T T' S, Λ.Inh T T' → Λ.Inh T' S → ∀ k ∈ X.dom S, ∀ f, (X.act S k).Facts f →
     X.fact T S k f = X.fact T T' k (X.fact T' S k f)
   phrase : ∀ T S, Λ.Inh T S → ∀ k ∈ X.dom S, ∀ f, (X.act S k).Facts f →

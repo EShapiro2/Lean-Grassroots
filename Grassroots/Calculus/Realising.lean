@@ -2,7 +2,7 @@
 Grassroots Contracts Calculus, Section 2.3 (Realising the Grassroots Language): Definition (Atoms of a
 vocabulary), Definition (Implication of an act, act of an implication), Definition (The two maps),
 Proposition (A contract and its implications), Observation (The set of the contracts).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 29b5f61d, sections/01b2-realising.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 465894fd, sections/01b2-realising.tex.
 -/
 import Grassroots.Calculus.Language
 
@@ -55,7 +55,7 @@ structure Lexicon (TS : TypeSystem) where
   pred : Phrase → Pred
   args : Phrase → List (Tm ℕ)
   /-- "The origin of the predicate of a phrase `s` is `T` if no contract that `T` inherits from or is a
-  subcontract of has `s`, and otherwise its origin there." -/
+  subcontract of has `s` or a phrase for which `T` has `s`, and otherwise its origin there." -/
   origin : Phrase → String
 
 /-- The filler of each place of a fact. -/
@@ -84,8 +84,8 @@ structure Wf : Prop where
     ∃ ts, L.args ph = ts ++ [Tm.leaf (ph.places - 1)]
   counted : ∀ ph ∈ L.vocab.phrases, L.vocab.counted ph = true →
     ∃ ts, L.args ph = ts ++ [Tm.leaf (L.vocab.number ph)]
-  /-- "The phrase '`x` has undertaken `c`', of every vocabulary, has the atom `undertake(x, c)`, with
-  `c` of the type contract, and no vocabulary declares `undertake`." -/
+  /-- "The phrase '`x` has undertaken `c`', of every vocabulary, has the atom `undertake(x, c)`, with `c` of
+  the type contract."  No vocabulary declares `undertake`. -/
   undertake : L.pred undertakePhrase = Pred.undertake ∧ L.args undertakePhrase = [Tm.leaf 1] ∧
     undertakePhrase ∉ L.vocab.phrases
 
@@ -108,8 +108,9 @@ def clauseOf (ph : Phrase) (d : DerivedBy TS) : Clause TS where
   body := d.facts.map L.atomOf
   ty := d.ty
 
-/-- "The vocabulary declares the predicate `φ`, …, as computable or derived if the phrase is so
-declared and as primitive otherwise, and as reflexive, persistent, functional or counted if the phrase
+/-- "The vocabulary of `T` declares the predicate `φ` of each of its atoms `φ(x, x₁, …, xₖ)` other than
+`undertake(x, c)`, with the types of `x₁, …, xₖ`.  The predicate is computable or derived if the phrase is
+so declared, and otherwise primitive, and it is reflexive, persistent, functional or counted if the phrase
 is."
 Difference: none. -/
 def decls : List (Decl TS) :=
@@ -395,11 +396,11 @@ structure Text (TS : TypeSystem) where
   text : String
   full : FullText TS
 
-/-- `λ(T)`, "taken with the canonical text of `T`". -/
+/-- `λ(T)`.  "Let each `λ(T)` have the canonical text of `T`". -/
 def Text.lam (T : Text TS) : Contract TS := T.lex.lam T.text T.full
 
-/-- Observation (The set of the contracts).  "The contracts `λ(T)`, one for each canonical text, are a
-set `𝒢` of Definition (Syntax), with the canonical text of `T` as that of `λ(T)`."
+/-- Observation (The set of the contracts).  "The contracts `λ(T)`, one for each canonical text, are a set
+`𝒢` of Definition (Set of contracts)."
 Difference: reading.  Decision 141.
 Implies: `𝒯` is the contracts `T`, one for each canonical text, by `hone`.  `hwf` is "We consider
 contracts `T` for which `λ(T)` is a well-formed contract"; S3 is in it, by decision 8.  `hsub` is that

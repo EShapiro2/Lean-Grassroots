@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 3.2: facts of truth, and of the literals of a head, that the
 proofs use.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 29b5f61d, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 465894fd, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Basic
 
@@ -75,7 +75,7 @@ theorem trueAt_person {c : Config Ag} {p : Ag} (h : W.person p) :
   Or.inl (Or.inl ⟨sig_primitive_person, Or.inl ⟨⟨Pred.person, []⟩, Or.inr (Or.inr ⟨h, rfl, rfl⟩),
     rfl, .nil⟩⟩)
 
-/-- "By C4, `person` is true at a person only." -/
+/-- "with `person` if `p` is a person": by C4, `person` is true at a person only. -/
 theorem TrueAt.person {c : Config Ag} (hc : ∀ p, ∀ A ∈ c p, A.pred ≠ Pred.person) {q : Ag}
     (h : TrueAt W (sig 𝒢) c q ⟨Pred.person, []⟩) : W.person q := by
   rcases (trueAt_primitive hS sig_primitive_person).1 h with ⟨a, ha, hp, hargs⟩ | ⟨h, -⟩

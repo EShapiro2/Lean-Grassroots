@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 5 and Appendix A: item 2 of Theorem (Grassroots).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 29b5f61d,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 465894fd,
 sections/01d-grassroots.tex and sections/appendix-grassroots-proofs.tex.
 -/
 import Grassroots.Calculus.Records
@@ -536,9 +536,9 @@ theorem introAct_facts {K : Contract TS} (hK : K ∈ 𝒢) {n : NamedImp TS} (hn
       · exact h4.1 (hx ▸ hxg)
       · exact h4.1 (hy ▸ hyg)
 
-/-- Theorem (Grassroots), item 2.  "Let `r` be a finite run of `𝒢` over `V`, and `p` and `q` two
-persons of `V`.  …  For each syntactically grassroots
-contract `G` of `𝒢`, the run `r` is a prefix of a correct run of `𝒢` over `V` that takes an act
+/-- Proposition (Interaction).  "Let `r` be a finite run of `𝒢` over `V`, `p` and `q` two distinct persons
+of `V`, and `G` a syntactically grassroots contract of `𝒢`."  "The run `r` is a prefix of a correct run of
+`𝒢` over `V` that takes an act
 guarded by `p` and `q`, of `G` or of a supercontract of `G`, when both have undertaken `G`."
 Difference: widening, reading.  Decisions 15, 106.
 Implies: A run of the paper is a run of Lean, by decisions 14 and 15.  `r.Finite` is that `r` is

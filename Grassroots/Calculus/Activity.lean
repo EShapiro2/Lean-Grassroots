@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 1 (the definition of a grassroots contract), Section 5,
-Definition (Activity), and Corollary (Grassroots contracts) with its proof of Appendix A.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 29b5f61d,
+Definition (Activity), and Theorem (Grassroots) with its proof of Appendix A.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 465894fd,
 main.tex, sections/01d-grassroots.tex and sections/appendix-grassroots-proofs.tex.
 -/
 import Grassroots.Calculus.Interleaving
@@ -24,9 +24,9 @@ Difference: representation.  Decision 19. -/
 noncomputable def Run.speechActs (r : Run W 𝒢 P) : ℕ → Option (Act TS Ag) :=
   subseq Label.act? r.label
 
-/-- The acts of the projection on `G`: "the acts of `G` and of its supercontracts, the acts with a
-predicate of `G` in their heads, and the acts that create an agent", and "the acts by which an
-agent undertakes the terms of a contract of `𝒢`".
+/-- The acts of the projection on `G`: "the acts of `G` and of its supercontracts, and the acts with a
+predicate of `G` in their heads.  It also has the acts that create an agent, and the acts by which an agent
+undertakes the terms of a contract of `𝒢`".
 Difference: reading.  Decision 21. -/
 def InProjection (W : World TS Ag) (𝒢 : Set (Contract TS)) (G : Contract TS) (a : Act TS Ag) :
     Prop :=
@@ -39,9 +39,9 @@ noncomputable def projSel (W : World TS Ag) (𝒢 : Set (Contract TS)) (G : Cont
     (a : Act TS Ag) : Option (Act TS Ag) :=
   if InProjection W 𝒢 G a then some a else none
 
-/-- "Let `G ∈ 𝒢`, and let `s` be a sequence of acts."  "The subsequence of `s` that has the acts of `G` and
-of its supercontracts, the acts with a predicate of `G` in their heads, and the acts that create an
-agent, is the projection on `G` of `s`."
+/-- "Let `G ∈ 𝒢`, and let `s` be a sequence of acts."  "The projection on `G` of `s` is its subsequence of
+the acts of `G` and of its supercontracts, and the acts with a predicate of `G` in their heads."  The other
+acts of it are in `InProjection`.
 Difference: representation.  Decision 19. -/
 noncomputable def projection (W : World TS Ag) (𝒢 : Set (Contract TS)) (G : Contract TS)
     (s : ℕ → Option (Act TS Ag)) : ℕ → Option (Act TS Ag) :=
@@ -211,7 +211,7 @@ theorem Run.undertaken_act (r : Run W 𝒢 P) {G : Contract TS} (hG : G ∈ 𝒢
               Const.text.injEq, and_true, true_and] at h
             exact h.symm
 
-/-! ## Corollary (Grassroots contracts) -/
+/-! ## Theorem (Grassroots) -/
 
 /-- "Every set `P ⊂ Π` of persons has an activity under `G` in which each agent of `P` is a
 participant.  By Lemma (Extension) a correct run extends the following run.  Each agent of `P`
@@ -255,7 +255,8 @@ variable (hdisj : ∀ p, p ∈ P → p ∉ P')
 include hdisj
 
 /-- "Take an interleaving of the two runs whose speech acts have the interleaving of the two
-activities as their projection on `G`.  By item 1 it is a correct run of `𝒢` over `P ∪ P'`." -/
+activities as their projection on `G`.  By Proposition (Interleaving) it is a correct run of `𝒢` over `P ∪
+P'`." -/
 theorem exists_run_of_interleaving {G : Contract TS} {r : Run W 𝒢 P} {r' : Run W 𝒢 P'}
     (hr : r.Correct) (hr' : r'.Correct) {s s' : ℕ → Option (Act TS Ag)}
     (hs : s = projection W 𝒢 G r.speechActs) (hs' : s' = projection W 𝒢 G r'.speechActs)
@@ -269,7 +270,7 @@ theorem exists_run_of_interleaving {G : Contract TS} {r : Run W 𝒢 P} {r' : Ru
   rw [Interleaving.label_eq_seq]
   exact hI
 
-/-- "By item 1 of Theorem (Grassroots), an interleaving of an activity under `G` over `P` and an
+/-- "By Proposition (Interleaving), an interleaving of an activity under `G` over `P` and an
 activity under `G` over `P'` is an activity under `G` over `P ∪ P'`." -/
 theorem activity_interleaving {G : Contract TS} {s s' : ℕ → Option (Act TS Ag)}
     (hs : IsActivity W 𝒢 G P s) (hs' : IsActivity W 𝒢 G P' s') (J : SeqInterleaving s s') :
@@ -348,7 +349,7 @@ theorem activity_meet {G : Contract TS} (hG : G ∈ 𝒢) (hsg : G.Syntactically
       Act.guards_subset hform hgq, fun _ => hgp, fun _ => hgq⟩
 
 omit hdisj in
-/-- Corollary (Grassroots contracts).  "Each syntactically grassroots contract of `𝒢` is
+/-- Theorem (Grassroots).  "Each syntactically grassroots contract of `𝒢` is
 grassroots."
 Difference: widening, reading.  Decisions 15, 22, 23, 24.
 Implies: `hS` is that `𝒢` is a well-formed set of contracts, as Definition (Operational semantics)

@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 3.2, Observation (Persons).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 29b5f61d, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 465894fd, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Observations
 
@@ -8,7 +8,7 @@ namespace Grassroots.Calculus
 
 variable {TS : TypeSystem} {Ag : Type} {W : World TS Ag} {𝒢 : Set (Contract TS)} {P : Set Ag}
 
-/-- "The agent of an atom `t₀:ψ(t₁, …, tₙ)` of `ψ` is its argument 0."  The agent `q` is
+/-- Not in the paper since a5251bff.  "The agent of an atom `t₀:ψ(t₁, …, tₙ)` of `ψ` is its argument 0."  The agent `q` is
 argument `j` of the atom `A` at the agent `p`.
 Difference: representation.  Decision 50. -/
 def ArgIs (p : Ag) (A : GAtom Ag) : ℕ → Ag → Prop
@@ -20,7 +20,7 @@ def HeadArgIs (l : HLit) : ℕ → Var → Prop
   | 0, y => l.agent = y
   | j + 1, y => l.atom.args[j]? = some (Tm.leaf (some y))
 
-/-- "Let each implication of a contract of `𝒢` with a head atom `t₀:ψ(t₁, …, tₙ)` have an agent
+/-- Not in the paper since a5251bff.  "Let each implication of a contract of `𝒢` with a head atom `t₀:ψ(t₁, …, tₙ)` have an agent
 `y` as `t_j` and `y:person` in its body."  The implications are those of the contract in `𝒢`.
 Difference: reading.  Decision 50. -/
 def PersonAt (𝒢 : Set (Contract TS)) (ψ : Pred) (j : ℕ) : Prop :=
@@ -40,7 +40,7 @@ theorem Act.head_not_person {a : Act TS Ag} (ha : a.IsAct W 𝒢) {l : GLit Ag} 
   · exact ((hS.wf _ ha.mem).c4 n hn h hin).1
   · simp [Act.bodyLit, Contract.undLit, undertakeAtom]
 
-/-- Observation (Persons).  "In each configuration of a run of `𝒢`, each agent that is argument
+/-- Observation (Persons), not in the paper since a5251bff.  "In each configuration of a run of `𝒢`, each agent that is argument
 `j` of an atom of `ψ` in a local state is a person."
 Difference: widening, reading.  Decisions 15, 50.
 Implies: A run of the paper is a run of Lean, by decisions 14 and 15.  `PersonAt 𝒢 ψ j` is the

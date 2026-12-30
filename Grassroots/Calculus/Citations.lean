@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, of Section 2.2 Definition (Acts and citations of a contract), and of
 Section 4.2 the step of the proof of Proposition (The operations commute) on the citations.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 29b5f61d, sections/01a-english.tex, and, for Section 4.2, commit 465894fd of its branch revision,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 465894fd, sections/01a-english.tex and of its branch revision,
 sections/01c2-english-operations.tex.
 -/
 import Grassroots.Calculus.Realising
@@ -18,9 +18,10 @@ structure Additions where
   guards : List Var
   effects : List Effect
 
-/-- "A sentence '`N`: `T′:n N′`, only if `K`, with the consent of `A`, and then `E`.' of `T` cites the act
-named `N′` of clause `n` of `T′`, adds to it the conditions `K`, the agents `A` and the effects `E`, and
-names it `N`."  This is the act with the additions `a`, and `ty` is the type of each name.  "Two names of an
+/-- "A sentence '`N`: `T′:n N′`, only if `K`, with the consent of `A`, and then `E`.' of `T` cites the one
+act of clause `n` of `T′` named `N′`, or the one act of the clause if `N′` is left out.  It adds the
+conditions `K`, the agents `A` and the effects `E` to the act, and names it `N`."  This is the act with the
+additions `a`, and `ty` is the type of each name.  "Two names of an
 act of the full text of `T` are possibly one if and only if they are so in its origin."
 Difference: representation.  Decision 155. -/
 def ActBody.add (A : ActBody TS) (a : Additions) (ty : Var → TS.Ty) : ActBody TS where
@@ -33,8 +34,8 @@ def ActBody.add (A : ActBody TS) (a : Additions) (ty : Var → TS.Ty) : ActBody 
 namespace Lexicon
 variable (L : Lexicon TS)
 
-/-- "By Definition (Implication of an act), the implication of `a` with the additions of its citations is
-`C` with the literals of the additions added to its guards, to its head and to its body."
+/-- "By Definition (Implication of an act), the implication of `a` with the additions of its citations has
+the literals and the guards of `a` and of the additions."
 Difference: none. -/
 theorem impOf_add (A : ActBody TS) (a : Additions) (ty : Var → TS.Ty) :
     L.impOf (A.add a ty) =
@@ -51,7 +52,8 @@ def InCond (k : Condition) (x : Var) : Prop :=
 
 variable {L}
 
-/-- "If `a` is of the full text of some `Tᵢ`, it is `C`, augmented."  For an act with guards this holds if
+/-- The implication of `a` with the additions of its citations augments that of `a`, `C`.  For an act with
+guards this holds if
 and only if no agent that the act creates is an added agent or in an added condition.
 Difference: narrowing.  Decision 156. -/
 theorem add_augments {A : ActBody TS} (hA : A.guards ≠ []) (a : Additions) (ty : Var → TS.Ty) :

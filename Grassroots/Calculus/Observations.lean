@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 3.2: Observations (Consent), (First act) and Lemma
 (Functional predicates).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 29b5f61d, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 465894fd, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Truth
 
@@ -106,7 +106,7 @@ theorem wills_person {p : Ag} {n : ℕ}
     | none => rw [(r.stop n hl).1]; exact ih h'
     | some l => exact (r.step n l hl).wills_person (r.conf_empty h') (ih h')
 
-/-- Observation (Local state).  "Let `p ∈ P`, and let `t` and `t'` be the transitions of a run
+/-- Observation (Local state), not in the paper since a5251bff.  "Let `p ∈ P`, and let `t` and `t'` be the transitions of a run
 that take two consecutive acts of the activity of `p` in it."  "The local state of `p` after `t`
 is its local state before `t'`."  Here `t` is transition `n` and `t'` is transition `n'`, and no
 transition between them takes an act with the participant `p`.

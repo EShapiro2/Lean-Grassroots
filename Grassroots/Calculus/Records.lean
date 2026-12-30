@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 5 and Appendix A: Lemma (Records), Lemma (A guard on each
 side), and item 3 of Theorem (Grassroots).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 29b5f61d,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 465894fd,
 sections/01d-grassroots.tex and sections/appendix-grassroots-proofs.tex.
 -/
 import Grassroots.Calculus.Observations
@@ -222,8 +222,9 @@ theorem sides {P' : Set Ag} (hdisj : ∀ p, p ∈ P → p ∉ P') {c : Config Ag
       · exact Iff.rfl
     · exact Iff.rfl
 
-/-- Theorem (Grassroots), item 3.  "The first act with a participant in `P` and a participant in
-`P'` that a run of `𝒢` over `P ∪ P'` takes has a guard in `P` and a guard in `P'`, or creates
+/-- Proposition (First common act).  "Let a run of `𝒢` over `P ∪ P'` take an act with a participant in `P`
+and a participant in `P'`."  "The first such act of the run has a guard in `P` and a guard in `P'`, or
+creates
 each of its participants in one of them."  `P` and `P'` are disjoint.
 Difference: widening.  Decision 15.
 Implies: A run of the paper is a run of Lean, by decisions 14 and 15.  `r.Takes n a` with `hin`,

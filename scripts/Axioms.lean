@@ -72,7 +72,9 @@ open Grassroots.Digital
 #print axioms Grassroots.Calculus.Examples.last_not_may
 #print axioms Grassroots.Calculus.Examples.i2_not_may
 #print axioms Grassroots.Calculus.Examples.badRun_not_correct
+#print axioms Grassroots.Calculus.Examples.conf_s8
 #print axioms Grassroots.Calculus.Examples.conf_s11
+#print axioms Grassroots.Calculus.Examples.conf_s15
 #print axioms Grassroots.Calculus.Examples.conf_s20
 #print axioms Grassroots.Calculus.operations_keep
 #print axioms Grassroots.Calculus.subcontract_keep

@@ -210,8 +210,8 @@ theorem OriginOf.image {k : Key} {T : ι} {p : Parts Effect Condition} (h : Orig
     obtain ⟨R, a, ha, hk, m, e, hm⟩ := ih
     exact ⟨R, a, ha, hk, m, e, fun f hf => .cite hc ht hck (hm f hf)⟩
 
-/-- The act has one origin in the phrases of `T` through both.  "With no two
-parametric acts of one name" is `hown`. -/
+/-- The act has one origin in the phrases of `T` through both.  That no two parametric acts of a contract
+have one name is `hown`. -/
 theorem one_origin (hs : WellFounded fun i T => i ∈ Λ.parents T ∨ i ∈ Λ.sub T) (h1 : OneFact Λ X)
     (hname : ∀ S S', Λ.name S = Λ.name S' → S = S')
     (hown : ∀ T, ∀ a ∈ Λ.own T, ∀ a' ∈ Λ.own T, a'.name = a.name → a' = a) {k : Key} {T : ι}
@@ -225,7 +225,8 @@ theorem one_origin (hs : WellFounded fun i T => i ∈ Λ.parents T ∨ i ∈ Λ.
   · rw [From.unique hs h1 (hm _ (Or.inl ⟨e, he, rfl⟩)) (hm' _ (Or.inl ⟨e, he, rfl⟩))]
   · rw [From.unique hs h1 (hm _ (Or.inr ⟨e, he, rfl⟩)) (hm' _ (Or.inr ⟨e, he, rfl⟩))]
 
-/-- "Each name has one type in both": then the types of the names in the acts of the full texts are kept from
+/-- "Each name has one type in the two acts": then the types of the names in the acts of the full texts are
+kept from
 contract to contract.  `ty` is of the parents alone; the field `ty_keep` is of each contract inherited from. -/
 theorem ty_keep_of {V : ι → Key → Set Var}
     (hV : ∀ T S, Λ.Inh T S → ∀ k ∈ X.dom S, V S k ⊆ V T k) (hX : IsFullText Λ X)

@@ -1,7 +1,7 @@
 /-
-Grassroots Contracts Calculus, Section 3.2: the run of twelve steps of Identity, Acquaintance and
+Grassroots Contracts Calculus, Section 3.2: the run of eight steps of Identity, Acquaintance and
 Friendship over two persons, as theorems.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 29b5f61d,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 465894fd,
 sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Examples
@@ -29,7 +29,7 @@ theorem mem_P_2 : (2 : ℕ) ∈ P := Or.inr rfl
 /-- The values: `x` for Alice and `y` for every other variable. -/
 def val2 (x y : ℕ) : Var → Tm ℕ := fun v => if v = "Alice" then Tm.leaf x else Tm.leaf y
 
-/-- "Acquaint, with `p` for `Alice` and `q` for `Bob`." -/
+/-- "Acquaint is taken with `p` for `Alice` and `q` for `Bob`." -/
 def acqAct (x y : ℕ) : Act TS ℕ := ⟨acquaintance, acquaintI, val2 x y⟩
 /-- "Befriend, with `p` for `Alice` and `q` for `Bob`." -/
 def befAct (x y : ℕ) : Act TS ℕ := ⟨friendship, befriend, val2 x y⟩
@@ -114,7 +114,7 @@ theorem acqAct_guards (x y : ℕ) : (acqAct x y).guards W = {x, y} := by
   ext z; simp [Act.guards, acqAct, acquaintI, acquaint, knImp, val2, eq_comm]
 theorem befAct_guards (x y : ℕ) : (befAct x y).guards W = {x, y} := by
   ext z; simp [Act.guards, befAct, befriend, val2, eq_comm]
-/-- "Unfriend, with `p` for `Alice` and `q` for `Bob`, which `p` guards." -/
+/-- "Unfriend with `p` for `Alice` and `q` for `Bob` is guarded by `p`". -/
 theorem unfAct_guards (x y : ℕ) : (unfAct x y).guards W = {x} := by
   ext z; simp [Act.guards, unfAct, unfriend, val2, eq_comm]
 
@@ -503,7 +503,7 @@ theorem step_19 : Step W 𝒢 P s19 (.act (unfAct 0 2)) s20 := act_step may_19
 
 /-! ## The run -/
 
-/-- The labels of the twenty transitions of the twelve steps. -/
+/-- The labels of the twenty transitions of the eight steps. -/
 def labels : List (Label TS ℕ) :=
   [.will 0 ((uI 0).volition W (sig 𝒢)),
     .act (uI 0),
@@ -574,7 +574,7 @@ theorem run_step : ∀ (n : ℕ) (l : Label TS ℕ), labels[n]? = some l →
   | 19, l, h => by simp [labels] at h; subst h; exact step_19
   | n + 20, l, h => by simp [labels] at h
 
-/-- "The following is a run of `𝒢` over `P`, from the initial state": the twelve steps, of
+/-- "The following is a run of `𝒢` over `P`": the eight steps, of
 twenty transitions. -/
 def theRun : Run W 𝒢 P where
   state := states
@@ -617,22 +617,31 @@ theorem theRun_correct : theRun.Correct :=
 
 /-! ## The local states that the paper names -/
 
-/-- After step 2: "Then `c_p = {undertake(T)}`, `W_p` is empty." -/
+/-- After step 2: "Then `c_p = {undertake(T)}`, and `W_p` is empty." -/
 theorem conf_s2 : s2.conf 0 = {undertakeAtom TI} := by
   ext a; conf_tac
 
-/-- After step 7: "Then `c_p = {undertake(T), undertake(T'), knows(q)}`,
-`c_q = {undertake(T), undertake(T'), knows(p)}`, and `W_p` and `W_q` are empty." -/
+/-- After step 3: "Then `c_p = c_q = {undertake(T), undertake(T')}`." -/
+theorem conf_s8 : s8.conf 0 = {undertakeAtom TI, undertakeAtom TA} ∧
+    s8.conf 2 = {undertakeAtom TI, undertakeAtom TA} := by
+  refine ⟨?_, ?_⟩ <;> ext a <;> conf_tac
+
+/-- After step 5: "Then `c_p` has `knows(q)`, `c_q` has `knows(p)`, and `W_p` and `W_q` are
+empty." -/
 theorem conf_s11 : s11.conf 0 = {undertakeAtom TI, undertakeAtom TA, gAtom knows 2} ∧
     s11.conf 2 = {undertakeAtom TI, undertakeAtom TA, gAtom knows 0} ∧ s11.wills = ∅ := by
   refine ⟨?_, ?_, w11⟩ <;> ext a <;> conf_tac <;> tauto
 
-/-- After step 12: "Then `c_p` and `c_q` are as after step 8." -/
+/-- After step 6: "Then `c_p` and `c_q` have `undertake(T'')`." -/
+theorem conf_s15 : undertakeAtom TF ∈ s15.conf 0 ∧ undertakeAtom TF ∈ s15.conf 2 := by
+  constructor <;> conf_tac
+
+/-- After step 8: "Then `c_p` and `c_q` are as after step 6." -/
 theorem conf_s20 : s20.conf 0 = s15.conf 0 ∧ s20.conf 2 = s15.conf 2 := by
   constructor <;> ext a <;> conf_tac <;> constructor
   all_goals first | tauto | (rintro (((h | h) | h) | h) <;> subst h <;> simp)
 
-/-! ## After step 5 -/
+/-! ## After step 4 -/
 
 /-- "`i₂ = ⟨{p, q} ⊢ p:knows(q), q:knows(p)⟩`", the volition of Acquaint with `p` for `Alice` and
 `q` for `Bob`. -/
@@ -642,7 +651,7 @@ theorem i2_eq : (acqAct 0 2).volition W (sig 𝒢) =
   rw [acqAct_parts, acqAct_head (by decide)]
 
 /-- "`p` wills `i₂`.  No act with the volition `i₂` may be taken, since `q` does not will it": the
-state is `s9`, in step 5. -/
+state is `s9`, after step 4. -/
 theorem i2_not_may {a : Act TS ℕ} (hv : a.volition W (sig 𝒢) = (acqAct 0 2).volition W (sig 𝒢)) :
     ¬ MayBeTaken W 𝒢 P s9 a := by
   intro hm

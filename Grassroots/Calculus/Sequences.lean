@@ -1,8 +1,8 @@
 /-
 Sequences, finite or infinite: the subsequence that a selection keeps, and interleavings.
-They serve Definition (Activity) and Corollary (Grassroots contracts) of the Grassroots Contracts
+They serve Definition (Activity) and Theorem (Grassroots) of the Grassroots Contracts
 Calculus, Section 5.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 29b5f61d,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 465894fd,
 sections/01d-grassroots.tex and sections/appendix-grassroots-proofs.tex.
 -/
 import Mathlib.Data.Set.Finite.Basic

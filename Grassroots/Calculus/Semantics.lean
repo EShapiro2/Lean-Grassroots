@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 3.2, Definition (Operational semantics).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 29b5f61d, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 465894fd, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Syntax
 
@@ -268,8 +268,8 @@ def TrueDerived (c : Config Ag) (p : Ag) (s : Atom (Tm (Option Ag))) : Prop :=
 def TrueAt (c : Config Ag) (p : Ag) (s : Atom (Tm (Option Ag))) : Prop :=
   TrueBase W S c p s ∨ TrueDerived W S c p s
 
-/-- "`c ⊨ b`, and `b` holds in `c`."
-"`c ⊨ b`, and `b` holds in `c`, if `s` is true at `p` in `c` for each `p:s ∈ b`, and is not for
+/-- "The body `b` holds in `c`, written `c ⊨ b`, if `s` is true at `p` in `c` for each `p:s ∈ b`, and is not
+for
 each `¬p:s ∈ b`."
 Difference: none. -/
 def Holds (c : Config Ag) (b : List (PLit Ag)) : Prop :=

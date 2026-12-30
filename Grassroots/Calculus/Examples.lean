@@ -2,7 +2,7 @@
 Grassroots Contracts Calculus: the examples of the paper, as theorems.
 Identity, Acquaintance and Friendship (Section 1.1 and Appendix A), the implications of
 Section 3.1, and a type system and a world for them.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 29b5f61d, main.tex,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 465894fd, main.tex,
 sections/01b-contract-object.tex, sections/appendix-languages.tex, sections/01f-implementation.tex.
 -/
 import Grassroots.Calculus.Wards

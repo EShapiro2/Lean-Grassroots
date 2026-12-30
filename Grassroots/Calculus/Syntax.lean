@@ -68,8 +68,7 @@ structure Imp (TS : TypeSystem) where
 /-- The clause `x:φ(x₁, …, xₖ) ← x:s₁, …, x:sₙ` of the declaration of a derived predicate, with the
 types of its variables.
 "The declaration of a derived predicate `φ` has its clause `x:φ(x₁, …, xₖ) ← x:s₁, …, x:sₙ`"
-"As in an implication, each occurrence of the anonymous variable in a clause is existentially quantified
-within its atom, and every other variable is universally quantified."
+"The variables of a clause are quantified as those of an implication."
 Difference: representation.  Decision 134. -/
 structure Clause (TS : TypeSystem) where
   self : Var
@@ -264,8 +263,8 @@ def Augments (C' C : Imp TS) : Prop :=
 
 /-- (W7) "The variables given by an agent `x` are defined inductively."
 "A variable is given by `x` if it occurs in a primitive body atom of `x`.  It is also given by `x` if
-`x ∈ Q`, it occurs in `H`, and one of three holds: it is not an agent variable, `C` creates it, or it
-is an agent of an introductory implication that `C` is or augments.  The last argument of a
+`x ∈ Q`, it occurs in `H`, and one of three holds: it is not an agent variable, `C` creates it, or `x` and
+it are agents of an introductory implication that `C` is or augments.  The last argument of a
 functional computable body atom of `x` is also given by `x` if it has no agent variable and each
 variable of the other arguments of that atom is given by `x`."
 Difference: reading.  Decision 4. -/
@@ -352,8 +351,7 @@ end Imp
 
 /-- A declaration of a predicate, with its origin, the canonical text of a contract.
 "Each predicate that it declares, other than `person`, has an origin, a contract that declares a
-predicate of the same name."  "In a declaration, `φ` is the name of a predicate and `τᵢ` is the type of its
-argument `i`."
+predicate of the same name."  "The type of argument `i` of `φ` is `τᵢ`."
 Difference: representation.  Decisions 10, 110. -/
 structure Decl (TS : TypeSystem) where
   pred : Pred
@@ -368,7 +366,8 @@ structure Decl (TS : TypeSystem) where
 
 /-- An implication of a contract, with its name and its origin.
 "It has a name and each of its implications has a name, a name being a string.  Each implication `C`
-of `G` has an origin, a name of a contract and an implication `C′` that `C` augments, with the name
+of `G` has an origin, the name of `G` or of another contract and an implication `C′` that `C` augments, with
+the name
 of `C′`."
 Difference: none. -/
 structure NamedImp (TS : TypeSystem) where
@@ -563,7 +562,7 @@ end Contract
 /-- "Sets of contracts": `𝒢` is a set of well-formed contracts with S1 to S3.  S3 is in
 `Contract.DeclForm`.  The supercontracts of a contract are finitely many, and it is none of
 them.
-"`𝒢` is a set of well-formed contracts such that:" "Each contract of `𝒢` has a string, its
+"We consider sets `𝒢` of well-formed contracts such that:" "Each contract of `𝒢` has a string, its
 canonical text, and no two have the same canonical text." "`𝒢` has each supercontract of each of
 its contracts."  "A subcontract of a subcontract of a contract `G′` is a subcontract of `G′`."
 Difference: narrowing.  Decisions 7, 8. -/

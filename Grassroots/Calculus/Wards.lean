@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 5, Proposition (Wards).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 29b5f61d,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 465894fd,
 sections/01b-contract-object.tex and sections/01d-grassroots.tex.
 -/
 import Grassroots.Calculus.Projections
@@ -202,8 +202,8 @@ theorem mem_agAct (hxy : f x ≠ f y) {c : Config Ag} {q : Ag} {A : GAtom Ag} :
     rcases hl with rfl | rfl <;> (rw [← hp]; exact hc)
 
 /-- The two guards, two persons, will the volition of the act, and it may then be taken, if its body
-holds and its participants have undertaken its contract.  "Extend `r` … by a Will for each of `g` and
-`q` of the volition of Ward acquaint … and then by that act." -/
+holds and its participants have undertaken its contract.  "Then extend it by Ward acquaint … after a Will of
+its volition for each of `g` and `q`." -/
 theorem agAct_reach
     (hinj : ∀ u ∈ (knImp TS kn x y B o).vars, ∀ v ∈ (knImp TS kn x y B o).vars, u ≠ v → f u ≠ f v)
     (hxy : x ≠ y) {V : Set Ag} (hV : ∀ v ∈ (knImp TS kn x y B o).agents, f v ∈ V)
@@ -482,7 +482,8 @@ theorem trueAt_personLit {c : Config Ag} {C : Imp TS} {f : Var → Ag} {x : Var}
 
 include hS hG hK hKG hna hnae
 
-/-- "Extend `r` as in the proof of item 2 by Acquaint of `g` and `q`": the two persons have
+/-- "Extend `r` as in the proof of Proposition (Interaction) by Acquaint of `g` and `q`": the two persons
+have
 undertaken `G` and know each other, and no agent loses an atom. -/
 theorem reach_acquaint {V : Set Ag} (s : State Ag) {g g' : Ag} (hgV : g ∈ V) (hgV' : g' ∈ V)
     (pg : W.person g) (pg' : W.person g') (hne : g ≠ g') :
@@ -534,8 +535,8 @@ variable {nw : NamedImp TS} (hnw : nw ∈ G.imps) {ow : List (Var × Var)}
 include hnw hnwe hp
 
 omit hKG in
-/-- "then by a Will for each of `g` and `q` of the volition of Ward acquaint with `p` for `Wendy`, `g`
-for `Alice` and `q` for `Bob`, and then by that act.  Its body holds, since after Acquaint `g` knows
+/-- "Then extend it by Ward acquaint with `p` for `Wendy`, `g` for `Alice` and `q` for `Bob`, after a Will
+of its volition for each of `g` and `q`.  Its body holds, since after Acquaint `g` knows
 `q`." -/
 theorem reach_wardAcquaint {V : Set Ag} (s : State Ag) {x g y : Ag} (hxV : x ∈ V) (hgV : g ∈ V)
     (hyV : y ∈ V) (pg : W.person g) (py : W.person y) (h1 : x ≠ g) (h2 : x ≠ y) (h3 : g ≠ y)
@@ -585,10 +586,11 @@ theorem ward_person_key {V : Set Ag} (s : State Ag) {x g y : Ag}
     hp s1 hxV hgV hyV pg py h1 h2 h3 (hw.mono hs1) hk (hs1 x hux) hu1 hu2
   exact ⟨s2, a, hr1.trans hr2, hm, ha, hpx, hpy, hgy⟩
 
-/-- "Extend `r` as in the proof of item 2 by Acquaint of `g` and `g'`, then by Ward acquaint with `q`
-for `Wendy`, `g'` for `Alice` and `g` for `Bob`, and then by Wards acquaint with `p` for `Wendy`, `q` for
-`Will`, `g` for `Alice` and `g'` for `Bob`, each of the two after a Will of its volition for each of `g`
-and `g'`.  By Ward acquaint `g` comes to know `q`, so the body of each of the two acts holds." -/
+/-- "Extend `r` as in the proof of Proposition (Interaction) by Acquaint of `g` and `g'`.  Then extend it by
+two acts, each after a Will of its volition for each of `g` and `g'`.  The first is Ward acquaint with `q`
+for `Wendy`, `g'` for `Alice` and `g` for `Bob`.  The second is Wards acquaint with `p` for `Wendy`, `q` for
+`Will`, `g` for `Alice` and `g'` for `Bob`.  By Ward acquaint `g` comes to know `q`, so the body of each of
+the two acts holds." -/
 theorem wards_key {nww : NamedImp TS} (hnww : nww ∈ G.imps) {oww : List (Var × Var)}
     (hnwwe : nww.imp = wardsAcquaint TS kn wd gd hg oww)
     {V : Set Ag} (s : State Ag) {x y g g' : Ag} (hxV : x ∈ V) (hyV : y ∈ V) (hgV : g ∈ V)
@@ -703,7 +705,7 @@ section
 variable (hS : Setting W 𝒢) (hdisj : ∀ p, p ∈ P → p ∉ P')
 include hS hdisj
 
-/-- "Let `r` be as in the proof of Corollary (Grassroots contracts)": the interleaving of the two
+/-- "Let `r` be as in the proof of Theorem (Grassroots)": the interleaving of the two
 runs, up to the last act of the two activities.  If further transitions from its end lead to an
 act of `G` with `p` and `q` as participants, which each of them that is a person guards, then the
 interleaving of the two activities is a prefix of an activity in which `p` and `q` interact. -/
@@ -908,7 +910,7 @@ theorem wards {G : Contract TS} (hG : G ∈ 𝒢) {kn wd gd hg : Pred} {K : Cont
     exact r'.undertaken_of_participant hS h1 hq
   rcases hpw with pp | hpw
   · rcases hqw with pq | hqw
-    · -- "If `p` and `q` are persons, the claim holds by Corollary (Grassroots contracts)."
+    · -- "If `p` and `q` are persons, the claim holds by Theorem (Grassroots)."
       exact activity_meet hS.wf hdisj hG hsg ⟨r, hr, rfl⟩ ⟨r', hr', rfl⟩ hfin hfin' hp hq pp pq J
     · -- `q` is such a ward and `p` a person
       refine meet_of_key hS hdisj hr hr' hfin hfin' J ?_
