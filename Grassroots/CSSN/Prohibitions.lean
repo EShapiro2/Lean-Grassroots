@@ -2,7 +2,7 @@
 Child-Safe Social Networking: what the clauses of Guardians, Warded Groups, Groups and Children permit only so, or
 forbid, as statements on the acts of a run.  Each has the words of its clause.
 `Forbids C` is the condition on an implication, decided by computation, from which they follow.
-Source: EShapiro2/Children, commit f1aac96, contracts/Children/full-contract.txt.
+Source: EShapiro2/Children, commit 2c5ef42, contracts/Children/full-contract.txt.
 -/
 import Grassroots.CSSN.Consent
 

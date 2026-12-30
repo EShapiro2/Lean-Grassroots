@@ -4,28 +4,12 @@ AppStore:2 List: Bob
 AppStore:2 List: Carol
 AppStore:3 Trust store: Carol
 AppStore:4 Give program: Bob
-Auction:1 Call: Alice
-Auction:1 Forward call: Alice
-Auction:1 Forward call: Bob
-Auction:1 Forward call: Carol
-Auction:1 Send call: Alice
-Auction:1 Send call: Bob
-Auction:2 Bid: Alice
-Auction:2 Bid: Bob
-Auction:3+Second-Score ■ Close: Alice
-Auction:7 Withdraw: Alice
-Basic Democratic Organ:2 Propose: Bob
-Basic Democratic Organ:3 Vote: Bob
-Basic Democratic Organ:4 Act: Bob
-Basic Democratic Organ:5 Admit: Carol
-Basic Democratic Organ:5 Remove: Bob
-Basic Democratic Organ:5 Remove: Carol
-Bonds:1+Denominated Currencies:2+Backed Community Bank:1 Redeem bond against bond: Alice
-Bonds:1+Denominated Currencies:2+Backed Community Bank:1 Redeem bond against bond: Bob
-Bonds:1+Denominated Currencies:2+Backed Community Bank:1 Redeem bond against bond: Carol
 Bonds:1+Denominated Currencies:2+Backed Community Bank:1 Redeem bond: Alice
 Bonds:1+Denominated Currencies:2+Backed Community Bank:1 Redeem bond: Bob
 Bonds:1+Denominated Currencies:2+Backed Community Bank:1 Redeem bond: Carol
+Bonds:1+Denominated Currencies:2+Backed Community Bank:1 Redeem bond against bond: Alice
+Bonds:1+Denominated Currencies:2+Backed Community Bank:1 Redeem bond against bond: Bob
+Bonds:1+Denominated Currencies:2+Backed Community Bank:1 Redeem bond against bond: Carol
 Bonds:1+Denominated Currencies:2+Backed Community Bank:1 Redeem coin against bond: Alice
 Bonds:1+Denominated Currencies:2+Backed Community Bank:1 Redeem coin against bond: Bob
 Bonds:1+Denominated Currencies:2+Backed Community Bank:1 Redeem coin against bond: Carol
@@ -33,21 +17,21 @@ Bonds:1+Denominated Currencies:2+Mutual ■ Redeem bond: Alice
 Bonds:1+Denominated Currencies:2+Mutual ■ Redeem bond: Bob
 Bonds:1+Denominated Currencies:2+Mutual ■ Redeem coin against bond: Alice
 Bonds:1+Denominated Currencies:2+Mutual ■ Redeem coin against bond: Bob
-Bonds:1+Denominated ○ Redeem bond against bond: Alice
-Bonds:1+Denominated ○ Redeem bond against bond: Bob
-Bonds:1+Denominated ○ Redeem bond against bond: Carol
 Bonds:1+Denominated ○ Redeem bond: Alice
 Bonds:1+Denominated ○ Redeem bond: Bob
 Bonds:1+Denominated ○ Redeem bond: Carol
+Bonds:1+Denominated ○ Redeem bond against bond: Alice
+Bonds:1+Denominated ○ Redeem bond against bond: Bob
+Bonds:1+Denominated ○ Redeem bond against bond: Carol
 Bonds:1+Denominated ○ Redeem coin against bond: Alice
 Bonds:1+Denominated ○ Redeem coin against bond: Bob
 Bonds:1+Denominated ○ Redeem coin against bond: Carol
-Bonds:2 Name bond issuer for bond: Alice
-Bonds:2 Name bond issuer for bond: Bob
-Bonds:2 Name bond issuer for bond: Carol
 Bonds:2 Name bond issuer: Alice
 Bonds:2 Name bond issuer: Bob
 Bonds:2 Name bond issuer: Carol
+Bonds:2 Name bond issuer for bond: Alice
+Bonds:2 Name bond issuer for bond: Bob
+Bonds:2 Name bond issuer for bond: Carol
 Bonds:2 Name issuer for bond: Alice
 Bonds:2 Name issuer for bond: Bob
 Bonds:2 Name issuer for bond: Carol
@@ -92,33 +76,15 @@ Coins:4+Bonds:2 Ask: Bob
 Coins:4+Bonds:2 Name issuer: Alice
 Coins:4+Bonds:2 Name issuer: Bob
 Coins:4+Bonds:2 Name issuer: Carol
-Commercial Bank:2 Bank deposit: Dave
-Community Network:2 Arbitrate for the customer without fee: Alice
-Community Network:2 Arbitrate for the customer without fee: Bob
-Community Network:2 Arbitrate for the customer without fee: Gov, of the kind organisation
-Community Network:2 Arbitrate for the customer: Alice
-Community Network:2 Arbitrate for the customer: Bob
-Community Network:2 Arbitrate for the customer: Gov, of the kind organisation
-Community Network:2 Arbitrate for the fee: Alice
-Community Network:2 Arbitrate for the fee: Bob
-Community Network:2 Arbitrate for the fee: Gov, of the kind organisation
-Community Network:2 Arbitrate for the provider without fee: Alice
-Community Network:2 Arbitrate for the provider without fee: Bob
-Community Network:2 Arbitrate for the provider without fee: Gov, of the kind organisation
-Community Network:2 Arbitrate for the provider: Alice
-Community Network:2 Arbitrate for the provider: Bob
-Community Network:2 Arbitrate for the provider: Gov, of the kind organisation
-Community Network:2 Arbitrate without fee: Alice
-Community Network:2 Arbitrate without fee: Bob
-Community Network:2 Arbitrate without fee: Gov, of the kind organisation
-Community Network:2 Arbitrate: Alice
-Community Network:2 Arbitrate: Bob
 Community Network:2 Arbitrate: Gov, of the kind organisation
-Community Network:2 Provider raise: Alice
+Community Network:2 Arbitrate for the customer: Gov, of the kind organisation
+Community Network:2 Arbitrate for the customer without fee: Gov, of the kind organisation
+Community Network:2 Arbitrate for the fee: Gov, of the kind organisation
+Community Network:2 Arbitrate for the provider: Gov, of the kind organisation
+Community Network:2 Arbitrate for the provider without fee: Gov, of the kind organisation
+Community Network:2 Arbitrate without fee: Gov, of the kind organisation
 Community Network:2 Provider raise: Gov, of the kind organisation
-Community Network:2 Raise: Bob
 Community Network:2 Raise: Gov, of the kind organisation
-Consumers' Cooperative:1 Pay fee: Dave
 Denominated Coins:1 First issue: Alice
 Denominated Coins:1+Mutual ■ First issue: Alice
 Denominated Currencies:1 Issue denominated bond: Alice
@@ -149,54 +115,38 @@ Denominated Currencies:2+Mutual ■ Deposit own coins: Alice
 Denominated Currencies:2+Mutual ■ Deposit own coins: Bob
 Denominated Currencies:2+Mutual ■ Deposit with the issuer: Alice
 Denominated Currencies:2+Mutual ■ Deposit with the issuer: Bob
-Denominated Currencies:3 Accept by bond: Alice
-Denominated Currencies:3 Accept by bond: Carol
 Denominated Currencies:3 Accept: Alice
 Denominated Currencies:3 Accept: Carol
-Denominated Currencies:4 Pay accepted coins to the issuer: Alice
-Denominated Currencies:4 Pay accepted coins to the issuer: Bob
+Denominated Currencies:3 Accept by bond: Alice
+Denominated Currencies:3 Accept by bond: Carol
 Denominated Currencies:4 Pay accepted coins: Alice
 Denominated Currencies:4 Pay accepted coins: Bob
 Denominated Currencies:4 Pay accepted coins: Carol
+Denominated Currencies:4 Pay accepted coins to the issuer: Alice
+Denominated Currencies:4 Pay accepted coins to the issuer: Bob
 Denominated Currencies:4 Pay own accepted coins: Alice
 Denominated Currencies:4 Pay own accepted coins: Bob
-Denominated Currencies:4+Mutual ■ Pay accepted coins to the issuer: Alice
-Denominated Currencies:4+Mutual ■ Pay accepted coins to the issuer: Bob
 Denominated Currencies:4+Mutual ■ Pay accepted coins: Alice
 Denominated Currencies:4+Mutual ■ Pay accepted coins: Bob
+Denominated Currencies:4+Mutual ■ Pay accepted coins to the issuer: Alice
+Denominated Currencies:4+Mutual ■ Pay accepted coins to the issuer: Bob
 Denominated Currencies:4+Mutual ■ Pay own accepted coins: Alice
 Denominated Currencies:4+Mutual ■ Pay own accepted coins: Bob
-Digital Auction:1 Call: Alice
-Digital Auction:1 Forward call: Alice
-Digital Auction:1 Forward call: Bob
-Digital Auction:1 Forward call: Carol
-Digital Auction:1 Send call: Alice
-Digital Auction:1 Send call: Bob
-Digital Auction:2 Bid: Alice
-Digital Auction:2 Bid: Bob
-Digital Auction:3+Digital Second-Score Auction:2 Close: Alice
-Digital Auction:7 Withdraw: Alice
-Digital Basic Democratic Organ:2 Propose: Bob
-Digital Basic Democratic Organ:3 Vote: Bob
-Digital Basic Democratic Organ:4 Act: Bob
-Digital Basic Democratic Organ:5 Admit: Carol
-Digital Basic Democratic Organ:5 Remove: Bob
-Digital Basic Democratic Organ:5 Remove: Carol
-Digital Bonds:1+Digital Denominated Currencies:2 Redeem bond against bond: Alice
-Digital Bonds:1+Digital Denominated Currencies:2 Redeem bond against bond: Bob
-Digital Bonds:1+Digital Denominated Currencies:2 Redeem bond against bond: Carol
 Digital Bonds:1+Digital Denominated Currencies:2 Redeem bond: Alice
 Digital Bonds:1+Digital Denominated Currencies:2 Redeem bond: Bob
 Digital Bonds:1+Digital Denominated Currencies:2 Redeem bond: Carol
+Digital Bonds:1+Digital Denominated Currencies:2 Redeem bond against bond: Alice
+Digital Bonds:1+Digital Denominated Currencies:2 Redeem bond against bond: Bob
+Digital Bonds:1+Digital Denominated Currencies:2 Redeem bond against bond: Carol
 Digital Bonds:1+Digital Denominated Currencies:2 Redeem coin against bond: Alice
 Digital Bonds:1+Digital Denominated Currencies:2 Redeem coin against bond: Bob
 Digital Bonds:1+Digital Denominated Currencies:2 Redeem coin against bond: Carol
-Digital Bonds:1+Digital Denominated Currencies:2+Digital Backed Community Bank:1 Redeem bond against bond: Alice
-Digital Bonds:1+Digital Denominated Currencies:2+Digital Backed Community Bank:1 Redeem bond against bond: Bob
-Digital Bonds:1+Digital Denominated Currencies:2+Digital Backed Community Bank:1 Redeem bond against bond: Carol
 Digital Bonds:1+Digital Denominated Currencies:2+Digital Backed Community Bank:1 Redeem bond: Alice
 Digital Bonds:1+Digital Denominated Currencies:2+Digital Backed Community Bank:1 Redeem bond: Bob
 Digital Bonds:1+Digital Denominated Currencies:2+Digital Backed Community Bank:1 Redeem bond: Carol
+Digital Bonds:1+Digital Denominated Currencies:2+Digital Backed Community Bank:1 Redeem bond against bond: Alice
+Digital Bonds:1+Digital Denominated Currencies:2+Digital Backed Community Bank:1 Redeem bond against bond: Bob
+Digital Bonds:1+Digital Denominated Currencies:2+Digital Backed Community Bank:1 Redeem bond against bond: Carol
 Digital Bonds:1+Digital Denominated Currencies:2+Digital Backed Community Bank:1 Redeem coin against bond: Alice
 Digital Bonds:1+Digital Denominated Currencies:2+Digital Backed Community Bank:1 Redeem coin against bond: Bob
 Digital Bonds:1+Digital Denominated Currencies:2+Digital Backed Community Bank:1 Redeem coin against bond: Carol
@@ -204,12 +154,12 @@ Digital Bonds:1+Digital Denominated Currencies:2+Digital Mutual Credit:3 Redeem 
 Digital Bonds:1+Digital Denominated Currencies:2+Digital Mutual Credit:3 Redeem bond: Bob
 Digital Bonds:1+Digital Denominated Currencies:2+Digital Mutual Credit:3 Redeem coin against bond: Alice
 Digital Bonds:1+Digital Denominated Currencies:2+Digital Mutual Credit:3 Redeem coin against bond: Bob
-Digital Bonds:2 Name bond issuer for bond: Alice
-Digital Bonds:2 Name bond issuer for bond: Bob
-Digital Bonds:2 Name bond issuer for bond: Carol
 Digital Bonds:2 Name bond issuer: Alice
 Digital Bonds:2 Name bond issuer: Bob
 Digital Bonds:2 Name bond issuer: Carol
+Digital Bonds:2 Name bond issuer for bond: Alice
+Digital Bonds:2 Name bond issuer for bond: Bob
+Digital Bonds:2 Name bond issuer for bond: Carol
 Digital Bonds:2 Name issuer for bond: Alice
 Digital Bonds:2 Name issuer for bond: Bob
 Digital Bonds:2 Name issuer for bond: Carol
@@ -230,33 +180,15 @@ Digital Coins:4+Digital ■ Ask: Bob
 Digital Coins:4+Digital ■ Name issuer: Alice
 Digital Coins:4+Digital ■ Name issuer: Bob
 Digital Coins:4+Digital ■ Name issuer: Carol
-Digital Commercial Bank:2 Bank deposit: Dave
-Digital Community Network:2 Arbitrate for the customer without fee: Alice
-Digital Community Network:2 Arbitrate for the customer without fee: Bob
-Digital Community Network:2 Arbitrate for the customer without fee: Gov, of the kind organisation
-Digital Community Network:2 Arbitrate for the customer: Alice
-Digital Community Network:2 Arbitrate for the customer: Bob
-Digital Community Network:2 Arbitrate for the customer: Gov, of the kind organisation
-Digital Community Network:2 Arbitrate for the fee: Alice
-Digital Community Network:2 Arbitrate for the fee: Bob
-Digital Community Network:2 Arbitrate for the fee: Gov, of the kind organisation
-Digital Community Network:2 Arbitrate for the provider without fee: Alice
-Digital Community Network:2 Arbitrate for the provider without fee: Bob
-Digital Community Network:2 Arbitrate for the provider without fee: Gov, of the kind organisation
-Digital Community Network:2 Arbitrate for the provider: Alice
-Digital Community Network:2 Arbitrate for the provider: Bob
-Digital Community Network:2 Arbitrate for the provider: Gov, of the kind organisation
-Digital Community Network:2 Arbitrate without fee: Alice
-Digital Community Network:2 Arbitrate without fee: Bob
-Digital Community Network:2 Arbitrate without fee: Gov, of the kind organisation
-Digital Community Network:2 Arbitrate: Alice
-Digital Community Network:2 Arbitrate: Bob
 Digital Community Network:2 Arbitrate: Gov, of the kind organisation
-Digital Community Network:2 Provider raise: Alice
+Digital Community Network:2 Arbitrate for the customer: Gov, of the kind organisation
+Digital Community Network:2 Arbitrate for the customer without fee: Gov, of the kind organisation
+Digital Community Network:2 Arbitrate for the fee: Gov, of the kind organisation
+Digital Community Network:2 Arbitrate for the provider: Gov, of the kind organisation
+Digital Community Network:2 Arbitrate for the provider without fee: Gov, of the kind organisation
+Digital Community Network:2 Arbitrate without fee: Gov, of the kind organisation
 Digital Community Network:2 Provider raise: Gov, of the kind organisation
-Digital Community Network:2 Raise: Bob
 Digital Community Network:2 Raise: Gov, of the kind organisation
-Digital Consumers' Cooperative:1 Pay fee: Dave
 Digital Denominated Coins:1 First issue: Alice
 Digital Denominated Coins:1+Digital Mutual Credit:4 First issue: Alice
 Digital Denominated Currencies:1 Issue denominated bond: Alice
@@ -287,21 +219,21 @@ Digital Denominated Currencies:2+Digital Mutual Credit:3 Deposit own coins: Alic
 Digital Denominated Currencies:2+Digital Mutual Credit:3 Deposit own coins: Bob
 Digital Denominated Currencies:2+Digital Mutual Credit:3 Deposit with the issuer: Alice
 Digital Denominated Currencies:2+Digital Mutual Credit:3 Deposit with the issuer: Bob
-Digital Denominated Currencies:3 Accept by bond: Alice
-Digital Denominated Currencies:3 Accept by bond: Carol
 Digital Denominated Currencies:3 Accept: Alice
 Digital Denominated Currencies:3 Accept: Carol
-Digital Denominated Currencies:4 Pay accepted coins to the issuer: Alice
-Digital Denominated Currencies:4 Pay accepted coins to the issuer: Bob
+Digital Denominated Currencies:3 Accept by bond: Alice
+Digital Denominated Currencies:3 Accept by bond: Carol
 Digital Denominated Currencies:4 Pay accepted coins: Alice
 Digital Denominated Currencies:4 Pay accepted coins: Bob
 Digital Denominated Currencies:4 Pay accepted coins: Carol
+Digital Denominated Currencies:4 Pay accepted coins to the issuer: Alice
+Digital Denominated Currencies:4 Pay accepted coins to the issuer: Bob
 Digital Denominated Currencies:4 Pay own accepted coins: Alice
 Digital Denominated Currencies:4 Pay own accepted coins: Bob
-Digital Denominated Currencies:4+Digital Mutual Credit:3 Pay accepted coins to the issuer: Alice
-Digital Denominated Currencies:4+Digital Mutual Credit:3 Pay accepted coins to the issuer: Bob
 Digital Denominated Currencies:4+Digital Mutual Credit:3 Pay accepted coins: Alice
 Digital Denominated Currencies:4+Digital Mutual Credit:3 Pay accepted coins: Bob
+Digital Denominated Currencies:4+Digital Mutual Credit:3 Pay accepted coins to the issuer: Alice
+Digital Denominated Currencies:4+Digital Mutual Credit:3 Pay accepted coins to the issuer: Bob
 Digital Denominated Currencies:4+Digital Mutual Credit:3 Pay own accepted coins: Alice
 Digital Denominated Currencies:4+Digital Mutual Credit:3 Pay own accepted coins: Bob
 Digital Financial Organisation:1 Accept by bond for Orga: Dave
@@ -468,10 +400,10 @@ Digital Groups:3 Leave: Alice
 Digital Groups:3 Leave: Bob
 Digital Groups:3 Remove: Alice
 Digital Groups:3 Remove: Bob
-Digital Groups:4+Digital Warded Groups:1 Deliver leader: Alice
-Digital Groups:4+Digital Warded Groups:1 Deliver leader: Bob
 Digital Groups:4+Digital Warded Groups:1 Deliver: Alice
 Digital Groups:4+Digital Warded Groups:1 Deliver: Bob
+Digital Groups:4+Digital Warded Groups:1 Deliver leader: Alice
+Digital Groups:4+Digital Warded Groups:1 Deliver leader: Bob
 Digital Groups:4+Digital Warded Groups:1 Post: Alice
 Digital Guardians:2 Allow: Alice
 Digital Guardians:2 Disallow: Alice
@@ -487,6 +419,8 @@ Digital Guardians:2+Digital Backed Community Bank:6 Disallow: Alice
 Digital Guardians:2+Digital Basic Democratic Organ:5 End guardian: Bob
 Digital Guardians:2+Digital Basic Democratic Organ:5 End guardian: Carol
 Digital Guardians:2+Digital Basic Democratic Organ:5 Make guardian: Carol
+Digital Guardians:2+Digital Basic Democratic Organ:5 Make ward guardian: Alice
+Digital Guardians:2+Digital Basic Democratic Organ:5 Make ward guardian: Bob
 Digital Guardians:2+Digital Warded Groups:3 Guardian unfriend: Bob
 Digital Guardians:2+Digital ■ End guardian: Bob
 Digital Guardians:2+Digital ■ End guardian: Carol
@@ -517,12 +451,6 @@ Digital Guardians:4+Digital Backed Community Bank:6 Wards befriend: Bob
 Digital Guardians:4+Digital Backed Community Bank:6 Wards of one guardian befriend: Alice
 Digital Guardians:5 Retired friend: Dave
 Digital Guardians:5 Retired guardian: Dave
-Digital Local Overlay:4 Send location: Alice
-Digital Local Overlay:4 Send location: Bob
-Digital Local Overlay:4 Share: Alice
-Digital Local Overlay:4 Share: Bob
-Digital Local Overlay:4 Stop sharing: Alice
-Digital Local Overlay:4 Stop sharing: Bob
 Digital Notes:1+Digital Denominated Coins:1 Issue: Alice
 Digital Notes:1+Digital Denominated Coins:1+Digital Mutual Credit:4 Issue: Alice
 Digital Notes:2+Digital Denominated Currencies:2 Swap: Alice
@@ -559,20 +487,6 @@ Digital Organisation:4+Digital Backed Community Bank:1 Retire: Alice
 Digital Organisation:4+Digital Backed Community Bank:6 Establish: Bob
 Digital Organisation:4+Digital Shareholding Corporation:2 Establish: Bob
 Digital Organisation:4+Digital Shareholding Corporation:2 Retire: Alice
-Digital Overlay:1 Point friend: Alice
-Digital Overlay:1 Point friend: Bob
-Digital Overlay:1+Digital Local Overlay:1 Point friend: Alice
-Digital Overlay:1+Digital Local Overlay:1 Point friend: Bob
-Digital Overlay:2 Point transitive: Alice
-Digital Overlay:2 Point transitive: Bob
-Digital Overlay:2 Point transitive: Carol
-Digital Overlay:2+Digital Local Overlay:2+Digital Second-Score Auction:1 Point transitive: Alice
-Digital Overlay:2+Digital Local Overlay:2+Digital Second-Score Auction:1 Point transitive: Bob
-Digital Overlay:2+Digital Local Overlay:2+Digital Second-Score Auction:1 Point transitive: Carol
-Digital Overlay:3 Unpoint: Alice
-Digital Overlay:3 Unpoint: Bob
-Digital Overlay:3+Digital Local Overlay:3 Unpoint: Alice
-Digital Overlay:3+Digital Local Overlay:3 Unpoint: Bob
 Digital Place:1 Appear: Alice
 Digital Place:1 Go: Alice
 Digital Programs:1 Publish: Carol
@@ -583,27 +497,21 @@ Digital Programs:2 Untrust: Carol
 Digital Programs:3 Carry: Carol
 Digital Programs:3 Offer: Alice
 Digital Programs:3 Offer: Carol
-Digital Programs:4 Install own: Alice
 Digital Programs:4 Install: Alice
 Digital Programs:4 Install: Carol
+Digital Programs:4 Install own: Alice
 Digital Programs:5 Invite: Alice
 Digital Programs:5 Invite: Bob
 Digital Programs:5 Invite: Carol
+Digital Programs:6 Leave: Alice
+Digital Programs:6 Leave: Carol
 Digital Programs:6 Leave participant: Alice
 Digital Programs:6 Leave participant: Bob
 Digital Programs:6 Leave participant: Carol
-Digital Programs:6 Leave: Alice
-Digital Programs:6 Leave: Carol
 Digital Programs:6 Left: Alice
 Digital Programs:6 Left: Carol
-Digital Recommendations:2 Show: Carol
-Digital Recommendations:3 Withdraw shown: Carol
-Digital Shareholding Corporation:1 Claim: Carol
 Digital Time:1 First time: Alice
 Digital Time:1 Next time: Alice
-Digital Trading Company:1 Buy: Frank
-Digital Trading Company:3 Sell: Frank
-Digital Trading Company:3+Digital Consumers' Cooperative:2 Sell: Frank
 Digital Ward:2+Digital Guardians:5+Digital Warded Groups:3 Retire: Alice
 Digital Ward:2+Digital Guardians:5+Digital ■ Ward retire: Alice
 Digital Ward:2+Digital ■ Retire: Alice
@@ -623,8 +531,6 @@ Digital Warded Groups:3 Wards of one guardian join: Alice
 Digital Warded Signing:1 Ward sign: Alice
 Digital Warded Signing:2 Ward forward: Alice
 Digital Warded Signing:2 Ward forward: Bob
-Digital Websites:3 Read homepage: Alice
-Digital Websites:3 Read: Alice
 Enrolment:1 Enrol: Alice
 Enrolment:1 Organisation befriend: Alice
 Enrolment:1 Organisations befriend: Alice
@@ -810,16 +716,16 @@ Groups:3 Leave: Bob
 Groups:3 Remove: Alice
 Groups:3 Remove: Bob
 Groups:4+Warded Groups:1+Quiet Hours:3+Mute:1+Roll ■ Deliver: Carol
-Groups:4+Warded Groups:1+Quiet ■ Deliver leader: Alice
-Groups:4+Warded Groups:1+Quiet ■ Deliver leader: Bob
 Groups:4+Warded Groups:1+Quiet ■ Deliver: Alice
 Groups:4+Warded Groups:1+Quiet ■ Deliver: Bob
+Groups:4+Warded Groups:1+Quiet ■ Deliver leader: Alice
+Groups:4+Warded Groups:1+Quiet ■ Deliver leader: Bob
 Groups:4+Warded Groups:1+Roll ■ Deliver: Carol
-Groups:4+Warded ■ Deliver leader: Alice
-Groups:4+Warded ■ Deliver leader: Bob
 Groups:4+Warded ■ Deliver: Alice
 Groups:4+Warded ■ Deliver: Bob
 Groups:4+Warded ■ Deliver: Carol
+Groups:4+Warded ■ Deliver leader: Alice
+Groups:4+Warded ■ Deliver leader: Bob
 Groups:4+Warded ■ Post: Alice
 Guardians:2 Allow: Alice
 Guardians:2 Disallow: Alice
@@ -835,6 +741,8 @@ Guardians:2+Backed Community Bank:6 Disallow: Alice
 Guardians:2+Basic Democratic Organ:5 End guardian: Bob
 Guardians:2+Basic Democratic Organ:5 End guardian: Carol
 Guardians:2+Basic Democratic Organ:5 Make guardian: Carol
+Guardians:2+Basic Democratic Organ:5 Make ward guardian: Alice
+Guardians:2+Basic Democratic Organ:5 Make ward guardian: Bob
 Guardians:2+Children:6 Allow: Alice
 Guardians:2+Children:6+Growing ■ End guardian: Wendy, of the kind child
 Guardians:2+Children:6+Growing ■ Guardian resign: Wendy, of the kind child
@@ -897,12 +805,6 @@ Library:2 Lend: Alice
 Library:2 Lend: Bob
 Library:3 Return: Alice
 Library:3 Return: Bob
-Local Overlay:4 Send location: Alice
-Local Overlay:4 Send location: Bob
-Local Overlay:4 Share: Alice
-Local Overlay:4 Share: Bob
-Local Overlay:4 Stop sharing: Alice
-Local Overlay:4 Stop sharing: Bob
 Mute:1 Leader mute: Carol
 Mute:1 Leader unmute: Carol
 Mute:1 Mute: Carol
@@ -946,28 +848,11 @@ Organisation:4+Backed Community Bank:1 Retire: Alice
 Organisation:4+Backed Community Bank:6 Establish: Bob
 Organisation:4+Shareholding ■ Establish: Bob
 Organisation:4+Shareholding ■ Retire: Alice
-Overlay:1 Point friend: Alice
-Overlay:1 Point friend: Bob
-Overlay:1+Local ■ Point friend: Alice
-Overlay:1+Local ■ Point friend: Bob
-Overlay:2 Point transitive: Alice
-Overlay:2 Point transitive: Bob
-Overlay:2 Point transitive: Carol
-Overlay:2+Local Overlay:2+Second-Score ■ Point transitive: Alice
-Overlay:2+Local Overlay:2+Second-Score ■ Point transitive: Bob
-Overlay:2+Local Overlay:2+Second-Score ■ Point transitive: Carol
-Overlay:3 Unpoint: Alice
-Overlay:3 Unpoint: Bob
-Overlay:3+Local ■ Unpoint: Alice
-Overlay:3+Local ■ Unpoint: Bob
 Place:1 Appear: Alice
 Place:1 Go: Alice
 Promoted Community Market:1 Post request: Dave, of the kind service
 Provenance Groups:1 Agent message: Alice
 Provenance Groups:1 Agent message: Bob
-Public Websites:2 Drop: Carol
-Recommendations:2 Show: Carol
-Recommendations:3 Withdraw shown: Carol
 Rendezvous:2 Sign link: Dave, of the kind service
 Rendezvous:4 Permit: Dave, of the kind service
 Rendezvous:4 Withdraw: Dave, of the kind service
@@ -977,12 +862,8 @@ Roll Call:3 Clear: Carol
 Safe Places:3 Show: Bob
 Safe Places:4 Show child: Alice
 Safe Places:4 Show on: Will, of the kind child
-Shareholding Corporation:1 Claim: Carol
 Time:1 First time: Alice
 Time:1 Next time: Alice
-Trading Company:1 Buy: Frank
-Trading Company:3 Sell: Frank
-Trading Company:3+Consumers' ■ Sell: Frank
 Ward:2+Guardians:5 Retire: Alice
 Ward:2+Guardians:5+Organisation:4 Ward retire: Alice
 Ward:2+Guardians:5+Organisation:4+Warded Groups:3+Children:4+Child ○ Ward retire: Alice

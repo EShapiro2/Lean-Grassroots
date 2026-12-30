@@ -2,8 +2,8 @@
 Child-Safe Social Networking, Sections 4.4 and 4.7, of the contracts Children and Child Browsing: Lemma (Mutuality)
 and Propositions (Guardians' Capabilities), (The Child's Consent) and (Grassroots Property), and the claims on Child
 Browsing.  Each condition on the implications is decided by computation.
-Source: EShapiro2/SGLP, commit 38b9b08, sections/child-safe.tex, sections/browsing.tex and
-sections/appendix-cascade.tex, over EShapiro2/Children, commit f1aac96.
+Source: EShapiro2/SGLP, commit 0aea50c, sections/child-safe.tex, sections/browsing.tex and
+sections/appendix-cascade.tex, over EShapiro2/Children, commit 2c5ef42.
 -/
 import Grassroots.CSSN.Properties
 import Grassroots.CSSN.Prohibitions
