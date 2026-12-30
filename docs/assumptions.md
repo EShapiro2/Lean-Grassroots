@@ -1,0 +1,106 @@
+# What Lean assumes of the contracts, checked on the contracts
+
+By Lean Paper T3, 2026-12-30.  A proof shows no fault in an assumption.  So each assumption of the Lean text on contracts and vocabularies is here, with its check on the contracts themselves.
+
+The contracts are the 185 of `calculus/abstract` and `calculus/digital` of GLP, branch digital-revision, at 478189f16.  The papers are the Calculus 4859b649, the digital paper 6c74619a and IVMAT 38d0b53.
+
+The checks:
+
+- **A**: `python3 -I scripts/compare/assumptions.py GLP/calculus SPHERES`, of this repo.
+- **S**: `calculus/tools/gcsas.py` and `syntax.py` of GLP, on 183 contracts, as Relay and Digital Relay are suspended.  No fault.
+- **R**: read by Lean Paper T3.
+
+## Four assumptions fail
+
+| | Assumption | Fails in | Proposed correction |
+|---|---|---|---|
+| 1 | C3: the names of the predicates of a contract and of its supercontracts are distinct | Auction: it is a subcontract of Local Overlay and of Place, and each declares `is_at`, since Local Overlay inherits from Place | "Auction is a subcontract of Local Overlay." |
+| 2 | C1: the head literals of a predicate of a supercontract are those of one implication of a supercontract | Stays:3, Cancel: Alice pays Bob back in Alice-coins, and no implication of Coins has this head | "Stays inherits from Coins and Time." |
+| 3 | Union: one declaration of each predicate name | Cooperative, Consumers' Cooperative and Democratic Community: `to_admit` and `to_expel` are primitive in Organisation, and Constitution declares them computable | Organisation declares the two phrases computable, and the five contracts that now do so leave them out |
+| 4 | `Phrase`: a phrase has different variables | 48 phrases of 21 abstract contracts, as `x has opened x's website` | "A phrase is a sequence of words and variables.  Its variables are its places, each with a type, the first over agents." |
+
+The Digital contract of each of these contracts fails in the same way.  With corrections 1 to 3, the check A has only failure 4.
+
+## The Calculus
+
+### Implications (`Imp.WellFormed`)
+
+| Assumption | Check | Result |
+|---|---|---|
+| The head is nonempty, the guards are agents, an atom of a head has no anonymous variable (`Form`) | S | holds |
+| W1 to W9 | S | holds |
+| The last argument of a counted predicate is a positive integer (`Typed`) | A, R | holds: a contract that divides a sum has an act for a part that is less than 1 |
+| A reflexive predicate has one argument, an agent (`Typed`) | A | holds: `knows` only |
+
+### Contracts (`Contract.WellFormed`, `ContractSet.WellFormed`)
+
+| Assumption | Check | Result |
+|---|---|---|
+| A computable predicate is not reflexive, persistent or counted, and a counted one is not functional or reflexive (`DeclForm`) | A | holds |
+| No contract declares `undertake` (`DeclForm`) | A | holds |
+| A derived predicate has a well-formed clause | R | no contract declares a derived predicate |
+| C1: each atom is of a predicate of the contract or of a supercontract, or of `undertake` | A | holds |
+| C1: the head literals of a supercontract's predicates are of one of its implications | A | **fails in Stays** |
+| C2: a contract declares `person`, or it has a supercontract | A | holds |
+| C3: an implication has an origin, and an introductory one is its origin | S | holds |
+| C3: distinct names of predicates | A | **fails in Auction** |
+| C4 | S | holds |
+| S1: no two canonical texts are the same | R | holds: the first line of a text is the name |
+| S2: the set has each supercontract, and none is above itself | A | holds |
+
+No Lean proof uses the last sentence of C1, except that of the same sentence of the Digital contracts.
+
+### Computable predicates (`World`, `Setting`)
+
+| Assumption | Check | Result |
+|---|---|---|
+| The truth of a computable atom depends only on the agent, its arguments and the atoms of the predicates of its contract (`comp_local`) | R, the 150 phrases that are not motions | holds: each phrase of time is of a contract with the predicate `time`.  "x reaches y" of Relay depends on the network, and Relay is suspended.  "z judges" of Guardians holds by its sentence "The judgement of a ward follows from its facts by a rule." |
+| A functional computable predicate has one value for its other arguments (`comp_functional`) | R | holds |
+
+### Vocabularies (`Lexicon.Wf`, `Lexicon.decls`)
+
+| Assumption | Check | Result |
+|---|---|---|
+| The first place is the agent of the atom, and each other place is in the atom | A | holds: `d`, `e`, `λ` and `t₀` of three contracts are constants |
+| A phrase has different variables (`Phrase`) | A | **fails** |
+| Of the atoms of two phrases with a common instance, exactly one is an instance of the other (`nested`) | A | holds |
+| The last place of a functional phrase, and the number of a counted one, is the last argument | A | holds |
+| The phrases of one predicate are declared alike | A | holds within each contract |
+| A kind is declared of a phrase of the vocabulary | A | holds |
+
+### The language and the operations (`Lang.Wf`, `NewPlaces`, `Lang.OneTerm`, `OperationsOf`)
+
+| Assumption | Check | Result |
+|---|---|---|
+| A contract is written after those that it names | A | holds |
+| A contract cites a contract that it inherits from or is a subcontract of, and a citation is of one act | S | holds |
+| No two acts of a contract have one name (`own_new`) | S, A | holds |
+| The new places of the phrases of one predicate are at the same positions | A | holds: the denomination in `note` and `escrow_note` |
+| The name in a new place is one name by each parent | R | holds: Denominated Currencies and Denominated Coins both have Dollar |
+| A union has one origin of each predicate | A | holds |
+| A union has one declaration of each predicate | A | **fails in three contracts** |
+| The full text and the operations give the same implications | S | holds: "commute yes" for each contract |
+
+### The propositions of Section 5
+
+| Assumption | Check | Result |
+|---|---|---|
+| Guardians has Ward acquaint and Wards acquaint as the paper writes them, and Acquaintance has Acquaint (`Wards.lean`) | R | holds |
+
+## The digital paper
+
+| Assumption | Check | Result |
+|---|---|---|
+| The assumptions of the Calculus on a set of contracts (`Setting`) | above | as above |
+| No two contracts Digital `G` have one canonical text (`ν` is one-to-one) | R | holds: the first line has the name |
+| Digital `G` has the acts of `G` | `calculus/tools/twins.py` | holds of 80 contracts |
+
+## IVMAT
+
+| Assumption | Check | Result |
+|---|---|---|
+| The assumptions of the Calculus on a set of contracts (`Setting`) | above | as above |
+| The set of contracts is finite | R | holds |
+| The acts have voters, a proposer and a first proposer (`Choice`) | proved | `exists_choice`, by W7 |
+| The voters have deliveries and suffice (`Deliveries`, `Suffice`) | proved in the paper | holds if each participant votes |
+| No guard of an act is possibly one with an agent that undertakes by it (`UndertakersApart`) | S, by C4 | holds |

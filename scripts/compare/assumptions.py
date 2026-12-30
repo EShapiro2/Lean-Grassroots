@@ -1,0 +1,377 @@
+#!/usr/bin/env python3
+"""assumptions.py TREE [SPHERES] --- the assumptions of Lean on contracts and vocabularies, checked on the contracts.
+
+TREE is the directory calculus of a clone of GLP: the first lines and the Logic pragmas of the contracts of
+TREE/abstract and TREE/digital.  SPHERES is what `TREE/tools/spheres.py --tree SPHERES` writes, with
+`tools/gcsas.py` run in SPHERES/abstract and in SPHERES/digital: the implications of each contract.  Without it the
+checks of the implications are left out.
+
+It prints a line for each failure, then the counts.  docs/assumptions.md has the list of the assumptions, and those
+that `tools/syntax.py` of the Calculus checks.  It exits with 1 if an assumption fails."""
+import collections, functools, itertools, os, re, sys
+
+TREE = sys.argv[1]
+KINDS = ('Counted', 'Functional', 'Persistent', 'Reflexive', 'Computable', 'Environment')
+fails = collections.Counter()
+
+
+def fail(kind, c, *a):
+    fails[kind] += 1
+    print('FAIL', kind + ':', c + ':', *a)
+
+
+def split_top(s, sep=','):
+    out, d, cur = [], 0, ''
+    for ch in s:
+        if ch == sep and d == 0:
+            out.append(cur.strip()); cur = ''
+            continue
+        d += (ch == '(') - (ch == ')')
+        cur += ch
+    return out + [cur.strip()] if cur.strip() or out else []
+
+
+def term(s, places):
+    s = s.strip()
+    m = re.fullmatch(r'([^()]+)\((.*)\)', s)
+    if m:
+        return ('f', m[1].strip(), [term(x, places) for x in split_top(m[2])])
+    if s in places:
+        return ('v', s)
+    return ('_',) if s in ('_', 'any') else ('f', s, [])
+
+
+def tvars(t):
+    if t[0] == 'v':
+        yield t[1]
+    elif t[0] == 'f':
+        for x in t[2]:
+            yield from tvars(x)
+
+
+def ren(t, k):
+    return ('v', (k, t[1])) if t[0] == 'v' else ('f', t[1], [ren(x, k) for x in t[2]]) if t[0] == 'f' else t
+
+
+def walk(t, s):
+    while t[0] == 'v' and t[1] in s:
+        t = s[t[1]]
+    return t
+
+
+def unify(a, b, s):
+    a, b = walk(a, s), walk(b, s)
+    if a == b:
+        return s
+    if a[0] == 'v':
+        return {**s, a[1]: b}
+    if b[0] == 'v':
+        return {**s, b[1]: a}
+    if a[0] != 'f' or b[0] != 'f' or a[1] != b[1] or len(a[2]) != len(b[2]):
+        return None
+    for x, y in zip(a[2], b[2]):
+        s = unify(x, y, s)
+        if s is None:
+            return None
+    return s
+
+
+def inst(a, b, s):
+    """a is an instance of b, the variables of b bound by s."""
+    if b[0] == 'v':
+        if b[1] in s:
+            return s if s[b[1]] == a else None
+        return {**s, b[1]: a}
+    if a[0] != 'f' or b[0] != 'f' or a[1] != b[1] or len(a[2]) != len(b[2]):
+        return None
+    for x, y in zip(a[2], b[2]):
+        s = inst(x, y, s)
+        if s is None:
+            return None
+    return s
+
+
+def places(phrase):
+    """The places of a phrase are its words of one letter, with a number after it or not."""
+    out = []
+    for w in re.findall(r"(?<![A-Za-z0-9_'’])([a-z][0-9]?)(?![A-Za-z0-9_'’]|’s? )|(?<![A-Za-z0-9_])([a-z][0-9]?)(?=['’]s\b)", phrase):
+        w = w[0] or w[1]
+        if w != 'a' and w not in out:
+            out.append(w)
+    return out
+
+
+class C:
+    pass
+
+
+ALL = {}
+for sphere in ('abstract', 'digital'):
+    base = os.path.join(TREE, sphere)
+    for d in sorted(os.listdir(base)):
+        f = os.path.join(base, d, 'logic-pragmas.txt')
+        if not os.path.exists(f):
+            print('NO PRAGMAS', sphere, d)
+            continue
+        t = open(f).read().split('\n')
+        c = C(); c.name, c.line, c.sphere, c.text = t[0].strip(), t[1].strip(), sphere, t
+        c.voc, c.kinds, c.defs = [], collections.defaultdict(set), []
+        prag = t[t.index('Logic pragmas.') + 1:] if 'Logic pragmas.' in t else []
+        c.prag = prag
+        for l in prag:
+            m = re.match(r'([A-Z][A-Za-z ]*?): (.*)$', l)
+            if m and m[1] == 'Vocabulary':
+                for it in split_top(m[2].rstrip().rstrip('.'), ';'):
+                    if ' = ' not in it:
+                        fail('unread', c.name, it); continue
+                    ph, a = it.rsplit(' = ', 1)
+                    c.voc.append((ph.strip(), a.strip()))
+            elif m and m[1] in KINDS:
+                for s in split_top(m[2].rstrip().rstrip('.'), ';'):
+                    c.kinds[m[1]].add(s)
+        ln = re.sub(r'\s*\([^()]*\)', '', c.line).rstrip('.')
+        c.inh, c.sub = [], []
+        for part in re.split(r',? and (?=inherits|is a subcontract)|; ', ln[len(c.name):] if ln.startswith(c.name) else ''):
+            m = re.match(r'\s*(inherits from|inherits|is a subcontract of|is (?!a subcontract)|)\s*(.*)', part)
+            names = [x.strip() for x in re.split(r', and |, | and ', m[2]) if x.strip()]
+            (c.sub if 'subcontract' in part else c.inh).extend(names)
+        ALL[c.name] = c
+
+
+
+K5 = ('Counted', 'Functional', 'Persistent', 'Reflexive', 'Computable')
+
+
+def atoms(c):
+    """(contract, phrase, places, predicate, terms) of each phrase that c itself writes in its pragma Vocabulary."""
+    for ph, a in c.voc:
+        pl = places(ph)
+        m = re.fullmatch(r'([a-z][A-Za-z_0-9]*)\((.*)\)', a)
+        if not m:
+            fail('unread', c.name, ph, '=', a); continue
+        yield c.name, ph, pl, m[1], [term(x, pl) for x in split_top(m[2])]
+
+
+OWN = {c.name: list(atoms(c)) for c in ALL.values()}
+
+
+@functools.lru_cache(None)
+def inh(n):
+    """The contracts that n inherits from."""
+    return frozenset(ALL[n].inh).union(*[inh(i) for i in ALL[n].inh])
+
+
+@functools.lru_cache(None)
+def subs(n):
+    """The contracts that n is a subcontract of, by its first line or by a contract that it inherits from."""
+    return frozenset(ALL[n].sub).union(*[subs(i) for i in ALL[n].inh]) - inh(n)
+
+
+@functools.lru_cache(None)
+def supers(n):
+    return frozenset(subs(n)).union(*[supers(s) for s in subs(n)])
+
+
+@functools.lru_cache(None)
+def declared(n):
+    """The predicates that n declares: those of its phrases and of the phrases of the contracts it inherits from."""
+    return frozenset(x[3] for q in {n} | inh(n) for x in OWN[q])
+
+
+@functools.lru_cache(None)
+def phrases(n):
+    d = {}
+    for i in ALL[n].inh:
+        d.update(phrases(i))
+    d.update({x[1]: x[3] for x in OWN[n]})
+    return d
+
+
+@functools.lru_cache(None)
+def kinds(n):
+    d = {p: set() for p in declared(n)}
+    for i in ALL[n].inh:
+        for p, k in kinds(i).items():
+            d[p] |= k
+    for k in K5:
+        for s in ALL[n].kinds[k]:
+            if s in phrases(n):
+                d[phrases(n)[s]].add(k)
+    return {p: frozenset(k) for p, k in d.items()}
+
+
+@functools.lru_cache(None)
+def origins(n, p):
+    r = frozenset().union(*[origins(i, p) for i in ALL[n].inh if p in declared(i)])
+    return r or frozenset([n])
+
+
+def related(x, y):
+    fx, fy = ('f', '', x[4]), ('f', '', y[4])
+    if unify(ren(fx, 0), ren(fy, 1), {}) is None:
+        return 'apart'
+    a, b = inst(fx, fy, {}) is not None, inst(fy, fx, {}) is not None
+    return 'same' if a and b else 'nested' if a or b else 'fail'
+
+
+def check_vocabulary(c):
+    n = c.name
+    for _, ph, pl, p, ts in OWN[n]:
+        vs = [v for t in ts for v in tvars(t)]
+        if ts[0][0] != 'v' or ts[0][1] != pl[0]:
+            fail('the first place is the agent', n, ph)
+        if len(re.findall(r"(?<![A-Za-z0-9_])(?:%s)(?![A-Za-z0-9_₀-₉])" % '|'.join(set(vs)), ph)) > len(set(vs)):
+            fail('different variables (Phrase)', n, ph)
+        for x in pl:
+            if x not in vs:
+                print('read as a constant:', n + ':', repr(x), 'of', ph)
+        for k in ('Functional', 'Counted'):
+            if ph in c.kinds[k] and ts[-1][0] != 'v':
+                fail('functional, counted (Lexicon.Wf)', n, ph)
+        k = {k for k in K5 if ph in c.kinds[k]}
+        if 'Computable' in k and k - {'Computable', 'Functional'} or 'Counted' in k and k - {'Counted'} \
+                or 'Reflexive' in k and (len(ts) != 2 or 'Functional' in k):
+            fail('kinds of a predicate (DeclForm)', n, ph, sorted(k))
+        if p == 'undertake':
+            fail('undertake (Lexicon.Wf)', n, ph)
+    for k in K5:
+        for s in c.kinds[k]:
+            if s not in phrases(n):
+                fail('a kind of a phrase that is not of the vocabulary', n, k, s)
+    if len(set(x[1] for x in OWN[n])) < len(OWN[n]):
+        fail('one atom for a phrase', n)
+    # the atoms of the vocabulary: its phrases and those of the contracts that it inherits from or is a subcontract of
+    has = {}
+    for q in [n] + sorted(inh(n) | supers(n)) + sorted({j for s in supers(n) for j in inh(s)}):
+        for x in OWN[q]:
+            has.setdefault((x[1], x[3], repr(x[4])), x)
+    has = list(has.values())
+    by = collections.defaultdict(list)
+    for x in has:
+        by[x[3]].append(x)
+    for p, l in by.items():
+        top = max(len(x[4]) for x in l)
+        high = [x for x in l if len(x[4]) == top]
+        for x, y in itertools.combinations(l, 2):
+            if len(x[4]) == len(y[4]) and related(x, y) in ('fail', 'same'):
+                fail('nested (Lexicon.Wf)', n, x[1], '|', y[1])
+        for k in sorted({len(x[4]) for x in l} - {top}):       # new places, at the same positions of all atoms
+            def fits(pos):
+                for x in l:
+                    if len(x[4]) == k:
+                        ts = list(x[4])
+                        for q in pos:
+                            ts.insert(q, ('v', 'new%d' % q))
+                        if any(related((0, 0, 0, 0, ts), y) == 'fail' for y in high):
+                            return False
+                return True
+            if not any(fits(pos) for pos in itertools.combinations(range(1, top), top - k)):
+                fail('new places (NewPlaces)', n, p, k, 'to', top)
+    for p in declared(n):
+        ks = {tuple(sorted(k for k in K5 if x[1] in ALL[x[0]].kinds[k])) for x in OWN[n] if x[3] == p}
+        if len(ks) > 1:
+            fail('the phrases of a predicate are declared alike (Lexicon.decls)', n, p, ks)
+
+
+def check_contract(c):
+    n = c.name
+    for q in c.inh + c.sub:
+        if q not in ALL:
+            fail('a contract of the set (S2)', n, q)
+    if n in inh(n) | supers(n):
+        fail('no contract is above itself (Lang.Wf.wf, irrefl)', n)
+    if c.inh and set(c.sub) - {s for i in c.inh for s in subs(i)}:
+        fail('sub_iff (Lang.Wf)', n)
+    if ('person' in declared(n)) == bool(supers(n)):
+        fail('C2', n)
+    seen = {}
+    for q in [n] + sorted(supers(n)):
+        for p in declared(q):
+            if p in seen:
+                fail('C3, distinct names of predicates', n, p, 'of', seen[p], 'and of', q)
+            seen[p] = q
+    for p in declared(n):
+        if len(origins(n, p)) > 1:
+            fail('union, one origin of a predicate', n, p, sorted(origins(n, p)))
+        above = {i: kinds(i)[p] for i in c.inh if p in declared(i)}
+        if len(set(above.values())) > 1:
+            fail('union, one declaration of a predicate', n, p, {i: sorted(k) or ['primitive'] for i, k in above.items()})
+
+
+def literals(s):
+    out = []
+    for x in filter(None, split_top(s)):
+        m = re.match(r'(~?)([a-z][A-Za-z_0-9]*)\((.*)\)$', x)
+        out.append((m[1] == '~', m[2], [a.lstrip('*#') for a in split_top(m[3])]) if m else (x[0] == '~', x.lstrip('~'), []))
+    return out
+
+
+def implications(spheres):
+    file = {c.name.replace(' ', '-').replace("'", ''): c.name for c in ALL.values()}
+    for s in ('abstract', 'digital'):
+        d = os.path.join(spheres, s, 'sasx')
+        for f in sorted(os.listdir(d)):
+            for l in open(os.path.join(d, f)):
+                m = re.match(r"(.*?:\d+\S*) \S+ ([^|:]+): (.*?)<-(.*)$", l.rstrip())
+                if m:
+                    g = re.search(r'guarded by (.*?)(?: possibly |\.?$)', m[4])
+                    yield file[f[:-4]], m[1] + ' ' + m[2], literals(m[3]), \
+                        literals(re.split(r' ?guarded by| ?possibly ', m[4])[0].rstrip('. ')), \
+                        [x.strip() for x in g[1].rstrip('.').split(',')] if g else []
+
+
+def renamings(small, large, s):
+    """The renamings, one to one, that extend s and carry each literal of small to one of large."""
+    if not small:
+        yield s
+        return
+    a = small[0]
+    for b in large:
+        if a[:2] != b[:2] or len(a[2]) != len(b[2]):
+            continue
+        t = dict(s)
+        for x, y in zip(a[2], b[2]):
+            if not x[:1].isupper():
+                ok = x == y
+            elif x in t:
+                ok = t[x] == y
+            else:
+                ok = y[:1].isupper() and y not in t.values()
+                t[x] = y
+            if not ok:
+                break
+        else:
+            yield from renamings(small[1:], large, t)
+
+
+def check_implications(imps):
+    of = collections.defaultdict(list)
+    for i in imps:
+        of[i[0]].append(i)
+    for n, act, H, B, G in imps:
+        mine = declared(n) | {'undertake'}
+        every = mine.union(*[declared(q) for q in supers(n)])
+        for neg, p, a in H + B:
+            if p not in every:
+                fail('C1, a predicate of the contract', n, act, p)
+        rest = [l for l in H if l[1] not in mine]
+        if rest and not any(
+                all(g in s and s[g] in G for g in G1)
+                and all(l in [(x[0], x[1], [s.get(v, v) for v in x[2]]) for x in H1] for l in rest)
+                for q in supers(n) for _, _, H1, B1, G1 in of[q] for s in renamings(H1 + B1, H + B, {})):
+            fail('C1, the head literals of one implication of a supercontract', n, act,
+                 ', '.join('~' * l[0] + '%s(%s)' % (l[1], ','.join(l[2])) for l in rest))
+
+
+if __name__ == '__main__':
+    for c in ALL.values():
+        check_vocabulary(c)
+        check_contract(c)
+    print(len(ALL), 'contracts,', sum(len(c.voc) for c in ALL.values()), 'phrases')
+    if len(sys.argv) > 2:
+        imps = list(implications(sys.argv[2]))
+        check_implications(imps)
+        print(len(imps), 'implications of', len({i[0] for i in imps}), 'contracts')
+    for k, v in sorted(fails.items()):
+        print('%4d  %s' % (v, k))
+    sys.exit(1 if fails else 0)
