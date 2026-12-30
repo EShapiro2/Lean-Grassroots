@@ -208,6 +208,12 @@ variable (f : String → String) (C : Imp TS)
 theorem retext_creates {x : Var} : (C.retext f).Creates x ↔ C.Creates x := by
   simp only [Creates, retext_agents, retext_bodyVars, retext_guards]
 
+theorem Same.retext {C D : Imp TS} (h : C.Same D) : (C.retext f).Same (D.retext f) := by
+  obtain ⟨⟨h1, h2, h3⟩, h4, h5⟩ := h
+  refine ⟨⟨fun l => ?_, fun l => ?_, h3⟩, by simpa only [retext_vars, retext_ty] using h4, h5⟩
+  · simp only [Imp.retext, List.mem_map, h1]
+  · simp only [Imp.retext, List.mem_map, h2]
+
 open Classical in
 theorem retext_createdList : (C.retext f).createdList = C.createdList := by
   simp only [createdList, retext, List.map_map]

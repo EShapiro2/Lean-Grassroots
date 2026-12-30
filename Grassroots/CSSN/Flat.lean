@@ -570,8 +570,10 @@ theorem Ok.wellFormed (h : C.Ok F) : (C.imp F.text).WellFormed (sig F.set) where
       obtain ⟨f', hf', rfl⟩ := mem_head.1 hl'
       exact h6 f' hf' hn (toPred_inj hc.1.symm)
   w6 := fun _ _ _ => trivial
-  w7 := ⟨h.w7.1.imp fun x hx => initiator_of hF hx.2,
-    fun hg => (h.w7.2 hg).imp fun x hx => ⟨hx.1, initiator_of hF hx.2⟩⟩
+  w7 := by
+    by_cases hg : C.guards = []
+    · exact h.w7.1.imp fun x hx => ⟨initiator_of hF hx.2, fun h => absurd hg h⟩
+    · exact (h.w7.2 hg).imp fun x hx => ⟨initiator_of hF hx.2, fun _ => hx.1⟩
   w8 := by
     intro l hl hn t ht v hv hty
     obtain ⟨f, hf, rfl⟩ := mem_head.1 hl
@@ -718,8 +720,9 @@ theorem wf_contract : F.contract.WellFormed F.set where
       · exact (FImp.creates_iff.trans (h4 x (FImp.mem_agents.1 hx))).trans FImp.creates_iff.symm
     · obtain ⟨a, ha, rfl⟩ := List.mem_map.1 hn
       have := hF.intro a ha (h.imp FImp.introductory_iff.1 FImp.introductory_iff.1)
-      show a.originImp.imp F.text = a.imp.imp F.text
+      show (a.originImp.imp F.text).Same (a.imp.imp F.text)
       rw [this]
+      exact .refl _
     · obtain ⟨f, hf, rfl⟩ := List.mem_map.1 hd
       exact ⟨⟨f.origin, f.origin, [⟨Pred.decl f.origin f.pred, false, false, false, false, f.origin, false, none⟩],
         [], []⟩, rfl, f.pred, ⟨_, List.mem_singleton_self _, rfl⟩, F.text, rfl⟩

@@ -323,7 +323,7 @@ theorem MayBeTaken.volition_over {s : State Ag} {a : Act TS Ag} (hm : MayBeTaken
     obtain ⟨t0, ht0, rfl⟩ := List.mem_map.1 ht
     obtain ⟨v, hv, hqv⟩ := occurs_bodyVal hq
     have hvv := Act.occurs_vars (Or.inl hl0) ht0 hv
-    obtain ⟨x, hx, hgiv⟩ := hwf.w7.1
+    obtain ⟨x, ⟨hx, hgiv⟩, -⟩ := hwf.w7
     have hinc : TS.includesAgent (a.imp.ty v) := by
       by_contra hinc
       exact W.no_agent _ hinc _ (hm.isAct.wellTyped v hvv) q hqv

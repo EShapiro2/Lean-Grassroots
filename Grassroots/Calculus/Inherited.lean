@@ -137,7 +137,7 @@ theorem wf_acquaint {T : String} (hT : T = TA ∨ T = TE ∨ T = TB) :
   w4 := ⟨fun _ _ hc => absurd hc (not_comp _), fun _ _ _ hc => absurd hc (no_clause _ _)⟩
   w5 := fun h => by simp [acquaint, knImp] at h
   w6 := fun _ _ _ => trivial
-  w7 := ⟨⟨_, initiator T⟩, fun _ => ⟨"Alice", by simp [acquaint, knImp], initiator T⟩⟩
+  w7 := ⟨"Alice", initiator T, fun _ => by simp [acquaint, knImp]⟩
   w8 := by
     intro l hl _ t ht v hv _
     left
@@ -193,7 +193,7 @@ theorem wf_withAcquaint {T : String} (hT : T = TA ∨ T = TE ∨ T = TB) : (with
     · intro n hn; simp [withAcquaint] at hn; subst hn
       exact ⟨Imp.Augments.refl _, fun _ => Iff.rfl⟩
     · intro n hn _; simp [withAcquaint] at hn; subst hn
-      rfl
+      exact .refl _
     · intro d hd _; simp [withAcquaint] at hd; subst hd
       exact ⟨withAcquaint TA, rfl, "knows", declares_kn TA, T, rfl⟩
   c4 := by

@@ -137,8 +137,7 @@ theorem WellFormed.retext (h : G.WellFormed 𝒢) :
         intro C h
         have := Imp.Introductory.retext e.symm h
         rwa [Imp.retext_cancel (e_cancel e)] at this
-      show n.originImp.retext e = n.imp.retext e
-      rw [h2 n hn (hint.imp (back _) (back _))]
+      exact (h2 n hn (hint.imp (back _) (back _))).retext e
     · intro d' hd' hp
       obtain ⟨d, hd, rfl⟩ := List.mem_map.1 hd'
       have hp0 : d.pred ≠ Pred.person := fun hp0 => hp ((Pred.retext_person_iff e).2 hp0)

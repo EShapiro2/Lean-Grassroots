@@ -210,12 +210,6 @@ structure Including (G S R : Contract TS) : Prop where
   decls : ∀ d, d ∈ R.decls ↔ ∃ K, (K = G ∨ K = S) ∧ ∃ d₀ ∈ K.decls, d = d₀.own {G.text, S.text} R.text
   supers : ∀ T, T ∈ R.supers ↔ T ∈ G.supers ∧ T ≠ S.text
 
-/-- `C` and `D` are one implication: they have the same literals, guards, types of the variables and pairs of
-variables possibly one. -/
-def Imp.Same (C D : Imp TS) : Prop :=
-  ((∀ l, l ∈ C.head ↔ l ∈ D.head) ∧ (∀ l, l ∈ C.body ↔ l ∈ D.body) ∧ ∀ x, x ∈ C.guards ↔ x ∈ D.guards) ∧
-    (∀ x ∈ C.vars, C.ty x = D.ty x) ∧ ∀ v, v ∈ C.one ↔ v ∈ D.one
-
 /-- `n` and `m` have one origin. -/
 def NamedImp.OneOrigin (n m : NamedImp TS) : Prop :=
   n.originContract = m.originContract ∧ n.originName = m.originName ∧ n.originImp.Same m.originImp
@@ -339,11 +333,6 @@ theorem moves_liftLit {W : Pred → List (ℕ × Var)} {T U : String} {C : Imp T
       exact hx.imp (fun ⟨l, hl, e⟩ => ⟨l, hl, Or.inl e⟩) (fun ⟨l, hl, e⟩ => ⟨l, hl, Or.inl e⟩)
     · exact ⟨t, ht, ho⟩
 
-theorem Imp.Introductory.congr {C D : Imp TS} (h : C.Introductory) (h1 : ∀ l, l ∈ C.head ↔ l ∈ D.head)
-    (h2 : ∀ l, l ∈ C.body ↔ l ∈ D.body) (h3 : ∀ x, x ∈ C.guards ↔ x ∈ D.guards) : D.Introductory := by
-  unfold Imp.Introductory Imp.IntroductoryAt Imp.agents at *
-  simpa only [h1, h2, h3] using h
-
 theorem own_introductory {A : Set String} {T : String} {n : NamedImp TS} (h : n.imp.Introductory) :
     (n.own A T).imp.Introductory := (moves_ownLit A T n.imp).introductory n.imp.ty h
 
@@ -367,10 +356,10 @@ theorem Augmenting.makes {G : Contract TS} {n₁ c : NamedImp TS} (h : Augmentin
       have h1 : c.originImp.Introductory := by
         rw [h.origin.1]
         show (n₀.originImp.mapLits _).Introductory
-        rw [(hA.wf K hG hne).c3.2.1 n₀ hn₀ (Or.inl hi)]
-        exact own_introductory (n := n₀) hi
+        exact (moves_ownLit _ _ n₀.originImp).introductory n₀.originImp.ty
+          (((hA.wf K hG hne).c3.2.1 n₀ hn₀ (Or.inl hi)).introductory.2 hi)
       have hc := (h.imps c).2 (Or.inr rfl)
-      exact ⟨c, hc, h.defined.c3.2.1 c hc (Or.inr h1) ▸ h1⟩
+      exact ⟨c, hc, (h.defined.c3.2.1 c hc (Or.inr h1)).introductory.1 h1⟩
     · exact ⟨_, (h.imps _).2 (Or.inl ⟨n₀, hn₀, e, rfl⟩), own_introductory hi⟩
 
 theorem Lifting.makes {G : Contract TS} {new : Pred → List (ℕ × TS.Ty)}
@@ -421,10 +410,10 @@ theorem Union.makes {Gs : Set (Contract TS)} (h : Union 𝒢 Gs R) (hA : Around 
     have hKR : K ≠ R := fun e => hne (e ▸ hK)
     have h4 : (n₀.own (Contract.text '' Gs) R.text).originImp.Introductory := by
       show (n₀.originImp.mapLits _).Introductory
-      rw [(hA.wf K (h.sub hK) hKR).c3.2.1 n₀ hn₀ (Or.inl hi)]
-      exact own_introductory (n := n₀) hi
+      exact (moves_ownLit _ _ n₀.originImp).introductory n₀.originImp.ty
+        (((hA.wf K (h.sub hK) hKR).c3.2.1 n₀ hn₀ (Or.inl hi)).introductory.2 hi)
     have h5 := h4.congr h1 h2 h3
-    exact ⟨n, hn, h.defined.c3.2.1 n hn (Or.inr h5) ▸ h5⟩
+    exact ⟨n, hn, (h.defined.c3.2.1 n hn (Or.inr h5)).introductory.1 h5⟩
 
 variable (𝒢) in
 /-- `R` is the result of an operation applied to the contracts `Gs`.  Including is applied to `G` and its

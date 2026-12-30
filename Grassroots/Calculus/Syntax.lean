@@ -293,7 +293,7 @@ def Initiator (S : Sig TS) (x : Var) : Prop := x ∈ C.agents ∧ ∀ v ∈ C.va
 "`C` has an initiator, in `Q` if `Q` is not empty."
 Difference: none. -/
 def W7 (S : Sig TS) : Prop :=
-  (∃ x, C.Initiator S x) ∧ (C.guards ≠ [] → ∃ x ∈ C.guards, C.Initiator S x)
+  ∃ x, C.Initiator S x ∧ (C.guards ≠ [] → x ∈ C.guards)
 
 /-- `v` occurs in a primitive body atom of `u`. -/
 def InPrimBodyAtomOf (S : Sig TS) (u v : Var) : Prop :=
@@ -360,6 +360,24 @@ structure Terms (C' : Imp TS) (σ : Var → Tm Var) (ρ : Var → Var) : Prop wh
     ρ x = ρ y ∨ (ρ x, ρ y) ∈ C'.one ∨ (ρ y, ρ x) ∈ C'.one → (x, y) ∈ C.one ∨ (y, x) ∈ C.one
 
 end Imp
+
+/-- `C` and `D` are one implication: they have the same literals, guards, types of the variables and pairs of
+variables possibly one. -/
+def Imp.Same {TS : TypeSystem} (C D : Imp TS) : Prop :=
+  ((∀ l, l ∈ C.head ↔ l ∈ D.head) ∧ (∀ l, l ∈ C.body ↔ l ∈ D.body) ∧ ∀ x, x ∈ C.guards ↔ x ∈ D.guards) ∧
+    (∀ x ∈ C.vars, C.ty x = D.ty x) ∧ ∀ v, v ∈ C.one ↔ v ∈ D.one
+
+theorem Imp.Same.refl {TS : TypeSystem} (C : Imp TS) : C.Same C :=
+  ⟨⟨fun _ => Iff.rfl, fun _ => Iff.rfl, fun _ => Iff.rfl⟩, fun _ _ => rfl, fun _ => Iff.rfl⟩
+
+theorem Imp.Introductory.congr {TS : TypeSystem} {C D : Imp TS} (h : C.Introductory) (h1 : ∀ l, l ∈ C.head ↔ l ∈ D.head)
+    (h2 : ∀ l, l ∈ C.body ↔ l ∈ D.body) (h3 : ∀ x, x ∈ C.guards ↔ x ∈ D.guards) : D.Introductory := by
+  unfold Imp.Introductory Imp.IntroductoryAt Imp.agents at *
+  simpa only [h1, h2, h3] using h
+
+theorem Imp.Same.introductory {TS : TypeSystem} {C D : Imp TS} (h : C.Same D) : C.Introductory ↔ D.Introductory :=
+  ⟨fun i => i.congr h.1.1 h.1.2.1 h.1.2.2,
+    fun i => i.congr (fun l => (h.1.1 l).symm) (fun l => (h.1.2.1 l).symm) fun x => (h.1.2.2 x).symm⟩
 
 /-! ## Contracts -/
 
@@ -485,7 +503,7 @@ contract that declares a predicate of the same name."
 Difference: reading.  Decisions 10, 97. -/
 def C3 (𝒢 : Set (Contract TS)) : Prop :=
   (∀ n ∈ G.imps, n.imp.Augments n.originImp ∧ ∀ v, v ∈ n.imp.one ↔ v ∈ n.originImp.one) ∧
-  (∀ n ∈ G.imps, n.imp.Introductory ∨ n.originImp.Introductory → n.originImp = n.imp) ∧
+  (∀ n ∈ G.imps, n.imp.Introductory ∨ n.originImp.Introductory → n.originImp.Same n.imp) ∧
   (∀ d ∈ G.decls, d.pred ≠ Pred.person → ∃ K : Contract TS, K.text = d.origin ∧
     ∃ name, K.Declares (Pred.decl K.text name) ∧ ∃ T, d.pred = Pred.decl T name) ∧
   (∀ T T' name, G.HasPred 𝒢 (Pred.decl T name) → G.HasPred 𝒢 (Pred.decl T' name) → T = T')

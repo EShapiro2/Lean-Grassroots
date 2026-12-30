@@ -39,7 +39,7 @@ theorem exists_choice (hS : ContractSet.WellFormed 𝒢) (V : ActOver W 𝒢 P �
     (h4 : ∀ g g', g.1.volition W (sig 𝒢) = g'.1.volition W (sig 𝒢) → V g = V g') :
     ∃ Ch : Choice W 𝒢 P, Ch.voters = V := by
   have hi : ∀ g : ActOver W 𝒢 P, ∃ x : P, InitiatorAt W 𝒢 g.1 x.1 := fun g => by
-    obtain ⟨v, hv⟩ := g.2.1.wf.w7.1
+    obtain ⟨v, hv, -⟩ := g.2.1.wf.w7
     exact ⟨⟨_, g.2.2.1.1 (initiator_part ⟨v, hv, rfl⟩)⟩, v, hv, rfl⟩
   have hf : ∀ g : ActOver W 𝒢 P, ∃ x : P, g.1.guards W ≠ ∅ → FirstProposer W 𝒢 g.1 x.1 := fun g => by
     by_cases h : g.1.guards W = ∅
@@ -52,8 +52,8 @@ theorem exists_choice (hS : ContractSet.WellFormed 𝒢) (V : ActOver W 𝒢 P �
           Imp.mem_merge_guards.2 ⟨y, hy, rfl⟩
         rw [e] at this
         simp at this
-      obtain ⟨v, hvg, hv⟩ := g.2.1.wf.w7.2 hne
-      exact ⟨⟨_, g.2.2.1.1 (initiator_part ⟨v, hv, rfl⟩)⟩, fun _ => firstProposer_of hS g.2.1 hvg hv⟩
+      obtain ⟨v, hv, hvg⟩ := g.2.1.wf.w7
+      exact ⟨⟨_, g.2.2.1.1 (initiator_part ⟨v, hv, rfl⟩)⟩, fun _ => firstProposer_of hS g.2.1 (hvg hne) hv⟩
   choose st hst using hf
   choose pr hpr using hi
   exact ⟨⟨V, st, pr, h1, h2, h3, h4, hst, fun g _ => hpr g⟩, rfl⟩

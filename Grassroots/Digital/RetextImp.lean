@@ -276,11 +276,7 @@ theorem WellFormed.retext (h : C.WellFormed S) : (C.retext e).WellFormed S' wher
       refine ⟨by rw [retext_agents]; exact hx.1, fun v hv hne => ?_⟩
       rw [retext_vars] at hv
       exact (hx.2 v hv hne).retext hS
-    refine ⟨?_, fun hg => ?_⟩
-    · obtain ⟨x, hx⟩ := h.w7.1
-      exact ⟨x, init x hx⟩
-    · obtain ⟨x, hxg, hx⟩ := h.w7.2 hg
-      exact ⟨x, hxg, init x hx⟩
+    exact h.w7.imp fun x hx => ⟨init x hx.1, hx.2⟩
   w8 := by
     intro l hl hneg t ht v ho hinc
     obtain ⟨l0, hl0, rfl⟩ := List.mem_map.1 hl

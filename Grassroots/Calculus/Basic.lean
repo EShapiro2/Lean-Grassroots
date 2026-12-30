@@ -421,10 +421,7 @@ theorem Contract.withUndertakings_wf {G : Contract TS} {C : Imp TS} (h : C.WellF
       refine ⟨by rw [withUndertakings_agents]; exact h1, fun v hv hne => ?_⟩
       rw [withUndertakings_vars] at hv
       exact withUndertakings_givenBy (h2 v hv hne)
-    obtain ⟨⟨x, hx⟩, h2⟩ := h.w7
-    refine ⟨⟨x, hi x hx⟩, fun hg => ?_⟩
-    obtain ⟨y, hy, hy'⟩ := h2 hg
-    exact ⟨y, hy, hi y hy'⟩
+    exact h.w7.imp fun x hx => ⟨hi x hx.1, hx.2⟩
   · intro l hl hn t ht v hv hinc
     rcases key l hl with h1 | ⟨x, T, rfl, -⟩
     · rcases h.w8 l h1 hn t ht v hv hinc with h2 | h2
@@ -509,7 +506,7 @@ theorem Contract.impliedUndertaking_wf {G : Contract TS} :
     · exact absurd hc (sig_primitive_no_clause hS sig_primitive_undertake cl)
   · have hi : (G.impliedUndertaking : Imp TS).Initiator (sig 𝒢) undertaker :=
       ⟨hag, fun v hv hne => absurd (hvars v hv) hne⟩
-    exact ⟨⟨_, hi⟩, fun _ => ⟨undertaker, by simp [impliedUndertaking], hi⟩⟩
+    exact ⟨undertaker, hi, fun _ => by simp [impliedUndertaking]⟩
   · intro l hl _ t ht v hv
     rw [hh l hl] at ht
     exact absurd hv (undLit_args ht _)

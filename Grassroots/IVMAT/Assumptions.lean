@@ -140,7 +140,7 @@ theorem agent_var {a : Act TS Ag} (ha : a.IsAct W 𝒢) {q : Ag}
     by_cases hq : a.imp.guards = []
     · exfalso
       have wf := ha.impIn.wf hS ha.mem
-      obtain ⟨x, hx, hgiv⟩ := wf.w7.1
+      obtain ⟨x, ⟨hx, hgiv⟩, -⟩ := wf.w7
       -- each variable that `x` has is in the body
       have key : ∀ v, a.imp.GivenBy (sig 𝒢) x v → v ∈ a.imp.bodyVars ∧ x ∈ a.imp.bodyVars := by
         intro v h

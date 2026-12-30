@@ -75,7 +75,7 @@ The Digital contract of each of these contracts failed in the same way.  With co
 |---|---|---|
 | A contract is written after those that it names | A | holds |
 | A contract cites a contract that it inherits from or is a subcontract of, and a citation is of one act | S | holds |
-| No two acts of a contract have one name (`own_new`) | S, A | holds |
+| No two acts of a contract have one name (`own_new`), and no two contracts have one name (`IsFullText.fresh`) | S, A | holds |
 | The new places of the phrases of one predicate are at the same positions | A | holds: the denomination in `note` and `escrow_note` |
 | The name in a new place is one name by each parent | R | holds: Denominated Currencies and Denominated Coins both have Dollar |
 | A union has one origin of each predicate | A | holds |

@@ -299,7 +299,8 @@ structure Lang.Wf : Prop where
   sub_not : ∀ T, ∀ S ∈ Λ.sub T, ¬ Λ.Inh T S
   text_inj : ∀ S S', Λ.text S = Λ.text S' → S = S'
   /-- "No two such sentences of `T` have the same name `N`": this is the third part.  The first two are that
-  a contract that `T` inherits from or cites has not the name of `T`, or has no act of that name. -/
+  a contract that `T` inherits from or cites has not the name of `T`, or has no act of that name.  They follow if
+  no two contracts have the same name (`IsFullText.fresh`). -/
   own_new : ∀ T, ∀ a ∈ Λ.own T, (∀ i ∈ Λ.parents T, (Λ.name T, a.name) ∉ X.dom i) ∧
     (∀ c ∈ Λ.cites T, ¬ Λ.Cited c (Λ.name T, a.name)) ∧ ∀ a' ∈ Λ.own T, a'.name = a.name → a' = a
   /-- "The vocabularies of `T` are its vocabulary and those of the contracts that it is a subcontract of, and
@@ -369,4 +370,60 @@ theorem one_name {Λ : Lang TS ι} {X : Texts TS ι} (h : NewPlaces Λ X) {T S :
     rw [(h.comp T i hi S hS k s).1, (h.comp T i hi S hS k s').1, (h.comp T i hi S hS k s).2,
       (h.comp T i hi S hS k s').2, ih.1, a]
     exact ⟨rfl, b⟩
+
+/-! ## The names of the contracts -/
+
+variable {Λ X}
+
+/-- `S` is `T`, or `T` inherits from it or is a subcontract of it, or a contract between them does. -/
+def Lang.Below (Λ : Lang TS ι) : ι → ι → Prop := Relation.ReflTransGen fun i T => i ∈ Λ.parents T ∨ i ∈ Λ.sub T
+
+theorem Lang.Below.of_cites (hc : ∀ T, ∀ c ∈ Λ.cites T, c.target ∈ Λ.sub T ∨ Λ.Inh T c.target) {T : ι}
+    {c : Citation ι} (h : c ∈ Λ.cites T) :
+    Relation.TransGen (fun i T => i ∈ Λ.parents T ∨ i ∈ Λ.sub T) c.target T := by
+  rcases hc T c h with h | h
+  · exact .single (Or.inr h)
+  · generalize c.target = S at h
+    induction h with
+    | single h => exact .single (Or.inl h)
+    | tail _ h ih => exact .head (Or.inl h) ih
+
+/-- The act of a citation has as its origin an act of a contract that is written no later than the cited one. -/
+theorem Lang.Cited.name_below (hc : ∀ T, ∀ c ∈ Λ.cites T, c.target ∈ Λ.sub T ∨ Λ.Inh T c.target) {c : Citation ι}
+    {k : Key} (h : Λ.Cited c k) : ∃ R, Λ.Below R c.target ∧ k.1 = Λ.name R := by
+  induction h with
+  | own ha _ _ => exact ⟨_, .refl, rfl⟩
+  | cite hb _ _ _ ih =>
+    obtain ⟨R, h1, h2⟩ := ih
+    exact ⟨R, h1.trans (Lang.Below.of_cites hc hb).to_reflTransGen, h2⟩
+
+theorem IsFullText.dom_below (hX : IsFullText Λ X) (hw : WellFounded fun i T => i ∈ Λ.parents T ∨ i ∈ Λ.sub T)
+    (hc : ∀ T, ∀ c ∈ Λ.cites T, c.target ∈ Λ.sub T ∨ Λ.Inh T c.target) (S : ι) :
+    ∀ k ∈ X.dom S, ∃ R, Λ.Below R S ∧ k.1 = Λ.name R := by
+  induction S using hw.induction with
+  | _ S ih =>
+    intro k hk
+    rcases (hX.dom S k).1 hk with ⟨i, hi, h⟩ | ⟨c, hcS, h⟩ | ⟨a, _, rfl⟩
+    · obtain ⟨R, h1, h2⟩ := ih i (Or.inl hi) k h
+      exact ⟨R, h1.tail (Or.inl hi), h2⟩
+    · obtain ⟨R, h1, h2⟩ := h.name_below hc
+      exact ⟨R, h1.trans (Lang.Below.of_cites hc hcS).to_reflTransGen, h2⟩
+    · exact ⟨S, .refl, rfl⟩
+
+/-- If no two contracts have the same name, the first two parts of `Lang.Wf.own_new` hold: an act of `T` has an origin
+that no act has that `T` inherits or cites.  Decision 182. -/
+theorem IsFullText.fresh (hX : IsFullText Λ X) (hw : WellFounded fun i T => i ∈ Λ.parents T ∨ i ∈ Λ.sub T)
+    (hc : ∀ T, ∀ c ∈ Λ.cites T, c.target ∈ Λ.sub T ∨ Λ.Inh T c.target)
+    (hn : ∀ S S', Λ.name S = Λ.name S' → S = S') (T : ι) (N : String) :
+    (∀ i ∈ Λ.parents T, (Λ.name T, N) ∉ X.dom i) ∧ ∀ c ∈ Λ.cites T, ¬ Λ.Cited c (Λ.name T, N) := by
+  have no : ¬ Relation.TransGen (fun i T => i ∈ Λ.parents T ∨ i ∈ Λ.sub T) T T :=
+    hw.transGen.irrefl.irrefl T
+  refine ⟨fun i hi h => ?_, fun c hcT h => ?_⟩
+  · obtain ⟨R, h1, h2⟩ := hX.dom_below hw hc i _ h
+    obtain rfl := hn _ _ h2
+    exact no (.tail' h1 (Or.inl hi))
+  · obtain ⟨R, h1, h2⟩ := h.name_below hc
+    obtain rfl := hn _ _ h2
+    exact no (.trans_right h1 (Lang.Below.of_cites hc hcT))
+
 end Grassroots.Calculus

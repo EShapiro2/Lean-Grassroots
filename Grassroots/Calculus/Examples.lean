@@ -333,8 +333,7 @@ theorem wf_acquaintI : acquaintI.WellFormed (sig 𝒢) where
   w4 := ⟨fun _ _ hc => absurd hc (not_comp _), fun _ _ _ hc => absurd hc (no_clause _ _)⟩
   w5 := fun h => by simp [acquaintI, acquaint, knImp] at h
   w6 := fun _ _ _ => trivial
-  w7 := ⟨⟨_, initiator_acquaintI⟩, fun _ => ⟨"Alice", by simp [acquaintI, acquaint, knImp],
-    initiator_acquaintI⟩⟩
+  w7 := ⟨"Alice", initiator_acquaintI, fun _ => by simp [acquaintI, acquaint, knImp]⟩
   w8 := by
     intro l hl _ t ht v hv _
     left
@@ -366,7 +365,7 @@ theorem wf_introduce : introduce.WellFormed (sig 𝒢) where
   w4 := ⟨fun _ _ hc => absurd hc (not_comp _), fun _ _ _ hc => absurd hc (no_clause _ _)⟩
   w5 := fun h => by simp [introduce] at h
   w6 := fun _ _ _ => trivial
-  w7 := ⟨⟨_, initiator_introduce⟩, fun _ => ⟨"Alice", by simp [introduce], initiator_introduce⟩⟩
+  w7 := ⟨"Alice", initiator_introduce, fun _ => by simp [introduce]⟩
   w8 := by
     intro l hl _ t ht v hv _
     left
@@ -404,7 +403,7 @@ theorem wf_befriend : befriend.WellFormed (sig 𝒢) where
   w4 := ⟨fun _ _ hc => absurd hc (not_comp _), fun _ _ _ hc => absurd hc (no_clause _ _)⟩
   w5 := fun h => by simp [befriend] at h
   w6 := fun _ _ _ => trivial
-  w7 := ⟨⟨_, initiator_befriend⟩, fun _ => ⟨"Alice", by simp [befriend], initiator_befriend⟩⟩
+  w7 := ⟨"Alice", initiator_befriend, fun _ => by simp [befriend]⟩
   w8 := by
     intro l hl _ t ht v hv _
     left
@@ -438,7 +437,7 @@ theorem wf_unfriend : unfriend.WellFormed (sig 𝒢) where
   w4 := ⟨fun _ _ hc => absurd hc (not_comp _), fun _ _ _ hc => absurd hc (no_clause _ _)⟩
   w5 := fun h => by simp [unfriend] at h
   w6 := fun _ _ _ => trivial
-  w7 := ⟨⟨_, initiator_unfriend⟩, fun _ => ⟨"Alice", by simp [unfriend], initiator_unfriend⟩⟩
+  w7 := ⟨"Alice", initiator_unfriend, fun _ => by simp [unfriend]⟩
   w8 := by
     intro l hl hn
     simp [unfriend, nhAtom] at hl
@@ -577,9 +576,7 @@ theorem wf_acquaintance : acquaintance.WellFormed 𝒢 where
     · intro n hn; simp [acquaintance, own] at hn
       rcases hn with rfl | rfl <;> exact ⟨Imp.Augments.refl _, fun _ => Iff.rfl⟩
     · intro n hn hi; simp [acquaintance, own] at hn
-      rcases hn with rfl | rfl
-      · rfl
-      · rfl
+      rcases hn with rfl | rfl <;> exact .refl _
     · intro d hd _; simp [acquaintance] at hd; subst hd
       exact ⟨acquaintance, rfl, "knows", acq_knows, TA, rfl⟩
     · exact distinct_names acquaintance (mem_𝒢.2 (Or.inr (Or.inl rfl)))
@@ -620,9 +617,7 @@ theorem wf_friendship : friendship.WellFormed 𝒢 where
     · intro n hn; simp [friendship, own] at hn
       rcases hn with rfl | rfl <;> exact ⟨Imp.Augments.refl _, fun _ => Iff.rfl⟩
     · intro n hn hi; simp [friendship, own] at hn
-      rcases hn with rfl | rfl
-      · rfl
-      · rfl
+      rcases hn with rfl | rfl <;> exact .refl _
     · intro d hd _; simp [friendship] at hd; subst hd
       exact ⟨friendship, rfl, "friend", fr_friend, TF, rfl⟩
     · exact distinct_names friendship (mem_𝒢.2 (Or.inr (Or.inr rfl)))
@@ -723,7 +718,7 @@ theorem noGuard_no_initiator (x : Var) : ¬ noGuard.Initiator (sig 𝒢) x := by
   · exact noGuard_not_given (h "Bob" hB (by decide))
   · exact noGuard_not_given (h "Alice" hA (by decide))
 
-theorem noGuard_not_w7 : ¬ noGuard.W7 (sig 𝒢) := fun h => h.1.elim noGuard_no_initiator
+theorem noGuard_not_w7 : ¬ noGuard.W7 (sig 𝒢) := fun ⟨x, h, _⟩ => noGuard_no_initiator x h
 
 /-! ## Deliver proposal of DAO:3 -/
 
@@ -814,7 +809,7 @@ theorem wf_deliver : deliver.WellFormed daoSig where
     rcases hx with rfl | rfl <;> simp [deliver]
   w6 := fun h => absurd rfl h
   w7 := by
-    refine ⟨⟨"Alice", agents_deliver.2 (by simp), ?_⟩, fun h => absurd rfl h⟩
+    refine ⟨"Alice", ⟨agents_deliver.2 (by simp), ?_⟩, fun h => absurd rfl h⟩
     intro v hv hne
     rcases vars_deliver hv with rfl | rfl | rfl | rfl
     · exact absurd rfl hne
