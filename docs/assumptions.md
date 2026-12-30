@@ -80,7 +80,7 @@ The Digital contract of each of these contracts failed in the same way.  With co
 | The name in a new place is one name by each parent | R | holds: Denominated Currencies and Denominated Coins both have Dollar |
 | A union has one origin of each predicate | A | holds |
 | A union has one declaration of each predicate | A | **fails in three contracts** |
-| No ward takes the part of a person past its guardian (`check_roles`, decision 201); no proof has it as a hypothesis | A | **fails in Warded Groups and Digital Warded Groups**, Ward add, at GLP a21a9e985 |
+| No ward takes the part of a person past its guardian (`check_roles`, decision 201); no proof has it as a hypothesis | A | **fails at GLP a21a9e985**: Ward add in Warded Groups and its digital form; Sign and Forward in Warded Signing, its digital form, AI Agents and Provenance Groups |
 | The full text and the operations give the same implications | S | holds: "commute yes" for each contract |
 
 ### The propositions of Section 5

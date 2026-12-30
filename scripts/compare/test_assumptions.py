@@ -112,6 +112,12 @@ case('Unfriend of a person by another condition', (*WARDS, [CREATE, BY_WARD, BY_
 # a guardian that is a ward takes its acts by its guardians in turn, by the definitions of Guardians
 case('Unfriend of a guardian, who may be a ward', (*WARDS, [CREATE, 'guardian(Will,Wendy) <- ward(Will), guardian(Alice,Wendy) guarded by Alice.',
      BY_WARD, BY_BOB % 'guardian(Bob,Will), ']), None, [])
+# the same with the judgement of the ward, as in Digital Signing:1, Sign, and Digital Warded Signing:1, Ward sign
+JUDGED = (WARDS[0], WARDS[1] + '; x signed = signed(x); x is allowed the act m = allowed(x,m)')
+ALLOW = 'allowed(Wendy,sign) <- guardian(Alice,Wendy) guarded by Alice.'
+WARD_SIGN = 'signed(Wendy) <- ward(Wendy), guardian(Alice,Wendy), allowed(Wendy,sign).'
+case('Sign with no condition person', (*JUDGED, [CREATE, ALLOW, WARD_SIGN, 'signed(Bob) <- guarded by Bob.']), None, [PART])
+case('Sign of a person', (*JUDGED, [CREATE, ALLOW, WARD_SIGN, 'signed(Bob) <- person(Bob) guarded by Bob.']), None, [])
 
 print('the tests of assumptions.py:', 'OK' if not wrong else 'FAILED, %d' % len(wrong))
 sys.exit(bool(wrong))

@@ -576,8 +576,9 @@ def under(kind, top):
     return False
 
 
-# the acts of a person that a ward takes too, by its own will: it leaves a group, and removes a member of its group
-BY_A_WARD = re.compile(r'(Digital )?Groups:3\S*( .*)? (Leave|Remove)$')
+# the acts of a person that a ward takes too, by its own will: it leaves a group, removes a member of its group
+# (Groups:3), and leaves an organisation (Enrolment:2)
+BY_A_WARD = re.compile(r'(Digital )?(Groups:3\S*( .*)? (Leave|Remove)|Organisation:3\S*( .*)? Leave)$')
 
 
 def check_roles(imps, every=False):
@@ -586,11 +587,13 @@ def check_roles(imps, every=False):
     also an act of a ward, on 2026-12-30, though Ward unfriend has that effect only by a guardian of the ward.
 
     The failure: an agent x guards an act and is declared a person, its conditions do not say that x is a person, and
-    another act of the contract has the same effect, with a ward for x, and with a guardian of the ward among those who
-    guard it.  An act that x takes as a guardian is left out: a guardian may be a ward, and takes it by its guardians.  The conditions say it as person(x), or as an atom whose place has only persons.  Those places are found
-    by induction on the acts of the contract and of those that it is a subcontract of: a place has only persons if each
-    act that adds the atom puts there a person by its conditions.  With every, it prints also each other role of a
-    person whose conditions do not say so, once for each act: an act that has no such other act is to be read."""
+    another act of the contract has the same effect, with a ward for x, and with a guardian of the ward among those
+    who guard it, or by its judgement, which a guardian allowed. An act that x takes as a guardian is left out: a
+    guardian may be a ward, and takes it by its guardians. The conditions say it as person(x), or as an atom whose
+    place has only persons. Those places are found by induction on the acts of the contract and of those that it is a
+    subcontract of: a place has only persons if an act adds the atom, which is then not computable, and each act that
+    adds it puts there a person by its conditions. With every, it prints also each other role of a person whose
+    conditions do not say so, once for each act: an act that has no such other act is to be read."""
     of = collections.defaultdict(list)
     for i in imps:
         of[i[0]].append(i)
@@ -599,7 +602,7 @@ def check_roles(imps, every=False):
         all_acts = of[n] + [i for q in sorted(supers(n)) for i in of.get(q, ())]
         if 'guardian' not in declared(n):
             continue
-        only = {(l[1], k) for i in all_acts for l in i[2] + i[3] if not l[0] for k in range(len(l[2]))}
+        only = {(l[1], k) for i in all_acts for l in i[2] if not l[0] for k in range(len(l[2]))}
 
         def persons(B):
             return {l[2][k] for l in B if not l[0] for k in range(len(l[2])) if l[1] == 'person' or (l[1], k) in only}
@@ -615,6 +618,8 @@ def check_roles(imps, every=False):
             for neg, p, a in B:
                 if p == 'guardian' and not neg and a[0] in G and a[1] not in persons(B):
                     by_guardian.append((act, H, B, a[1]))
+                if p == 'allowed' and not neg and a[0] not in persons(B):
+                    by_guardian.append((act, H, B, a[0]))
         for _, act, H, B, G, _ in of[n]:
             for x in sorted(set(G) - persons(B)):
                 if kind.get(x) != 'person':
