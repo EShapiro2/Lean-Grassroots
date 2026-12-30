@@ -456,10 +456,11 @@ theorem willing_go [Finite Ag] (hq : Quiet q) {g : A} {y : Ag} (hy : y ∈ S.gua
       intro Y z hz hzY
       obtain ⟨h1, h2, h3, h4⟩ := hun z hz
       set c : PConf Ag Atom Vol A := fun x => q x ∪ {b | x = y ∧ ∃ z ∈ Y, b = .met z}
-      have s1 : PStep S ⟨c, ∅⟩ (.will y (.meet y z)) ⟨c, insert (y, .meet y z) ∅⟩ := .will (.inl h2) id
+      have s1 : PStep S ⟨c, ∅⟩ (.will y (.meet y z)) ⟨c, insert (y, .meet y z) ∅⟩ :=
+        .will (.meet h1.symm) (.inl h2) id
       have s2 : PStep S ⟨c, insert (y, .meet y z) ∅⟩ (.will z (.meet y z))
           ⟨c, insert (z, .meet y z) (insert (y, .meet y z) ∅)⟩ :=
-        .will (.inl h3) (by rintro (h | h); exact h1 (congrArg Prod.fst h); exact h)
+        .will (.met h1) (.inl h3) (by rintro (h | h); exact h1 (congrArg Prod.fst h); exact h)
       have s3 := PStep.meet (S := S) (c := c) (w := insert (z, .meet y z) (insert (y, .meet y z) ∅))
         h2 h3 h1.symm (.inl hjy) (.inl h4) (.inr (.inl rfl)) (.inl rfl)
       have e : ({v ∈ (insert (z, .meet y z) (insert (y, .meet y z) ∅) : Set (Ag × PVol Ag Vol A)) |
@@ -490,16 +491,17 @@ theorem willing_go [Finite Ag] (hq : Quiet q) {g : A} {y : Ag} (hy : y ∈ S.gua
     have e2 : (c y \ ∅ ∪ {.willing (S.vol g)} : PLoc Ag Atom Vol A) = c y ∪ wAt S g y := by
       ext b; simp [wAt, hy]
     rw [e2]; exact .refl _
-  · have s1 : PStep S ⟨c, ∅⟩ (.will y (.create g)) ⟨c, insert (y, .create g) ∅⟩ :=
-      .will (hw.imp id fun h => ⟨h, ⟨_, .inl hjy⟩⟩) id
-    have s2 := PStep.create (S := S) (c := c) (w := insert (y, .create g) ∅) (hstart hcg) hy
+  · have s1 : PStep S ⟨c, ∅⟩ (.will y (.create y (S.vol g) (S.created g)))
+        ⟨c, insert (y, .create y (S.vol g) (S.created g)) ∅⟩ :=
+      .will (.create (hstart hcg) hy (Set.ne_empty_iff_nonempty.1 hcg)) (hw.imp id fun h => ⟨h, ⟨_, .inl hjy⟩⟩) id
+    have s2 := PStep.create (S := S) (c := c) (w := insert (y, .create y (S.vol g) (S.created g)) ∅) (hstart hcg) hy
       (Set.ne_empty_iff_nonempty.1 hcg) hk hp' (.inl hjy) hyc (by
         intro z hz
         obtain ⟨h1, h2⟩ := hcr z hz
         have : z ≠ y := by rintro rfl; exact hyc hz
         exact ⟨h1, by simp [c, h2, this]⟩) (.inl rfl)
-    have e : ({v ∈ (insert (y, .create g) ∅ : Set (Ag × PVol Ag Vol A)) |
-        v.2 ≠ .create g} : Set _) = ∅ := by
+    have e : ({v ∈ (insert (y, .create y (S.vol g) (S.created g)) ∅ : Set (Ag × PVol Ag Vol A)) |
+        v.2 ≠ .create y (S.vol g) (S.created g)} : Set _) = ∅ := by
       ext v; simp; rintro rfl; rfl
     rw [e] at s2
     refine (Goes.one s1).trans (Goes.one (s2.to ?_))

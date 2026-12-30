@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 3 (Communicating Agents):
 volition-guarded two-phase commit, the mapping of Figure 1.
-Source: EShapiro2/IVMAT, commit 1b3d719, sections/cvgi.tex.
+Source: EShapiro2/IVMAT, commit 70d17c5, sections/cvgi.tex.
 -/
 import Grassroots.IVMAT.Contracts
 
@@ -190,14 +190,14 @@ inductive Fires (x : Ag) (s : PLoc Ag Atom Vol A) :
       .recd (.yes r g x) ∈ s → .busy r ∈ s →
       Fires x s (.closeAbort r)
         {.recd (.att r g), .recd (.yes r g x), .busy r, .recd (.abort r), .recd (.wound r x)} ∅
-  | closeAbortFree {g r} : x ≠ r.by_ → .recd (.abort r) ∈ s → .recd (.att r g) ∈ s → .busy r ∉ s →
+  | closeAbortFree {g r} : x ∈ S.voters g → x ≠ r.by_ → .recd (.abort r) ∈ s → .recd (.att r g) ∈ s → .busy r ∉ s →
       Fires x s (.closeAbort r) {.recd (.att r g), .recd (.abort r)} ∅
   | closeAbortVoted {r} : x ≠ r.by_ → .recd (.abort r) ∈ s → .voted r ∈ s →
       Fires x s (.closeAbort r) {.voted r, .recd (.abort r)} ∅
   /-- Wound, with an older attempt in the record, or with an older proposal.  There is no message
   if the attempt is of the agent. -/
   | wound {r'} : .busy r' ∈ s → .recd (.wound r' x) ∉ s →
-      ((∃ (r : Att Ag) (g : A), .recd (.att r g) ∈ s ∧ r.Older r') ∨
+      ((∃ (r : Att Ag) (g : A), x ∈ S.voters g ∧ .recd (.att r g) ∈ s ∧ r.Older r') ∨
         ∃ k a g, .prop k a g ∈ s ∧ (⟨x, k, 1⟩ : Att Ag).Older r') →
       Fires x s (.wound r') ∅
         ({.recd (.wound r' x)} ∪ {b | r'.by_ ≠ x ∧ b = .send (.wound r' x) r'.by_})
@@ -224,7 +224,9 @@ inductive Fires (x : Ag) (s : PLoc Ag Atom Vol A) :
 inductive PVol (Ag Vol A : Type)
   | join (x : Ag)
   | willing (x : Ag) (i : Vol)
-  | create (g : A)
+  /-- Of the Willing by which `y` starts the agents `Z`: `y` is willing `i`, has started each agent
+  of `Z`, and is the maker of each, and each undertakes `𝒢^P`. -/
+  | create (y : Ag) (i : Vol) (Z : Set Ag)
   | withdraw (x : Ag) (i : Vol)
   | meet (x y : Ag)
 
@@ -251,15 +253,27 @@ def Rule.vol (x : Ag) : Rule Ag Vol A → Option (PVol Ag Vol A)
   | .withdraw i => some (.withdraw x i)
   | _ => none
 
+/-- "`i` a volition over `P` of an act that `p` guards", of the implications of `𝒢^P` that have a
+guard: the implied undertaking, Willing, Withdraw and Meet.
+Difference: representation.  Decision 162. -/
+inductive PVol.Of (S : Sys Ag Atom Vol A) (x : Ag) : PVol Ag Vol A → Prop
+  | join : PVol.Of S x (.join x)
+  | willing {g} : x ∈ S.guards g → PVol.Of S x (.willing x (S.vol g))
+  | create {g} : x = S.starter g → x ∈ S.guards g → (S.created g).Nonempty →
+      PVol.Of S x (.create x (S.vol g) (S.created g))
+  | withdraw {g} : x ∈ S.guards g → PVol.Of S x (.withdraw x (S.vol g))
+  | meet {y} : x ≠ y → PVol.Of S x (.meet x y)
+  | met {y} : x ≠ y → PVol.Of S x (.meet y x)
+
 /-- The transitions of `𝒢^P` over `P` (Definition Runs of the Protocol): Will, Unwill, and Act by
 the implied undertaking of `𝒢^P`, by Meet, by the Willing that creates agents, by Communicate and by
 each implication of one agent.  Each participant has undertaken `𝒢^P` (R2).
 Difference: representation.  Decision 119. -/
 inductive PStep : PState Ag Atom Vol A → PLabel Ag Vol A → PState Ag Atom Vol A → Prop
-  | will {c w x v} : (S.person x ∨ S.operated x ∧ (c x).Nonempty) → (x, v) ∉ w →
+  | will {c w x v} : v.Of S x → (S.person x ∨ S.operated x ∧ (c x).Nonempty) → (x, v) ∉ w →
       PStep ⟨c, w⟩ (.will x v) ⟨c, insert (x, v) w⟩
   | unwill {c w x v} : (x, v) ∈ w → PStep ⟨c, w⟩ (.unwill x v) ⟨c, w \ {(x, v)}⟩
-  | join {c w x} : S.person x → .joined ∉ c x → (x, .join x) ∈ w →
+  | join {c w x} : S.person x → (x, .join x) ∈ w →
       PStep ⟨c, w⟩ (.join x) ⟨Function.update c x (insert .joined (c x)), {z ∈ w | z.2 ≠ .join x}⟩
   | meet {c w x y} : S.person x → S.person y → x ≠ y → .joined ∈ c x → .joined ∈ c y →
       (x, .meet x y) ∈ w → (y, .meet x y) ∈ w →
@@ -267,10 +281,10 @@ inductive PStep : PState Ag Atom Vol A → PLabel Ag Vol A → PState Ag Atom Vo
         ⟨Function.update c x (insert (.met y) (c x)), {z ∈ w | z.2 ≠ .meet x y}⟩
   | create {c w g x} : x = S.starter g → x ∈ S.guards g → (S.created g).Nonempty →
       Knows S g x (c x) → Present S x (c x) → .joined ∈ c x → x ∉ S.created g →
-      (∀ z ∈ S.created g, ¬ S.person z ∧ c z = ∅) → (x, .create g) ∈ w →
+      (∀ z ∈ S.created g, ¬ S.person z ∧ c z = ∅) → (x, .create x (S.vol g) (S.created g)) ∈ w →
       PStep ⟨c, w⟩ (.create g)
         ⟨fun y => c y ∪ {b | y = x ∧ (b = .willing (S.vol g) ∨ ∃ z ∈ S.created g, b = .started z)} ∪
-            {b | y ∈ S.created g ∧ (b = .joined ∨ b = .maker x)}, {z ∈ w | z.2 ≠ .create g}⟩
+            {b | y ∈ S.created g ∧ (b = .joined ∨ b = .maker x)}, {z ∈ w | z.2 ≠ .create x (S.vol g) (S.created g)}⟩
   | communicate {c w x μ y} : x ≠ y → .joined ∈ c x → .joined ∈ c y → .send μ y ∈ c x →
       PStep ⟨c, w⟩ (.communicate x μ y)
         ⟨Function.update (Function.update c x (c x \ {.send μ y})) y (insert (.recd μ) (c y)), w⟩

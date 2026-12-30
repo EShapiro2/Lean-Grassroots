@@ -222,9 +222,9 @@ theorem stage_zero [Finite Ag] : ∃ q, Stage S q (SState.initial (Vol := Vol) :
   have hd : Goes S ⟨q ∅, ∅⟩ [] ⟨q {x | S.person x}, ∅⟩ :=
     Goes.each (S := S) (s := fun Y => ⟨q Y, ∅⟩) {x | S.person x} (by
       intro Y y hy hyY
-      have s1 : PStep S ⟨q Y, ∅⟩ (.will y (.join y)) ⟨q Y, insert (y, .join y) ∅⟩ := .will (.inl hy) id
-      have s2 := PStep.join (S := S) (c := q Y) (w := insert (y, .join y) ∅) hy
-        (by simp [hq, hyY]) (.inl rfl)
+      have s1 : PStep S ⟨q Y, ∅⟩ (.will y (.join y)) ⟨q Y, insert (y, .join y) ∅⟩ :=
+        .will .join (.inl hy) id
+      have s2 := PStep.join (S := S) (c := q Y) (w := insert (y, .join y) ∅) hy (.inl rfl)
       have e : ({v ∈ (insert (y, .join y) ∅ : Set (Ag × PVol Ag Vol A)) | v.2 ≠ .join y} : Set _) = ∅ := by
         ext v; simp; rintro rfl; rfl
       rw [e] at s2
@@ -312,7 +312,7 @@ theorem enabled_quiet {q : PConf Ag Atom Vol A} {c : Ag → Set Atom} (h : Stage
   cases hs with
   | will => simp [PLabel.cls] at hl
   | unwill => simp [PLabel.cls] at hl
-  | join _ _ hw => exact absurd hw id
+  | join _ hw => exact absurd hw id
   | meet _ _ _ _ _ hw => exact absurd hw id
   | create _ _ _ _ _ _ _ _ hw => exact absurd hw id
   | communicate _ _ _ hm => exact absurd (h.quiet _ _ hm) id
@@ -349,7 +349,7 @@ theorem enabled_quiet {q : PConf Ag Atom Vol A} {c : Ag → Set Atom} (h : Stage
     | closeVoter _ _ h1 => exact absurd (Q _ h1) id
     | closeRecipient _ _ h1 => exact absurd (Q _ h1) id
     | closeAbort _ _ h1 => exact absurd (Q _ h1) id
-    | closeAbortFree _ h1 => exact absurd (Q _ h1) id
+    | closeAbortFree _ _ h1 => exact absurd (Q _ h1) id
     | closeAbortVoted _ h1 => exact absurd (Q _ h1) id
     | wound h1 => exact absurd (Q _ h1) id
     | dropUnwilling h1 => exact absurd (Q _ h1) id

@@ -100,7 +100,7 @@ theorem gone_of_close (L : Live S M Δ r T) {n : ℕ} {y : Ag} {r₁ : Att Ag} {
         have := (K.send_att _ _ _ _ h).2.1
         have h4 := e1 g' (I.send_att _ _ _ _ h).1
         subst h4; subst h3; exact this h1
-      | closeAbortFree _ _ h1 =>
+      | closeAbortFree _ _ _ h1 =>
         have h2 := fun g' h => e1 g' (I.rec_att y r₂ g' h).1
         have h3 := h2 _ h1
         refine ⟨fun g' h => by simp [h2 g' h, h3], fun z g' h => ?_, by simp, by simp⟩
@@ -163,7 +163,7 @@ theorem commit_closed (L : Live S M Δ r T) {n : ℕ} {y : Ag} {r₁ : Att Ag} {
     refine I.dec_once r₂ (I.commit_rec _ _ _ hP).2.1 ?_
     cases hf with
     | closeAbort _ _ h1 => exact I.abort_rec _ _ h1
-    | closeAbortFree _ h1 => exact I.abort_rec _ _ h1
+    | closeAbortFree _ _ h1 => exact I.abort_rec _ _ h1
     | closeAbortVoted _ h1 => exact I.abort_rec _ _ h1
 
 /-- A voter that has the abort of an attempt closes it, once it has the attempt or its vote. -/
@@ -208,7 +208,7 @@ theorem abort_closed (L : Live S M Δ r T) {n : ℕ} {y : Ag} {r₁ : Att Ag} {g
           have e := I.atts_fun _ _ _ (I.rec_att _ _ _ h6).1 (I.rec_att _ _ _ hQ).1
           subst e
           exact r.enabled_loc (l := .closeAbort r₁) hy hj (.closeAbort hv hne hP h6 (h7 hne) hb) rfl
-        · exact r.enabled_loc (l := .closeAbort r₁) hy hj (.closeAbortFree hne hP hQ hb) rfl
+        · exact r.enabled_loc (l := .closeAbort r₁) hy hj (.closeAbortFree hv hne hP hQ hb) rfl
       · exact r.enabled_loc (l := .closeAbort r₁) hy hj (.closeAbortVoted hne hP hQ) rfl)
   obtain ⟨l', rfl, hc'⟩ := cls_close hc
   exact ⟨m + 1, by omega, gone_of_close L hl hc' ((r.hist_mono hm).1 hat) hv⟩

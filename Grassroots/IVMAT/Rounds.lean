@@ -100,7 +100,7 @@ theorem will_then {c : PConf Ag Atom Vol A} {x : Ag} {i : Vol} {D N : PLoc Ag At
     (hx : S.person x ∨ S.operated x) (hj : .joined ∈ c x) (hf : Fires S x (c x) (.willing i) D N) :
     Goes S ⟨c, ∅⟩ [] ⟨Function.update c x ((c x \ D) ∪ N), ∅⟩ := by
   have h1 : PStep S ⟨c, ∅⟩ (.will x (.willing x i)) ⟨c, insert (x, .willing x i) ∅⟩ :=
-    .will (hx.imp id fun h => ⟨h, ⟨_, hj⟩⟩) id
+    .will (by cases hf <;> exact .willing ‹_›) (hx.imp id fun h => ⟨h, ⟨_, hj⟩⟩) id
   have h2 := PStep.loc (w := insert (x, .willing x i) ∅) hj hf (by
     intro v hv; simp only [Rule.vol, Option.some.injEq] at hv; subst hv; exact .inl rfl)
   have e : ({z ∈ (insert (x, .willing x i) ∅ : Set (Ag × PVol Ag Vol A)) |
@@ -629,7 +629,7 @@ theorem fail_close {q : PConf Ag Atom Vol A} (hq : Quiet q) {g : A} {p x : Ag} {
     have ez2 : c2 z = insert (.recd (.abort e)) (insert (.recd (.att e g)) (q z)) := by
       rw [← hc2]; simp [ez]
     have h3 := loc_go (S := S) (c := c2) (x := z) (l := .closeAbort e) (by rw [ez2]; simp [hjz])
-      (.closeAbortFree (g := g) (by rw [he]; exact hzp) (by rw [ez2]; simp) (by rw [ez2]; simp)
+      (.closeAbortFree (g := g) hz (by rw [he]; exact hzp) (by rw [ez2]; simp) (by rw [ez2]; simp)
         (by rw [ez2]; simp; exact fun h => Q _ h)) rfl
     refine Goes.one (h3.to ?_)
     funext w

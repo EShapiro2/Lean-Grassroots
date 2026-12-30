@@ -139,7 +139,7 @@ theorem attempts_bounded [Finite Ag] (L : Live S M Δ r T) (hX : Holding r T X) 
       have e := ActOf.unique L (r.atts_act L h5) hact
       subst e
       obtain ⟨f1, f2⟩ := ho n hn x ⟨h6, hxT⟩
-      rcases h3 with ⟨r', g', h7, h8⟩ | ⟨k', a', g', h7, h8⟩
+      rcases h3 with ⟨r', g', -, h7, h8⟩ | ⟨k', a', g', h7, h8⟩
       · exact f1 _ _ h7 h8
       · exact f2 _ _ _ h7 h8
   by_cases hp : ∃ a, .prop k a g ∈ r.at N p
@@ -368,7 +368,7 @@ theorem agreed_ever [Finite Ag] (L : Live S M Δ r T) (hX : Holding r T X) {k : 
           have hj := (r.jn L n _ _ (hrec n (by omega))).1
           refine r.enabled_loc (l := .wound y) hm hj (.wound (hy n (by omega)) (hno n hn) ?_) rfl
           rcases hw n hn with ⟨a, h⟩ | ⟨a, rfl, h⟩
-          · exact .inl ⟨_, _, h, hyoung _⟩
+          · exact .inl ⟨_, _, ((r.inv L n).rec_att _ _ _ h).2.1, h, hyoung _⟩
           · exact .inr ⟨_, _, _, h, hyoung _⟩)
       cases l <;> simp [PLabel.cls] at hc
       case loc x l =>

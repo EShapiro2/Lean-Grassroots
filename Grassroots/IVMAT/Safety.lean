@@ -819,13 +819,13 @@ theorem Inv2.step {s s' : PState Ag Atom Vol A} {l : PLabel Ag Vol A} (h : Inv2 
       (∀ z ∈ w, S.person z.1 ∨ S.operated z.1) → ∀ z ∈ {z ∈ w | q z}, S.person z.1 ∨ S.operated z.1 :=
     fun w q h z hz => h z hz.1
   cases hs with
-  | will hp _ =>
+  | will _ hp _ =>
     refine ⟨h1, ?_⟩
     rintro z (rfl | hz)
     · exact hp.imp_right (·.1)
     · exact h2 z hz
   | unwill _ => exact ⟨h1, fun z hz => h2 z hz.1⟩
-  | join _ _ _ =>
+  | join _ _ =>
     refine ⟨fun y i hi => h1 y i ?_, sub _ _ h2⟩
     simp only [Function.update_apply] at hi; split at hi <;> simp_all
   | meet =>
