@@ -2,7 +2,7 @@
 The acts that an agent can always take: an act of an implication given by data is ready in a configuration of a
 run in which its body holds.
 Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 568615b4, sections/01b-contract-object.tex, for a use
-in EShapiro2/SGLP, commit 3f12a44, sections/appendix-cascade.tex.
+in EShapiro2/SGLP, commit 7df73bc, sections/appendix-cascade.tex.
 -/
 import Grassroots.CSSN.Consent
 

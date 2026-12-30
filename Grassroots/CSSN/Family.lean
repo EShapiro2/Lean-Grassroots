@@ -1,7 +1,7 @@
 /-
 Child-Safe Social Networking: a run in which the propositions of Section 4.4 and the claims of Section 4.7 have an
 instance.  Alice and Bob are friends, each with a child, and the children are friends and in groups.
-Source: EShapiro2/SGLP, commit 3f12a44, sections/child-safe.tex and sections/browsing.tex, over EShapiro2/Children,
+Source: EShapiro2/SGLP, commit 7df73bc, sections/child-safe.tex and sections/browsing.tex, over EShapiro2/Children,
 commit 9259a2f.
 -/
 import Grassroots.CSSN.Contracts
