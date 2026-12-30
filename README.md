@@ -136,7 +136,7 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 
 ## Implementing Volition-Guarded Multiagent Atomic Transactions (IVMAT)
 
-Source: `EShapiro2/IVMAT`, commit `38d0b53` of its branch `revision` (2026-12-30), which differs from `259839e`, the commit that the Lean files name, only in Definition (Answer) of Section 7 and in two sentences of Appendix B, none of them in Lean.  The Lean files are of its Sections 2 to 9 and its Appendix A of proofs.  Udi has not yet approved it.  Lean: `Grassroots/IVMAT/`.
+Source: `EShapiro2/IVMAT`, commit `96d8479` of its branch `revision` (2026-12-30), which differs from `259839e`, the commit that the Lean files name, only in one sentence of Section 3, in Definition (Answer) of Section 7 and in two sentences of Appendix B, none of them in Lean.  The Lean files are of its Sections 2 to 9 and its Appendix A of proofs.  Udi has not yet approved it.  Lean: `Grassroots/IVMAT/`.
 
 | Statement of the paper | Lean | State |
 |---|---|---|
@@ -191,6 +191,27 @@ Source: `EShapiro2/IVMAT`, commit `38d0b53` of its branch `revision` (2026-12-30
 | "At each step the agent goal puts up finitely many own acts", in the proof of Lemma (Own Acts) | `FinitelyMany.lean`: `acts_finite`; `PutUp.lean`: `CRun.up_finite`; `Cascade.lean`: `contracts_finitary` | proved, by W7 of the Calculus (decision 169) |
 | An agent that may vote is free, a step in the proof of Theorem (Compilation) | `CorrectRun.lean`: `vote_free` | proved |
 | A guard of an act is not an agent that an act with the same volition creates | `GuardsApart.lean`: `guards_apart` | proved, from C4 (`undertakers_apart`, decision 167) |
+
+## Child-Safe Social Networking (CSSN)
+
+Source: `EShapiro2/SGLP`, commit `c37dab5` of its branch `revision` (2026-12-30), and the contracts Children and Child Browsing of `EShapiro2/Children`, commit `9259a2f`.  Udi has not yet approved it.  Lean: `Grassroots/CSSN/`.  The statements are proved of the contracts, in the runs of the Calculus (decisions 193 to 196).
+
+| Statement of the paper | Lean | State |
+|---|---|---|
+| The implications of Children and of Child Browsing | `Children.lean`, printed from their schemas by `scripts/children.py`: `children`, `browsing` | defined |
+| The two contracts, each with Identity, are a set of contracts of the Calculus | `Flat.lean`: `FContract.Ok`, `Ok.wellFormed`; `Contracts.lean`: `children_safe`, `browsing_safe` | proved |
+| Lemma (Mutuality) | `Consent.lean`: `mutuality` | proved |
+| Proposition (Guardians' Capabilities), (1), (2), (3) | `comes_to_know`, `befriends`, `joins` | proved |
+| Proposition (Guardians' Capabilities), (4) | `Properties.lean`: `guardian_ends_friendship`, `guardian_withdraws`, `guardian_closes`, `introduces_friend`, `introduces_leader` | proved |
+| Proposition (Guardians' Capabilities), (5) | `Consent.lean`: `retires`, `has_guardian` | proved |
+| Proposition (The Child's Consent), (1), (2), (3) | `comes_to_know`, `befriends`, `joins` | proved |
+| Proposition (The Child's Consent), (4) | `Properties.lean`: `child_ends_friendship`, `child_leaves`, `child_closes` | proved |
+| Proposition (Grassroots Property) | `Contracts.lean`: `children_grassroots`; of Child Browsing, `browsing_grassroots` | proved |
+| Section 4.7, Child Browsing is Children with two implications and an effect of Of age | `browsing_of_children` | proved |
+| Section 4.7, "each site of a child was added with the consent of a guardian of theirs, and a guardian of the child can always remove it" | `site_added`, `site_removed` | proved |
+| Section 4.7, "A retired child has no site" | `site_not_retired` | proved |
+| The list of the transactions of Section 4.3 and of Section 4.7 | | not in Lean; the proofs are of the implications of the contracts |
+| The compilation to GLP, the simulation and the app | | not in Lean |
 
 ## The tables
 

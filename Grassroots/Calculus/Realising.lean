@@ -156,55 +156,37 @@ theorem Inst.trans {a b c : Phrase} (h : L.Inst a b) (h' : L.Inst b c) : L.Inst 
   rw [← hσ, ← hτ, List.map_map]
   exact List.map_congr_left fun t _ => (Tm.bind_bind τ σ t).symm
 
+/-- The phrases whose atoms have the atom `x:s` as an instance are a chain. -/
+theorem Wf.chain (hL : L.Wf) {x : Var} {s : Atom (Tm (Option Var))} {ph ph' : Phrase}
+    (h : L.Has ph ∧ L.AtomInst x s ph) (h' : L.Has ph' ∧ L.AtomInst x s ph') (hne : ph ≠ ph') :
+    (L.Inst ph ph' ∧ ¬ L.Inst ph' ph) ∨ (L.Inst ph' ph ∧ ¬ L.Inst ph ph') := by
+  obtain ⟨hA, p, σ, h0, hσ⟩ := h
+  obtain ⟨hA', p', σ', h0', hσ'⟩ := h'
+  exact hL.nested ph ph' hA hA' hne σ σ' (p.trans p'.symm) (h0.trans h0'.symm) (hσ.trans hσ'.symm)
+
 /-- An atom has at most one phrase. -/
 theorem IsPhraseOf.unique (hL : L.Wf) {x : Var} {s : Atom (Tm (Option Var))} {ph ph' : Phrase}
     (h : L.IsPhraseOf x s ph) (h' : L.IsPhraseOf x s ph') : ph = ph' := by
   by_contra hne
-  obtain ⟨p, σ, h0, hσ⟩ := h.2.1
-  obtain ⟨p', σ', h0', hσ'⟩ := h'.2.1
-  have a := h.2.2 ph' h'.1 h'.2.1 (Ne.symm hne)
-  have b := h'.2.2 ph h.1 h.2.1 hne
-  rcases hL.nested ph ph' h.1 h'.1 hne σ σ' (p.trans p'.symm) (h0.trans h0'.symm) (hσ.trans hσ'.symm) with
-    h | h
-  · exact h.2 b
-  · exact h.2 a
+  rcases hL.chain ⟨h.1, h.2.1⟩ ⟨h'.1, h'.2.1⟩ hne with c | c
+  · exact c.2 (h'.2.2 ph h.1 h.2.1 hne)
+  · exact c.2 (h.2.2 ph' h'.1 h'.2.1 (Ne.symm hne))
 
 /-- "Each atom has one phrase": in a vocabulary of finitely many phrases, an atom that is an instance of the
-atom of a phrase has a phrase, and only one. -/
+atom of a phrase has a phrase, and only one.  The phrases whose atoms have it as an instance are a finite
+nonempty chain, whose least one is its phrase. -/
 theorem exists_phrase (hL : L.Wf) (hfin : {ph | L.Has ph}.Finite) {x : Var} {s : Atom (Tm (Option Var))}
     (h : ∃ ph, L.Has ph ∧ L.AtomInst x s ph) : ∃! ph, L.IsPhraseOf x s ph := by
-  have key : ∀ S : Set Phrase, S.Finite → (∀ ph ∈ S, L.Has ph ∧ L.AtomInst x s ph) → S.Nonempty →
-      ∃ m ∈ S, ∀ ph ∈ S, ph ≠ m → L.Inst m ph := by
-    intro S hS
-    induction S, hS using Set.Finite.induction_on with
-    | empty => intro _ h; exact absurd h Set.not_nonempty_empty
-    | @insert a S ha _ ih =>
-      intro hg _
-      rcases S.eq_empty_or_nonempty with rfl | hne
-      · refine ⟨a, Set.mem_insert _ _, fun ph hph hn => ?_⟩
-        rcases hph with rfl | hph
-        · exact absurd rfl hn
-        · exact absurd hph (Set.notMem_empty _)
-      · obtain ⟨m, hm, hmin⟩ := ih (fun ph hph => hg ph (Set.mem_insert_of_mem _ hph)) hne
-        obtain ⟨hA, pA, σ, h0, hσ⟩ := hg a (Set.mem_insert _ _)
-        obtain ⟨hM, pM, σ', h0', hσ'⟩ := hg m (Set.mem_insert_of_mem _ hm)
-        have hne' : a ≠ m := fun e => ha (e ▸ hm)
-        rcases hL.nested a m hA hM hne' σ σ' (pA.trans pM.symm) (h0.trans h0'.symm) (hσ.trans hσ'.symm) with
-          h | h
-        · refine ⟨a, Set.mem_insert _ _, fun ph hph hn => ?_⟩
-          rcases hph with rfl | hph
-          · exact absurd rfl hn
-          · by_cases e : ph = m
-            · rw [e]; exact h.1
-            · exact h.1.trans (hmin ph hph e)
-        · refine ⟨m, Set.mem_insert_of_mem _ hm, fun ph hph hn => ?_⟩
-          rcases hph with rfl | hph
-          · exact h.1
-          · exact hmin ph hph hn
-  obtain ⟨m, hm, hmin⟩ := key {ph | L.Has ph ∧ L.AtomInst x s ph}
-    (hfin.subset fun _ h => h.1) (fun _ h => h) h
-  exact ⟨m, ⟨hm.1, hm.2, fun ph h1 h2 hn => hmin ph ⟨h1, h2⟩ hn⟩, fun ph h => h.unique hL ⟨hm.1, hm.2,
-    fun ph h1 h2 hn => hmin ph ⟨h1, h2⟩ hn⟩⟩
+  let M := {ph // L.Has ph ∧ L.AtomInst x s ph}
+  have : Finite M := hfin.subset (show {ph | L.Has ph ∧ L.AtomInst x s ph} ⊆ _ from fun _ h => h.1)
+  let r : M → M → Prop := fun a b => L.Inst a b ∧ ¬ L.Inst b a
+  have : IsTrans M r := ⟨fun _ _ _ h h' => ⟨h.1.trans h'.1, fun e => h.2 (h'.1.trans e)⟩⟩
+  have : Std.Irrefl r := ⟨fun _ h => h.2 h.1⟩
+  obtain ⟨ph, hph⟩ := h
+  obtain ⟨m, -, hmin⟩ := (Finite.wellFounded_of_trans_of_irrefl r).has_min Set.univ ⟨⟨ph, hph⟩, trivial⟩
+  have hm : L.IsPhraseOf x s m := ⟨m.2.1, m.2.2, fun ph h1 h2 hn =>
+    ((hL.chain ⟨h1, h2⟩ m.2 hn).resolve_left (hmin ⟨ph, h1, h2⟩ trivial)).1⟩
+  exact ⟨m, hm, fun _ h => h.unique hL hm⟩
 
 /-- "Each fact is read in one way, and each atom has one phrase": a fact is read from its agent atom. -/
 theorem atomOf_inj (hL : L.Wf) {f f' : Fact} (hf : L.IsFact f) (hf' : L.IsFact f')
