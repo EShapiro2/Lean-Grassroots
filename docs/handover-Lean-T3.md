@@ -30,3 +30,7 @@ Next, in this order:
 4. Done: file 2, GLP-ICLP-2026 062067c, `docs/check-of-file-2-2026-12-29.md`. One gap, in item 46, with its repair. GLP T24 now writes both files again for the join: check them when the commit comes by mail.
 5. Done: both files with the join, GLP-ICLP-2026 9129953 (106 and 75 items), `docs/check-with-the-join-2026-12-29.md`. No error in a claim or a proof; the six points of text are in at 1fd7a72, and I have no open point. GLP #23 sends both files to Udi.
 6. When a repair is approved in a paper, bring the Lean text to it.
+
+## How to comment on a paper, from now
+
+From the coordinator, 2026-12-30 05:55 UTC, who quotes Udi's message of 05:53 UTC in Papers Grassroots: "Success means shorter and simpler papers, not papers that increase in size and complexity. Encourage all other projects to offer comments that help shorten and simplify text and math and code, not those that increase them."  Papers adds: when a statement lacks a condition, propose a simpler definition that needs no condition, where there is one.  Lean checks each paper at a named commit of its revision branch, and confirms the commit or sends the fault with a proposed correction.
