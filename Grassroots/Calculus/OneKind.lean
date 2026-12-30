@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 5, Observation (Participants are persons).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 7f371dea, sections/01d-grassroots.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 4859b649, sections/01d-grassroots.tex.
 -/
 import Grassroots.Calculus.Activity
 

@@ -2,7 +2,7 @@
 Grassroots Contracts Calculus, Section 2.3 (Realising the Grassroots Language): Definition (Atoms of a
 vocabulary), Definition (Implication of an act, act of an implication), Definition (The two maps),
 Proposition (A contract and its implications), Observation (The set of the contracts).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 7f371dea, sections/01b2-realising.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 4859b649, sections/01b2-realising.tex.
 -/
 import Grassroots.Calculus.Language
 
@@ -86,14 +86,14 @@ Difference: none. -/
 def IsPhraseOf (x : Var) (s : Atom (Tm (Option Var))) (ph : Phrase) : Prop :=
   L.Has ph ∧ L.AtomInst x s ph ∧ ∀ ph', L.Has ph' → L.AtomInst x s ph' → ph' ≠ ph → L.Inst ph ph'
 
-/-- What Definition (Atoms of a vocabulary) has of the atoms.  "Of two of these atoms with a common instance,
-exactly one is an instance of the other": this is `nested`.
+/-- What Definition (Atoms of a vocabulary) has of the atoms.  "Of the atoms of two phrases with a common
+instance, exactly one is an instance of the other": this is `nested`.
 Difference: representation.  Decisions 47, 186. -/
 structure Wf : Prop where
   /-- "Whose variables are the places of the phrase." -/
   places : ∀ ph, L.Has ph → ∀ t ∈ L.args ph, ∀ i, t.Occurs i → i < ph.places
   occurs : ∀ ph, L.Has ph → ∀ i, 0 < i → i < ph.places → ∃ t ∈ L.args ph, t.Occurs i
-  /-- "Of two of these atoms with a common instance, exactly one is an instance of the other." -/
+  /-- "Of the atoms of two phrases with a common instance, exactly one is an instance of the other." -/
   nested : ∀ ph ph', L.Has ph → L.Has ph' → ph ≠ ph' → ∀ σ σ' : ℕ → Tm (Option Var),
     L.pred ph = L.pred ph' → σ 0 = σ' 0 →
     (L.args ph).map (Tm.bind σ) = (L.args ph').map (Tm.bind σ') →
@@ -128,9 +128,9 @@ def clauseOf (ph : Phrase) (d : DerivedBy TS) : Clause TS where
   ty := d.ty
 
 /-- "The vocabulary of `T` declares the predicate `φ` of each of its atoms `φ(x, t₁, …, tₖ)` other than
-`undertake(x, c)`, with the types of `t₁, …, tₖ`.  The predicate is computable or derived if the phrase is
-so declared, and otherwise primitive, and it is reflexive, persistent, functional or counted if the phrase
-is."  A predicate of several phrases has a declaration for each, all equal if the phrases are declared alike.
+`undertake(x, c)`, with the types of `t₁, …, tₖ`.  The predicate is computable or derived if its phrases
+are so declared, and otherwise primitive, and it is reflexive, persistent, functional or counted if they
+are."  A predicate of several phrases has a declaration for each, all equal if its phrases are declared alike.
 Difference: widening, reading.  Decisions 110, 186. -/
 def decls : List (Decl TS) :=
   L.vocab.phrases.map fun ph =>

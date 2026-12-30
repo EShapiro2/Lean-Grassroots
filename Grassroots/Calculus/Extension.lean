@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 5 and Appendix A: Lemma (Extension).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 7f371dea,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 4859b649,
 sections/01d-grassroots.tex and sections/appendix-grassroots-proofs.tex.
 -/
 import Grassroots.Calculus.Observations

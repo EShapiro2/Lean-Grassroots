@@ -197,12 +197,12 @@ def:atoms	The last place of a functional phrase and the number of a counted phra
 def:atoms	A phrase of a contract that $T$ is a subcontract of has the atom that it has there.
 def:atoms	The phrase that $T$ has for a phrase $s$ of a contract that $T$ inherits from has the atom of $s$, with one more argument for each new place, at the same positions in all atoms of one predicate.
 def:atoms	The phrase `$x$ has undertaken $c$', of every vocabulary, has the atom $\mathit{undertake}(x, c)$, with $c$ of the type contract.
-def:atoms	Of two of these atoms with a common instance, exactly one is an instance of the other.
+def:atoms	Of the atoms of two phrases with a common instance, exactly one is an instance of the other.
 def:atoms	The \emph{phrase} of an atom $s$ is the one whose atom has $s$ as an instance and is an instance of each other such atom.
 def:atoms	The \emph{agent atom} of a fact is the atom $\varphi(x, t_1, \ldots, t_k)$ of its phrase with the names and the constants of the fact, and `any', in its places, written $x{:}\varphi(t_1, \ldots, t_k)$.
 def:atoms	The phrase of each fact of $T$ is that of its agent atom.
 def:vocabulary-predicates	The vocabulary of $T$ \emph{declares} the predicate $\varphi$ of each of its atoms $\varphi(x, t_1, \ldots, t_k)$ other than $\mathit{undertake}(x, c)$, with the types of $t_1, \ldots, t_k$.
-def:vocabulary-predicates	The predicate is computable or derived if the phrase is so declared, and otherwise primitive, and it is reflexive, persistent, functional or counted if the phrase is.
+def:vocabulary-predicates	The predicate is computable or derived if its phrases are so declared, and otherwise primitive, and it is reflexive, persistent, functional or counted if they are.
 def:vocabulary-predicates	The clause of $\varphi$, for a phrase $s$ declared derived by `$s$ if $S$', has the atom of $s$ as its head and the atoms of the members of $S$ as its body.
 def:vocabulary-predicates	The origin of $\varphi$ is $T$ if no contract that $T$ inherits from declares a predicate named $\varphi$, and otherwise its origin there.
 def:vocabulary-predicates	A vocabulary has the atoms of its phrases and the origins of its predicates.
