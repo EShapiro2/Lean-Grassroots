@@ -129,3 +129,10 @@ open Grassroots.IVMAT
 #print axioms Grassroots.IVMAT.cascade_correct
 #print axioms Grassroots.IVMAT.compilation_contracts
 #print axioms Grassroots.IVMAT.cascade_contracts
+#print axioms Grassroots.IVMAT.Order.Correct.go_stops
+#print axioms Grassroots.IVMAT.Order.Correct.reads_msg
+#print axioms Grassroots.IVMAT.Order.Correct.reads_ans
+#print axioms Grassroots.IVMAT.Order.Correct.own_acts
+#print axioms Grassroots.IVMAT.Order.Correct.correct
+#print axioms Grassroots.IVMAT.created_not_guard
+#print axioms Grassroots.IVMAT.guards_apart

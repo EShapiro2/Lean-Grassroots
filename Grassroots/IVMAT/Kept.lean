@@ -60,11 +60,12 @@ theorem CStep.st_lost (h : CStep P c o c') {x : Ag} {b : PAtom Ag Atom Vol A} (h
 /-- A decline comes to an agent state only by an act of its agent. -/
 theorem CStep.declined_new (h : CStep P c o c') {x : Ag} {g : A} {e : Att Ag} {y : Ag}
     (h1 : .declined g e y ∉ (c x).st) (h2 : .declined g e y ∈ (c' x).st) :
-    ∃ l D N, Fires S x (c x).st l D N ∧ .declined g e y ∈ N := by
-  have key : ∀ l, o = some (.loc x l) → ∃ l D N, Fires S x (c x).st l D N ∧ .declined g e y ∈ N := by
+    ∃ l D N, o = some (.loc x l) ∧ Fires S x (c x).st l D N ∧ .declined g e y ∈ N := by
+  have key : ∀ l, o = some (.loc x l) →
+      ∃ l D N, o = some (.loc x l) ∧ Fires S x (c x).st l D N ∧ .declined g e y ∈ N := by
     intro l hl
     obtain ⟨D, N, h3, h4, h5, -⟩ := h.at_loc hl
-    refine ⟨l, D, N, h3, ?_⟩
+    refine ⟨l, D, N, hl, h3, ?_⟩
     rw [h4] at h2
     rcases h2 with h2 | h2
     · exact absurd h2.1 h1
@@ -81,6 +82,16 @@ theorem CStep.declined_new (h : CStep P c o c') {x : Ag} {g : A} {e : Att Ag} {y
   | readMsg => simp [h1] at h2
   | quiet => exact absurd h2 h1
   | _ => simp only [Function.update_apply] at h2; split at h2 <;> simp_all
+
+/-- An act of one agent refuses no attempt. -/
+theorem CStep.loc_refd (h : CStep P c o c') {x : Ag} {l : Rule Ag Vol A} (ho : o = some (.loc x l)) :
+    (c' x).refd = (c x).refd := by
+  cases h with
+  | readAns => simp only [Option.map_eq_some_iff] at ho; obtain ⟨_, _, h⟩ := ho; cases h
+  | @readMsg y q m => cases m <;> simp at ho
+  | loc => simp only [Option.some.injEq, PLabel.loc.injEq] at ho; obtain ⟨rfl, rfl⟩ := ho; simp [AGoal.make]
+  | own => simp only [Option.some.injEq, PLabel.loc.injEq] at ho; obtain ⟨rfl, rfl⟩ := ho; simp [AGoal.make]
+  | _ => simp at ho
 
 /-- The declines of an agent are finitely many. -/
 theorem CStep.declines (h : CStep P c o c') (x : Ag)

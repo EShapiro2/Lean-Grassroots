@@ -71,7 +71,9 @@ import Grassroots.IVMAT.Takes
 import Grassroots.IVMAT.Kept
 import Grassroots.IVMAT.Begun
 import Grassroots.IVMAT.CorrectRun
+import Grassroots.IVMAT.OwnActs
 import Grassroots.IVMAT.Cascade
+import Grassroots.IVMAT.GuardsApart
 import Grassroots.Calculus.Operations
 import Grassroots.Calculus.Citations
 import Grassroots.Calculus.Examples

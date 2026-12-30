@@ -3,7 +3,7 @@ Implementing Volition-Guarded Multiagent Atomic Transactions, Section 9 (The Com
 Correct): Theorem (Compilation) and Corollary (Cascade), of the contracts of the Calculus.
 Source: EShapiro2/IVMAT, commit 70d17c5, sections/compilation-correct.tex.
 -/
-import Grassroots.IVMAT.CorrectRun
+import Grassroots.IVMAT.OwnActs
 import Grassroots.IVMAT.Assumptions
 
 set_option linter.unusedSectionVars false
@@ -26,32 +26,35 @@ def GuardsApart (Ch : Choice W 𝒢 P) : Prop :=
 `τ(r)` is a run of `𝒢^P` over `P`."  Item 2: "If also `r` is correct, each approval question of an
 attempt in `r` is answered or decided, and the machines find each act in `r`, then `τ(r)` is a correct
 run of `𝒢^P` over `P`."
-Difference: representation.  Decision 166. -/
+Difference: representation.  Decisions 166, 168. -/
 theorem compilation_contracts [LinearOrder P] (hS : Setting W 𝒢) (Ch : Choice W 𝒢 P)
-    (hg : GuardsApart Ch) {D : Dispatch (sysOf W 𝒢 P Ch.rules)} (r : CRun D) (hn : r.CreatesNew) :
+    (hg : GuardsApart Ch) {D : Dispatch (sysOf W 𝒢 P Ch.rules)} (r : CRun D)
+    (σ : Order r) (hn : r.CreatesNew) :
     ∃ R : PRun (sysOf W 𝒢 P Ch.rules),
       (∀ k s, once (fun n => tau D (r.state n)) k = some s → R.state k = s) ∧
-      (r.Correct → r.Answered → r.FindsEach → R.CorrectWith ∅) :=
+      (σ.Correct → σ.Answered → r.FindsEach → R.CorrectWith ∅) :=
   ⟨r.induces (contracts_wf hS Ch) (contracts_names hS Ch) hn, r.induces_once _ _ hn, fun hc hA hf =>
-    compilation_correct _ _ (contracts_firsts hS Ch) (contracts_acts hS Ch).created_parts hg r hn hc hA hf⟩
+    compilation_correct _ _ (contracts_firsts hS Ch) (contracts_acts hS Ch).created_parts hg r hn hc.correct
+      (hc.answered hA) hf⟩
 
 /-- Corollary (Cascade), of the contracts of the Calculus: "Let the voters have deliveries and suffice."
 "If `r` creates new agents, then `σ(τ(r))` is a run of `𝒢` over `P`.  If also `r` is correct, each
 approval question of an attempt in `r` is answered or decided, and the machines find each act in `r`,
 then `σ(τ(r))` is a correct run of `𝒢` over `P`."
-Difference: representation.  Decision 166. -/
+Difference: representation.  Decisions 166, 168. -/
 theorem cascade_contracts [Finite P] [LinearOrder P] (hS : Setting W 𝒢) (Ch : Choice W 𝒢 P)
     (hg : GuardsApart Ch) {Δ : P → Set (GAtom Ag)} (hD : Deliveries Ch Δ)
     (hs : (sysOf W 𝒢 P Ch.rules).Suffice) {D : Dispatch (sysOf W 𝒢 P Ch.rules)} (r : CRun D)
-    (hn : r.CreatesNew) :
+    (σ : Order r) (hn : r.CreatesNew) :
     ∃ R : PRun (sysOf W 𝒢 P Ch.rules),
       (∀ k s, once (fun n => tau D (r.state n)) k = some s → R.state k = s) ∧
       (sysOf W 𝒢 P Ch.rules).IsRun (induced R) (inducedLab R) ∧
-      (r.Correct → r.Answered → r.FindsEach →
+      (σ.Correct → σ.Answered → r.FindsEach →
         (sysOf W 𝒢 P Ch.rules).CorrectFor (induced R) (inducedLab R) Set.univ) :=
   ⟨r.induces (contracts_wf hS Ch) (contracts_names hS Ch) hn, r.induces_once _ _ hn,
     cascade_isRun _ _ hD.has hs r hn, fun hc hA hf =>
       cascade_correct _ (contracts_heads hS Ch fun m d hd => (hD.atoms m d hd).2.1) hD.has
-        ⟨contracts_acts hS Ch, ⟨contracts_tests hS Ch hD⟩, hs⟩ _ (contracts_firsts hS Ch) hg r hn hc hA hf⟩
+        ⟨contracts_acts hS Ch, ⟨contracts_tests hS Ch hD⟩, hs⟩ _ (contracts_firsts hS Ch) hg r hn
+        hc.correct (hc.answered hA) hf⟩
 
 end Grassroots.IVMAT
