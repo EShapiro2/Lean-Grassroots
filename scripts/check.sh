@@ -1,9 +1,10 @@
 #!/bin/sh
 # Builds the project, and fails if a proof is incomplete or uses an axiom other than Lean's
-# three: propext, Classical.choice and Quot.sound.  First it runs the tests of scripts/compare/assumptions.py.
+# three: propext, Classical.choice and Quot.sound.  First it runs the tests of the scripts in scripts/compare.
 set -e
 cd "$(dirname "$0")/.."
 python3 -I scripts/compare/test_assumptions.py
+python3 -I scripts/compare/lost.py --test
 lake build Grassroots
 if grep -rnE '\b(sorry|admit)\b|^[[:space:]]*(axiom|unsafe)\b' Grassroots Grassroots.lean; then
   echo "FAILED: an incomplete proof or an added axiom"; exit 1

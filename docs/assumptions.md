@@ -7,6 +7,7 @@ The contracts are the 185 of `calculus/abstract` and `calculus/digital` of GLP, 
 The checks:
 
 - **A**: `python3 -I scripts/compare/assumptions.py GLP/calculus SPHERES`, of this repo.  A variable is over agents by the declared kind of its name and the definitions of the kinds, and a line that the script does not read is a failure.  `test_assumptions.py` has its tests, among them the cases of pull requests 374, 376 and 384 of the audit.  With the word `delete` it takes out each condition is/person of an act in turn, and prints those that it does not find.
+- After each change of the contracts, `python3 -I scripts/compare/lost.py BEFORE AFTER` prints each condition, guard and effect that an act lost, and a person reads each line.
 - **S**: `calculus/tools/gcsas.py` and `syntax.py` of GLP, on 183 contracts, as Relay and Digital Relay are suspended.  No fault.
 - **R**: read by Lean Paper T3.
 
