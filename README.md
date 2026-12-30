@@ -74,7 +74,7 @@ The examples of the paper, as theorems (`Examples.lean`, `ExampleRun.lean`), for
 
 ## Digital Realisation of Grassroots Contracts
 
-Source: `EShapiro2/DigitalRealisation-of-Grassroots-Contracts`, commit `6c74619a` of its branch `revision` (2026-12-30), which Udi has not yet approved.  Lean: `Grassroots/Digital/`.
+Source: `EShapiro2/DigitalRealisation-of-Grassroots-Contracts`, commit `3974f163` of its branch `revision` (2026-12-30), which Udi has not yet approved.  Lean: `Grassroots/Digital/`.
 
 | Statement of the paper | Lean | State |
 |---|---|---|

@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts: The Digital Sphere, Section 3: Definition (Correct digital realisation),
 Theorem (Digital realisation) and Corollary (Atomic transactions).
-Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit 6c74619a, main.tex.
+Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit 3974f163, main.tex.
 -/
 import Grassroots.Digital.RetextSetting
 import Grassroots.Calculus.VolitionGuarded
