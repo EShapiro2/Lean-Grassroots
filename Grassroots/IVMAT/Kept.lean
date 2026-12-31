@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 9 (The Compilation is
 Correct): what the agent goals of a correct run keep and reach, for Theorem (Compilation), item 2.
-Source: EShapiro2/IVMAT, commit 3547faa, sections/compilation-correct.tex.
+Source: EShapiro2/IVMAT, commit 48e5add, sections/compilation-correct.tex.
 -/
 import Grassroots.IVMAT.Takes
 

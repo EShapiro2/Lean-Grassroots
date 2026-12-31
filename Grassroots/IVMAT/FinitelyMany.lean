@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 9 (The Compilation is
 Correct), of the proof of Lemma (Own Acts): the acts that an agent may propose in a local state are
 finitely many, by W7 of the Calculus.
-Source: EShapiro2/IVMAT, commit 3547faa, sections/compilation-correct.tex.
+Source: EShapiro2/IVMAT, commit 48e5add, sections/compilation-correct.tex.
 -/
 import Grassroots.IVMAT.Assumptions
 import Grassroots.Calculus.Countable

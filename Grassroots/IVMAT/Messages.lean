@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): the
 facts of the messages from which the proof of Lemma (Termination) has its items (a) and (b).
-Source: EShapiro2/IVMAT, commit 3547faa, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 48e5add, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Invariants
 

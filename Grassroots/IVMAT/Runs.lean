@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Sections 3 and 4: runs of the
 protocol, its liveness classes, correct runs with stopped agents, and what a run has done.
-Source: EShapiro2/IVMAT, commit 3547faa, sections/cvgi.tex and sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 48e5add, sections/cvgi.tex and sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Messages
 import Grassroots.IVMAT.Safety
@@ -97,14 +97,14 @@ variable {S}
 /-- "correct with `S` stopped" (Definition Stops, Correct with Stopped Agents). -/
 structure PRun.CorrectWith (r : PRun S) (T : Set Ag) : Prop where
   stops : ∃ N, ∀ n ≥ N, ∀ l, r.label n = some l → ∀ x ∈ l.agents S, x ∉ T
-  /-- "it has no suffix in every state of which some liveness class is enabled apart from `S` and in which no
-  transition of that class is taken", of a class other than of Propose of an act with a voter in `S` -/
+  /-- "it has no suffix in every state of which some liveness class, other than one of Propose of an act with a voter
+  in `S`, is enabled apart from `S` and in which no transition of that class is taken" -/
   fair : ¬ ∃ κ N, (∀ x g, κ = .propose x g → ∀ v ∈ S.voters g, v ∉ T) ∧
     (∀ n ≥ N, EnabledApart S T κ (r.state n)) ∧ ∀ n ≥ N, ∀ l, r.label n = some l → l.cls S ≠ some κ
   /-- "each act with no voter in `S` is given up in it finitely many times" -/
   given : ∀ g, (∀ x ∈ S.voters g, x ∉ T) →
     ∃ N, ∀ n ≥ N, ∀ x l, r.label n = some (.loc x l) → ¬ l.GivesUp g
-  /-- Each proposal of an act with no guard and with a voter in `S`, by an agent that is not in `S`, ends. -/
+  /-- "each proposal of an act with no guard and with a voter in `S`, by an agent that is not in `S`, is removed" -/
   ends : ∀ p, p ∉ T → ∀ g, S.guards g = ∅ → (∃ v ∈ S.voters g, v ∈ T) → ∀ n k a,
     .prop k a g ∈ (r.state n).conf p → ∃ m ≥ n, ∀ a', .prop k a' g ∉ (r.state m).conf p
 

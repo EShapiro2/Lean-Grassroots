@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4, the first proposer: by W7 each
 implication with a guard has one, so the mapping has its choices.
-Source: EShapiro2/IVMAT, commit 3547faa, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 48e5add, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Assumptions
 namespace Grassroots.IVMAT

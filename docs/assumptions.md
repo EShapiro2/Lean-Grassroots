@@ -2,7 +2,7 @@
 
 By Lean Paper T3, 2026-12-30.  A proof shows no fault in an assumption.  So each assumption of the Lean text on contracts and vocabularies is here, with its check on the contracts themselves.
 
-The contracts are the 187 of `calculus/abstract` and `calculus/digital` of GLP, branch digital-revision, at 24306d5e6, and the 24 of Children at 707ebce.  The papers are the Calculus 8fec415b, the digital paper bc921ad and IVMAT 3547faa.  Children and Child Browsing, of which CSSN is, are the same at Children 707ebce and 86545f2.
+The contracts are the 187 of `calculus/abstract` and `calculus/digital` of GLP, branch digital-revision, at 24306d5e6, and the 24 of Children at 707ebce.  The papers are the Calculus 8fec415b, the digital paper bc921ad and IVMAT 48e5add.  Children and Child Browsing, of which CSSN is, are the same at Children 707ebce and 86545f2.
 
 The checks:
 

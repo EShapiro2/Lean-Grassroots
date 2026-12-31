@@ -3,7 +3,7 @@ Implementing Volition-Guarded Multiagent Atomic Transactions, Section 9 (The Com
 Correct): a step of the proof of Theorem (Compilation), item 2, that the paper does not state: a
 guard of an attempt that is in its record is a person, or has undertaken a contract, or the
 transaction of the act that created it is due at it.
-Source: EShapiro2/IVMAT, commit 3547faa, sections/compilation-correct.tex.
+Source: EShapiro2/IVMAT, commit 48e5add, sections/compilation-correct.tex.
 -/
 import Grassroots.IVMAT.Induces
 import Grassroots.IVMAT.Phases

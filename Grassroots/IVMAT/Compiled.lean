@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 8 (Compiling the Protocol
 into vGLP), and the function `τ` of Section 9.
-Source: EShapiro2/IVMAT, commit 3547faa, sections/compilation.tex and
+Source: EShapiro2/IVMAT, commit 48e5add, sections/compilation.tex and
 sections/compilation-correct.tex.
 -/
 import Grassroots.IVMAT.Once

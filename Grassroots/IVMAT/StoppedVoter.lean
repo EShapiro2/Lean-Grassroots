@@ -5,7 +5,7 @@ Agents): the condition on the acts with no guard and with a voter that stopped.
 other voter, so a run can go on to one that meets the condition.
 2. `attempt_gone`: in a run that meets it, an attempt of such an act by an agent that did not stop leaves the record of
 each agent that did not stop.
-Source: EShapiro2/IVMAT, branch revision, after bdef0c9, sections/cvgi.tex and sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 48e5add, sections/cvgi.tex and sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Delivery
 

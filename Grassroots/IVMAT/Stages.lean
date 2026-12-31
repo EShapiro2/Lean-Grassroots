@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): a run
 of `𝒢^P` from stages, each a finite sequence of transitions.
-Source: EShapiro2/IVMAT, commit 3547faa, sections/cvgi-correct.tex, the proof of Proposition
+Source: EShapiro2/IVMAT, commit 48e5add, sections/cvgi-correct.tex, the proof of Proposition
 (Completeness).
 -/
 import Grassroots.IVMAT.Rounds

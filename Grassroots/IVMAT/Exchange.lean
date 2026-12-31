@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): the transactions that are
 due at an agent, one after the other, in each order; and Lemma (Invariants), items 3 and 4, with no assumption that the
 voters suffice.
-Source: EShapiro2/IVMAT, commit 3547faa, sections/cvgi-correct.tex, and sections/cvgi.tex for the assumption of "The proposer"
+Source: EShapiro2/IVMAT, commit 48e5add, sections/cvgi-correct.tex, and sections/cvgi.tex for the assumption of "The proposer"
 (decision 223).
 -/
 import Grassroots.IVMAT.Contracts

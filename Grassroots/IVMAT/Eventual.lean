@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 5 (Eventual Consistency):
 Proposition (Eventual Consistency).
-Source: EShapiro2/IVMAT, commit 3547faa, sections/eventual-consistency.tex.
+Source: EShapiro2/IVMAT, commit 48e5add, sections/eventual-consistency.tex.
 -/
 import Grassroots.IVMAT.Liveness
 

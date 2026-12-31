@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4: the local state of an agent changes only
 when it takes a transaction, and `unchanged(e)`.
-Source: EShapiro2/IVMAT, commit 3547faa, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 48e5add, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Unwilling
 

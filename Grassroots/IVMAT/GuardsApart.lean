@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 9 (The Compilation is
 Correct): a guard of an act is not an agent that an act with the same volition creates.
-Source: EShapiro2/IVMAT, commit 3547faa, sections/compilation-correct.tex, and
+Source: EShapiro2/IVMAT, commit 48e5add, sections/compilation-correct.tex, and
 C4 of the Calculus, EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 8fec415b.
 -/
 import Grassroots.IVMAT.Cascade
