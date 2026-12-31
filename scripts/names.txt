@@ -1,0 +1,61 @@
+# The Lean theorems of the statements of the papers: folder | label | part | Lean names | what Lean assumes more or proves less
+Calculus | obs:consent | | consent |
+Calculus | obs:first-act | | first_act |
+Calculus | lem:functional | | MayBeTaken.produce_isLocalState |
+Calculus | prop:vmat | | volition_guarded_safe |
+Calculus | prop:maps | | Vocabularies.eps_lam, Vocabularies.lam_eps, Vocabularies.equivalent_iff | the canonical text of a contract is given, and not computed from its words
+Calculus | obs:set | | set_of_contracts | the hypotheses are what Section 3.3 says of the contracts and of what each is a subcontract of
+Calculus | prop:keep | | operations_keep |
+Calculus | prop:commute | | operations_commute | the declarations of the result are those of the vocabulary, by the definition of the operations
+Calculus | prop:projections | | runs_and_activities |
+Calculus | lem:extension | | extension |
+Calculus | lem:records | | records |
+Calculus | prop:interleaving | | grassroots_item1 |
+Calculus | prop:interaction | | grassroots_item2 |
+Calculus | thm:grassroots | | grassroots_contracts |
+Calculus | prop:first-common | | grassroots_item3 |
+Calculus | prop:wards | | wards | of each contract that has the two implications Ward acquaint and Wards acquaint, and has Acquaint or inherits it
+Calculus | prop:anonymity | | no_privileged_agent, no_privileged_agent_onto |
+Calculus | lem:sides | | sides |
+Digital | thm:realisation | | digital_realisation |
+Digital | cor:atomic | | atomic_transactions |
+IVMAT | lem:tests | | conditions |
+IVMAT | lem:commute | 1 | ready_iff_of_not_concerns |
+IVMAT | lem:commute | 2 | not_changes_of_not_conflicts |
+IVMAT | lem:locality | | locality |
+IVMAT | lem:invariants | 1, 2, 6 | PReach.inv |
+IVMAT | lem:invariants | 3 | sigma_local | it assumes that the voters suffice; the second sentence, on the order of the transactions, is not a theorem in Lean
+IVMAT | lem:invariants | 4, first sentence | agreed_ready | it assumes that the atoms of the contracts at the agent are a local state, which is item 3
+IVMAT | lem:invariants | 4, second sentence | PReach.good | it assumes that the voters suffice
+IVMAT | lem:invariants | 5 | PRun.joined |
+IVMAT | prop:safety | | induced_isRun |
+IVMAT | lem:termination | | termination |
+IVMAT | lem:delivery | | delivery |
+IVMAT | lem:unwilling | | votes_unwilling |
+IVMAT | prop:stopsrun | | liveness_in_run |
+IVMAT | prop:liveness | | liveness |
+IVMAT | prop:rest | | rest_contracts |
+IVMAT | prop:completeness | | completeness |
+IVMAT | thm:eventual | 1 | sufficient_voters_contracts |
+IVMAT | thm:eventual | 2 | insufficient_voters_contracts |
+IVMAT | thm:strong | | strong_consistency_contracts |
+IVMAT | lem:rests | | rests |
+IVMAT | prop:check | | the_check |
+IVMAT | prop:logs | 1 | eventual_consistency_taken |
+IVMAT | prop:logs | 2 | eventual_consistency_state |
+IVMAT | lem:ready-at | 1 | ready_at | Lean has a model of the agent goal, by the acts of the protocol, and not its GLP program
+IVMAT | lem:ready-at | 2 | ready_of | Lean has a model of the agent goal, by the acts of the protocol, and not its GLP program
+IVMAT | lem:own | | Order.Correct.reads_msg, Order.Correct.reads_ans, Order.Correct.own_acts | Lean has a model of the agent goal, by the acts of the protocol, and not its GLP program; it assumes that the merge is fair
+IVMAT | thm:compilation | | compilation_of_c4 | Lean has a model of the agent goal, by the acts of the protocol, and not its GLP program; it assumes that the merge is fair
+IVMAT | cor:cascade | | cascade_of_c4 | Lean has a model of the agent goal, by the acts of the protocol, and not its GLP program; it assumes that the merge is fair
+CSSN | lem:parenting-mutuality | | mutuality |
+CSSN | prop:child-safety | 1 | comes_to_know |
+CSSN | prop:child-safety | 2 | befriends |
+CSSN | prop:child-safety | 3 | joins |
+CSSN | prop:child-safety | 4 | guardian_ends_friendship, guardian_withdraws, guardian_closes, introduces_friend, introduces_leader |
+CSSN | prop:child-safety | 5 | retires, has_guardian |
+CSSN | prop:child-consent | 1 | comes_to_know |
+CSSN | prop:child-consent | 2 | befriends |
+CSSN | prop:child-consent | 3 | joins |
+CSSN | prop:child-consent | 4 | child_ends_friendship, child_leaves, child_closes |
+CSSN | prop:grassroots | | children_grassroots |

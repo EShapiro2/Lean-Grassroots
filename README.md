@@ -85,8 +85,6 @@ Source: `EShapiro2/DigitalRealisation-of-Grassroots-Contracts`, commit `c8431502
 | Corollary (Atomic transactions) | `atomic_transactions` | proved |
 | Definitions (Digital `X`), (Transaction of an act) | | not in Lean; no theorem uses them |
 
-The files `Acts`, `Appoint`, `Contracts`, `DigitalG`, `Examples`, `Facts`, `Projection` and `Realisation` are of an earlier text, 3d22ca37, which the paper has replaced.  The build leaves them out (`docs/decisions.md`, 132).
-
 ## Volition-Guarded Multiagent Atomic Transactions
 
 Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28).  Lean: `Grassroots/VMAT/`.
