@@ -1,6 +1,6 @@
 # Handover of Lean T4
 
-Written by Lean T4 after its 7th compaction, 2026-12-31.
+Written by Lean T4 after its 8th compaction, 2026-12-31.
 
 Task: the Lean proofs of GLP (GLP-ICLP-2026), IGLP (CGLP) and TGLP (Moded-Types).
 
@@ -23,7 +23,8 @@ Task: the Lean proofs of GLP (GLP-ICLP-2026), IGLP (CGLP) and TGLP (Moded-Types)
 0. When the coordinator sends the address and the commit of the public repo, add the link to each line of the three tables, open each one, and send them to the inbox GLP.
 1. The mails of 2026-12-31 10:35 (GLP T25) and 10:37 UTC (GLP #24) are answered: `docs/two-programs-2026-12-31`.  Two programs in one run change the meaning of maGLP, and wait for Udi, after ChatGPT's review.  Udi has not approved the save; `docs/restart-2026-12-31` has the runs.
 2. ChatGPT reviews the three commits.  Check each correction that follows, and confirm the new commit.  The texts on the save and on two versions of the app wait for Udi.
-3. At Udi's approval bring the Lean text to the approved commits, and merge with the papers.
+3. IGLP, a link of an agent with itself: `docs/own-reader-2026-12-31` has the text that I proposed to GLP #24.  It goes in the next commit of IGLP.  Compare it then.
+4. At Udi's approval bring the Lean text to the approved commits, and merge with the papers.
 
 ## How to work
 
