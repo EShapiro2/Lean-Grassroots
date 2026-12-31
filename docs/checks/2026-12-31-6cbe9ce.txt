@@ -1,0 +1,265 @@
+the tests of assumptions.py: OK
+lost.py: tests pass
+⚠ [1502/1592] Replayed Grassroots.Calculus.Projections
+warning: Grassroots/Calculus/Projections.lean:33:71: Variable name `A` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _A
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+warning: Grassroots/Calculus/Projections.lean:819:0: automatically included section variable(s) unused in theorem `Grassroots.Calculus.mStep`:
+  hW
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hW in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [1508/1592] Replayed Grassroots.Calculus.Examples
+warning: Grassroots/Calculus/Examples.lean:325:32: Unused tactic linter: `try` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Grassroots/Calculus/Examples.lean:357:32: Unused tactic linter: `try` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Grassroots/Calculus/Examples.lean:395:32: Unused tactic linter: `try` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Grassroots/Calculus/Examples.lean:428:32: Unused tactic linter: `try` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [1520/1592] Replayed Grassroots.Digital.RetextSemantics
+warning: Grassroots/Digital/RetextSemantics.lean:136:8: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Grassroots/Digital/RetextSemantics.lean:136:18: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Grassroots/Digital/RetextSemantics.lean:139:8: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Grassroots/Digital/RetextSemantics.lean:139:18: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+⚠ [1689/1853] Replayed Grassroots.IVMAT.Safety
+warning: Grassroots/IVMAT/Safety.lean:431:32: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Grassroots/IVMAT/Safety.lean:431:32: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [1697/1853] Replayed Grassroots.IVMAT.Arrive
+warning: Grassroots/IVMAT/Arrive.lean:424:42: Unused tactic linter: `<;>` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [1699/1853] Replayed Grassroots.IVMAT.Decided
+warning: Grassroots/IVMAT/Decided.lean:200:36: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+⚠ [1715/1853] Replayed Grassroots.IVMAT.Rounds
+warning: Grassroots/IVMAT/Rounds.lean:329:16: this tactic is never executed
+
+Note: This linter can be disabled with `set_option linter.unreachableTactic false`
+warning: Grassroots/IVMAT/Rounds.lean:328:45: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Grassroots/IVMAT/Rounds.lean:328:45: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Grassroots/IVMAT/Rounds.lean:329:6: Unused tactic linter: there are no goals left for `all_goals grind`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Grassroots/IVMAT/Rounds.lean:398:40: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Grassroots/IVMAT/Rounds.lean:398:40: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Grassroots/IVMAT/Rounds.lean:399:8: Unused tactic linter: `all_goals` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Grassroots/IVMAT/Rounds.lean:610:45: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Grassroots/IVMAT/Rounds.lean:610:45: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Grassroots/IVMAT/Rounds.lean:611:6: Unused tactic linter: `all_goals` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [1767/1853] Replayed Grassroots.IVMAT.Eventual
+warning: Grassroots/IVMAT/Eventual.lean:130:0: automatically included section variable(s) unused in theorem `Grassroots.IVMAT.foldl_effect`:
+  [LinearOrder Ag]
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit [LinearOrder Ag] in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+⚠ [1769/1853] Replayed Grassroots.IVMAT.Assumptions
+warning: Grassroots/IVMAT/Assumptions.lean:446:22: Variable name `a` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _a
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [1775/1853] Replayed Grassroots.IVMAT.Induces
+warning: Grassroots/IVMAT/Induces.lean:419:61: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Grassroots/IVMAT/Induces.lean:419:61: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Grassroots/IVMAT/Induces.lean:489:8: This simp argument is unused:
+  List.mem_append
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [tauConf, Starts, Function.update_apply, Set.mem_ofPred_eq, hy, ite_false] at hz ⊢
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Grassroots/IVMAT/Induces.lean:528:33: This simp argument is unused:
+  ht
+
+Hint: Omit it from the simp argument list.
+  [apply] simp only [ite_true, hp, true_and]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+warning: Grassroots/IVMAT/Induces.lean:633:48: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Grassroots/IVMAT/Induces.lean:633:48: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [1785/1853] Replayed Grassroots.IVMAT.CorrectRun
+warning: Grassroots/IVMAT/CorrectRun.lean:504:33: Unused tactic linter: `<;>` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Grassroots/IVMAT/CorrectRun.lean:504:46: Unused tactic linter: `<;>` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Grassroots/IVMAT/CorrectRun.lean:603:62: Unused tactic linter: `skip` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Grassroots/IVMAT/CorrectRun.lean:663:32: `Set.nonempty_iff_ne_empty` has been deprecated: Use `Set.ne_empty_iff_nonempty` instead
+
+Note: The updated constant has a different type:
+  ∀ {α : Type u} {s : Set α}, s ≠ ∅ ↔ s.Nonempty
+instead of
+  ∀ {α : Type u} {s : Set α}, s.Nonempty ↔ s ≠ ∅
+warning: Grassroots/IVMAT/CorrectRun.lean:673:58: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Grassroots/IVMAT/CorrectRun.lean:673:58: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Grassroots/IVMAT/CorrectRun.lean:755:77: Unused tactic linter: `skip` does not change the goal.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Grassroots/IVMAT/CorrectRun.lean:831:35: Unused tactic linter: `<;>` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Grassroots/IVMAT/CorrectRun.lean:831:48: Unused tactic linter: `<;>` can be removed.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+warning: Grassroots/IVMAT/CorrectRun.lean:942:67: Used `tac1 <;> tac2` where `(tac1; tac2)` would suffice
+
+Note: This linter can be disabled with `set_option linter.unnecessarySeqFocus false`
+warning: Grassroots/IVMAT/CorrectRun.lean:942:67: Unused tactic linter: `<;>` can be replaced with `;`.
+
+Note: This linter can be disabled with `set_option linter.unusedTactic false`
+⚠ [1791/1853] Replayed Grassroots.IVMAT.FirstProposers
+warning: Grassroots/IVMAT/FirstProposers.lean:13:68: Variable name `hg` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hg
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+⚠ [1797/1853] Replayed Grassroots.IVMAT.OnImplications
+warning: Grassroots/IVMAT/OnImplications.lean:88:22: This simp argument is unused:
+  Tm.map
+
+Hint: Omit it from the simp argument list.
+  [apply] simp [Tm.bind_bind]
+
+Note: This linter can be disabled with `set_option linter.unusedSimpArgs false`
+⚠ [1813/1853] Replayed Grassroots.Calculus.ExampleRun
+warning: Grassroots/Calculus/ExampleRun.lean:670:26: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+warning: Grassroots/Calculus/ExampleRun.lean:672:74: `Set.mem_setOf_eq` has been deprecated: Use `Set.mem_ofPred_eq` instead
+
+Hint: Replace the deprecated name:
+  S̵e̵t̵.̵m̵e̵m̵_̵s̵e̵t̵O̵f̵_̵e̵q̵S̲e̲t̲.̲m̲e̲m̲_̲o̲f̲P̲r̲e̲d̲_̲e̲q̲
+⚠ [1817/1853] Replayed Grassroots.CSSN.Flat
+warning: Grassroots/CSSN/Flat.lean:653:0: automatically included section variable(s) unused in theorem `Grassroots.CSSN.FContract.wf_identity`:
+  hF
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hF in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+✔ [1825/1853] Built Grassroots.Digital.RetextSetting (846ms)
+⚠ [1827/1853] Built Grassroots.CSSN.Consent (1.2s)
+warning: Grassroots/CSSN/Consent.lean:86:37: Variable name `hC` is not explicitly referenced.
+
+Hint: The binding can be removed (if unused) or named `_` (if used implicitly). Alternatively, prefix the name with `_` to silence this warning:
+  [apply] _hC
+
+Note: This linter can be disabled with `set_option linter.unusedVariables false`
+✔ [1829/1853] Built Grassroots.CSSN.Children (1.3s)
+✔ [1831/1853] Built Grassroots.Digital.Renaming (797ms)
+✔ [1833/1853] Built Grassroots.CSSN.Always (901ms)
+⚠ [1835/1853] Built Grassroots.CSSN.Prohibitions (1.9s)
+warning: Grassroots/CSSN/Prohibitions.lean:195:0: automatically included section variable(s) unused in theorem `Grassroots.CSSN.Fire.two`:
+  h
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit h in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Grassroots/CSSN/Prohibitions.lean:257:0: automatically included section variable(s) unused in theorem `Grassroots.CSSN.Fire.minor`:
+  hI
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hI in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Grassroots/CSSN/Prohibitions.lean:265:0: automatically included section variable(s) unused in theorem `Grassroots.CSSN.Fire.grown`:
+  hJ
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hJ in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Grassroots/CSSN/Prohibitions.lean:279:0: automatically included section variable(s) unused in theorem `Grassroots.CSSN.Fire.not_never`:
+  hK
+consider restructuring your `variable` declarations so that the variables are not in scope or explicitly omit them:
+  omit hK in theorem ...
+
+Note: This linter can be disabled with `set_option linter.unusedSectionVars false`
+warning: Grassroots/CSSN/Prohibitions.lean:301:8: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Grassroots/CSSN/Prohibitions.lean:350:12: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+warning: Grassroots/CSSN/Prohibitions.lean:359:16: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Grassroots/CSSN/Prohibitions.lean:363:10: `if_pos` has been deprecated: Use `ite_eq_left` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵p̵o̵s̵i̲t̲e̲_̲e̲q̲_̲l̲e̲f̲t̲
+warning: Grassroots/CSSN/Prohibitions.lean:392:10: `if_neg` has been deprecated: Use `ite_eq_right` instead
+
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+✔ [1837/1853] Built Grassroots.CSSN.Properties (2.4s)
+✔ [1841/1853] Built Grassroots.CSSN.Contracts (57s)
+✔ [1843/1853] Built Grassroots.CSSN.Cascade (732ms)
+✔ [1845/1853] Built Grassroots.CSSN.Transactions (11s)
+✔ [1847/1853] Built Grassroots.CSSN.Family (15s)
+✔ [1851/1853] Built Grassroots (556ms)
+Build completed successfully (1853 jobs).
+OK: 234 statements checked
+exit 0
