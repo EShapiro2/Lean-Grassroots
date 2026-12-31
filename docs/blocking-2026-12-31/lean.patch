@@ -1,3 +1,140 @@
+diff --git a/Grassroots/Calculus/NoGuard.lean b/Grassroots/Calculus/NoGuard.lean
+index 6300cad..365d02e 100644
+--- a/Grassroots/Calculus/NoGuard.lean
++++ b/Grassroots/Calculus/NoGuard.lean
+@@ -69,18 +69,20 @@ theorem Act.merged_self {a : Act TS Ag} (ha : a.IsAct W 𝒢) {l : HLit}
+   · simp at h4
+ 
+ /-- The proof, from the two cases of W5 for `C′`, with three facts of the literal of the second. -/
+-theorem Ready.changes_aux {c : Config Ag} (hc : ∀ p, IsLocalState (sig 𝒢) (c p))
+-    {a : Act TS Ag} (ha : a.IsAct W 𝒢) (hr : Ready W 𝒢 c a)
+-    (hw : (∃ l ∈ (a.merged (sig 𝒢)).head, l.neg = false ∧ ∃ b ∈ (a.merged (sig 𝒢)).body,
++theorem Act.changes_aux {c : Config Ag} (hc : ∀ p, IsLocalState (sig 𝒢) (c p))
++    {a : Act TS Ag} (ha : a.IsAct W 𝒢) {x : Ag}
++    (hr : ∀ l ∈ a.body W, l.agent = x → (l.neg = false → TrueAt W (sig 𝒢) c x l.atom) ∧
++      (l.neg = true → ¬ TrueAt W (sig 𝒢) c x l.atom))
++    (hw : (∃ l ∈ (a.merged (sig 𝒢)).head, (a.bodyLit W l).agent = x ∧ l.neg = false ∧ ∃ b ∈ (a.merged (sig 𝒢)).body,
+         b.neg = true ∧ b.agent = l.agent ∧ Imp.InstanceOf l.atom b.atom) ∨
+-      (∃ l ∈ (a.merged (sig 𝒢)).head, l.neg = true ∧
++      (∃ l ∈ (a.merged (sig 𝒢)).head, (a.bodyLit W l).agent = x ∧ l.neg = true ∧
+         ({ l with neg := false } : BLit) ∈ (a.merged (sig 𝒢)).body ∧
+         (∀ l' ∈ (a.merged (sig 𝒢)).head, l'.neg = false → l'.agent = l.agent →
+           ¬ Imp.CommonInstance l.atom l'.atom) ∧
+         ((sig 𝒢).reflexive (a.bodyLit W l).atom.pred →
+           ¬ List.Forall₂ Tm.IsInstance (a.bodyLit W l).atom.args [Tm.leaf (a.bodyLit W l).agent]) ∧
+         (a.bodyLit W l).atom.pred ≠ Pred.person ∧ (a.bodyLit W l).Clear (sig 𝒢))) :
+-    produce (sig 𝒢) c (a.head W (sig 𝒢)) ≠ c := by
++    produce (sig 𝒢) c (a.head W (sig 𝒢)) x ≠ c x := by
+   have hform := ha.impIn.form hS ha.mem
+   -- the last argument of a counted literal of the head is positive
+   have hpos : ∀ l ∈ a.head W (sig 𝒢), ∀ (D : GAtom Ag) n m, CountsAt (sig 𝒢) l.atom D n m →
+@@ -101,14 +103,14 @@ theorem Ready.changes_aux {c : Config Ag} (hc : ∀ p, IsLocalState (sig 𝒢) (
+     refine Act.mem_head.2 ⟨g, hg1, by rw [← he, Act.bodyLit_ren], ?_⟩
+     exact fun ⟨h1, h2, h3⟩ => hns ⟨h1, h2, Act.merged_self hS ha hl h2 h3⟩
+   intro heq
+-  have heq' : ∀ {p : Ag} {A : GAtom Ag}, A ∈ c p → A ∈ produce (sig 𝒢) c (a.head W (sig 𝒢)) p := by
+-    intro p A h; rw [heq]; exact h
++  have heq' : ∀ {A : GAtom Ag}, A ∈ c x → A ∈ produce (sig 𝒢) c (a.head W (sig 𝒢)) x := by
++    intro A h; rw [heq]; exact h
+   have huniq : ∀ p, ∀ D ∈ c p, ∀ E ∈ c p, ∀ ts (n m : ℤ), (sig 𝒢).counted D.pred →
+       D.pred = E.pred → D.args = ts ++ [Tm.const (.int n)] → E.args = ts ++ [Tm.const (.int m)] →
+       n = m := fun p D hD E hE ts n m hk hp h1 h2 =>
+     const_int_inj ((hc p).functional D hD E hE (Or.inr hk) hp _ _ _ h1 h2)
+   rcases hw with
+-    ⟨l, hl, hneg, b, hb, hbn, hba, hin⟩ | ⟨l, hl, hneg, hb, hno, hrefl, hper, hcl⟩
++    ⟨l, hl, rfl, hneg, b, hb, hbn, hba, hin⟩ | ⟨l, hl, rfl, hneg, hb, hno, hrefl, hper, hcl⟩
+   · -- the head adds an atom that is not true before
+     obtain ⟨A, hA⟩ := Act.head_ground hS ha (hmem l hl) hneg
+     set p := W.agentOf (a.val l.agent) with hp
+@@ -126,9 +128,8 @@ theorem Ready.changes_aux {c : Config Ag} (hc : ∀ p, IsLocalState (sig 𝒢) (
+       simp only [Act.bodyLit, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
+       exact h2.imp (fun _ _ h => h.value a.val)
+     have hApred : A.pred = l.atom.pred := (congrArg Atom.pred hA).symm
+-    have hfalse := (hr.body _ (Act.mem_body_merged.2 ⟨b, hb, rfl⟩)).2 hbn
++    have hfalse := (hr _ (Act.mem_body_merged.2 ⟨b, hb, rfl⟩) (by simp [Act.bodyLit, hba])).2 hbn
+     have hag : (a.bodyLit W b).agent = p := by simp [Act.bodyLit, hba, hp]
+-    rw [hag] at hfalse
+     apply hfalse
+     by_cases hk : (sig 𝒢).counted A.pred
+     · obtain ⟨g, hg1, hg2, -⟩ := Act.mem_head.1 (hmem l hl)
+@@ -169,9 +170,11 @@ theorem Ready.changes_aux {c : Config Ag} (hc : ∀ p, IsLocalState (sig 𝒢) (
+             exact List.map_injective_iff.2 Tm.map_some_injective
+               (append_singleton_inj (i3.symm.trans h1)).1
+           refine ⟨B.setLast (m' + n), m' + n, ?_, hBp, by simp [Atom.setLast, hd], by omega⟩
++          change _ ∈ c (a.bodyLit W l).agent
+           rw [← heq]
+           exact Or.inr (Or.inr ⟨_, hmem l hl, hneg, rfl, B, hB, n, m', hcn, rfl⟩)
+         · refine ⟨A, n, ?_, rfl, h3, le_refl n⟩
++          change _ ∈ c (a.bodyLit W l).agent
+           rw [← heq]
+           refine Or.inr (Or.inl ⟨_, hmem l hl, hneg, rfl, hA, fun _ B hB n' m hcn => hex ⟨B, hB, m, ?_⟩⟩)
+           obtain ⟨i1, i2, i3, i4⟩ := countsAt_iff.1 hcn
+@@ -202,6 +205,7 @@ theorem Ready.changes_aux {c : Config Ag} (hc : ∀ p, IsLocalState (sig 𝒢) (
+         subst this
+         exact Or.inr ⟨hbk, B, Or.inl hB, hbp, xs, ts, n, k, hz, hBa, h7, hnk⟩
+     · refine trueAt_of_mem hprim (A := A) ?_ ⟨hin.1.trans hApred.symm, hAin⟩
++      change _ ∈ c (a.bodyLit W l).agent
+       rw [← heq]
+       have h1 := hmem l hl
+       refine Or.inr (Or.inl ⟨_, h1, hneg, rfl, hA, fun h => absurd h hk⟩)
+@@ -219,7 +223,7 @@ theorem Ready.changes_aux {c : Config Ag} (hc : ∀ p, IsLocalState (sig 𝒢) (
+         (Or.inl ⟨l, hl, rfl⟩) hag'
+       exact hno m hm hn' hx (commonInstance_of_ground a.val hp'.symm h1 h2)
+     have htrue := (trueAt_primitive hS hprim).1
+-      ((hr.body _ (Act.mem_body_merged.2 ⟨_, hb, rfl⟩)).1 rfl)
++      ((hr _ (Act.mem_body_merged.2 ⟨_, hb, rfl⟩) rfl).1 rfl)
+     have hloc : ∀ A ∈ model W (sig 𝒢) c L.agent, L.atom.pred = A.pred →
+         (List.Forall₂ Tm.IsInstance L.atom.args A.args ∨ (sig 𝒢).counted L.atom.pred) →
+         A ∈ c L.agent := by
+@@ -379,14 +383,40 @@ theorem Act.merged_guards_nil {a : Act TS Ag} (hg : a.guards W = ∅) :
+   rw [hg] at this
+   exact this
+ 
+-/-- By W5 and C4 a ready act with no guard changes a local state. -/
+-theorem Ready.changes_of_no_guard {c : Config Ag} (hc : ∀ p, IsLocalState (sig 𝒢) (c p))
+-    {a : Act TS Ag} (ha : a.IsAct W 𝒢)
+-    (hr : Ready W 𝒢 c a) (hg : a.guards W = ∅) :
+-    produce (sig 𝒢) c (a.head W (sig 𝒢)) ≠ c := by
+-  refine Ready.changes_aux hS hc ha hr ((ha.wf.w5 (Act.merged_guards_nil hg)).2.imp id ?_)
+-  rintro ⟨l, hl, hn, hb, hno, hanon⟩
+-  refine ⟨l, hl, hn, hb, hno, fun hrf hi => ?_, ?_, fun hk ts n he => ?_⟩
++variable (W 𝒢) in
++/-- An agent as in W5: the implication of the act, with one variable in place of each set of variables over
++agents with one value, has at `x` one of the two of W5: an atom in the head whose absence the body requires, or an
++atom in the body that the head removes and does not add. -/
++def Act.W5At (a : Act TS Ag) (x : Ag) : Prop :=
++  (∃ l ∈ (a.merged (sig 𝒢)).head, (a.bodyLit W l).agent = x ∧ l.neg = false ∧
++    ∃ b ∈ (a.merged (sig 𝒢)).body, b.neg = true ∧ b.agent = l.agent ∧ Imp.InstanceOf l.atom b.atom) ∨
++  (∃ l ∈ (a.merged (sig 𝒢)).head, (a.bodyLit W l).agent = x ∧ l.neg = true ∧
++    ({ l with neg := false } : BLit) ∈ (a.merged (sig 𝒢)).body ∧
++    (∀ l' ∈ (a.merged (sig 𝒢)).head, l'.neg = false → l'.agent = l.agent → ¬ Imp.CommonInstance l.atom l'.atom) ∧
++    ((sig 𝒢).reflexive l.atom.pred ∨ (sig 𝒢).counted l.atom.pred → ∀ t ∈ l.atom.args, ¬ t.Occurs none))
++
++omit hS in
++/-- By W5 an act with no guard has such an agent. -/
++theorem Act.IsAct.w5At {a : Act TS Ag} (ha : a.IsAct W 𝒢) (hg : a.guards W = ∅) : ∃ x, a.W5At W 𝒢 x := by
++  rcases (ha.wf.w5 (Act.merged_guards_nil hg)).2 with ⟨l, hl, h⟩ | ⟨l, hl, h⟩
++  · exact ⟨_, .inl ⟨l, hl, rfl, h⟩⟩
++  · exact ⟨_, .inr ⟨l, hl, rfl, h⟩⟩
++
++omit hS in
++theorem Act.W5At.participant {a : Act TS Ag} {x : Ag} (h : a.W5At W 𝒢 x) : x ∈ a.participants W := by
++  rcases h with ⟨l, hl, rfl, -⟩ | ⟨l, hl, rfl, -⟩ <;>
++  · obtain ⟨y, hy, he⟩ := Imp.merge_agents (C := a.imp) (val := a.val) (S := sig 𝒢) (Or.inl ⟨l, hl, rfl⟩)
++    exact ⟨y, hy, by simp only [Act.bodyLit, ← he]; rw [Imp.val_rep (C := a.imp) (val := a.val)]⟩
++
++/-- By W5 and C4 an act changes the local state of an agent as in W5, where the body holds at this agent. -/
++theorem Act.W5At.changes {c : Config Ag} (hc : ∀ p, IsLocalState (sig 𝒢) (c p))
++    {a : Act TS Ag} (ha : a.IsAct W 𝒢) {x : Ag} (h : a.W5At W 𝒢 x)
++    (hr : ∀ l ∈ a.body W, l.agent = x → (l.neg = false → TrueAt W (sig 𝒢) c x l.atom) ∧
++      (l.neg = true → ¬ TrueAt W (sig 𝒢) c x l.atom)) :
++    produce (sig 𝒢) c (a.head W (sig 𝒢)) x ≠ c x := by
++  refine Act.changes_aux hS hc ha hr (h.imp id ?_)
++  rintro ⟨l, hl, hx, hn, hb, hno, hanon⟩
++  refine ⟨l, hl, hx, hn, hb, hno, fun hrf hi => ?_, ?_, fun hk ts n he => ?_⟩
+   · obtain ⟨A, hA⟩ := bodyLit_ground (W := W) (a := a) (hanon (Or.inl hrf))
+     refine ha.wf.w1.2.1 l hl hrf (Act.merged_self hS ha hl hrf ?_)
+     have h1 : Atom.IsInstance A.up ⟨A.pred, [Tm.leaf (a.bodyLit W l).agent]⟩ :=
 diff --git a/Grassroots/IVMAT/Arrive.lean b/Grassroots/IVMAT/Arrive.lean
 index 3330602..afba258 100644
 --- a/Grassroots/IVMAT/Arrive.lean
@@ -82,6 +219,1297 @@ index 3330602..afba258 100644
          rw [he]
          exact hH.keeps g x (h.rec_att _ _ _ hatt0).2.1 _ _ hD h0
      · rcases r.gained hb0 hb id with ⟨_, _, _, e, _⟩ | ⟨l, D, N, h3, hf, h5⟩
+diff --git a/Grassroots/IVMAT/Assumptions.lean b/Grassroots/IVMAT/Assumptions.lean
+index c55bca8..a64937a 100644
+--- a/Grassroots/IVMAT/Assumptions.lean
++++ b/Grassroots/IVMAT/Assumptions.lean
+@@ -6,7 +6,7 @@ Source: EShapiro2/IVMAT, commit 259839e, sections/cvgi.tex and sections/cvgi-cor
+ -/
+ import Grassroots.Calculus.Countable
+ import Grassroots.Calculus.NoGuard
+-import Grassroots.IVMAT.Check
++import Grassroots.IVMAT.Conflict
+ import Grassroots.IVMAT.Complete
+ import Grassroots.IVMAT.Eventual
+ import Grassroots.IVMAT.Insufficient
+@@ -254,7 +254,8 @@ end
+ 
+ /-- An initiator `x` has the variable `v` by the literals `B` of the body.  It has a variable of the
+ volition `i`, if `C` has a guard, and itself.  It has a variable of a primitive atom of `B` at `x`, and one of
+-the last argument of a functional computable atom of `B` at `x` if it has each variable of the others.
++the last argument of a functional computable atom of `B` at `x` if this argument has no variable over agents, and `x`
++has each variable of the others.
+ "So Propose has also in its body the atoms of `B_p` by which `p` has the variables of `t` that are not in `i`
+ (W7 of the Calculus)."
+ Difference: reading.  Decision 209. -/
+@@ -266,6 +267,7 @@ inductive GivenVia (S : Sig TS) (C : Imp TS) (x : Var) (B : BLit → Prop) : Var
+   | comp {l : BLit} {ts : List (Tm (Option Var))} {u : Tm (Option Var)} {v : Var} : B l →
+       l ∈ C.body → l.neg = false → l.agent = x → S.computable l.atom.pred →
+       S.functional l.atom.pred → l.atom.args = ts ++ [u] →
++      (∀ w, u.Occurs (some w) → ¬ TS.includesAgent (C.ty w)) →
+       (∀ t ∈ ts, ∀ w, t.Occurs (some w) → GivenVia S C x B w) → u.Occurs (some v) → GivenVia S C x B v
+ 
+ /-- By W7 an initiator has each variable by the literals of the body. -/
+@@ -274,32 +276,53 @@ theorem _root_.Grassroots.Calculus.Imp.GivenBy.via {S : Sig TS} {C : Imp TS} {x
+   induction h with
+   | body h1 h2 h3 => exact .body h1.1 h1 h2 h3
+   | head h1 h2 _ => exact .volition (List.ne_nil_of_mem h1) (.inl h2)
+-  | comp h1 h2 h3 h4 h5 h6 _ _ h8 ih => exact .comp h1 h1 h2 h3 h4 h5 h6 ih h8
++  | comp h1 h2 h3 h4 h5 h6 h7 _ h8 ih => exact .comp h1 h1 h2 h3 h4 h5 h6 h7 ih h8
+ 
+ /-- What the mapping chooses for each act: the voters, the guard that starts the agents that the act
+-creates, the proposer of an act with no guard, and the literals of the body of Propose by which an
+-initiator has the values that the volition does not have.
++creates, the proposer of an act with no guard, the literals of the body of Propose by which an
++initiator has the values that the volition does not have, and which acts conflict.
+ "Each implication `C` of a contract of `𝒢` has voters, a set of agents of `C` that has each guard of
+-`C`."  "Each agent of `C` is a voter of `C` if `C` has no guard or creates an agent."  "Two acts with the
+-same volition have the same voters."  "The guard `y` is an initiator of `C`"  "If `C` has no guard, its
+-proposer is an initiator of `C`."
+-Difference: widening.  Decisions 150, 209. -/
++`C`."  "If `C` has no guard, it has an initiator of `C` and an agent `x` as in W5 of the Calculus."  "Each agent of `C`
++is a voter of `C` if `C` creates an agent."  "So is each agent at which the head of `C` has a negative literal or an
++atom of a functional or counted predicate."  "Two acts with the same volition have the same voters."  "The guard `y` is
++an initiator of `C`"  "If `C` has no guard, its proposer is an initiator of `C`."
++Difference: widening.  Decisions 150, 209, 217. -/
+ structure Choice where
+   voters : ActOver W 𝒢 P → Set P
+   starter : ActOver W 𝒢 P → P
+   proposer : ActOver W 𝒢 P → P
+   guards : ∀ g, ∀ x : P, x.1 ∈ g.1.guards W → x ∈ voters g
+   parts : ∀ g, ∀ x ∈ voters g, x.1 ∈ g.1.participants W
+-  all : ∀ g, g.1.guards W = ∅ ∨ g.1.created W ≠ ∅ → ∀ x : P, x.1 ∈ g.1.participants W → x ∈ voters g
++  creating : ∀ g, g.1.created W ≠ ∅ → ∀ x : P, x.1 ∈ g.1.participants W → x ∈ voters g
++  w5 : ∀ g, g.1.guards W = ∅ → ∃ x ∈ voters g, g.1.W5At W 𝒢 x.1
++  removing : ∀ g, ∀ l ∈ g.1.head W (sig 𝒢),
++    l.neg = true ∨ (sig 𝒢).functional l.atom.pred ∨ (sig 𝒢).counted l.atom.pred →
++      ∀ x : P, l.agent = x.1 → x ∈ voters g
+   same : ∀ g g', g.1.volition W (sig 𝒢) = g'.1.volition W (sig 𝒢) → voters g = voters g'
+   /-- "By W7 of the Calculus `C` has one", a first proposer.  "If `C` creates an agent, then `y` is also the guard whose Willing creates it." -/
+   first : ∀ g, g.1.guards W ≠ ∅ → FirstProposer W 𝒢 g.1 (starter g).1
+   init : ∀ g, g.1.guards W = ∅ → InitiatorAt W 𝒢 g.1 (proposer g).1
++  init_voter : ∀ g, g.1.guards W = ∅ → proposer g ∈ voters g
+   /-- "the atoms of `B_p` by which `p` has the variables of `t` that are not in `i`" -/
+   gives : ActOver W 𝒢 P → P → BLit → Prop
+   gives_body : ∀ g x l, gives g x l → l ∈ (g.1.merged (sig 𝒢)).body
++  gives_atom : ∀ g x l, gives g x l → l.neg = false ∧ (g.1.bodyLit W l).agent = x.1 ∧
++    ((sig 𝒢).primitive l.atom.pred ∨ (sig 𝒢).computable l.atom.pred)
+   given : ∀ g (x : P) v₀, (g.1.merged (sig 𝒢)).Initiator (sig 𝒢) v₀ → W.agentOf (g.1.val v₀) = x.1 →
+     ∀ v ∈ (g.1.merged (sig 𝒢)).vars, GivenVia (sig 𝒢) (g.1.merged (sig 𝒢)) v₀ (gives g x) v
++  /-- The acts that conflict at a participant: at least those of Definition (Conflict). -/
++  conflict : ActOver W 𝒢 P → ActOver W 𝒢 P → P → Prop
++  conflict_symm : ∀ g g' x, conflict g g' x → conflict g' g x
++  conflict_of : ∀ g g' x, Conflicts W 𝒢 g.1 g'.1 x.1 → conflict g g' x
++  /-- "We assume that two acts conflict at `p` if one removes an instance of a primitive atom among these and the
++  other changes one" -/
++  prim_apart : ∀ g x l, gives g x l → (sig 𝒢).primitive l.atom.pred → ∀ g₁ g₂, x ∈ voters g₁ → x ∈ voters g₂ →
++    ∀ b b', InstOne 𝒢 (g.1.bodyLit W l).atom b → RemovesAt W 𝒢 g₁.1 x.1 b →
++      InstOne 𝒢 (g.1.bodyLit W l).atom b' → ChangesAt W 𝒢 g₂.1 x.1 b' → conflict g₂ g₁ x
++  /-- "or if each changes an atom of a predicate that one computable atom among these depends on" -/
++  comp_apart : ∀ g x l, gives g x l → (sig 𝒢).computable l.atom.pred → ∀ g₁ g₂, x ∈ voters g₁ → x ∈ voters g₂ →
++    ∀ b b' : GAtom Ag, DependsOn W 𝒢 l.atom.pred b.pred → ChangesAt W 𝒢 g₁.1 x.1 b →
++      DependsOn W 𝒢 l.atom.pred b'.pred → ChangesAt W 𝒢 g₂.1 x.1 b' → conflict g₂ g₁ x
+ 
+ /-- A literal of `B_x` that W2 or W3 of the Calculus requires for `H_x`: `x:s` for a literal `¬x:s` of
+ `H` with no anonymous variable, and `¬x:φ(t₁, …, tₖ, _)` for an atom `x:φ(t₁, …, tₖ, v)` of a functional
+@@ -314,7 +337,7 @@ variable {W 𝒢 P} in
+ "`B°_x` has the primitive atoms of `B_x` in which an agent other than `x` occurs.  It has also `met(z)`
+ for each other agent `z` of `C` or of `H` that the conditions on `x` do not name and that `C` does not
+ create."  "So Propose has also in its body the atoms of `B_p` by which `p` has the variables of `t` that
+-are not in `i`"  "If `C` has no guard, … Propose has `B_p` in its body."  "Decide with the commit has also
++are not in `i`"  "Decide with the commit has also
+ in its body the literals of `B_p` that W2 and W3 of the Calculus require for `H_p`, and Close with the
+ commit of a voter `x` those of `B_x` for `H_x`."
+ Difference: reading.  Decisions 150, 209. -/
+@@ -325,12 +348,11 @@ def Choice.rules (Ch : Choice W 𝒢 P) : Rules W 𝒢 P where
+   proposer := Ch.proposer
+   condOther g x s := ∀ l ∈ g.1.body W, l.neg = false → l.agent = x.1 → (sig 𝒢).primitive l.atom.pred →
+     (∃ z, z ≠ x.1 ∧ ∃ t ∈ l.atom.args, t.Occurs (some z)) → LitAt W 𝒢 x.1 s l
+-  condInit g x s := (∀ l, Ch.gives g x l → (g.1.bodyLit W l).agent = x.1 →
+-      LitAt W 𝒢 x.1 s (g.1.bodyLit W l)) ∧
+-    (g.1.guards W = ∅ → ReadyAt W 𝒢 g.1 x.1 s)
++  condInit g x s := ∀ l, Ch.gives g x l → LitAt W 𝒢 x.1 s (g.1.bodyLit W l)
+   condHead g x s := ∀ l ∈ g.1.body W, l.agent = x.1 → HeadLit W 𝒢 g.1 l → LitAt W 𝒢 x.1 s l
+   unnamed g x := {z | z ≠ x ∧ AgentOf (g.1.volition W (sig 𝒢)) z.1 ∧ z.1 ∉ g.1.created W ∧
+     ¬ NamedAt W 𝒢 g.1 x.1 z.1}
++  conflict := Ch.conflict
+ 
+ section
+ variable {W 𝒢 P} (hS : Setting W 𝒢)
+@@ -375,6 +397,12 @@ theorem created_empty {a : Act TS Ag} (h : a.guards W = ∅) : a.created W = ∅
+ 
+ include hS
+ 
++theorem headLit_primitive {a : Act TS Ag} (ha : a.IsAct W 𝒢) {l : PLit Ag} (hh : HeadLit W 𝒢 a l) :
++    (sig 𝒢).primitive l.atom.pred := by
++  rcases hh with ⟨-, h2⟩ | ⟨-, -, b, hb, -, -, he⟩
++  · exact Act.head_primitive hS.wf (l := ⟨true, l.agent, l.atom⟩) ha h2
++  · exact he ▸ Act.head_primitive hS.wf ha hb
++
+ theorem guards_empty (Ch : Choice W 𝒢 P) {g : ActOver W 𝒢 P}
+     (h : (sysOf W 𝒢 P Ch.rules).guards g = ∅) : g.1.guards W = ∅ := by
+   refine Set.eq_empty_of_forall_notMem fun q hq => ?_
+@@ -386,17 +414,15 @@ theorem guards_empty (Ch : Choice W 𝒢 P) {g : ActOver W 𝒢 P}
+ theorem contracts_wf (Ch : Choice W 𝒢 P) : (sysOf W 𝒢 P Ch.rules).WF where
+   guards_voters g x hx := Ch.guards g x hx
+   voters_parts g x hx := Ch.parts g x hx
+-  unguarded g h := by
+-    have h0 := guards_empty hS Ch h
+-    exact Set.Subset.antisymm (Ch.parts g) (Ch.all g (Or.inl h0))
+   creating g h := by
+-    refine Set.Subset.antisymm (Ch.parts g) (Ch.all g (Or.inr fun h0 => h ?_))
++    refine Set.Subset.antisymm (Ch.parts g) (Ch.creating g fun h0 => h ?_)
+     refine Set.eq_empty_of_forall_notMem fun q (hq : q.1 ∈ g.1.created W) => ?_
+     rw [h0] at hq; exact hq
+   initiators_parts g x hx := initiator_part hx
+   proposer g h := by
+     have h0 := guards_empty hS Ch h
+     exact Ch.init g h0
++  proposer_voter g h := Ch.init_voter g (guards_empty hS Ch h)
+   vol_voters g g' h := Ch.same g g' h
+   vol_parts g g' h := by
+     have := congrArg Volition.parts h
+@@ -440,6 +466,27 @@ theorem contracts_wf (Ch : Choice W 𝒢 P) : (sysOf W 𝒢 P Ch.rules).WF where
+     rintro b (⟨-, h⟩ | ⟨-, h, -⟩)
+     · exact .inl ⟨_, h, rfl⟩
+     · exact .inr h
++  conflict_symm := Ch.conflict_symm
++  conflict_vol g g' x hx h := Ch.conflict_of g g' x ⟨Ch.parts g x hx, by
++    have := Set.ext_iff.1 (congrArg Volition.parts h) x.1
++    exact this.1 (Ch.parts g x hx), .inl h⟩
++  apart g g' x hx hx' hn s s' b hb := not_changes_of_not_conflicts (Ch.parts g x hx) (Ch.parts g' x hx')
++    (fun h => hn (Ch.conflict_of g' g x h)) hb
++  indiff g x hx s s' h := by
++    have h1 : ∀ b, ¬ (b ∈ s ↔ b ∈ s') → ¬ Concerns W 𝒢 g.1 x.1 b := fun b hb => by
++      obtain ⟨g', t, h2, h3, h4⟩ := h b hb
++      exact not_concerns (Ch.parts g x hx) (Ch.parts g' x h2) (fun h => h3 (Ch.conflict_of g' g x h)) h4
++    refine ⟨ready_iff_of_not_concerns hS (Ch.parts g x hx) h1, ?_, changes_same h1⟩
++    refine forall₂_congr fun l hl => forall₂_congr fun hag hh => ?_
++    obtain ⟨neg, ag, u⟩ := l
++    simp only at hag
++    subst hag
++    have hp : (sig 𝒢).primitive u.pred := headLit_primitive hS g.2.1 hh
++    have := trueWith_congr h1 (u := u) (by
++      cases neg with
++      | false => exact .inl ⟨Ch.parts g x hx, .inl ⟨hp, hl⟩⟩
++      | true => exact .inr ⟨Ch.parts g x hx, .inl ⟨hp, hl⟩⟩)
++    simp only [LitAt, trueWith_iff hS.wf hp, this]
+ 
+ /-- An agent that occurs in a primitive atom of the conditions on `x` occurs in an atom of the local
+ state, if the atom holds and the agent is not `x`. -/
+@@ -493,13 +540,19 @@ def contracts_names (Ch : Choice W 𝒢 P) : Names (sysOf W 𝒢 P Ch.rules) whe
+   init g x s h hx hc z hz hzx := by
+     have h0 := guards_empty hS Ch h
+     have hne : z.1 ≠ x.1 := fun h => hzx (Subtype.ext h)
+-    obtain ⟨v, hv, hvx⟩ := (hx : InitiatorAt W 𝒢 g.1 x.1)
+-    rcases initiator_named hS.wf g.2.1 hv hz (by rw [hvx]; exact hne) (by rw [created_empty h0]; exact id)
+-      with h2 | ⟨h2, -⟩
+-    · rw [hvx] at h2
+-      obtain ⟨l, hl, hn, hag, hp, t, ht, ho⟩ := h2
+-      exact named_occurs (a := g.1) hS hp hn ((hc.2 h0).body l hl hag) hne ht ho
+-    · rw [Act.merged_guards_nil h0] at h2; simp at h2
++    obtain ⟨v₀, hv, hvx⟩ := (hx : InitiatorAt W 𝒢 g.1 x.1)
++    obtain ⟨v, h1, h2⟩ := (agent_var hS.wf g.2.1 hz).resolve_left (by rw [created_empty h0]; exact id)
++    cases Ch.given g x v₀ hv hvx v h1 with
++    | self =>
++      rw [merged_val g.2.1 hv.1] at h2
++      exact absurd ((Tm.occurs_leaf.1 h2).trans hvx) hne
++    | volition h3 => exact absurd (Act.merged_guards_nil h0) h3
++    | @body l t _ h3 h4 h5 h6 =>
++      exact named_occurs (a := g.1) hS h4.2.2.2 h4.2.1 (hc l h3) hne (List.mem_map_of_mem h5)
++        (Tm.occurs_bind.2 ⟨some v, h6, Tm.occurs_map_of_occurs h2⟩)
++    | comp _ _ _ _ _ _ _ h3 _ h4 =>
++      exact absurd h2 (W.no_agent _ (not_not.1 fun hi => h3 v h4 (not_not.1 hi)) _
++        (g.2.1.wellTyped v (merged_vars h1)) z.1)
+ 
+ /-- The literals that W2 and W3 require are of the conditions, and hold with deliveries added. -/
+ theorem contracts_heads (Ch : Choice W 𝒢 P) {Δ : P → Set (GAtom Ag)}
+@@ -508,10 +561,7 @@ theorem contracts_heads (Ch : Choice W 𝒢 P) {Δ : P → Set (GAtom Ag)}
+   keeps g x _ s D hD h := by
+     intro l hl hag hh
+     have h1 := h l hl hag hh
+-    have hprim : (sig 𝒢).primitive l.atom.pred := by
+-      rcases hh with ⟨-, h2⟩ | ⟨-, -, b, hb, -, -, he⟩
+-      · exact Act.head_primitive hS.wf (l := ⟨true, l.agent, l.atom⟩) g.2.1 h2
+-      · exact he ▸ Act.head_primitive hS.wf g.2.1 hb
++    have hprim : (sig 𝒢).primitive l.atom.pred := headLit_primitive hS g.2.1 hh
+     simp only [LitAt, trueAt_primitive hS.wf hprim] at h1 ⊢
+     refine ⟨fun hn => TrueIn.mono (fun b hb => Or.imp .inl id hb) (h1.1 hn), fun hn ht => h1.2 hn ?_⟩
+     have hf : (sig 𝒢).functional l.atom.pred := by
+@@ -543,7 +593,6 @@ theorem contracts_firsts (Ch : Choice W 𝒢 P) : Firsts (sysOf W 𝒢 P Ch.rule
+       exact TrueAt.person hS.wf (r.noPerson hS.wf n) this
+     exact fun h4 h5 => ⟨per _ h2 h4, per _ h3 h5⟩
+   other g x s h l hl hn hag hp _ := h.body l hl hag
+-  init g p s h _ hc := hc.2 (guards_empty hS Ch h)
+   created g z s hz h := by
+     obtain ⟨h1, h2⟩ := h.r3 hz
+     refine ⟨fun hp => h1 (trueAt_person hp), ?_⟩
+@@ -576,18 +625,19 @@ theorem contracts_firsts (Ch : Choice W 𝒢 P) : Firsts (sysOf W 𝒢 P Ch.rule
+ 
+ /-- What the proof of Liveness needs of the acts: W5, W7, R2 and the form of an implication. -/
+ theorem contracts_acts (Ch : Choice W 𝒢 P) : Acts (sysOf W 𝒢 P Ch.rules) where
+-  changes g h s hs hr e := by
++  changes g h := by
++    obtain ⟨x, hx, h5⟩ := Ch.w5 g (guards_empty hS Ch h)
++    refine ⟨x, hx, fun s hs hr => ?_⟩
+     obtain ⟨r, n, -, hst⟩ := sysOf_reach_run hS Ch.rules hs
+-    have hr' := (sysOf_ready hS Ch.rules ⟨r, n, rfl⟩ hst g).1 hr
+-    refine Ready.changes_of_no_guard hS.wf (r.isOver hS.wf n).local_ g.2.1 hr' (guards_empty hS Ch h) ?_
+-    funext p
+-    by_cases hp : p ∈ P
+-    · have h1 := congrFun e ⟨p, hp⟩
+-      rw [show s.conf = fun x : P => (r.state n).conf x.1 from funext hst.conf] at h1
+-      rwa [sysOf_produce Ch.rules] at h1
+-    · exact produce_of_not_participant fun h => hp (g.2.2.1.1 h)
++    have hr' : ReadyAt W 𝒢 g.1 x.1 (s.conf x) := hr
++    have := h5.changes hS.wf (r.isOver hS.wf n).local_ g.2.1 fun l hl hag => by
++      have := hr'.body l hl hag
++      rw [LitAt, trueAt_congr (d := (r.state n).conf) (hst.conf x)] at this
++      exact this
++    rw [show s.conf = fun x : P => (r.state n).conf x.1 from funext hst.conf, sysOf_produce Ch.rules]
++    exact this
+   guard_initiator g h := (contracts_firsts hS Ch).first g h |>.imp fun y hy => ⟨hy.1, hy.2.1⟩
+-  init_cond g x s _ h := ⟨fun l hl hag => h.body _ (Act.mem_body_merged.2 ⟨l, Ch.gives_body g x l hl, rfl⟩) hag, fun _ => h⟩
++  init_cond g x s _ h l hl := h.body _ (Act.mem_body_merged.2 ⟨l, Ch.gives_body g x l hl, rfl⟩) (Ch.gives_atom g x l hl).2.1
+   undertaken g x s h hx hc := by
+     have h0 := guards_empty hS Ch h
+     rcases (contracts_firsts hS Ch).part g x s (initiator_part hx) hc with h1 | h1 | ⟨b, hb, -⟩
+@@ -659,6 +709,85 @@ def contracts_tests (Ch : Choice W 𝒢 P) {Δ : P → Set (GAtom Ag)} (hD : Del
+           exact ⟨d, h5, h4⟩))
+     · exact h2 u hu (TrueIn.mono (fun b hb => Or.imp .inl id hb) ht)
+     · exact (hD.others_union hq hl0 hDΔ hl hag hn).1 (h3 l hl hag hn)
++  conflict g q hq a ha g' s hq' d hd h := by
++    obtain ⟨u, hu, rfl⟩ := ha
++    exact Ch.conflict_of g' g q (conflicts_of_requires (Ch.parts g q hq) hq' hu hd h)
++
++/-- "the atoms of `B_p` by which `p` has the variables of `t` that are not in `i`", as the proof of Liveness reads
++them.  An atom that is true by the atoms of `p` is true in each local state. -/
++def contracts_inits (Ch : Choice W 𝒢 P) {Δ : P → Set (GAtom Ag)} (hD : Deliveries Ch.voters Δ) :
++    Inits (sysOf W 𝒢 P Ch.rules) Δ where
++  prims g p := {a | ∃ l, Ch.gives g p l ∧ (sig 𝒢).primitive l.atom.pred ∧
++    ¬ (∃ b, AtomOf W 𝒢 p.1 b ∧ TrueIn (sig 𝒢) {b} (g.1.bodyLit W l).atom) ∧
++    a = {b | TrueIn (sig 𝒢) {b} (g.1.bodyLit W l).atom}}
++  comps g p := {c | ∃ l, Ch.gives g p l ∧ (sig 𝒢).computable l.atom.pred ∧
++    c = ({b | DependsOn W 𝒢 l.atom.pred b.pred}, fun s => LitAt W 𝒢 p.1 s (g.1.bodyLit W l))}
++  prims_finite g p := by
++    refine ((List.finite_toSet (g.1.merged (sig 𝒢)).body).image fun l =>
++      {b | TrueIn (sig 𝒢) {b} (g.1.bodyLit W l).atom}).subset ?_
++    rintro _ ⟨l, hl, -, -, rfl⟩
++    exact ⟨l, Ch.gives_body g p l hl, rfl⟩
++  comps_finite g p := by
++    refine ((List.finite_toSet (g.1.merged (sig 𝒢)).body).image fun l =>
++      ({b : GAtom Ag | DependsOn W 𝒢 l.atom.pred b.pred}, fun s => LitAt W 𝒢 p.1 s (g.1.bodyLit W l))).subset ?_
++    rintro _ ⟨l, hl, -, rfl⟩
++    exact ⟨l, Ch.gives_body g p l hl, rfl⟩
++  of_all g p s _ _ h1 h2 l hl := by
++    obtain ⟨hn, hag, hp | hc⟩ := Ch.gives_atom g p l hl
++    · refine ⟨fun _ => ?_, fun hn' => absurd (hn.symm.trans hn') (by simp)⟩
++      rw [trueWith_iff hS.wf (u := (g.1.bodyLit W l).atom) hp, trueWith_iff_exists]
++      by_cases h : ∃ b, AtomOf W 𝒢 p.1 b ∧ TrueIn (sig 𝒢) {b} (g.1.bodyLit W l).atom
++      · exact .inl h
++      · obtain ⟨d, h3, h4⟩ := h1 _ ⟨l, hl, hp, h, rfl⟩
++        exact .inr ⟨d, h4, h3⟩
++    · exact h2 _ ⟨l, hl, hc, rfl⟩
++  of_cond g p s _ _ h := by
++    have key : ∀ l, Ch.gives g p l → LitAt W 𝒢 p.1 s (g.1.bodyLit W l) := fun l hl =>
++      h.body _ (Act.mem_body_merged.2 ⟨l, Ch.gives_body g p l hl, rfl⟩) (Ch.gives_atom g p l hl).2.1
++    constructor
++    · rintro _ ⟨l, hl, hp, hno, rfl⟩
++      have h1 := (key l hl).1 (Ch.gives_atom g p l hl).1
++      rw [trueWith_iff hS.wf (u := (g.1.bodyLit W l).atom) hp, trueWith_iff_exists] at h1
++      obtain ⟨b, h2, h3⟩ := h1.resolve_left hno
++      exact ⟨b, h3, h2⟩
++    · rintro _ ⟨l, hl, -, rfl⟩
++      exact key l hl
++  prim_conflict g p hp := by
++    rintro _ ⟨l, hl, hpr, -, rfl⟩ g₁ s hq d hd h
++    obtain ⟨hn, hag, -⟩ := Ch.gives_atom g p l hl
++    refine Ch.conflict_of g₁ g p (conflicts_of_requires (Ch.parts g p hp) hq (u := (g.1.bodyLit W l).atom)
++      ⟨Ch.parts g p hp, .inl ⟨hpr, ?_⟩⟩ hd h)
++    have := Act.mem_body_merged (a := g.1) (W := W).2 ⟨l, Ch.gives_body g p l hl, rfl⟩
++    rwa [show g.1.bodyLit W l = ⟨false, p.1, (g.1.bodyLit W l).atom⟩ by rw [← hag, ← hn]; rfl] at this
++  comp_conflict g p hp := by
++    rintro _ ⟨l, hl, hc, rfl⟩ g₁ s hq d hd h
++    exact Ch.conflict_of g₁ g p (conflicts_of_derives (Ch.parts g p hp) hq
++      ⟨_, Act.mem_body_merged.2 ⟨l, Ch.gives_body g p l hl, rfl⟩, (Ch.gives_atom g p l hl).2.1, .inl hd⟩ h)
++  prim_apart g p hp := by
++    rintro _ ⟨l, hl, hpr, -, rfl⟩ g₁ g₂ s s' h1 h2 ⟨d, h3, h4⟩ h5 d' h6 h7
++    have hcnt : (sig 𝒢).counted (g.1.bodyLit W l).atom.pred → ∃ ts y, (g.1.bodyLit W l).atom.args = ts ++ [y] := by
++      intro hk
++      obtain ⟨b, hb, he⟩ := Act.mem_body.1 (Act.mem_body_merged.2 ⟨l, Ch.gives_body g p l hl, rfl⟩)
++      obtain ⟨ts, y, h, -⟩ := Act.lit_counted (W := W) hS.wf g.2.1 (Or.inr hb) (by rw [← he] at hk; exact hk)
++      exact ⟨ts, y, by rw [← he]; exact h⟩
++    obtain ⟨b, h8, h9⟩ := removes_of_lost hS g₁.2.1 (x := p.1) hcnt h4 h3 fun e he => by
++      rw [← newState_eq] at he
++      exact fun ht => h5 e ht he
++    obtain ⟨b', h10, h11⟩ := changes_at h7
++    obtain ⟨c, h12, h13⟩ := instOne_of_trueIn h6
++    exact Ch.prim_apart g p l hl hpr g₁ g₂ h1 h2 b b' h8 h9 ⟨c, h10.symm.trans h12, h13⟩ h11
++  comp_apart g p hp := by
++    rintro _ ⟨l, hl, hc, rfl⟩ g₁ g₂ s s' h1 h2 d h3 h4 d' h5 h6
++    obtain ⟨b, h7, h8⟩ := changes_at h4
++    obtain ⟨b', h9, h10⟩ := changes_at h6
++    exact Ch.comp_apart g p l hl hc g₁ g₂ h1 h2 b b' (h7.pred ▸ h3) h8 (h9.pred ▸ h5) h10
++  comp_only g p := by
++    rintro _ ⟨l, hl, hc, rfl⟩ s s' h
++    exact litAt_congr_comp hS (l := g.1.bodyLit W l) hc h
++  comp_delivery g p hp := by
++    rintro _ ⟨l, hl, hc, rfl⟩ s hs d hd
++    exact hD.others g p hp d hd s hs _ (Act.mem_body_merged.2 ⟨l, Ch.gives_body g p l hl, rfl⟩)
++      (Ch.gives_atom g p l hl).2.1 fun h => sig_primitive_not_computable hS.wf h hc
+ 
+ /-- Theorem (Sufficient Voters), item 1, of the contracts of the Calculus: "Let the voters have
+ deliveries."  "If the voters suffice, then the mapping with `σ` is a correct and complete implementation of `𝒢`."
+@@ -672,7 +801,7 @@ theorem sufficient_voters_contracts [Finite P] [LinearOrder P] (Ch : Choice W 
+       ∃ r : PRun S, r.CorrectWith ∅ ∧ SameActs ρ lab (induced r) (inducedLab r) := by
+   have := countable_acts (P := P) hS
+   exact sufficient_voters (contracts_wf hS Ch) (contracts_heads hS Ch fun m d hd => (hD.atoms m d hd).2.1)
+-    (hD.has hS Ch.rules) ⟨contracts_acts hS Ch, ⟨contracts_tests hS Ch hD⟩, hs⟩ (contracts_firsts hS Ch)
++    (hD.has hS Ch.rules) ⟨contracts_acts hS Ch, ⟨contracts_tests hS Ch hD⟩, ⟨contracts_inits hS Ch hD⟩, hs⟩ (contracts_firsts hS Ch)
+     (contracts_names hS Ch)
+ 
+ /-- Theorem (Sufficient Voters), item 2, of the contracts of the Calculus: "If the voters do not suffice,
+@@ -699,7 +828,9 @@ theorem strong_consistency_contracts [Finite P] [LinearOrder P] (Ch : Choice W 
+   have := countable_acts (P := P) hS
+   exact strong_consistency_complete (contracts_wf hS Ch) (contracts_acts hS Ch) (contracts_firsts hS Ch)
+     (contracts_names hS Ch) (contracts_heads (Δ := fun _ => ∅) hS Ch fun _ _ h => absurd h id).of_cond
+-    fun g => Set.Subset.antisymm (Ch.parts g) (hv g)
++    (fun g => Set.Subset.antisymm (Ch.parts g) (hv g))
++    (contracts_inits (Δ := fun _ => ∅) hS Ch ⟨fun _ _ h => absurd h id, fun g m hm hm' => absurd (hv g m hm) hm',
++      fun _ _ _ _ _ _ h => absurd h id, fun _ _ _ _ _ _ h => absurd h id, fun _ _ _ _ h => absurd h id⟩)
+ 
+ /-- Section 6, after Proposition (The Check): "So the mapping with `σ` is a correct and
+ complete implementation of `𝒢`".
+diff --git a/Grassroots/IVMAT/Check.lean b/Grassroots/IVMAT/Check.lean
+index 7c8b9e9..df14006 100644
+--- a/Grassroots/IVMAT/Check.lean
++++ b/Grassroots/IVMAT/Check.lean
+@@ -280,12 +280,12 @@ end
+ /-! ## The check of the voters -/
+ 
+ variable {W 𝒢 P} in
+-/-- "The act `g` passes at a voter `m` of `g` if:" "`g` neither adds nor removes a delivery at `m`;"
++/-- "The act `g` passes at a voter `m` of `g` if:" "`g` removes no delivery at `m`;"
+ "no delivery at `m` is an instance of an atom that `g` forbids at `m`; and" "no delivery at `m` is of a
+ predicate that `g` derives from at `m`."
+ Difference: none. -/
+ structure PassesVoter (Δ : P → Set (GAtom Ag)) (g : ActOver W 𝒢 P) (m : P) : Prop where
+-  changes : ∀ d ∈ Δ m, ¬ AddsAt W 𝒢 g.1 m d ∧ ¬ RemovesAt W 𝒢 g.1 m d
++  removes : ∀ d ∈ Δ m, ¬ RemovesAt W 𝒢 g.1 m d
+   forbids : ∀ d ∈ Δ m, ∀ u, Forbids W 𝒢 g.1 m u → ¬ Atom.IsInstance u d
+   derives : ∀ d ∈ Δ m, ¬ DerivesFrom W 𝒢 g.1 m d.pred
+ 
+@@ -475,9 +475,9 @@ structure Deliveries (V : ActOver W 𝒢 P → Set P) (Δ : P → Set (GAtom Ag)
+   adds it" -/
+   recipient : ∀ (g : ActOver W 𝒢 P) (m : P), m.1 ∈ g.1.participants W → m ∉ V g →
+     ∀ s, IsLocalState (sig 𝒢) s → dels W 𝒢 g.1 m s = ∅ ∧ adds W 𝒢 g.1 m s ⊆ Δ m
+-  /-- "if `m` is a voter of `g`, then `g` changes no delivery at `m`." -/
++  /-- "if `m` is a voter of `g`, then `g` removes no delivery at `m`." -/
+   voter : ∀ g m, m ∈ V g → ∀ s, IsLocalState (sig 𝒢) s → ∀ d ∈ Δ m,
+-    d ∉ adds W 𝒢 g.1 m s ∧ d ∉ dels W 𝒢 g.1 m s
++    d ∉ dels W 𝒢 g.1 m s
+   /-- "If also `g` is ready at `m` in a local state `s`, then it is ready at `m` in `s ∪ {d}` for each
+   delivery `d` at `m`." -/
+   keeps : ∀ g m, m ∈ V g → ∀ s, IsLocalState (sig 𝒢) s → ∀ d ∈ Δ m, ReadyAt W 𝒢 g.1 m s →
+@@ -589,7 +589,7 @@ theorem Deliveries.has (R : Rules W 𝒢 P) (h : Deliveries R.voters Δ) :
+       · exact h1
+       · exact ((hrec g m hm hmv s b).1 h1).resolve_left h2
+     · exact fun hb => .inl ⟨h.not_counted hS hm hmv _ hb rfl, hb⟩
+-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, fun g m hm s hs d hd => h.keeps g m hm s hs d hd⟩
++  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, fun g m hm s hs d hd => h.keeps g m hm s hs d hd⟩
+   · intro g m s hm hmv
+     refine Set.eq_empty_iff_forall_notMem.2 fun b hb => ?_
+     rcases hb with ⟨-, l, hl, hn, hag, -⟩ | ⟨-, h1, h2⟩
+@@ -603,11 +603,7 @@ theorem Deliveries.has (R : Rules W 𝒢 P) (h : Deliveries R.voters Δ) :
+     exact (hadd g m hm hmv s).trans (hadd g m hm hmv s').symm
+   · intro g m hm s b hb hd
+     rcases hb with ⟨h0, h1⟩ | ⟨h1, -⟩
+-    · exact (h.voter g m hm ∅ (.empty _) b hd).1 (.inl ⟨h0, h1⟩)
+-    · exact (h.atoms m b hd).2.2 h1
+-  · intro g m hm s b hb hd
+-    rcases hb with ⟨h0, h1⟩ | ⟨h1, -⟩
+-    · exact (h.voter g m hm ∅ (.empty _) b hd).2 (.inl ⟨h0, h1⟩)
++    · exact h.voter g m hm ∅ (.empty _) b hd (.inl ⟨h0, h1⟩)
+     · exact (h.atoms m b hd).2.2 h1
+   · intro g m hm s D hD
+     have h1 : ∀ b : GAtom Ag, (sig 𝒢).counted b.pred → (b ∈ s ∪ D ↔ b ∈ s) := fun b hb =>
+@@ -678,8 +674,7 @@ theorem the_check (R : Rules W 𝒢 P) {Δ : P → Set (GAtom Ag)} (h : PassChec
+       · exact hp.adds b (((hrec g m hm hmv s b).1 h1).resolve_left h2)
+   · intro g m hm s _ d hd
+     have hc := (h.deliveries m d hd).2.2
+-    exact ⟨fun hb => hb.elim (fun h1 => ((h.voter g m hm).changes d hd).1 h1.2) fun h1 => hc h1.1,
+-      fun hb => hb.elim (fun h1 => ((h.voter g m hm).changes d hd).2 h1.2) fun h1 => hc h1.1⟩
++    exact fun hb => hb.elim (fun h1 => (h.voter g m hm).removes d hd h1.2) fun h1 => hc h1.1
+   · intro g m hm s _ d hd hr
+     exact (h.voter g m hm).keeps hS (fun d hd => (h.deliveries m d hd).2.2) (hv g m hm)
+       (Set.singleton_subset_iff.2 hd) hr
+diff --git a/Grassroots/IVMAT/Complete.lean b/Grassroots/IVMAT/Complete.lean
+index b351cea..26941f8 100644
+--- a/Grassroots/IVMAT/Complete.lean
++++ b/Grassroots/IVMAT/Complete.lean
+@@ -255,18 +255,19 @@ def classes (S : Sys Ag Atom Vol A) (q : PConf Ag Atom Vol A) (c : Ag → Set At
+     ∃ p g, (p, g) ∈ V ∧ MayNow S q p g ∧ ¬ S.Ready c g ∧ κ = .propose p g}
+ 
+ theorem one_stage [Finite Ag] (wf : S.WF) (hh : ∀ g x s, S.cond g x s → S.condHead g x s)
+-    (ha : Acts S) (F : Firsts S) (M : Names S) (h : S.IsRun ρ lab) {V : Set (Ag × A)} (hV : V.Finite)
++    (hsuf : S.Suffice) (ha : Acts S) (F : Firsts S) (M : Names S) (h : S.IsRun ρ lab) {V : Set (Ag × A)} (hV : V.Finite)
+     (j : ℕ) (q : PConf Ag Atom Vol A) (hq : Stage S q (tot ρ j).conf) :
+     ∃ q', Stage S q' (tot ρ (j + 1)).conf ∧
+       Does S (classes S q (tot ρ j).conf V ∪ {κ | ∃ g, ρ (j + 1) ≠ none ∧ lab j = some (.act g) ∧
+           S.guards g = ∅ ∧ κ = .propose (S.proposer g) g}) ⟨q, ∅⟩ (actAt ρ lab j) ⟨q', ∅⟩ := by
+   obtain ⟨q₁, a1, a2, a3, a4⟩ := retracts M wf hq
+-  obtain ⟨q₂, b1, b2, b3⟩ := fails M wf ha F a1 a2 hV
++  obtain ⟨q₂, b1, b2, b3⟩ := fails M wf ha hsuf ⟨_, (Known.tot wf F h j).reached⟩ a1 a2 hV
+   have hd := (a4.trans b3).mono (K' := classes S q (tot ρ j).conf V) (by
+-    rintro κ (h1 | ⟨p, g, h1, ⟨h2, h3, h4, h5⟩, h6, rfl⟩)
++    rintro κ (h1 | ⟨p, g, h1, ⟨h2, h3, h4, h4', h5⟩, h6, rfl⟩)
+     · exact .inl h1
+-    · refine .inr ⟨p, g, h1, ⟨h2, h3, ?_, fun r y hh => h5 r y (a3 _ _ _ _ hh)⟩, h6, rfl⟩
+-      rw [a1.app, ← hq.app]; exact h4)
++    · refine .inr ⟨p, g, h1, ⟨h2, h3, ?_, ?_, fun r y hh => h5 r y (a3 _ _ _ _ hh)⟩, h6, rfl⟩
++      · rw [a1.app, ← hq.app]; exact h4
++      · rw [a1.app, ← hq.app]; exact h4')
+   rcases tot_step h j with ⟨h1, h2⟩ | ⟨-, h1, l, h2, h3⟩
+   · refine ⟨q₂, by rw [h2]; exact b1, ?_⟩
+     simp only [actAt, h1]
+@@ -325,9 +326,9 @@ theorem enabled_quiet {q : PConf Ag Atom Vol A} {c : Ag → Set Atom} (h : Stage
+     | willingHeard => exact absurd (hw _ rfl) id
+     | willingAgain => exact absurd (hw _ rfl) id
+     | withdraw => exact absurd (hw _ rfl) id
+-    | @propose g k hp _ hg hi _ hr _ =>
++    | @propose g k hp _ hg hi hcd _ hr _ =>
+       right
+-      refine ⟨x, g, ?_, hl.symm⟩
++      refine ⟨x, g, ?_, (Option.some.inj hl).symm⟩
+       have hu : S.guards g = ∅ ∧ x = S.proposer g := by
+         rcases hp with hp | hp
+         · rcases hg hp with h1 | ⟨r, g', h1, -⟩
+@@ -335,7 +336,7 @@ theorem enabled_quiet {q : PConf Ag Atom Vol A} {c : Ag → Set Atom} (h : Stage
+           · exact absurd (Q _ h1) id
+         · exact hp
+       rcases hi with ⟨h1, h2⟩ | ⟨-, r, h2⟩
+-      · exact ⟨hu.1, hu.2, h2, hr⟩
++      · exact ⟨hu.1, hu.2, h2, (hcd hu.1).resolve_right (not_not.2 (free_of fun r h3 => Q _ h3)), hr⟩
+       · exact absurd (Q _ h2) id
+     | attempt h1 => exact absurd (Q _ h1) id
+     | voteYes _ _ h1 => exact absurd (Q _ h1) id
+@@ -351,13 +352,15 @@ theorem enabled_quiet {q : PConf Ag Atom Vol A} {c : Ag → Set Atom} (h : Stage
+     | closeAbort _ _ h1 => exact absurd (Q _ h1) id
+     | closeAbortFree _ _ h1 => exact absurd (Q _ h1) id
+     | closeAbortVoted _ h1 => exact absurd (Q _ h1) id
++    | giveUp _ _ h1 => exact absurd (Q _ h1) id
++    | dropGiveUp h1 => exact absurd (Q _ h1) id
+     | wound h1 => exact absurd (Q _ h1) id
+     | dropUnwilling h1 => exact absurd (Q _ h1) id
+     | dropNo h1 => exact absurd (Q _ h1) id
+     | @retract g r h1 h2 h3 h4 =>
+       left
+-      refine ⟨g, r, x, (h.nos _ _ _ _ h3).2, ?_, hl.symm⟩
+-      rw [← h.app]; exact h4
++      refine ⟨g, r, x, (h.nos _ _ _ _ h3).2, ?_, (Option.some.inj hl).symm⟩
++      rw [← h.app]; exact h4.resolve_right (not_not.2 (free_of fun r h5 => Q _ h5))
+     | retracted _ h1 => exact absurd (Q _ h1) id
+     | retractOwn _ h1 => exact absurd rfl (h.refused _ _ _ _ h1).2.2.2.1
+     | retractDecline _ h1 => exact absurd (Q _ h1) id
+@@ -426,7 +429,7 @@ theorem completeness [Finite Ag] [Countable A] (wf : S.WF) (hΔ : S.HasDeliverie
+     (Set.finite_le_nat j).preimage hf.injOn
+   obtain ⟨q₀, z1, -, L₀, z2, z3, -⟩ := stage_zero (S := S)
+   choose nx hnx L hL1 hL2 hL3 using fun (j : ℕ) (q : {q // Stage S q (tot ρ j).conf}) =>
+-    one_stage wf hh ha F M h (hV j) j q.1 q.2
++    one_stage wf hh hs ha F M h (hV j) j q.1 q.2
+   let Q : ∀ j, {q // Stage S q (tot ρ j).conf} := fun j =>
+     Nat.rec (motive := fun j => {q // Stage S q (tot ρ j).conf}) ⟨q₀, z1⟩
+       (fun j q => ⟨nx j q, hnx j q⟩) j
+@@ -504,13 +507,14 @@ theorem sufficient_voters [Finite Ag] [Countable A] (wf : S.WF) (hd : Heads S Δ
+ /-- Corollary (Strong Consistency): "With each participant of each act a voter of it, the mapping
+ with `σ` is a correct and complete implementation of `𝒢`." -/
+ theorem strong_consistency_complete [Finite Ag] [Countable A] (wf : S.WF) (ha : Acts S) (F : Firsts S)
+-    (M : Names S) (hh : ∀ g x s, S.cond g x s → S.condHead g x s) (hv : ∀ g, S.voters g = S.parts g) :
++    (M : Names S) (hh : ∀ g x s, S.cond g x s → S.condHead g x s) (hv : ∀ g, S.voters g = S.parts g)
++    (I : Inits S (fun _ => ∅)) :
+     (∀ r : PRun S, S.IsRun (induced r) (inducedLab r)) ∧
+     (∀ r : PRun S, r.CorrectWith ∅ → S.CorrectFor (induced r) (inducedLab r) Set.univ) ∧
+     ∀ ρ lab, S.IsRun ρ lab → S.CorrectFor ρ lab Set.univ →
+       ∃ r : PRun S, r.CorrectWith ∅ ∧ SameActs ρ lab (induced r) (inducedLab r) :=
+   sufficient_voters (Δ := fun _ => ∅) wf ⟨hh, fun g x _ s D hD h => by
+     rw [Set.subset_empty_iff.1 hD, Set.union_empty]; exact h⟩ (strong_deliveries wf hv)
+-    ⟨ha, ⟨strongTests⟩, strong_suffice hv⟩ F M
++    ⟨ha, ⟨strongTests⟩, ⟨I⟩, strong_suffice hv⟩ F M
+ 
+ end Grassroots.IVMAT
+diff --git a/Grassroots/IVMAT/Conditions.lean b/Grassroots/IVMAT/Conditions.lean
+index a98e048..00c267a 100644
+--- a/Grassroots/IVMAT/Conditions.lean
++++ b/Grassroots/IVMAT/Conditions.lean
+@@ -1,6 +1,8 @@
+ /-
+ Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): (e) of
+-the proof of Proposition (Liveness in a Run with Stopped Agents): "The act `g` becomes ready at each of its voters, in the local state of the voter, and stays so."
++the proof of Proposition (Liveness in a Run with Stopped Agents): "The run `r₀` has a suffix `r₁` in which `B_q`
++holds in the local state of each voter `q` of `g`, with the values of `g`, in each state in which `q` is free for
++`g`", and that the atoms by which a proposer has the variables of its act come to be true at it.
+ Source: EShapiro2/IVMAT, commit 259839e, sections/cvgi-correct.tex.
+ -/
+ import Grassroots.IVMAT.Delivery
+@@ -24,13 +26,49 @@ structure Tests (S : Sys Ag Atom Vol A) (Δ : Ag → Set Atom) where
+   finite : ∀ g q, (atoms g q).Finite
+   tests : ∀ g q, q ∈ S.voters g → ∀ s D, D ⊆ Δ q → S.isLocal (s ∪ D) → S.cond g q (s ∪ D) →
+     (∀ a ∈ atoms g q, (∃ d ∈ a, d ∈ s ∪ D) → ∃ d ∈ a, d ∈ s) → S.cond g q s
++  /-- An act that changes an instance of an atom that `g` requires at `q` conflicts with `g` there, by Definition
++  (Conflict). -/
++  conflict : ∀ g q, q ∈ S.voters g → ∀ a ∈ atoms g q, ∀ g' s, q ∈ S.parts g' → ∀ d ∈ a, d ∈ S.changes g' q s →
++    S.conflict g' g q
++
++/-- "the atoms of `B_p` by which `p` has the variables of `t` that are not in `i` (W7 of the Calculus)", for a voter
++`p` that is an initiator.  A primitive atom is here the set `a` of the atoms that make it true, and a computable atom
++the set `K` of the atoms that its algorithm is given, with its truth `F`.
++Difference: representation.  Decision 217. -/
++structure Inits (S : Sys Ag Atom Vol A) (Δ : Ag → Set Atom) where
++  prims : A → Ag → Set (Set Atom)
++  comps : A → Ag → Set (Set Atom × (Set Atom → Prop))
++  prims_finite : ∀ g p, (prims g p).Finite
++  comps_finite : ∀ g p, (comps g p).Finite
++  of_all : ∀ g p s, p ∈ S.voters g → p ∈ S.initiators g → (∀ a ∈ prims g p, ∃ d ∈ a, d ∈ s) →
++    (∀ c ∈ comps g p, c.2 s) → S.condInit g p s
++  of_cond : ∀ g p s, p ∈ S.voters g → p ∈ S.initiators g → S.cond g p s →
++    (∀ a ∈ prims g p, ∃ d ∈ a, d ∈ s) ∧ ∀ c ∈ comps g p, c.2 s
++  /-- An act that changes an instance of such an atom at `p` conflicts there with `g`, by Definition (Conflict). -/
++  prim_conflict : ∀ g p, p ∈ S.voters g → ∀ a ∈ prims g p, ∀ g₁ s, p ∈ S.parts g₁ → ∀ d ∈ a,
++    d ∈ S.changes g₁ p s → S.conflict g₁ g p
++  comp_conflict : ∀ g p, p ∈ S.voters g → ∀ c ∈ comps g p, ∀ g₁ s, p ∈ S.parts g₁ → ∀ d ∈ c.1,
++    d ∈ S.changes g₁ p s → S.conflict g₁ g p
++  /-- "We assume that two acts conflict at `p` if one removes an instance of a primitive atom among these and the
++  other changes one": here `g₁` removes each instance that the local state has.  "Or if each changes an atom of a predicate that one computable atom among these depends on." -/
++  prim_apart : ∀ g p, p ∈ S.voters g → ∀ a ∈ prims g p, ∀ g₁ g₂ s s', p ∈ S.voters g₁ → p ∈ S.voters g₂ →
++    (∃ d ∈ a, d ∈ s) → (∀ d ∈ a, d ∉ (s \ S.del g₁ p s) ∪ S.add g₁ p s) → ∀ d' ∈ a, d' ∈ S.changes g₂ p s' →
++      S.conflict g₂ g₁ p
++  comp_apart : ∀ g p, p ∈ S.voters g → ∀ c ∈ comps g p, ∀ g₁ g₂ s s', p ∈ S.voters g₁ → p ∈ S.voters g₂ →
++    ∀ d ∈ c.1, d ∈ S.changes g₁ p s → ∀ d' ∈ c.1, d' ∈ S.changes g₂ p s' → S.conflict g₂ g₁ p
++  comp_only : ∀ g p, ∀ c ∈ comps g p, ∀ s s', (∀ d ∈ c.1, d ∈ s ↔ d ∈ s') → (c.2 s ↔ c.2 s')
++  /-- Item 2 of Definition (Deliveries), of the literals of the computable predicates. -/
++  comp_delivery : ∀ g p, p ∈ S.voters g → ∀ c ∈ comps g p, ∀ s, S.isLocal s → ∀ d ∈ Δ p,
++    (c.2 (s ∪ {d}) ↔ c.2 s)
+ 
+ /-- What a transition does to the atoms of the contracts at an agent. -/
+ theorem app_step (L : Live S M Δ r T) (n : ℕ) (q : Ag) :
+     (r.at (n + 1) q).app = (r.at n q).app ∨
+     ∃ r₁ g, (r.at (n + 1) q).app = ((r.at n q).app \ S.del g q (r.at n q).app) ∪
+         S.add g q (r.at n q).app ∧
+-      ((q ∈ S.voters g ∧ .busy r₁ ∈ r.at n q ∧ ∀ r₂, .busy r₂ ∉ r.at (n + 1) q) ∨
++      ((q ∈ S.voters g ∧ .busy r₁ ∈ r.at n q ∧ .recd (.att r₁ g) ∈ r.at n q ∧ .busy r₁ ∉ r.at (n + 1) q ∧
++          ∀ r₂ g₂, .busy r₂ ∈ r.at (n + 1) q → .recd (.att r₂ g₂) ∈ r.at (n + 1) q →
++            .busy r₂ ∈ r.at n q ∧ .recd (.att r₂ g₂) ∈ r.at n q) ∨
+         (q ∉ S.voters g ∧ q ∈ S.parts g)) := by
+   by_cases happ : (r.at (n + 1) q).app = (r.at n q).app
+   · exact .inl happ
+@@ -60,18 +98,22 @@ theorem app_step (L : Live S M Δ r T) (n : ℕ) (q : Ag) :
+   rcases hrule with ⟨r₁, g, rfl⟩ | ⟨r₁, g, rfl⟩
+   · cases hf with
+     | commit h1 h2 h3 =>
+-      refine ⟨r₁, g, ?_, .inl ⟨h1 ▸ I.atts_voter _ _ (I.rec_att _ _ _ h2).1, h3, fun r₂ h => ?_⟩⟩
++      refine ⟨r₁, g, ?_, .inl ⟨h1 ▸ I.atts_voter _ _ (I.rec_att _ _ _ h2).1, h3, h2, fun h => ?_, fun r₂ g₂ h h' => ?_⟩⟩
+       · ext b; simp only [PRun.at, he, mem_app, Set.mem_union, Set.mem_sdiff, mem_upd]; simp
+       · rw [PRun.at, he, mem_upd] at h
+         simp at h
+-        exact h.2 (I.busy_unique _ _ _ h.1 h3)
++      · rw [PRun.at, he, mem_upd] at h h'
++        simp at h h'
++        exact ⟨h.1, h'.1⟩
+   · cases hf with
+     | closeVoter h1 h2 h3 h4 h5 h6 =>
+-      refine ⟨r₁, g, ?_, .inl ⟨h1, h6, fun r₂ h => ?_⟩⟩
++      refine ⟨r₁, g, ?_, .inl ⟨h1, h6, h4, fun h => ?_, fun r₂ g₂ h h' => ?_⟩⟩
+       · ext b; simp only [PRun.at, he, mem_app, Set.mem_union, Set.mem_sdiff, mem_upd]; simp
+       · rw [PRun.at, he, mem_upd] at h
+         simp at h
+-        exact h.2 (I.busy_unique _ _ _ h.1 h6)
++      · rw [PRun.at, he, mem_upd] at h h'
++        simp at h h'
++        exact ⟨h.1, h'.1⟩
+     | closeRecipient h1 h2 h3 =>
+       refine ⟨r₁, g, ?_, .inr ⟨h2, h1⟩⟩
+       ext b; simp only [PRun.at, he, mem_app, Set.mem_union, Set.mem_sdiff, mem_upd]; simp
+@@ -88,100 +130,257 @@ theorem delivery_stays (L : Live S M Δ r T) {n m : ℕ} (hm : n ≤ m) {q : Ag}
+     · rw [e]; exact .inl ⟨ih, fun hd => L.hΔ.voter_del g q hv _ a hd ha⟩
+     · rw [e, L.hΔ.recipient_del g q _ hp hv]; exact .inl ⟨ih, id⟩
+ 
+-section
+-variable {q : Ag} (hdue : ∀ r₁ g, ¬ Ev fun n => Due (r.state n).conf q r₁ g)
+-include hdue
++/-- While a transaction is due at a voter of its act, the act changes the same there. -/
++theorem due_changes (L : Live S M Δ r T) {n m : ℕ} (hm : n ≤ m) {q : Ag} {r₁ : Att Ag} {g : A}
++    (hd : ∀ j, n ≤ j → j ≤ m → Due (r.state j).conf q r₁ g) (hv : q ∈ S.voters g) :
++    S.add g q (r.at m q).app = S.add g q (r.at n q).app ∧ S.del g q (r.at m q).app = S.del g q (r.at n q).app := by
++  induction m, hm using Nat.le_induction with
++  | base => exact ⟨rfl, rfl⟩
++  | succ m hm ih =>
++    obtain ⟨h1, h2⟩ := ih fun j h1 h2 => hd j h1 (by omega)
++    rw [← h1, ← h2]
++    have b := (r.inv L m).due_rec (hd m hm (by omega)) hv
++    have b' := (r.inv L (m + 1)).due_rec (hd (m + 1) (by omega) le_rfl) hv
++    rcases app_step L m q with e | ⟨r₂, g₂, e, ⟨hv₂, h3, h4, h5, -⟩ | ⟨hv₂, hp⟩⟩
++    · rw [e]; exact ⟨rfl, rfl⟩
++    · have hne : r₂ ≠ r₁ := fun e => h5 (e ▸ b'.1)
++      have hc := (r.inv L m).busy_apart _ _ _ _ _ h3 h4 b.1 b.2 hne
++      have hi : S.Indiff g q (r.at m q).app (r.at (m + 1) q).app := fun a ha => by
++        refine ⟨g₂, (r.at m q).app, hv₂, hc, ?_⟩
++        rw [e] at ha
++        simp only [Sys.changes, Set.mem_union, Set.mem_sdiff] at ha ⊢
++        grind
++      obtain ⟨-, -, h6, h7⟩ := L.wf.indiff g q hv _ _ hi
++      exact ⟨h6.symm, h7.symm⟩
++    · rw [e, L.hΔ.recipient_del g₂ q _ hp hv₂, Set.sdiff_empty]
++      exact L.hΔ.voter_same g q hv _ _ (L.hΔ.recipient_add g₂ q _ hp hv₂)
+ 
+-/-- A transaction that is due is taken in a later transition. -/
+-theorem due_then (L : Live S M Δ r T) {n : ℕ} {r₁ : Att Ag} {g : A}
+-    (h : Due (r.state n).conf q r₁ g) : ∃ m ≥ n, Due (r.state m).conf q r₁ g ∧
++/-- A transaction that is not due without end is taken, and it is due until then. -/
++theorem due_then (L : Live S M Δ r T) {q : Ag} {n : ℕ} {r₁ : Att Ag} {g : A}
++    (hdue : ¬ Ev fun n => Due (r.state n).conf q r₁ g) (h : Due (r.state n).conf q r₁ g) :
++    ∃ m ≥ n, (∀ j, n ≤ j → j ≤ m → Due (r.state j).conf q r₁ g) ∧
+       r.label m = some (.loc q (.closeCommit r₁ g)) := by
+   by_contra hno
+   push Not at hno
+-  refine hdue r₁ g ⟨n, fun m hm => ?_⟩
+-  induction m, hm using Nat.le_induction with
+-  | base => exact h
+-  | succ m hm ih => exact by_contra fun h' => hno m hm ih (due_lost L ih h')
+-
+-/-- A delivery that is in `c′_q` comes to be in the local state of `q`. -/
+-theorem delivery_comes (L : Live S M Δ r T) {n : ℕ} {a : Atom} (ha : a ∈ Δ q)
+-    (h : a ∈ sigmaConf S (r.state n).conf q) : ∃ m, a ∈ (r.at m q).app := by
+-  rcases h with ⟨h, -⟩ | ⟨r₁, g, h, h1⟩
+-  · exact ⟨n, h⟩
+-  · obtain ⟨m, hm, -, hl⟩ := due_then hdue L h
+-    refine ⟨m + 1, ?_⟩
+-    obtain ⟨D, N, hf, he, -⟩ := r.at_loc hl
+-    have hv : q ∉ S.voters g := fun hv => L.hΔ.voter_add g q hv _ a h1 ha
+-    have h1 : a ∈ S.add g q (r.at m q).app :=
+-      L.hΔ.recipient_same g q _ _ ((r.inv L n).due h).2.2.1 hv ▸ h1
+-    simp only [PRun.at, he, mem_app, mem_upd]
+-    cases hf <;> simp [h1]
+-
+-/-- "So `r₀` has a state `u` in which … each transaction that is due at `q` is of an act that `q` is
+-a recipient of." -/
+-theorem no_voter_due (L : Live S M Δ r T) (N : ℕ) :
+-    ∃ u ≥ N, ∀ r₁ g, Due (r.state u).conf q r₁ g → q ∉ S.voters g := by
+-  by_contra hno
+-  push Not at hno
+-  obtain ⟨r₁, g, h1, h2⟩ := hno N le_rfl
+-  obtain ⟨m, hm, -, hl⟩ := due_then hdue L h1
+-  obtain ⟨r₂, g₂, h3, h4⟩ := hno (m + 1) (by omega)
+-  have hb := ((r.inv L (m + 1)).due h3).2.2.2.2 h4
+-  obtain ⟨D, N', hf, he, -⟩ := r.at_loc hl
+-  have I := r.inv L m
+-  cases hf with
+-  | closeVoter _ _ _ _ _ h6 =>
+-    simp only [he, mem_upd] at hb
+-    simp at hb
+-    exact hb.2 (I.busy_unique _ _ _ hb.1 h6)
+-  | closeRecipient _ h7 => exact h7 h2
++  have key : ∀ m ≥ n, ∀ j, n ≤ j → j ≤ m → Due (r.state j).conf q r₁ g := by
++    intro m hm
++    induction m, hm using Nat.le_induction with
++    | base => intro j h1 h2; exact (le_antisymm h1 h2) ▸ h
++    | succ m hm ih =>
++      intro j h1 h2
++      rcases Nat.lt_or_ge j (m + 1) with h3 | h3
++      · exact ih j h1 (by omega)
++      · obtain rfl : j = m + 1 := by omega
++        exact by_contra fun h' => hno m hm ih (due_lost L (ih m hm le_rfl) h')
++  exact hdue ⟨n, fun m hm => key m hm m hm le_rfl⟩
++
++/-- What the local state of an agent is once it takes a transaction that was due at it. -/
++theorem taken_app (L : Live S M Δ r T) {q : Ag} {m : ℕ} {r₁ : Att Ag} {g : A}
++    (hl : r.label m = some (.loc q (.closeCommit r₁ g))) :
++    (r.at (m + 1) q).app = ((r.at m q).app \ S.del g q (r.at m q).app) ∪ S.add g q (r.at m q).app := by
++  obtain ⟨D, N, hf, he, -⟩ := r.at_loc hl
++  ext a
++  simp only [PRun.at, he, mem_app, mem_upd, Set.mem_union, Set.mem_sdiff]
++  cases hf <;> simp
++
++/-- An act changes the same at an agent from the state in which its transaction is due there to the one in which
++the agent takes it. -/
++theorem due_same_then (L : Live S M Δ r T) {n m : ℕ} (hm : n ≤ m) {q : Ag} {r₁ : Att Ag} {g : A}
++    (hd : ∀ j, n ≤ j → j ≤ m → Due (r.state j).conf q r₁ g) :
++    S.add g q (r.at m q).app = S.add g q (r.at n q).app ∧ S.del g q (r.at m q).app = S.del g q (r.at n q).app := by
++  have hp := ((r.inv L n).due (hd n le_rfl hm)).2.2.1
++  by_cases hv : q ∈ S.voters g
++  · exact due_changes L hm hd hv
++  · exact ⟨L.hΔ.recipient_same g q _ _ hp hv, by
++      rw [L.hΔ.recipient_del g q _ hp hv, L.hΔ.recipient_del g q _ hp hv]⟩
++
++/-- The acts of the transactions that are due at a voter of `g` that is free for `g` do not conflict with `g`
++there, if the agent is a voter of them. -/
++theorem free_due {q : Ag} {g : A} {n : ℕ} (L : Live S M Δ r T) (hf : Free S g q (r.at n q)) :
++    ∀ r₁ g₁, Due (r.state n).conf q r₁ g₁ → q ∈ S.voters g₁ → ¬ S.conflict g₁ g q := fun r₁ g₁ hd hv =>
++  hf r₁ g₁ ((r.inv L n).due_rec hd hv).1 ((r.inv L n).due_rec hd hv).2
++
++/-- The transactions that are due at `q` once it takes an act that it is a voter of do not conflict with it. -/
++theorem due_after {q : Ag} (L : Live S M Δ r T) {n : ℕ} {r₁ : Att Ag} {g₁ : A} (h1 : .busy r₁ ∈ r.at n q)
++    (h2 : .recd (.att r₁ g₁) ∈ r.at n q) (h3 : .busy r₁ ∉ r.at (n + 1) q)
++    (h4 : ∀ r₂ g₂, .busy r₂ ∈ r.at (n + 1) q → .recd (.att r₂ g₂) ∈ r.at (n + 1) q →
++      .busy r₂ ∈ r.at n q ∧ .recd (.att r₂ g₂) ∈ r.at n q) {r₂ : Att Ag} {g₂ : A}
++    (hd : Due (r.state (n + 1)).conf q r₂ g₂) (hv : q ∈ S.voters g₂) : ¬ S.conflict g₂ g₁ q := by
++  obtain ⟨h5, h6⟩ := (r.inv L (n + 1)).due_rec hd hv
++  obtain ⟨h7, h8⟩ := h4 _ _ h5 h6
++  exact (r.inv L n).busy_apart _ _ _ _ _ h7 h8 h1 h2 fun e => h3 (e ▸ h5)
++
++section
++variable {q : Ag} {g : A} (hdue : ∀ r₁ g₁, S.conflict g₁ g q → ¬ Ev fun n => Due (r.state n).conf q r₁ g₁)
++include hdue
++
++/-- A delivery that is in `c′_q`, and that only acts that conflict with `g` change, comes to be in the local state
++of `q`. -/
++theorem delivery_comes (L : Live S M Δ r T) {n : ℕ} {a : Atom}
++    (hc : ∀ g₁ s, q ∈ S.parts g₁ → a ∈ S.changes g₁ q s → S.conflict g₁ g q)
++    (h : a ∈ sigmaConf S (r.state n).conf q) : ∃ m ≥ n, a ∈ (r.at m q).app := by
++  rcases h with ⟨h, -⟩ | ⟨r₁, g₁, h, h1⟩
++  · exact ⟨n, le_rfl, h⟩
++  · have hp := ((r.inv L n).due h).2.2.1
++    obtain ⟨m, hm, hd, hl⟩ := due_then L (hdue r₁ g₁ (hc g₁ _ hp (.inl h1))) h
++    exact ⟨m + 1, by omega, by rw [taken_app L hl]; exact .inr ((due_same_then L hm hd).1 ▸ h1)⟩
+ 
+ /-- (e) of the proof, of one voter. -/
+-theorem cond_comes (L : Live S M Δ r T) (hs : S.Suffice) (t : Tests S Δ) {g : A} (hq : q ∈ S.voters g)
++theorem cond_comes (L : Live S M Δ r T) (hs : S.Suffice) (t : Tests S Δ) (hq : q ∈ S.voters g)
+     (hr : Ev fun n => S.cond g q (sigmaConf S (r.state n).conf q)) :
+-    Ev fun n => S.cond g q (r.at n q).app := by
++    Ev fun n => Free S g q (r.at n q) → S.cond g q (r.at n q).app := by
+   -- the witnesses come to be in the local state
+   have wit : Ev fun n => ∀ a ∈ t.atoms g q,
+-      (∃ d ∈ a, d ∈ Δ q ∧ ∃ m, d ∈ sigmaConf S (r.state m).conf q) → ∃ d ∈ a, d ∈ (r.at n q).app := by
+-    refine Ev.all (t.finite g q) fun a _ => ?_
++      (∃ d ∈ a, d ∈ Δ q ∧ ∃ m, d ∈ sigmaConf S (r.state m).conf q) →
++        ∃ d ∈ a, d ∈ Δ q ∧ d ∈ (r.at n q).app := by
++    refine Ev.all (t.finite g q) fun a ha => ?_
+     by_cases hex : ∃ d ∈ a, d ∈ Δ q ∧ ∃ m, d ∈ sigmaConf S (r.state m).conf q
+     · obtain ⟨d, h1, h2, m, h3⟩ := hex
+-      obtain ⟨m', h4⟩ := delivery_comes hdue L h2 h3
+-      exact ⟨m', fun n hn _ => ⟨d, h1, delivery_stays L hn h2 h4⟩⟩
++      obtain ⟨m', -, h4⟩ := delivery_comes hdue L (fun g₁ s hp hc => t.conflict g q hq a ha g₁ s hp d h1 hc) h3
++      exact ⟨m', fun n hn _ => ⟨d, h1, h2, delivery_stays L hn h2 h4⟩⟩
+     · exact ⟨0, fun n _ h => absurd h hex⟩
+   obtain ⟨N, h⟩ := wit.and hr
+-  have base : ∀ n ≥ N, (∀ r₁ g, Due (r.state n).conf q r₁ g → q ∉ S.voters g) →
+-      S.isLocal (r.at n q).app ∧ S.cond g q (r.at n q).app := by
+-    intro n hn hv
+-    obtain ⟨h1, h2⟩ := h n hn
+-    obtain ⟨D, hD, e⟩ := sigmaConf_free L.hΔ (r.inv L n) hv
++  refine ⟨N, fun n hn hf => ?_⟩
++  obtain ⟨h1, h2⟩ := h n hn
++  obtain ⟨s, D, e, hD, hi, hk⟩ := sigma_split L.hΔ (r.inv L n) (free_due L hf)
++  have hl : S.isLocal (sigmaConf S (r.state n).conf q) :=
++    sigma_local L.wf L.hΔ hs (IsLocal := fun _ => S.isLocal)
++      (fun s hs x => L.wf.local_reach s hs x) (r.reach n) q
++  rw [e] at h2 hl
++  refine (L.wf.indiff g q hq _ _ hi).1.2 (t.tests g q hq _ D hD hl h2 fun a ha => ?_)
++  rintro ⟨d, h3, h4 | h4⟩
++  · exact ⟨d, h3, h4⟩
++  · obtain ⟨d, h5, h6, h7⟩ := h1 a ha ⟨d, h3, hD h4, n, by rw [e]; exact .inr h4⟩
++    exact ⟨d, h5, hk d h6 h7⟩
++
++/-- "We show that each such atom `a` comes to be true at `m`, with the values of `g`, in the local state of `m`,
++and stays so."  Of a primitive atom, given by the set `a` of the atoms that make it true. -/
++theorem prim_comes (L : Live S M Δ r T) {a : Set Atom}
++    (hc : ∀ g₁ s, q ∈ S.parts g₁ → ∀ d ∈ a, d ∈ S.changes g₁ q s → S.conflict g₁ g q)
++    (hap : ∀ g₁ g₂ s s', q ∈ S.voters g₁ → q ∈ S.voters g₂ → (∃ d ∈ a, d ∈ s) →
++      (∀ d ∈ a, d ∉ (s \ S.del g₁ q s) ∪ S.add g₁ q s) → ∀ d' ∈ a, d' ∈ S.changes g₂ q s' → S.conflict g₂ g₁ q)
++    (ht : Ev fun n => ∃ d ∈ a, d ∈ sigmaConf S (r.state n).conf q) :
++    Ev fun n => ∃ d ∈ a, d ∈ (r.at n q).app := by
++  obtain ⟨N, ht⟩ := ht
++  by_cases hd : ∃ n ≥ N, ∃ d ∈ a, d ∈ Δ q ∧ d ∈ sigmaConf S (r.state n).conf q
++  · obtain ⟨n, -, d, h1, h2, h3⟩ := hd
++    obtain ⟨m, -, h4⟩ := delivery_comes hdue L (fun g₁ s hp h => hc g₁ s hp d h1 h) h3
++    exact ⟨m, fun n hn => ⟨d, h1, delivery_stays L hn h2 h4⟩⟩
++  push Not at hd
++  obtain ⟨d, h1, h2⟩ := ht N le_rfl
++  obtain ⟨m, hm, h3⟩ := delivery_comes hdue L (fun g₁ s hp h => hc g₁ s hp d h1 h) h2
++  refine ⟨m, fun n hn => ?_⟩
++  induction n, hn using Nat.le_induction with
++  | base => exact ⟨d, h1, h3⟩
++  | succ n hn ih =>
++    obtain ⟨d₀, h4, h5⟩ := ih
++    rcases app_step L n q with e | ⟨r₁, g₁, e, ⟨hv, b1, b2, b3, b4⟩ | ⟨hv, hp⟩⟩
++    · rw [e]; exact ⟨d₀, h4, h5⟩
++    · by_cases hr : ∀ d ∈ a, d ∉ ((r.at n q).app \ S.del g₁ q (r.at n q).app) ∪ S.add g₁ q (r.at n q).app
++      · obtain ⟨d', h6, h7⟩ := ht (n + 1) (by omega)
++        obtain ⟨s, D, h8, h9, h10, -⟩ := sigma_voters L.hΔ (r.inv L (n + 1)) q
++        rcases h8 ▸ h7 with h11 | h11
++        · refine ⟨d', h6, by_contra fun h12 => ?_⟩
++          obtain ⟨r₂, g₂, k1, k2, k3⟩ := h10 d' fun e => h12 (e.2 h11)
++          exact due_after L b1 b2 b3 b4 k1 k2 (hap g₁ g₂ _ _ hv k2 ⟨d₀, h4, h5⟩ hr d' h6 k3)
++        · exact absurd h7 (hd (n + 1) (by omega) d' h6 (h9 h11))
++      · push Not at hr
++        rw [e]; exact hr
++    · rw [e, L.hΔ.recipient_del g₁ q _ hp hv]; exact ⟨d₀, h4, .inl ⟨h5, id⟩⟩
++
++/-- The same of a computable atom, given by its truth `F` in a local state, which depends only on the atoms in
++`K`. -/
++theorem comp_comes (L : Live S M Δ r T) (hs : S.Suffice) {K : Set Atom} {F : Set Atom → Prop}
++    (hc : ∀ g₁ s, q ∈ S.parts g₁ → ∀ d ∈ K, d ∈ S.changes g₁ q s → S.conflict g₁ g q)
++    (hap : ∀ g₁ g₂ s s', q ∈ S.voters g₁ → q ∈ S.voters g₂ → ∀ d ∈ K, d ∈ S.changes g₁ q s →
++      ∀ d' ∈ K, d' ∈ S.changes g₂ q s' → S.conflict g₂ g₁ q)
++    (hK : ∀ s s', (∀ d ∈ K, d ∈ s ↔ d ∈ s') → (F s ↔ F s'))
++    (hF : ∀ s, S.isLocal s → ∀ d ∈ Δ q, F (s ∪ {d}) ↔ F s)
++    (ht : Ev fun n => F (sigmaConf S (r.state n).conf q)) : Ev fun n => F (r.at n q).app := by
++  obtain ⟨N, ht⟩ := ht
++  have hloc : ∀ s D, D.Finite → D ⊆ Δ q → S.isLocal s → S.isLocal (s ∪ D) ∧ (F (s ∪ D) ↔ F s) := by
++    intro s D hf hD hl
++    refine hf.union_induct (I := fun t => S.isLocal t ∧ (F t ↔ F s)) (fun t _ _ ht d hd => ?_) ⟨hl, Iff.rfl⟩
++    exact ⟨L.hΔ.local_add q t ht.1 d (hD hd), (hF t ht.1 d (hD hd)).trans ht.2⟩
++  -- where no transaction that is due at `q`, a voter of its act, changes an atom of `K`
++  have free : ∀ n ≥ N, (∀ r₁ g₁, Due (r.state n).conf q r₁ g₁ → q ∈ S.voters g₁ →
++      ∀ d ∈ K, d ∉ S.changes g₁ q (r.at n q).app) →
++      ∃ t, S.isLocal t ∧ F t ∧ ∀ d ∈ K, d ∈ (r.at n q).app ↔ d ∈ t := by
++    intro n hn h
++    obtain ⟨s, D, h1, h2, h3, -⟩ := sigma_voters L.hΔ (r.inv L n) q
+     have hl : S.isLocal (sigmaConf S (r.state n).conf q) :=
+       sigma_local L.wf L.hΔ hs (IsLocal := fun _ => S.isLocal)
+         (fun s hs x => L.wf.local_reach s hs x) (r.reach n) q
+-    rw [e] at h2 hl
+-    refine ⟨L.wf.local_subset _ _ hl Set.subset_union_left, t.tests g q hq _ D hD hl h2 fun a ha => ?_⟩
+-    rintro ⟨d, h3, h4 | h4⟩
+-    · exact ⟨d, h3, h4⟩
+-    · exact h1 a ha ⟨d, h3, hD h4, n, by rw [e]; exact .inr h4⟩
+-  obtain ⟨u, hu, h0⟩ := no_voter_due hdue L N
+-  suffices H : ∀ n ≥ u, S.isLocal (r.at n q).app ∧ S.cond g q (r.at n q).app from
+-    ⟨u, fun n hn => (H n hn).2⟩
+-  intro n hn
+-  induction n, hn using Nat.le_induction with
+-  | base => exact base u hu h0
+-  | succ n hn ih =>
+-    by_cases hv : ∀ r₁ g, Due (r.state (n + 1)).conf q r₁ g → q ∉ S.voters g
+-    · exact base _ (by omega) hv
+-    · push Not at hv
+-      obtain ⟨r₂, g₂, h3, h4⟩ := hv
+-      have hb := ((r.inv L (n + 1)).due h3).2.2.2.2 h4
+-      rcases app_step L n q with e | ⟨r₁, g₁, e, ⟨-, -, h5⟩ | ⟨h5, h6⟩⟩
+-      · rw [e]; exact ih
+-      · exact absurd hb (h5 _)
+-      · rw [e, L.hΔ.recipient_del g₁ q _ h6 h5, Set.sdiff_empty]
+-        have hD := L.hΔ.recipient_add g₁ q (r.at n q).app h6 h5
+-        have hl := L.hΔ.local_union ih.1 (L.wf.add_finite g₁ q _ (L.wf.local_finite _ ih.1)) hD
+-        exact ⟨hl, L.hΔ.keeps_union L.wf hq hl hD ih.2⟩
++    have h4 := ht n hn
++    rw [h1] at hl h4
++    have hls := L.wf.local_subset _ _ hl Set.subset_union_left
++    refine ⟨s, hls, (hloc s D ((L.wf.local_finite _ hl).subset Set.subset_union_right) h2 hls).2.1 h4,
++      fun d hd => ?_⟩
++    by_contra h5
++    obtain ⟨r₁, g₁, k1, k2, k3⟩ := h3 d h5
++    exact h r₁ g₁ k1 k2 d hd k3
++  have after : ∀ n ≥ N, ∀ r₁ g₁, q ∈ S.voters g₁ → .busy r₁ ∈ r.at n q → .recd (.att r₁ g₁) ∈ r.at n q →
++      .busy r₁ ∉ r.at (n + 1) q → (∀ r₂ g₂, .busy r₂ ∈ r.at (n + 1) q → .recd (.att r₂ g₂) ∈ r.at (n + 1) q →
++        .busy r₂ ∈ r.at n q ∧ .recd (.att r₂ g₂) ∈ r.at n q) →
++      (∃ d ∈ K, d ∈ S.changes g₁ q (r.at n q).app) →
++      ∃ t, S.isLocal t ∧ F t ∧ ∀ d ∈ K, d ∈ (r.at (n + 1) q).app ↔ d ∈ t := by
++    rintro n hn r₁ g₁ hv b1 b2 b3 b4 ⟨d, hd, hd'⟩
++    exact free (n + 1) (by omega) fun r₂ g₂ k1 k2 d' h1 h2 =>
++      due_after L b1 b2 b3 b4 k1 k2 (hap g₁ g₂ _ _ hv k2 d hd hd' d' h1 h2)
++  obtain ⟨m, hm, h0⟩ : ∃ m ≥ N, ∃ t, S.isLocal t ∧ F t ∧ ∀ d ∈ K, d ∈ (r.at m q).app ↔ d ∈ t := by
++    by_cases h : ∀ r₁ g₁, Due (r.state N).conf q r₁ g₁ → q ∈ S.voters g₁ →
++        ∀ d ∈ K, d ∉ S.changes g₁ q (r.at N q).app
++    · exact ⟨N, le_rfl, free N le_rfl h⟩
++    push Not at h
++    obtain ⟨r₁, g₁, h1, h2, d, h3, h4⟩ := h
++    obtain ⟨m, hm, hd, hl⟩ := due_then L (hdue r₁ g₁ (hc g₁ _ (L.wf.voters_parts _ h2) d h3 h4)) h1
++    obtain ⟨e1, e2⟩ := due_changes L hm hd h2
++    have h5 : d ∈ S.changes g₁ q (r.at m q).app := by
++      rw [Sys.changes, e1, e2]; exact h4
++    obtain ⟨b1, b2⟩ := (r.inv L m).due_rec (hd m hm le_rfl) h2
++    obtain ⟨D, N', hf, he, -⟩ := r.at_loc hl
++    refine ⟨m + 1, by omega, after m hm r₁ g₁ h2 b1 b2 ?_ ?_ ⟨d, h3, h5⟩⟩ <;> cases hf with
++      | closeRecipient _ h7 => exact absurd h2 h7
++      | closeVoter => simp only [PRun.at, he, mem_upd]; simp <;> tauto
++  suffices H : ∀ n ≥ m, ∃ t, S.isLocal t ∧ F t ∧ ∀ d ∈ K, d ∈ (r.at n q).app ↔ d ∈ t by
++    refine ⟨m, fun n hn => ?_⟩
++    obtain ⟨t, -, h2, h3⟩ := H n hn
++    exact (hK _ _ h3).2 h2
++  · intro n hn
++    induction n, hn using Nat.le_induction with
++    | base => exact h0
++    | succ n hn ih =>
++      obtain ⟨t, h1, h2, h3⟩ := ih
++      rcases app_step L n q with e | ⟨r₁, g₁, e, ⟨hv, b1, b2, b3, b4⟩ | ⟨hv, hp⟩⟩
++      · rw [e]; exact ⟨t, h1, h2, h3⟩
++      · by_cases hr : ∃ d ∈ K, d ∈ S.changes g₁ q (r.at n q).app
++        · exact after n (by omega) r₁ g₁ hv b1 b2 b3 b4 hr
++        · push Not at hr
++          refine ⟨t, h1, h2, fun d hd => (?_ : _ ↔ _).trans (h3 d hd)⟩
++          have := hr d hd
++          rw [e]
++          simp only [Sys.changes, Set.mem_union, Set.mem_sdiff] at this ⊢
++          tauto
++      · have hA := L.hΔ.recipient_add g₁ q (r.at n q).app hp hv
++        obtain ⟨h4, h5⟩ := hloc t (S.add g₁ q (r.at n q).app)
++          (by rw [L.hΔ.recipient_same g₁ q _ ∅ hp hv]; exact L.wf.add_finite _ _ _ Set.finite_empty) hA h1
++        refine ⟨_, h4, h5.2 h2, fun d hd => ?_⟩
++        rw [e, L.hΔ.recipient_del g₁ q _ hp hv, Set.sdiff_empty]
++        exact or_congr (h3 d hd) Iff.rfl
++
++/-- "We show that each such atom `a` comes to be true at `m`, with the values of `g`, in the local state of `m`,
++and stays so." -/
++theorem init_comes (L : Live S M Δ r T) (hs : S.Suffice) (I : Inits S Δ) (hq : q ∈ S.voters g)
++    (hi : q ∈ S.initiators g) (hr : Ev fun n => S.cond g q (sigmaConf S (r.state n).conf q)) :
++    Ev fun n => S.condInit g q (r.at n q).app := by
++  have h1 : Ev fun n => ∀ a ∈ I.prims g q, ∃ d ∈ a, d ∈ (r.at n q).app :=
++    Ev.all (I.prims_finite g q) fun a ha => prim_comes hdue L (I.prim_conflict g q hq a ha)
++      (I.prim_apart g q hq a ha) (hr.mono fun n h => (I.of_cond g q _ hq hi h).1 a ha)
++  have h2 : Ev fun n => ∀ c ∈ I.comps g q, c.2 (r.at n q).app :=
++    Ev.all (I.comps_finite g q) fun c hc => comp_comes hdue L hs (I.comp_conflict g q hq c hc)
++      (I.comp_apart g q hq c hc) (I.comp_only g q c hc) (I.comp_delivery g q hq c hc)
++      (hr.mono fun n h => (I.of_cond g q _ hq hi h).2 c hc)
++  exact (h1.and h2).mono fun n h => I.of_all g q _ hq hi h.1 h.2
+ 
+ end
+ 
+diff --git a/Grassroots/IVMAT/Conflict.lean b/Grassroots/IVMAT/Conflict.lean
+new file mode 100644
+index 0000000..6052e6e
+--- /dev/null
++++ b/Grassroots/IVMAT/Conflict.lean
+@@ -0,0 +1,339 @@
++/-
++Implementing Volition-Guarded Multiagent Atomic Transactions, Section 3 (Conflicts): Definition
++(Conflict) and Lemma (Acts that do not Conflict).
++Source: EShapiro2/IVMAT, commit d09b717 with docs/blocking-2026-12-31/text.patch, sections/cvgi.tex and
++sections/cvgi-correct.tex.
++-/
++import Grassroots.Calculus.NoGuard
++import Grassroots.IVMAT.Check
++
++namespace Grassroots.IVMAT
++
++open Grassroots.Calculus
++
++variable {TS : TypeSystem} {Ag : Type} (W : World TS Ag) (𝒢 : Set (Contract TS)) (P : Set Ag)
++
++/-- "Two atoms of a counted predicate that differ only in the number are one atom here."
++Difference: none. -/
++def OneAtom (b b' : GAtom Ag) : Prop :=
++  b = b' ∨ ((sig 𝒢).counted b.pred ∧ b.pred = b'.pred ∧
++    ∃ ts u u', b.args = ts ++ [u] ∧ b'.args = ts ++ [u'])
++
++/-- "It changes the atoms that it adds or removes."
++Difference: none. -/
++def ChangesAt (a : Act TS Ag) (m : Ag) (b : GAtom Ag) : Prop := AddsAt W 𝒢 a m b ∨ RemovesAt W 𝒢 a m b
++
++/-- "one of three holds of the other.  It changes `s` at `x`, it requires or forbids at `x` an atom that `s` is
++an instance of, or it derives from the predicate of `s` at `x`."
++Difference: none. -/
++def Concerns (a : Act TS Ag) (m : Ag) (b : GAtom Ag) : Prop :=
++  (∃ b', OneAtom 𝒢 b b' ∧ (ChangesAt W 𝒢 a m b' ∨
++    ∃ u, (Requires W 𝒢 a m u ∨ Forbids W 𝒢 a m u) ∧ Atom.IsInstance u b')) ∨ DerivesFrom W 𝒢 a m b.pred
++
++/-- Definition (Conflict).  "Two acts conflict at a participant `x` of both if they have the same volition, or if
++one of them changes an atom `s` at `x` and one of three holds of the other."
++Difference: none. -/
++def Conflicts (a b : Act TS Ag) (m : Ag) : Prop :=
++  m ∈ a.participants W ∧ m ∈ b.participants W ∧ (a.volition W (sig 𝒢) = b.volition W (sig 𝒢) ∨
++    ∃ s, (ChangesAt W 𝒢 a m s ∧ Concerns W 𝒢 b m s) ∨ (ChangesAt W 𝒢 b m s ∧ Concerns W 𝒢 a m s))
++
++variable {W 𝒢 P}
++
++theorem Conflicts.symm {a b : Act TS Ag} {m : Ag} (h : Conflicts W 𝒢 a b m) : Conflicts W 𝒢 b a m :=
++  ⟨h.2.1, h.1, h.2.2.imp Eq.symm fun ⟨s, h⟩ => ⟨s, h.symm⟩⟩
++
++theorem OneAtom.symm {b c : GAtom Ag} (h : OneAtom 𝒢 b c) : OneAtom 𝒢 c b := by
++  rcases h with rfl | ⟨h1, h2, ts, u, u', h3, h4⟩
++  · exact .inl rfl
++  · exact .inr ⟨h2 ▸ h1, h2.symm, ts, u', u, h4, h3⟩
++
++theorem OneAtom.trans {b c d : GAtom Ag} (h : OneAtom 𝒢 b c) (h' : OneAtom 𝒢 c d) : OneAtom 𝒢 b d := by
++  rcases h with rfl | ⟨h1, h2, ts, u, u', h3, h4⟩
++  · exact h'
++  rcases h' with rfl | ⟨-, k2, ts', v, v', k3, k4⟩
++  · exact .inr ⟨h1, h2, ts, u, u', h3, h4⟩
++  · obtain ⟨rfl, -⟩ := append_singleton_inj (h4.symm.trans k3)
++    exact .inr ⟨h1, h2.trans k2, ts, u, v', h3, k4⟩
++
++theorem OneAtom.pred {b c : GAtom Ag} (h : OneAtom 𝒢 b c) : b.pred = c.pred := by
++  rcases h with rfl | ⟨-, h, -⟩
++  · rfl
++  · exact h
++
++/-- The atom of a head literal that counts at `c` is one with `c`. -/
++theorem CountsAt.one {l : Atom (Tm (Option Ag))} {c : GAtom Ag} {n m : ℤ} (h : CountsAt (sig 𝒢) l c n m) :
++    ∃ b : GAtom Ag, l = b.up ∧ OneAtom 𝒢 c b ∧ ∀ k, OneAtom 𝒢 c (c.setLast k) := by
++  obtain ⟨h1, h2, ts, h3, h4⟩ := h
++  refine ⟨⟨l.pred, ts ++ [Tm.const (.int n)]⟩, ?_, .inr ⟨h2 ▸ h1, h2, ts, _, _, h4, rfl⟩, fun k =>
++    .inr ⟨h2 ▸ h1, rfl, ts, _, Tm.const (.int k), h4, by simp [Atom.setLast, h4]⟩⟩
++  obtain ⟨p, as⟩ := l
++  simp only at h3
++  simp [Atom.up, h3, Tm.map]
++
++/-- An atom that an act changes in a local state is one that it changes by Definition (Adds, Removes, Changes,
++Derives From). -/
++theorem changes_at {a : Act TS Ag} {x : Ag} {s : LocalState Ag} {b : GAtom Ag}
++    (h : b ∈ adds W 𝒢 a x s ∪ dels W 𝒢 a x s) : ∃ b', OneAtom 𝒢 b b' ∧ ChangesAt W 𝒢 a x b' := by
++  classical
++  have cnt : ∀ {l : GLit Ag} {c : GAtom Ag} {n m : ℤ}, l ∈ a.head W (sig 𝒢) → l.agent = x →
++      CountsAt (sig 𝒢) l.atom c n m → ∃ b', OneAtom 𝒢 c b' ∧ ChangesAt W 𝒢 a x b' := by
++    intro l c n m hl hag hc
++    obtain ⟨b', h1, h2, -⟩ := CountsAt.one hc
++    refine ⟨b', h2, ?_⟩
++    obtain ⟨neg, ag, at_⟩ := l
++    simp only at hag h1
++    subst hag h1
++    cases neg with
++    | false => exact .inl hl
++    | true => exact .inr ⟨_, hl, rfl, rfl, Atom.isInstance_up b'⟩
++  have cnt' : ∀ {l : GLit Ag} {c : GAtom Ag} {n m k : ℤ}, l ∈ a.head W (sig 𝒢) → l.agent = x →
++      CountsAt (sig 𝒢) l.atom c n m → ∃ b', OneAtom 𝒢 (c.setLast k) b' ∧ ChangesAt W 𝒢 a x b' := by
++    intro l c n m k hl hag hc
++    obtain ⟨b', h1, h2⟩ := cnt hl hag hc
++    obtain ⟨-, -, -, h3⟩ := CountsAt.one hc
++    exact ⟨b', (h3 k).symm.trans h1, h2⟩
++  rcases h with (⟨-, h⟩ | ⟨-, h, h'⟩) | (⟨-, h⟩ | ⟨-, h, h'⟩)
++  · exact ⟨b, .inl rfl, .inl h⟩
++  · rcases h with ⟨⟨h, -⟩ | ⟨l, hl, -, hag, c, -, n, m, hc, -, rfl⟩, -⟩ | ⟨l, hl, hn, hag, he, -⟩ |
++      ⟨l, hl, -, hag, c, -, n, m, hc, rfl⟩
++    · exact absurd h h'
++    · exact cnt' hl hag hc
++    · obtain ⟨neg, ag, at_⟩ := l
++      simp only at hn hag he
++      subst hn hag he
++      exact ⟨b, .inl rfl, .inl hl⟩
++    · exact cnt' hl hag hc
++  · exact ⟨b, .inl rfl, .inr h⟩
++  · by_contra hno
++    refine h' (.inl ⟨.inl ⟨h, fun l hl hn hag => ⟨fun hi => ?_, fun n m hc => hno (cnt hl hag hc)⟩⟩,
++      fun l hl hn hag n m hc => hno (cnt hl hag hc)⟩)
++    exact hno ⟨b, .inl rfl, .inr ⟨l, hl, hn, hag, hi⟩⟩
++
++/-- Whether an atom is in the new local state depends only on the atoms that are one with it. -/
++theorem newState_one {a : Act TS Ag} {x : Ag} {s s' : LocalState Ag} {b : GAtom Ag}
++    (h : ∀ c, OneAtom 𝒢 b c → (c ∈ s → c ∈ s') ∧ (c ∈ s' → c ∈ s)) (hb : b ∈ newState W 𝒢 a x s) :
++    b ∈ newState W 𝒢 a x s' := by
++  have rem : ∀ {s s' : LocalState Ag}, (∀ c, OneAtom 𝒢 b c → (c ∈ s → c ∈ s') ∧ (c ∈ s' → c ∈ s)) →
++      ∀ c, OneAtom 𝒢 b c → c ∈ remove (sig 𝒢) (a.head W (sig 𝒢)) x s →
++        c ∈ remove (sig 𝒢) (a.head W (sig 𝒢)) x s' := by
++    rintro s s' h c hc (⟨h1, h2⟩ | ⟨l, hl, hn, hag, d, hd, n, m, hct, hlt, rfl⟩)
++    · exact .inl ⟨(h c hc).1 h1, h2⟩
++    · obtain ⟨-, -, -, h3⟩ := CountsAt.one hct
++      exact .inr ⟨l, hl, hn, hag, d, (h d (hc.trans (h3 _).symm)).1 hd, n, m, hct, hlt, rfl⟩
++  have r1 := rem h
++  have r2 := rem (s := s') (s' := s) fun c hc => (h c hc).symm
++  rcases hb with ⟨h1, h2⟩ | ⟨l, hl, hn, hag, he, hc⟩ | ⟨l, hl, hn, hag, d, hd, n, m, hct, rfl⟩
++  · exact .inl ⟨r1 b (.inl rfl) h1, h2⟩
++  · refine .inr (.inl ⟨l, hl, hn, hag, he, fun hk c hcs n m hct => hc hk c (r2 c ?_ hcs) n m hct⟩)
++    obtain ⟨b', h1, h2, -⟩ := CountsAt.one hct
++    rw [Atom.up_injective (he.symm.trans h1)]
++    exact h2.symm
++  · obtain ⟨-, -, -, h3⟩ := CountsAt.one hct
++    exact .inr (.inr ⟨l, hl, hn, hag, d, r1 d (h3 _).symm hd, n, m, hct, rfl⟩)
++
++/-- Lemma (Acts that do not Conflict), item 2: "An act that does not conflict with `g` at `x` changes no atom
++there that `g` changes there."
++Difference: none. -/
++theorem not_changes_of_not_conflicts {g g' : Act TS Ag} {x : Ag} (hx : x ∈ g.participants W)
++    (hx' : x ∈ g'.participants W) (hn : ¬ Conflicts W 𝒢 g' g x) {s s' : LocalState Ag} {b : GAtom Ag}
++    (h : b ∈ adds W 𝒢 g' x s ∪ dels W 𝒢 g' x s) : b ∉ adds W 𝒢 g x s' ∪ dels W 𝒢 g x s' := by
++  intro h'
++  obtain ⟨c, h1, h2⟩ := changes_at h
++  obtain ⟨d, h3, h4⟩ := changes_at h'
++  exact hn ⟨hx', hx, .inr ⟨c, .inl ⟨h2, .inl ⟨d, h1.symm.trans h3, .inl h4⟩⟩⟩⟩
++
++/-- An atom that `g` does not concern: some act that does not conflict with `g` changes it. -/
++theorem not_concerns {g g' : Act TS Ag} {x : Ag} (hx : x ∈ g.participants W)
++    (hx' : x ∈ g'.participants W) (hn : ¬ Conflicts W 𝒢 g' g x) {t : LocalState Ag} {b : GAtom Ag}
++    (h : b ∈ adds W 𝒢 g' x t ∪ dels W 𝒢 g' x t) : ¬ Concerns W 𝒢 g x b := by
++  obtain ⟨c, h1, h2⟩ := changes_at h
++  rintro (⟨d, h3, h4⟩ | h3)
++  · exact hn ⟨hx', hx, .inr ⟨c, .inl ⟨h2, .inl ⟨d, h1.symm.trans h3, h4⟩⟩⟩⟩
++  · exact hn ⟨hx', hx, .inr ⟨c, .inl ⟨h2, .inr (h1.pred ▸ h3)⟩⟩⟩
++
++/-- An atom that `g` requires or forbids is true with `s` if and only if it is with `s'`, where `g` concerns no
++atom in which they differ. -/
++theorem trueWith_congr {g : Act TS Ag} {x : Ag} {s s' : LocalState Ag}
++    (h : ∀ b, ¬ (b ∈ s ↔ b ∈ s') → ¬ Concerns W 𝒢 g x b) {u : PatAtom Ag}
++    (hu : Requires W 𝒢 g x u ∨ Forbids W 𝒢 g x u) : TrueWith W 𝒢 x s u ↔ TrueWith W 𝒢 x s' u := by
++  have key : ∀ {s s' : LocalState Ag}, (∀ b, ¬ (b ∈ s ↔ b ∈ s') → ¬ Concerns W 𝒢 g x b) →
++      TrueWith W 𝒢 x s u → TrueWith W 𝒢 x s' u := by
++    rintro s s' h (⟨b, hb, hi⟩ | ⟨hk, b, hb, hp, ts, us, n, m, h1, h2, h3, h4⟩)
++    · refine .inl ⟨b, hb.imp (fun hb => ?_) id, hi⟩
++      by_contra hb'
++      exact h b (fun e => hb' (e.1 hb)) (.inl ⟨b, .inl rfl, .inr ⟨u, hu, hi⟩⟩)
++    · refine .inr ⟨hk, b, hb.imp (fun hb => ?_) id, hp, ts, us, n, m, h1, h2, h3, h4⟩
++      by_contra hb'
++      refine h b (fun e => hb' (e.1 hb)) (.inl ⟨⟨b.pred, us ++ [Tm.const (.int n)]⟩,
++        .inr ⟨hp ▸ hk, rfl, us, _, _, h2, rfl⟩, .inr ⟨u, hu, hp, ?_⟩⟩)
++      rw [h1]
++      have h5 : Tm.IsInstance (Tm.const (.int n)) (Tm.const (.int n) : Tm Ag) := by
++        simpa [Tm.map] using Tm.isInstance_map_some (Tm.const (.int n) : Tm Ag)
++      exact List.rel_append h3 (.cons h5 .nil)
++  exact ⟨key h, key fun b hb => h b fun e => hb e.symm⟩
++
++/-- Lemma (Acts that do not Conflict), item 1: "Let `s` and `s′` be local states such that some act that does
++not conflict with `g` at `x` changes there each atom in which they differ.  Then `g` is ready at `x` in `s` if and
++only if it is ready at `x` in `s′`."
++Difference: none. -/
++theorem ready_iff_of_not_concerns (hS : Setting W 𝒢) {g : Act TS Ag} {x : Ag} (hx : x ∈ g.participants W)
++    {s s' : LocalState Ag} (h : ∀ b, ¬ (b ∈ s ↔ b ∈ s') → ¬ Concerns W 𝒢 g x b) :
++    ReadyAt W 𝒢 g x s ↔ ReadyAt W 𝒢 g x s' := by
++  rw [conditions hS.wf hx, conditions hS.wf hx]
++  refine and_congr (and_congr ?_ ?_) ?_
++  · exact forall₂_congr fun u hu => trueWith_congr h (.inl hu)
++  · exact forall₂_congr fun u hu => not_congr (trueWith_congr h (.inr hu))
++  · refine forall₂_congr fun l hl => forall₂_congr fun hag hn => ?_
++    have h1 := litAt_union (𝒢 := 𝒢) (a := g) (m := x) (s := s) (D := s' \ s) hS
++      (fun d hd hf => h d (fun e => hd.2 (e.2 hd.1)) (.inr hf)) hl hag hn
++    have h2 := litAt_union (𝒢 := 𝒢) (a := g) (m := x) (s := s') (D := s \ s') hS
++      (fun d hd hf => h d (fun e => hd.2 (e.1 hd.1)) (.inr hf)) hl hag hn
++    rw [← h1, ← h2, Set.union_sdiff_self, Set.union_sdiff_self, Set.union_comm]
++
++/-- What an act changes is the same in two local states that differ only in atoms that it does not concern. -/
++theorem changes_same {g : Act TS Ag} {x : Ag} {s s' : LocalState Ag}
++    (h : ∀ b, ¬ (b ∈ s ↔ b ∈ s') → ¬ Concerns W 𝒢 g x b) :
++    adds W 𝒢 g x s = adds W 𝒢 g x s' ∧ dels W 𝒢 g x s = dels W 𝒢 g x s' := by
++  have key : ∀ {s s' : LocalState Ag}, (∀ b, ¬ (b ∈ s ↔ b ∈ s') → ¬ Concerns W 𝒢 g x b) →
++      ∀ b ∈ adds W 𝒢 g x s ∪ dels W 𝒢 g x s, ∀ c, OneAtom 𝒢 b c → (c ∈ s → c ∈ s') ∧ (c ∈ s' → c ∈ s) := by
++    intro s s' h b hb c hc
++    obtain ⟨d, h1, h2⟩ := changes_at hb
++    have := not_not.1 fun e => h c e (.inl ⟨d, hc.symm.trans h1, .inl h2⟩)
++    exact ⟨this.1, this.2⟩
++  have add : ∀ {s s' : LocalState Ag}, (∀ b, ¬ (b ∈ s ↔ b ∈ s') → ¬ Concerns W 𝒢 g x b) →
++      adds W 𝒢 g x s ⊆ adds W 𝒢 g x s' := by
++    intro s s' h b hb
++    have k := key h b (.inl hb)
++    rcases hb with hb | ⟨h1, h2, h3⟩
++    · exact .inl hb
++    · exact .inr ⟨h1, newState_one k h2, fun e => h3 ((k b (.inl rfl)).2 e)⟩
++  have del : ∀ {s s' : LocalState Ag}, (∀ b, ¬ (b ∈ s ↔ b ∈ s') → ¬ Concerns W 𝒢 g x b) →
++      dels W 𝒢 g x s ⊆ dels W 𝒢 g x s' := by
++    intro s s' h b hb
++    have k := key h b (.inr hb)
++    rcases hb with hb | ⟨h1, h2, h3⟩
++    · exact .inl hb
++    · exact .inr ⟨h1, (k b (.inl rfl)).1 h2, fun e => h3 (newState_one (fun c hc => (k c hc).symm) e)⟩
++  have h' : ∀ b, ¬ (b ∈ s' ↔ b ∈ s) → ¬ Concerns W 𝒢 g x b := fun b hb => h b fun e => hb e.symm
++  exact ⟨(add h).antisymm (add h'), (del h).antisymm (del h')⟩
++
++/-! ## The conflicts by the atoms that an act requires, and by an atom of which one removes an instance -/
++
++variable (𝒢) in
++/-- `b` is an instance of `u`, where "two atoms of a counted predicate that differ only in the number are one
++atom". -/
++def InstOne (u : PatAtom Ag) (b : GAtom Ag) : Prop :=
++  ∃ b', OneAtom 𝒢 b b' ∧ Atom.IsInstance u b'
++
++/-- An atom that makes `u` true is an instance of it. -/
++theorem instOne_of_trueIn {u : PatAtom Ag} {b : GAtom Ag} (h : TrueIn (sig 𝒢) {b} u) : InstOne 𝒢 u b := by
++  rcases h with ⟨c, hc, h⟩ | ⟨hk, c, hc, hp, ts, us, n, m, h1, h2, h3, h4⟩ <;> obtain rfl : c = b := hc
++  · exact ⟨_, .inl rfl, h⟩
++  · refine ⟨⟨c.pred, us ++ [Tm.const (.int n)]⟩, .inr ⟨hp ▸ hk, rfl, us, _, _, h2, rfl⟩, hp, ?_⟩
++    rw [h1]
++    have h5 : Tm.IsInstance (Tm.const (.int n)) (Tm.const (.int n) : Tm Ag) := by
++      simpa [Tm.map] using Tm.isInstance_map_some (Tm.const (.int n) : Tm Ag)
++    exact List.rel_append h3 (.cons h5 .nil)
++
++/-- An act that changes an instance of an atom that `g` requires conflicts with `g`. -/
++theorem conflicts_of_requires {g g' : Act TS Ag} {x : Ag} (hx : x ∈ g.participants W)
++    (hx' : x ∈ g'.participants W) {u : PatAtom Ag} (hu : Requires W 𝒢 g x u) {b : GAtom Ag}
++    (hb : TrueIn (sig 𝒢) {b} u) {s : LocalState Ag} (h : b ∈ adds W 𝒢 g' x s ∪ dels W 𝒢 g' x s) :
++    Conflicts W 𝒢 g' g x := by
++  obtain ⟨c, h1, h2⟩ := changes_at h
++  obtain ⟨d, h3, h4⟩ := instOne_of_trueIn hb
++  exact ⟨hx', hx, .inr ⟨c, .inl ⟨h2, .inl ⟨d, h1.symm.trans h3, .inr ⟨u, .inl hu, h4⟩⟩⟩⟩⟩
++
++/-- An act that changes an atom of a predicate from which `g` derives conflicts with `g`. -/
++theorem conflicts_of_derives {g g' : Act TS Ag} {x : Ag} (hx : x ∈ g.participants W)
++    (hx' : x ∈ g'.participants W) {b : GAtom Ag} (hu : DerivesFrom W 𝒢 g x b.pred) {s : LocalState Ag}
++    (h : b ∈ adds W 𝒢 g' x s ∪ dels W 𝒢 g' x s) : Conflicts W 𝒢 g' g x := by
++  obtain ⟨c, h1, h2⟩ := changes_at h
++  exact ⟨hx', hx, .inr ⟨c, .inl ⟨h2, .inr (h1.pred ▸ hu)⟩⟩⟩
++
++theorem isInstance_const {y : Tm (Option Ag)} {k : Const} (h : Tm.IsInstance y (Tm.const k)) :
++    y = Tm.leaf none ∨ y = Tm.const k := by
++  obtain ⟨r, rfl, h⟩ := h
++  cases r with
++  | leaf a =>
++    cases a with
++    | inl a => simp at h
++    | inr t => left; simp [Tm.map]
++  | const c => right; simp at h; subst h; simp [Tm.map]
++  | app f as => simp at h
++
++/-- An act after which no atom of the local state makes `u` true, though one did, removes an instance of `u`. -/
++theorem removes_of_lost (hS : Setting W 𝒢) {g : Act TS Ag} (hg : g.IsAct W 𝒢) {x : Ag}
++    {u : PatAtom Ag} (hu : (sig 𝒢).counted u.pred → ∃ ts y, u.args = ts ++ [y]) {s : LocalState Ag}
++    {b : GAtom Ag} (hb : b ∈ s) (ht : TrueIn (sig 𝒢) {b} u)
++    (hn : ∀ d ∈ newState W 𝒢 g x s, ¬ TrueIn (sig 𝒢) {d} u) :
++    ∃ b', InstOne 𝒢 u b' ∧ RemovesAt W 𝒢 g x b' := by
++  by_contra hno
++  push Not at hno
++  have hr : ∀ b', OneAtom 𝒢 b b' → ¬ RemovesAt W 𝒢 g x b' := fun b' h => by
++    obtain ⟨c, h1, h2⟩ := instOne_of_trueIn ht
++    exact hno b' ⟨c, h.symm.trans h1, h2⟩
++  have h1 : b ∈ remove (sig 𝒢) (g.head W (sig 𝒢)) x s := by
++    refine .inl ⟨hb, fun l hl hneg hag => ⟨fun hi => hr b (.inl rfl) ⟨l, hl, hneg, hag, hi⟩, fun n m hc => ?_⟩⟩
++    obtain ⟨b', h2, h3, -⟩ := CountsAt.one hc
++    exact hr b' h3 ⟨l, hl, hneg, hag, h2 ▸ Atom.isInstance_up b'⟩
++  by_cases h2 : ∀ l ∈ g.head W (sig 𝒢), l.neg = false → l.agent = x → ∀ n m, ¬ CountsAt (sig 𝒢) l.atom b n m
++  · exact hn b (.inl ⟨h1, h2⟩) ht
++  push Not at h2
++  obtain ⟨l, hl, hneg, hag, n, m, hc⟩ := h2
++  refine hn (b.setLast (m + n)) (.inr (.inr ⟨l, hl, hneg, hag, b, h1, n, m, hc, rfl⟩)) ?_
++  -- the number is greater
++  obtain ⟨l0, hl0, rfl, -⟩ := Act.mem_head.1 hl
++  obtain ⟨i1, i2, i3, i4⟩ := countsAt_iff.1 hc
++  have hpos : 0 < n := by
++    obtain ⟨ts, y, e, h3⟩ := Act.lit_counted hS.wf hg (Or.inl hl0) i1
++    have := (append_singleton_inj (e.symm.trans i3)).2
++    subst this
++    rcases h3 with h3 | ⟨k, hk, h3⟩
++    · cases h3
++    · cases h3; exact hk
++  have hk : (sig 𝒢).counted b.pred := i2 ▸ i1
++  rcases ht with ⟨_, rfl, hp, hi⟩ | ⟨hk', _, rfl, hp, ts, us, n1, m1, j1, j2, j3, j4⟩
++  · obtain ⟨ts, y, e⟩ := hu (hp ▸ hk)
++    rw [e, i4] at hi
++    obtain ⟨ys, z, k1, k2, k3⟩ := forall₂_append_right hi
++    obtain ⟨rfl, rfl⟩ := append_singleton_inj k1
++    rcases isInstance_const k3 with rfl | rfl
++    · refine .inl ⟨_, rfl, hp, ?_⟩
++      rw [e]; exact forall₂_append k2 (Tm.isInstance_anon _)
++    · exact .inr ⟨hp ▸ hk, _, rfl, hp, ts, _, m, m + n, e, rfl, k2, by omega⟩
++  · refine .inr ⟨hk', _, rfl, hp, ts, us, n1, m1 + n, j1, ?_, j3, by omega⟩
++    obtain ⟨rfl, h5⟩ := append_singleton_inj (i4.symm.trans j2)
++    have h6 : m = m1 := const_int_inj h5
++    subst h6; rfl
++
++/-- A computable predicate has no clause. -/
++theorem computable_no_clause (hS : ContractSet.WellFormed 𝒢) {φ : Pred} (hp : (sig 𝒢).computable φ)
++    (cl : Clause TS) : ¬ (sig 𝒢).clause φ cl := by
++  rintro ⟨G, hG, d, hd, rfl, hc⟩
++  obtain ⟨K, hK, d', hd', hpred, hc'⟩ := hp
++  rcases sig_decl_eq hS hK hG hd' hd hpred with h | rfl
++  · rw [((hS.wf G hG).c2.1 d hd (hpred ▸ h)).2.2.2.2] at hc; cases hc
++  · rw [(((hS.wf K hK).decls.1 d' hd').1 hc').2.2.2] at hc; cases hc
++
++/-- A literal of a computable predicate holds in two local states or in none, if they have the same atoms of the
++predicates on which it depends. -/
++theorem litAt_congr_comp (hS : Setting W 𝒢) {l : PLit Ag} (hc : (sig 𝒢).computable l.atom.pred) {x : Ag}
++    {s s' : LocalState Ag} (h : ∀ b : GAtom Ag, DependsOn W 𝒢 l.atom.pred b.pred → (b ∈ s ↔ b ∈ s')) :
++    LitAt W 𝒢 x s l ↔ LitAt W 𝒢 x s' l := by
++  have hn : ¬ (sig 𝒢).primitive l.atom.pred := fun hp => sig_primitive_not_computable hS.wf hp hc
++  have key : ∀ s s' : LocalState Ag, (∀ b : GAtom Ag, DependsOn W 𝒢 l.atom.pred b.pred → (b ∈ s ↔ b ∈ s')) →
++      (TrueAt W (sig 𝒢) (fun _ => s ∪ s' \ s) x l.atom ↔ TrueAt W (sig 𝒢) (fun _ => s) x l.atom) := by
++    intro s s' h
++    refine or_congr (or_congr (iff_of_false (fun h => hn h.1) (fun h => hn h.1))
++      (and_congr_right fun hc => exists_congr fun b => and_congr_right fun hb => ?_))
++      (exists_congr fun cl => and_congr_right fun hcl => absurd hcl (computable_no_clause hS.wf hc cl))
++    have e : b.pred = l.atom.pred := by rw [hb]; rfl
++    exact compTrue_union hS hc e fun d hd hdep => hd.2 ((h d hdep).2 hd.1)
++  have h1 := key s s' h
++  have h2 := key s' s fun b hb => (h b hb).symm
++  rw [Set.union_sdiff_self] at h1 h2
++  rw [Set.union_comm] at h2
++  simp only [LitAt, h1.symm.trans h2]
++
++end Grassroots.IVMAT
 diff --git a/Grassroots/IVMAT/Contracts.lean b/Grassroots/IVMAT/Contracts.lean
 index 81ab50f..add347d 100644
 --- a/Grassroots/IVMAT/Contracts.lean
@@ -182,6 +1610,344 @@ index 9823001..c415680 100644
    cases l <;> simp [PLabel.cls] at h
    case loc x l => cases l <;> simp [Rule.cls] at h <;> obtain ⟨rfl, rfl⟩ := h <;> exact ⟨_, rfl, rfl⟩
  
+diff --git a/Grassroots/IVMAT/Delivery.lean b/Grassroots/IVMAT/Delivery.lean
+index 5cab45b..ea12ef0 100644
+--- a/Grassroots/IVMAT/Delivery.lean
++++ b/Grassroots/IVMAT/Delivery.lean
+@@ -179,8 +179,9 @@ theorem delivery (L : Live S M Δ r T) {n : ℕ} {q : Ag} {r₁ : Att Ag} {g : A
+ /-- "The acts that `S` holds in `r` are the least set of acts of `𝒢` over `P` with three properties.  It has
+ each act with a voter in `S` and with an attempt to which one agent that is not in `S` agreed in every state
+ of a suffix of `r`.  It has each act with a voter in `S` and with a transaction that is due at one agent that
+-is not in `S` in every state of a suffix of `r`.  It has each act with a voter that is a participant of an
+-act of the set."
++is not in `S` in every state of a suffix of `r`.  Let an act `g` conflict, at a voter of `g` that is not in
++`S`, with an act of the set.  The set has `g` if `g` has a proposal, or an attempt in the record of one agent
++that is not in `S`, that is there in every state of a suffix of `r`."
+ Difference: none. -/
+ inductive Holds (r : PRun S) (T : Set Ag) : A → Prop
+   | agreed {m r₁ g v} : m ∉ T →
+@@ -188,14 +189,25 @@ inductive Holds (r : PRun S) (T : Set Ag) : A → Prop
+       Holds r T g
+   | due {m r₁ g v} : m ∉ T → Ev (fun n => Due (r.state n).conf m r₁ g) → v ∈ S.voters g → v ∈ T →
+       Holds r T g
+-  | part {g g' q} : Holds r T g → q ∈ S.parts g → q ∈ S.voters g' → Holds r T g'
++  | waits {g g' q} : Holds r T g' → q ∈ S.voters g → q ∉ T → S.conflict g' g q → Lasts r T g → Holds r T g
+ 
+-/-- "An act is free in `r` if none of its voters is in `S` and `S` does not hold it in `r`."
++/-- "An act is free in `r` if none of its voters is in `S` and it conflicts at none of them with an act that
++`S` holds in `r`."
+ Difference: none. -/
+-def FreeIn (r : PRun S) (T : Set Ag) (g : A) : Prop := (∀ v ∈ S.voters g, v ∉ T) ∧ ¬ Holds r T g
++def FreeIn (r : PRun S) (T : Set Ag) (g : A) : Prop :=
++  (∀ v ∈ S.voters g, v ∉ T) ∧ ∀ v ∈ S.voters g, ∀ g', S.conflict g' g v → ¬ Holds r T g'
++
++/-- An act that is free in `r` is not one that `S` holds in `r`: it conflicts with itself at its voters. -/
++theorem FreeIn.not_holds {g : A} (h : FreeIn r T g) (wf : S.WF) : ¬ Holds r T g := by
++  obtain ⟨v, hv⟩ : (S.voters g).Nonempty := by
++    by_cases hg : S.guards g = ∅
++    · exact ⟨_, wf.proposer_voter g hg⟩
++    · obtain ⟨x, hx⟩ := Set.nonempty_iff_ne_empty.2 hg
++      exact ⟨x, wf.guards_voters g hx⟩
++  exact h.2 v hv g (wf.conflict_refl hv)
+ 
+ theorem holding_holds : Holding r T {g | Holds r T g} where
+-  part g g' q h hq hq' := .part h hq hq'
++  lasts g g' q h hl hq hT hc h' := h (.waits h' hq hT hc hl)
+   agreed m hm r₁ g h hg v hv ht := hg (.agreed hm h hv ht)
+ 
+ /-- A transaction that is due without end at an agent that did not stop is of an attempt by an agent of `S`. -/
+@@ -212,7 +224,7 @@ theorem not_holds_empty (g : A) : ¬ Holds r ∅ g := by
+   induction h with
+   | agreed _ _ _ h => exact h
+   | due _ _ _ h => exact h
+-  | part _ _ _ ih => exact ih
++  | waits _ _ _ _ _ ih => exact ih
+ 
+ /-- Lemma (Termination), items 1 to 3, of the proposal `k` of `p`, of an act that `S` does not hold in `r`. -/
+ theorem termination [Finite Ag] (L : Live S M Δ r T) {p : Ag} {k : ℕ} {g : A} (hact : ActOf r p k g)
+diff --git a/Grassroots/IVMAT/Example.lean b/Grassroots/IVMAT/Example.lean
+index c4a0d86..d841fc3 100644
+--- a/Grassroots/IVMAT/Example.lean
++++ b/Grassroots/IVMAT/Example.lean
+@@ -45,19 +45,20 @@ def sys : Sys (Fin 2) At Act Act where
+        | tell => fun y s => und ∈ s ∧ (y = 0 → friend ∈ s)
+        | greet => fun _ s => und ∈ s ∧ friend ∈ s ∧ done ∉ s
+   condOther | tell => fun y s => y = 0 → friend ∈ s | _ => fun _ _ => True
+-  condInit | greet => fun _ s => und ∈ s ∧ friend ∈ s ∧ done ∉ s | _ => fun _ _ => True
++  condInit | greet => fun _ s => und ∈ s ∧ friend ∈ s | _ => fun _ _ => True
+   condHead _ _ _ := True
+   unnamed | befriend => fun x => {z | z ≠ x} | _ => fun _ => ∅
++  conflict _ _ _ := True
+ 
+ def del (_ : Fin 2) : Set At := {note}
+ 
+ theorem wf : sys.WF where
+   guards_voters g := by cases g <;> simp [sys]
+   voters_parts g := by cases g <;> simp [sys]
+-  unguarded g h := by cases g <;> simp [sys] at h ⊢
+   creating g h := absurd rfl h
+   initiators_parts g := by cases g <;> simp [sys]
+   proposer g h := by cases g <;> simp [sys] at h ⊢
++  proposer_voter g h := by cases g <;> simp [sys] at h ⊢
+   vol_voters g g' h := by cases (show g = g' from h); rfl
+   vol_parts g g' h := by cases (show g = g' from h); rfl
+   vol_add g g' h := by cases (show g = g' from h); rfl
+@@ -69,18 +70,21 @@ theorem wf : sys.WF where
+   local_subset _ _ _ _ := Set.toFinite _
+   local_finite _ h := h
+   add_finite _ _ _ _ := Set.toFinite _
++  conflict_symm _ _ _ _ := trivial
++  conflict_vol _ _ _ _ _ := trivial
++  apart _ _ _ _ _ h := absurd trivial h
++  indiff g x _ s s' h := by
++    obtain rfl : s = s' := Set.ext fun a => by
++      by_contra h'
++      obtain ⟨_, _, _, h, -⟩ := h a h'
++      exact h trivial
++    exact ⟨.rfl, .rfl, rfl, rfl⟩
+ 
+ theorem deliveries : sys.HasDeliveries del where
+   recipient_del _ _ _ _ _ := rfl
+   recipient_same g m _ _ _ _ := by cases g <;> rfl
+   recipient_add g m _ h h' := by cases g <;> simp [sys, del] at h h' ⊢; exact absurd h h'
+   voter_same g m _ _ _ _ := by cases g <;> exact ⟨rfl, rfl⟩
+-  voter_add g m h _ a ha := by
+-    cases g <;> simp [sys, del] at h ha ⊢
+-    · simp [ha.2]
+-    · simp [ha]
+-    · subst h; simp at ha
+-    · simp [ha]
+   voter_del _ _ _ _ _ ha := absurd ha id
+   local_add _ _ _ _ _ := Set.toFinite _
+   keeps g m h s _ d hd hc := by
+@@ -92,11 +96,11 @@ theorem heads : Heads sys del := ⟨fun _ _ _ _ => trivial, fun _ _ _ _ _ _ _ =>
+ theorem acts : Acts sys where
+   changes g h := by
+     cases g with
+-    | greet => exact fun s _ hr e => (hr 0 trivial).2.2 ((congrFun e 0) ▸ .inr rfl)
++    | greet => exact ⟨0, trivial, fun s _ hr e => hr.2.2 (e ▸ .inr rfl)⟩
+     | befriend => simp [sys] at h
+     | _ => simp [sys] at h
+   guard_initiator g h := by cases g <;> simp [sys] at h ⊢
+-  init_cond g x s h hc := by cases g <;> simp [sys] at hc ⊢; exact hc
++  init_cond g x s h hc := by cases g <;> simp [sys] at hc ⊢; exact ⟨hc.1, hc.2.1⟩
+   undertaken g x s h _ hc := by
+     cases g with
+     | greet => exact ⟨und, hc.1⟩
+@@ -115,10 +119,6 @@ theorem firsts : Firsts sys where
+     cases g with
+     | tell => exact h.2
+     | _ => trivial
+-  init g p s h _ hc := by
+-    cases g with
+-    | greet => exact hc
+-    | _ => simp [sys] at h
+   created _ _ _ h := absurd h id
+   guarded _ _ := rfl
+   creates _ _ h _ := absurd h id
+@@ -143,7 +143,7 @@ def names : Names sys where
+     | greet => exact absurd hx id
+   init g x s h hx hc z hz hzx := by
+     cases g with
+-    | greet => exact ⟨friend, hc.2.1, trivial⟩
++    | greet => exact ⟨friend, hc.2, trivial⟩
+     | _ => simp [sys] at h
+ 
+ theorem friends {s : SState (Fin 2) At Act} (h : sys.Reach s) (x : Fin 2) :
+@@ -175,6 +175,24 @@ def tests : Tests sys del where
+     have h1 : ∀ a, a ≠ note → (a ∈ s ∪ D ↔ a ∈ s) := fun a ha =>
+       ⟨fun h => h.resolve_right fun h => ha (hD h), .inl⟩
+     cases g <;> simpa [sys, h1] using hc
++  conflict _ _ _ _ _ _ _ _ _ _ _ := trivial
++
++def inits : Inits sys del where
++  prims | greet => fun _ => {{und}, {friend}} | _ => fun _ => ∅
++  comps _ _ := ∅
++  prims_finite g _ := by cases g <;> exact Set.toFinite _
++  comps_finite _ _ := Set.finite_empty
++  of_all g p s _ _ h _ := by cases g <;> simp [sys] at h ⊢; exact h
++  of_cond g p s _ _ h := by
++    refine ⟨?_, by simp⟩
++    cases g <;> simp [sys] at h ⊢
++    exact ⟨h.1, h.2.1⟩
++  prim_conflict _ _ _ _ _ _ _ _ _ _ _ := trivial
++  comp_conflict _ _ _ _ h := absurd h id
++  prim_apart _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ := trivial
++  comp_apart _ _ _ _ h := absurd h id
++  comp_only _ _ _ h := absurd h id
++  comp_delivery _ _ _ _ h := absurd h id
+ 
+ instance : Countable Act := by
+   have : Function.Injective fun g : Act => match g with
+@@ -189,6 +207,6 @@ theorem example_implemented :
+     (∀ r : PRun sys, r.CorrectWith ∅ → sys.CorrectFor (induced r) (inducedLab r) Set.univ) ∧
+     ∀ ρ lab, sys.IsRun ρ lab → sys.CorrectFor ρ lab Set.univ →
+       ∃ r : PRun sys, r.CorrectWith ∅ ∧ SameActs ρ lab (induced r) (inducedLab r) :=
+-  sufficient_voters wf heads deliveries ⟨acts, ⟨tests⟩, suffice⟩ firsts names
++  sufficient_voters wf heads deliveries ⟨acts, ⟨tests⟩, ⟨inits⟩, suffice⟩ firsts names
+ 
+ end Grassroots.IVMAT.Example
+diff --git a/Grassroots/IVMAT/Induced.lean b/Grassroots/IVMAT/Induced.lean
+index 29b1df5..1478a1d 100644
+--- a/Grassroots/IVMAT/Induced.lean
++++ b/Grassroots/IVMAT/Induced.lean
+@@ -108,7 +108,8 @@ theorem commit_changes (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hs : S.Suffice) (
+     cases h4 with
+     | act hm =>
+       by_cases hu : S.guards g = ∅
+-      · exact ha.changes g hu _ hreach hm.ready (congrArg SState.conf e')
++      · obtain ⟨v, hv, h5⟩ := ha.changes g hu
++        exact h5 _ hreach (hm.ready v (wf.voters_parts g hv)) (congrFun (congrArg SState.conf e') v)
+       · obtain ⟨y, hy⟩ := Set.ne_empty_iff_nonempty.1 hu
+         have := hm.willed y hy
+         have e2 : {x ∈ t.wills | x.2 ≠ S.vol g} = t.wills := congrArg SState.wills e'
+@@ -173,7 +174,6 @@ theorem strong_deliveries (wf : S.WF) (hv : ∀ g, S.voters g = S.parts g) :
+   recipient_del g m _ hm hm' := absurd (hv g ▸ hm) hm'
+   recipient_add g m _ hm hm' := absurd (hv g ▸ hm) hm'
+   recipient_same g m _ _ hm hm' := absurd (hv g ▸ hm) hm'
+-  voter_add _ _ _ _ _ _ := id
+   voter_del _ _ _ _ _ _ := id
+   voter_same g m _ s D hD := by simp [Set.subset_empty_iff.1 hD]
+   local_add _ _ _ _ hd := absurd hd id
+@@ -188,17 +188,19 @@ def strongTests : Tests S (fun _ => ∅) where
+   atoms _ _ := ∅
+   finite _ _ := Set.finite_empty
+   tests g q _ s D hD _ h _ := by rw [Set.subset_empty_iff.1 hD, Set.union_empty] at h; exact h
++  conflict _ _ _ _ h := absurd h id
+ 
+ /-- Corollary (Strong Consistency), the part Correct: "With each participant of each act a voter of
+ it", a run of `𝒢^P` over `P` induces a run of `𝒢` over `P`, and a correct run induces a correct
+ run. -/
+-theorem strong_consistency (wf : S.WF) (ha : Acts S) (hv : ∀ g, S.voters g = S.parts g) (r : PRun S) :
++theorem strong_consistency (wf : S.WF) (ha : Acts S) (hv : ∀ g, S.voters g = S.parts g)
++    (I : Inits S (fun _ => ∅)) (r : PRun S) :
+     S.IsRun (induced r) (inducedLab r) ∧ (Finite Ag → Names S → (∀ g x s, S.cond g x s → S.condHead g x s) →
+       r.CorrectWith ∅ → S.CorrectFor (induced r) (inducedLab r) Set.univ) := by
+   have hΔ := strong_deliveries wf hv
+   refine ⟨induced_isRun wf hΔ (strong_suffice hv) r, fun _ M hh hr => ?_⟩
+   have L : Live S M (fun _ => ∅) r ∅ := ⟨wf, hΔ, ⟨hh, fun g x _ s D hD h => by
+     rw [Set.subset_empty_iff.1 hD, Set.union_empty]; exact h⟩, hr⟩
+-  exact (liveness L ⟨ha, ⟨strongTests⟩, strong_suffice hv⟩).2
++  exact (liveness L ⟨ha, ⟨strongTests⟩, ⟨I⟩, strong_suffice hv⟩).2
+ 
+ end Grassroots.IVMAT
+diff --git a/Grassroots/IVMAT/Insufficient.lean b/Grassroots/IVMAT/Insufficient.lean
+index fd260bd..5a8e922 100644
+--- a/Grassroots/IVMAT/Insufficient.lean
++++ b/Grassroots/IVMAT/Insufficient.lean
+@@ -78,14 +78,15 @@ theorem insufficient_voters [Finite Ag] (wf : S.WF) (hh : ∀ g x s, S.cond g x
+   unfold Sys.Suffice at hs
+   push Not at hs
+   obtain ⟨s, hr, g, hw, hc, hn⟩ := hs
+-  have hu : S.guards g ≠ ∅ := fun hu => hn (by rw [Sys.Ready, ← wf.unguarded g hu]; exact hc)
+   have K := (Known.reach wf F hr).willed hw
+   obtain ⟨q, h, href⟩ := stage_reach wf hh ha F M hr
+   have hcr : S.created g = ∅ := by
+     by_contra hcr; exact hn (by rw [Sys.Ready, ← wf.creating g hcr]; exact hc)
++  have hch : S.guards g = ∅ → ∃ x ∈ S.voters g, S.produce s.conf g x ≠ s.conf x := fun hu => by
++    obtain ⟨x, hx, h⟩ := ha.changes g hu
++    exact ⟨x, hx, h s hr (hc x hx)⟩
+   generalize s.conf = c at *
+   obtain ⟨p, q₁, h1, h2, h3, h4, h5, h6, h7, h8⟩ := proposer M wf ha F h K hc
+-  have hpg : p ∈ S.guards g := h1.resolve_right fun h => hu h.1
+   have happ : ∀ x, (q₁ x).app = c x := by
+     intro x; rw [← h.app]; ext a; exact h4 x (.app a) trivial
+   have hpv := h1.voter wf
+@@ -108,10 +109,68 @@ theorem insufficient_voters [Finite Ag] (wf : S.WF) (hh : ∀ g x s, S.cond g x
+   obtain ⟨r, n, e1, e2⟩ := hreach.run
+   rw [← e1] at k5
+   obtain ⟨r', e3, e4, e5, -⟩ := r.extend k5 e2
++  have hdq : ∀ x r g', ¬ Due (yConf S q' g p ⟨p, k, 1⟩ k {y | y ∈ S.voters g ∧ y ≠ p}) x r g' := by
++    rintro x r g' (hd | ⟨y, hd⟩) <;>
++    · simp only [yConf] at hd
++      split at hd
++      · simp [wAt] at hd; exact absurd (k1 _ _ hd) id
++      · split at hd
++        · simp [wAt] at hd; exact absurd (k1 _ _ hd) id
++        · exact absurd (k1 _ _ hd) id
++  have happY : ∀ x, (yConf S q' g p ⟨p, k, 1⟩ k {y | y ∈ S.voters g ∧ y ≠ p} x).app = c x := by
++    intro x
++    rw [← happ' x]
++    ext a
++    simp only [PLoc.app, yConf, Set.mem_ofPred_eq]
++    split
++    · subst_vars; simp [wAt]
++    · split <;> simp [wAt]
+   refine ⟨r', not_run r' e4 ?_ ?_⟩
+   all_goals rw [e3, e1]
+   · rw [e5]
+     intro e
++    by_cases hu : S.guards g = ∅
++    · -- "So `g` changes the local state `c_x`."
++      obtain ⟨x, hx, h9⟩ := hch hu
++      apply h9
++      have e := congrFun (congrArg SState.conf e) x
++      simp only [sigma] at e
++      rw [sigma_quiet hdq, happY x] at e
++      rw [← e]
++      have hxp := wf.voters_parts g hx
++      have M' := k1.made (S := S) g
++      have hdue : ∀ r g', Due (cConf S q' g p ⟨p, k, 1⟩ ∅) x r g' ↔
++          r = ⟨p, k, 1⟩ ∧ g' = g ∧ x ≠ p := by
++        intro r g'
++        constructor
++        · rintro (hd | ⟨y, hd⟩) <;> simp only [cConf] at hd <;> split at hd
++          · simp at hd; exact absurd (M' _ _ hd) id
++          · split at hd
++            · exact absurd ‹_› id
++            · simp [wAt] at hd; exact absurd (k1 _ _ hd) id
++          · rcases hd with hd | ⟨z, hz, hzp, -, hd⟩
++            · exact absurd (M' _ _ hd) id
++            · simp at hd; obtain ⟨⟨rfl, rfl⟩, rfl⟩ := hd; exact ⟨rfl, rfl, hzp⟩
++          · split at hd
++            · exact absurd ‹_› id
++            · split at hd
++              · simp [wAt] at hd; exact absurd (k1 _ _ hd) id
++              · exact absurd (k1 _ _ hd) id
++        · rintro ⟨rfl, rfl, hne⟩
++          exact .inr ⟨p, by simp [cConf, hxp, hne]⟩
++      have happC : (cConf S q' g p ⟨p, k, 1⟩ ∅ x).app = if x = p then S.produce c g x else c x := by
++        split
++        · subst_vars
++          have : (cConf S q' g x ⟨x, k, 1⟩ ∅ x).app = (made S q' g x).app := by
++            ext a; simp [cConf, PLoc.app]
++          rw [this, made_app wf, happ']; rfl
++        · rw [← happ' x]; ext a; simp [cConf, PLoc.app, *, wAt]
++      unfold sigmaConf
++      simp only [hdue, happC]
++      split
++      · simp [*]
++      · ext a; simp [*, Sys.produce]
++    have hpg : p ∈ S.guards g := h1.resolve_right fun h => hu h.1
+     have e := congrArg SState.wills e
+     have h9 : (p, S.vol g) ∈ sigmaWills S
+         (yConf S q' g p ⟨p, k, 1⟩ k {y | y ∈ S.voters g ∧ y ≠ p}) := by
+@@ -132,23 +191,10 @@ theorem insufficient_voters [Finite Ag] (wf : S.WF) (hh : ∀ g x s, S.cond g x
+     simp only [sigma] at e
+     rw [e] at h10
+     exact h10 h9
+-  · have hd : ∀ x r g', ¬ Due (yConf S q' g p ⟨p, k, 1⟩ k {y | y ∈ S.voters g ∧ y ≠ p}) x r g' := by
+-      rintro x r g' (hd | ⟨y, hd⟩) <;>
+-      · simp only [yConf] at hd
+-        split at hd
+-        · simp [wAt] at hd; exact absurd (k1 _ _ hd) id
+-        · split at hd
+-          · simp [wAt] at hd; exact absurd (k1 _ _ hd) id
+-          · exact absurd (k1 _ _ hd) id
+-    have e : (sigma S ⟨yConf S q' g p ⟨p, k, 1⟩ k {y | y ∈ S.voters g ∧ y ≠ p}, ∅⟩).conf = c := by
++  · have e : (sigma S ⟨yConf S q' g p ⟨p, k, 1⟩ k {y | y ∈ S.voters g ∧ y ≠ p}, ∅⟩).conf = c := by
+       funext x
+       simp only [sigma]
+-      rw [sigma_quiet hd, ← happ' x]
+-      ext a
+-      simp only [PLoc.app, yConf, Set.mem_ofPred_eq]
+-      split
+-      · subst_vars; simp [wAt]
+-      · split <;> simp [wAt]
++      rw [sigma_quiet hdq, happY x]
+     rw [e]; exact hn
+ 
+ end Grassroots.IVMAT
 diff --git a/Grassroots/IVMAT/Invariants.lean b/Grassroots/IVMAT/Invariants.lean
 index a002582..39a1d76 100644
 --- a/Grassroots/IVMAT/Invariants.lean
@@ -464,6 +2230,210 @@ index a002582..39a1d76 100644
    case closeCommit => exact h.closeCommit wf _ _ hf
    case closeAbort => exact h.closeAbort wf _ hf
    case wound => exact h.wound wf _ hf
+diff --git a/Grassroots/IVMAT/Liveness.lean b/Grassroots/IVMAT/Liveness.lean
+index 47d37a1..67b691a 100644
+--- a/Grassroots/IVMAT/Liveness.lean
++++ b/Grassroots/IVMAT/Liveness.lean
+@@ -225,7 +225,7 @@ theorem retract_removes (L : Live S M Δ r T) {n : ℕ} {r₁ : Att Ag} {g : A}
+ voters. -/
+ theorem refusal_leaves (L : Live S M Δ r T) {r₁ : Att Ag} {g : A} {y : Ag} {N : ℕ}
+     (hT : ∀ v ∈ S.voters g, v ∉ T) (hp : r₁.by_ ∈ S.voters g)
+-    (hc : ∀ n ≥ N, ∀ q ∈ S.voters g, S.cond g q (r.at n q).app) :
++    (hc : ∀ n ≥ N, ∀ q ∈ S.voters g, S.cond g q (r.at n q).app ∨ ¬ Free S g q (r.at n q)) :
+     ∃ n ≥ N, .refused g r₁ y ∉ r.at n r₁.by_ := by
+   by_contra hh
+   push Not at hh
+@@ -298,6 +298,7 @@ theorem refusal_leaves (L : Live S M Δ r T) {r₁ : Att Ag} {g : A} {y : Ag} {N
+ structure Contracts (S : Sys Ag Atom Vol A) (Δ : Ag → Set Atom) : Prop where
+   acts : Acts S
+   tests : Nonempty (Tests S Δ)
++  inits : Nonempty (Inits S Δ)
+   suffice : S.Suffice
+ 
+ /-- Proposition (Liveness in a Run with Stopped Agents), for each set `X` of acts that is as
+@@ -305,25 +306,27 @@ structure Contracts (S : Sys Ag Atom Vol A) (Δ : Ag → Set Atom) : Prop where
+ `X`, with no voter that stopped, does not stay without being taken where it may be taken. -/
+ theorem live_of [Finite Ag] (L : Live S M Δ r T) (C : Contracts S Δ) (hX : Holding r T X)
+     (hdue : ∀ q ∉ T, ∀ r₁ g, Ev (fun n => Due (r.state n).conf q r₁ g) → g ∈ X) {g : A} (hg : g ∉ X)
++    (hfree : ∀ q ∈ S.voters g, ∀ g', S.conflict g' g q → g' ∉ X)
+     (hT : ∀ v ∈ S.voters g, v ∉ T) :
+     ¬ Ev fun n => S.MayBeTaken (sigma S (r.state n)) g ∧
+       ∀ x r₁, r.label n ≠ some (.loc x (.commit r₁ g)) := by
+   rintro ⟨N₀, h0⟩
+   obtain ⟨t⟩ := C.tests
++  obtain ⟨I⟩ := C.inits
+   have may := fun n hn => (h0 n hn).1
+   -- (v)
+-  have hd : ∀ q ∈ S.voters g, ∀ r₁ g₁, ¬ Ev fun n => Due (r.state n).conf q r₁ g₁ := by
+-    intro q hq r₁ g₁ h
+-    obtain ⟨N, h1⟩ := id h
+-    exact hg (hX.part _ _ q (hdue q (hT q hq) _ _ h) ((r.inv L N).due (h1 N le_rfl)).2.2.1 hq)
++  have hd : ∀ q ∈ S.voters g, ∀ r₁ g₁, S.conflict g₁ g q → ¬ Ev fun n => Due (r.state n).conf q r₁ g₁ :=
++    fun q hq r₁ g₁ hc h => hfree q hq g₁ hc (hdue q (hT q hq) _ _ h)
++  have hrd : ∀ q ∈ S.voters g, Ev fun n => S.cond g q (sigmaConf S (r.state n).conf q) := fun q hq =>
++    ⟨N₀, fun n hn => (may n hn).ready q (L.wf.voters_parts _ hq)⟩
+   -- (e)
+-  have he : Ev fun n => ∀ q ∈ S.voters g, S.cond g q (r.at n q).app :=
+-    Ev.all (Set.toFinite _) fun q hq => cond_comes (hd q hq) L C.suffice t hq
+-      ⟨N₀, fun n hn => (may n hn).ready q (L.wf.voters_parts _ hq)⟩
++  have he : Ev fun n => ∀ q ∈ S.voters g, Free S g q (r.at n q) → S.cond g q (r.at n q).app :=
++    Ev.all (Set.toFinite _) fun q hq => cond_comes (hd q hq) L C.suffice t hq (hrd q hq)
+   -- a guard that is free is willing
+-  have hw : ∀ n ≥ N₀, ∀ q ∈ S.guards g, Free (r.at n q) → .willing (S.vol g) ∈ r.at n q := by
++  have hw : ∀ n ≥ N₀, ∀ q ∈ S.guards g, Free S g q (r.at n q) → .willing (S.vol g) ∈ r.at n q := by
+     intro n hn q hq hf
+-    exact ((may n hn).willed q hq).1.resolve_right fun ⟨e, _, h, _⟩ => hf e h
++    exact ((may n hn).willed q hq).1.resolve_right fun ⟨e, g', h, h', h6, h7⟩ =>
++      hf e g' h h' (L.wf.conflict_vol _ _ _ (L.wf.guards_voters _ h6) h7)
+   obtain ⟨N₁, hN₁, he⟩ := he.from N₀
+   -- no vote no or unwilling is cast on an attempt of `g`
+   have novote : ∀ r₁, (∃ m, (r₁, g) ∈ (r.hist m).atts) → ∀ n ≥ N₁, ∀ y,
+@@ -335,7 +338,7 @@ theorem live_of [Finite Ag] (L : Live S M Δ r T) (C : Contracts S Δ) (hX : Hol
+         ((r.hist_mono (le_max_left _ _)).1 hm)
+     constructor <;> intro hl <;> obtain ⟨D, N, hf, -⟩ := r.at_loc hl
+     · cases hf with
+-      | voteNo h1 _ h2 _ h3 => have e := same _ h2; subst e; exact h3 (he n hn y h1)
++      | voteNo h1 _ h2 _ h3 h4 => have e := same _ h2; subst e; exact h3 (he n hn y h1 h4)
+     · cases hf with
+       | voteUnwilling h1 _ h2 h3 h4 =>
+         have e := same _ h2; subst e; exact h3 (hw n (by omega) y h1 h4)
+@@ -410,9 +413,9 @@ theorem live_of [Finite Ag] (L : Live S M Δ r T) (C : Contracts S Δ) (hX : Hol
+         obtain ⟨rfl, rfl, rfl⟩ := hN
+         subst h1
+         exact (hf n hn _ ((r.inv L n).rec_att _ _ _ h2).1 _).1 h3
+-      case dropNo h1 _ h2 _ _ =>
++      case dropNo h1 _ h2 h3 _ =>
+         obtain ⟨rfl, -, -⟩ := hN
+-        exact h2 (he n (by omega) p ((r.inv L n).prop_voter _ _ _ _ h1))
++        exact h2 (he n (by omega) p ((r.inv L n).prop_voter _ _ _ _ h1) h3)
+   have nodec : ∀ n ≥ N₂, ∀ p r₁ y, .declined g r₁ y ∉ r.at n p → .declined g r₁ y ∉ r.at (n + 1) p := by
+     intro n hn p r₁ y h h'
+     rcases r.gained h h' id with ⟨μ, w, -, e, -⟩ | ⟨l, D, N, hl, hf', hN⟩
+@@ -437,7 +440,8 @@ theorem live_of [Finite Ag] (L : Live S M Δ r T) (C : Contracts S Δ) (hX : Hol
+         by_cases hy : y = r₁.by_
+         · exact hy ▸ h4
+         · exact (r.inv L N₂).atts_voter _ _ (h5 hy)
+-      obtain ⟨n, hn, h1⟩ := refusal_leaves L (y := y) hT hv (N := N₂) fun n hn => he n (by omega)
++      obtain ⟨n, hn, h1⟩ := refusal_leaves L (y := y) hT hv (N := N₂) fun n hn q hq =>
++        or_iff_not_imp_right.2 fun h => he n (by omega) q hq (not_not.1 h)
+       refine ⟨n, fun m hm => ?_⟩
+       induction m, hm using Nat.le_induction with
+       | base => exact h1
+@@ -451,7 +455,11 @@ theorem live_of [Finite Ag] (L : Live S M Δ r T) (C : Contracts S Δ) (hX : Hol
+       induction n, hn' using Nat.le_induction with
+       | base => exact hz
+       | succ m hm ih => exact noref m (by omega) _ _ _ ih
+-  obtain ⟨N₃, hN₃, hh⟩ := hh.from N₂
++  obtain ⟨N₃, hN₃, hh, hgu⟩ : ∃ N₃ ≥ N₂, (∀ n ≥ N₃, ∀ p ∈ (Set.univ : Set Ag), ∀ z : Att Ag × Ag,
++      .refused g z.1 z.2 ∉ r.at n p) ∧ ∀ n ≥ N₃, ∀ x l, r.label n = some (.loc x l) → ¬ l.GivesUp g := by
++    obtain ⟨N, h⟩ := hh.and (L.correct.given g hT)
++    exact ⟨max N N₂, le_max_right _ _, fun n hn => (h n (le_trans (le_max_left _ _) hn)).1,
++      fun n hn => (h n (le_trans (le_max_left _ _) hn)).2⟩
+   -- no agent has a proposal of `g`
+   have noprop : ∀ n ≥ N₃, ∀ p k a, .prop k a g ∉ r.at n p := by
+     intro n hn p k a h
+@@ -497,11 +505,11 @@ theorem live_of [Finite Ag] (L : Live S M Δ r T) (C : Contracts S Δ) (hX : Hol
+       exact (hf m (by omega) _ (I.rec_att _ _ _ h4).1 _).2 h5
+     case abortWithdrawal h3 h4 h5 h6 h7 h8 =>
+       obtain ⟨-, -, rfl⟩ := hD
+-      have hfree : Free (r.at (m + 1) p) := by
+-        intro e h
+-        rw [PRun.at, he', mem_upd] at h
+-        simp at h
+-        exact h.2 (I.busy_unique _ _ _ h.1 h6)
++      have hfree : Free S g p (r.at (m + 1) p) := by
++        intro e g' h h'
++        rw [PRun.at, he', mem_upd] at h h'
++        simp at h h'
++        exact I.busy_apart _ _ _ _ _ h.1 h'.1 h6 h5 h.2
+       have := hw (m + 1) (by omega) p h4 hfree
+       rw [PRun.at, he', mem_upd] at this
+       simp at this
+@@ -511,14 +519,20 @@ theorem live_of [Finite Ag] (L : Live S M Δ r T) (C : Contracts S Δ) (hX : Hol
+       exact h5 (hw m (by omega) p h4 h6)
+     case dropNo h3 h4 h5 h6 h7 =>
+       obtain ⟨-, -, rfl⟩ := hD
+-      exact h5 (he m (by omega) p hv)
++      exact h5 (he m (by omega) p hv h6)
++    case giveUp =>
++      obtain ⟨-, -, rfl⟩ := hD
++      exact hgu m (by omega) _ _ hl rfl
++    case dropGiveUp =>
++      obtain ⟨-, -, rfl⟩ := hD
++      exact hgu m (by omega) _ _ hl rfl
+   -- an agent proposes `g`
+   obtain ⟨m, hm, hmay, hdec, hj⟩ : ∃ m, IsProposer S g m ∧ MayPropose r N₃ m g ∧
+       (∀ n ≥ N₃, ∀ e y, .declined g e y ∉ r.at n m) ∧ .joined ∈ r.at N₃ m := by
+     by_cases hg' : S.guards g = ∅
+     · obtain ⟨m, hm', hm⟩ : ∃ m, m = S.proposer g ∧ m ∈ S.initiators g :=
+         ⟨_, rfl, L.wf.proposer g hg'⟩
+-      have hv : m ∈ S.voters g := by rw [L.wf.unguarded g hg']; exact L.wf.initiators_parts g hm
++      have hv : m ∈ S.voters g := hm' ▸ L.wf.proposer_voter g hg'
+       refine ⟨m, .inr ⟨hg', hm'⟩, .inl hm, fun n hn e y h => ?_, ?_⟩
+       · -- a decline is of a guard
+         obtain ⟨t, h1, h2⟩ := unwilling_vote r n m e y (.inr (.inr ⟨g, h⟩))
+@@ -530,8 +544,12 @@ theorem live_of [Finite Ag] (L : Live S M Δ r T) (C : Contracts S Δ) (hX : Hol
+             ((r.refs L n).declined _ _ _ _ h).2.2
+           subst e
+           rw [hg'] at h3; exact h3
+-      · obtain ⟨a, ha⟩ := C.acts.undertaken g m _ hg' hm (he N₃ (by omega) m hv)
+-        exact ((r.jn L N₃) m _ ha).1
++      · obtain ⟨a, ha⟩ := C.acts.undertaken g m _ hg' hm ((may N₃ (by omega)).ready m (L.wf.voters_parts _ hv))
++        rcases ha with ⟨ha, -⟩ | ⟨r₁, g₁, hd, -⟩
++        · exact ((r.jn L N₃) m _ ha).1
++        · rcases hd with h | ⟨y, h⟩
++          · exact ((r.jn L N₃) m _ h).1
++          · exact ((r.jn L N₃) y _ h).2 m (.inr rfl)
+     · obtain ⟨m, hm, h1, h2⟩ := votes_unwilling L C.acts hg' (u := N₃)
+         fun x hx => (may N₃ (by omega)).willed x hx
+       refine ⟨m, .inl hm, h1, fun n hn e y => ?_, ?_⟩
+@@ -542,20 +560,26 @@ theorem live_of [Finite Ag] (L : Live S M Δ r T) (C : Contracts S Δ) (hX : Hol
+         · exact ((r.jn L N₃) m _ h).1
+         · exact ((r.jn L N₃) m _ h).1
+   have hv : m ∈ S.voters g := hm.voter L.wf
+-  refine L.correct.fair ⟨.propose m g, N₃, fun n hn => ?_, fun n hn l hl hc => ?_⟩
++  obtain ⟨N₄, hN₄, hin⟩ : ∃ N₄ ≥ N₃, m ∈ S.initiators g → ∀ n ≥ N₄, S.condInit g m (r.at n m).app := by
++    by_cases hi : m ∈ S.initiators g
++    · obtain ⟨N, hN, h⟩ := (init_comes (hd m hv) L C.suffice I hv hi (hrd m hv)).from N₃
++      exact ⟨N, hN, fun _ => h⟩
++    · exact ⟨N₃, le_rfl, fun h => absurd h hi⟩
++  refine L.correct.fair ⟨.propose m g, N₄, fun n hn' => ?_, fun n hn' l hl hc => ?_⟩ <;>
++    have hn : n ≥ N₃ := hN₄.trans hn'
+   · have hcount : ∃ k, .count k ∈ r.at n m ∨ k = 0 ∧ ∀ k', .count k' ∉ r.at n m := by
+       by_cases h : ∃ k, .count k ∈ r.at n m
+       · obtain ⟨k, h⟩ := h; exact ⟨k, .inl h⟩
+       · push Not at h; exact ⟨0, .inr ⟨rfl, h⟩⟩
+     obtain ⟨k, hcount⟩ := hcount
+     refine r.enabled_loc (l := .propose g) (hT m hv) (joined_stays r hn hj)
+-      (.propose hm hcount (fun hmg => ?_) ?_ (noprop n hn m) (fun e y => hh n hn m trivial (e, y))
++      (.propose hm hcount (fun hmg => ?_) ?_ (fun _ => or_iff_not_imp_right.2 fun h => he n (by omega) m hv (not_not.1 h)) (noprop n hn m) (fun e y => hh n hn m trivial (e, y))
+         (hdec n hn)) rfl
+     · rcases ((may n (by omega)).willed m hmg).1 with h | ⟨e, g', h1, h2, h3, h4⟩
+       · exact .inl h
+       · exact .inr ⟨e, g', h1, h2, h3, h4⟩
+     · by_cases hi : m ∈ S.initiators g
+-      · exact .inl ⟨hi, C.acts.init_cond g m _ hi (he n (by omega) m hv)⟩
++      · exact .inl ⟨hi, hin hi n hn'⟩
+       · obtain ⟨e, h⟩ := hmay.resolve_left hi
+         exact .inr ⟨hi, e, heard_stays r hn h⟩
+   · cases l <;> simp [PLabel.cls] at hc
+@@ -572,13 +596,14 @@ theorem live_of [Finite Ag] (L : Live S M Δ r T) (C : Contracts S Δ) (hX : Hol
+ theorem live_freeIn [Finite Ag] (L : Live S M Δ r T) (C : Contracts S Δ) {g : A} (hg : FreeIn r T g) :
+     ¬ Ev fun n => S.MayBeTaken (sigma S (r.state n)) g ∧
+       ∀ x r₁, r.label n ≠ some (.loc x (.commit r₁ g)) :=
+-  live_of L C (holding_holds (r := r)) (fun _ hq _ _ h => holds_due L hq h) hg.2 hg.1
++  live_of L C (holding_holds (r := r)) (fun _ hq _ _ h => holds_due L hq h) (hg.not_holds L.wf)
++    (fun q hq g' hc => hg.2 q hq g' hc) hg.1
+ 
+ /-- Corollary (Liveness): "For each correct run of `𝒢^P` over `P`, the sequence that it induces is a
+ correct run of `𝒢` over `P`." -/
+ theorem live_correct [Finite Ag] (L : Live S M Δ r ∅) (C : Contracts S Δ) (g : A) :
+     ¬ Ev fun n => S.MayBeTaken (sigma S (r.state n)) g ∧
+       ∀ x r₁, r.label n ≠ some (.loc x (.commit r₁ g)) :=
+-  live_freeIn L C ⟨fun _ _ h => h, not_holds_empty g⟩
++  live_freeIn L C ⟨fun _ _ h => h, fun _ _ g' _ => not_holds_empty g'⟩
+ 
+ end Grassroots.IVMAT
 diff --git a/Grassroots/IVMAT/Messages.lean b/Grassroots/IVMAT/Messages.lean
 index 607f294..4d90573 100644
 --- a/Grassroots/IVMAT/Messages.lean
@@ -661,6 +2631,132 @@ index 607f294..4d90573 100644
    case closeCommit => exact K.closeCommit wf h _ _ hf
    case closeAbort => exact K.closeAbort wf h _ hf
    case wound => exact K.woundR wf h _ hf
+diff --git a/Grassroots/IVMAT/OfCalculus.lean b/Grassroots/IVMAT/OfCalculus.lean
+index cc98c38..08c74d6 100644
+--- a/Grassroots/IVMAT/OfCalculus.lean
++++ b/Grassroots/IVMAT/OfCalculus.lean
+@@ -183,6 +183,7 @@ structure Rules where
+   condInit : ActOver W 𝒢 P → P → LocalState Ag → Prop
+   condHead : ActOver W 𝒢 P → P → LocalState Ag → Prop
+   unnamed : ActOver W 𝒢 P → P → Set P
++  conflict : ActOver W 𝒢 P → ActOver W 𝒢 P → P → Prop
+ 
+ /-- The local state that the head of the act produces from `s` at `x`. -/
+ noncomputable def newState (a : Act TS Ag) (x : Ag) (s : LocalState Ag) : LocalState Ag :=
+@@ -222,6 +223,7 @@ noncomputable def sysOf (R : Rules W 𝒢 P) : Sys P (GAtom Ag) (Volition TS Ag)
+   condInit := R.condInit
+   condHead := R.condHead
+   unnamed := R.unnamed
++  conflict := R.conflict
+ 
+ variable {W 𝒢 P}
+ 
+diff --git a/Grassroots/IVMAT/Phases.lean b/Grassroots/IVMAT/Phases.lean
+index 94598ce..5b2b14c 100644
+--- a/Grassroots/IVMAT/Phases.lean
++++ b/Grassroots/IVMAT/Phases.lean
+@@ -26,8 +26,6 @@ structure Firsts (S : Sys Ag Atom Vol A) : Prop where
+       ∀ s, S.Reach s → S.cond g y (s.conf y) → S.cond g z (s.conf z) → S.person y ∧ S.person z
+   /-- `B°_x` has primitive atoms of `B_x`. -/
+   other : ∀ g x s, S.cond g x s → S.condOther g x s
+-  /-- "If `C` has no guard, … Propose has `B_p` in its body." -/
+-  init : ∀ g p s, S.guards g = ∅ → p ∈ S.initiators g → S.condInit g p s → S.cond g p s
+   /-- R3: an agent that an act creates is not a person, and has undertaken no contract. -/
+   created : ∀ g z s, z ∈ S.created g → S.cond g z s → ¬ S.person z ∧ ∀ a ∈ s, ¬ S.undertaking a
+   /-- "So one guard `y` of `C` starts `z`": an act that creates an agent has a guard. -/
+@@ -62,9 +60,10 @@ theorem Does.trans {s t u : PState Ag Atom Vol A} {as bs : List A} {K K' : Set (
+   · obtain ⟨x, h3, h4⟩ := h2 κ h; exact ⟨x, List.mem_append_left _ h3, h4⟩
+   · obtain ⟨x, h3, h4⟩ := h2' κ h; exact ⟨x, List.mem_append_right _ h3, h4⟩
+ 
+-theorem Does.one {s t : PState Ag Atom Vol A} {l : PLabel Ag Vol A} (h : PStep S s l t) :
++theorem Does.one {s t : PState Ag Atom Vol A} {l : PLabel Ag Vol A} (h : PStep S s l t)
++    (hk : l.Keeps := by trivial) :
+     Does S {κ | l.cls S = some κ} s l.takes t :=
+-  ⟨[(l, t)], ⟨h, rfl⟩, by simp [Seg.takes], fun κ h => ⟨(l, t), by simp, h⟩⟩
++  ⟨[(l, t)], ⟨⟨h, hk⟩, rfl⟩, by simp [Seg.takes], fun κ h => ⟨(l, t), by simp, h⟩⟩
+ 
+ theorem Does.each {ι : Type} {s : Set ι → PState Ag Atom Vol A} {V : Set ι} (hV : V.Finite)
+     (K : ι → Set (Cls Ag Vol A))
+@@ -86,7 +85,7 @@ theorem Exec.reach {s s' : PState Ag Atom Vol A} {L : Seg Ag Atom Vol A} (h : Ex
+     (hs : PReach S s) : PReach S s' := by
+   induction L generalizing s with
+   | nil => cases h; exact hs
+-  | cons a L ih => exact ih h.2 (.step hs h.1)
++  | cons a L ih => exact ih h.2 (.step hs h.1.1)
+ 
+ theorem Does.reach {s s' : PState Ag Atom Vol A} {as : List A} {K : Set (Cls Ag Vol A)}
+     (h : Does S K s as s') (hs : PReach S s) : PReach S s' :=
+@@ -164,7 +163,8 @@ def Still (S : Sys Ag Atom Vol A) (q : PConf Ag Atom Vol A) (c : Ag → Set Atom
+ 
+ /-- "An agent `p` may now propose an act `g` with no guard in a quiet state." -/
+ def MayNow (S : Sys Ag Atom Vol A) (q : PConf Ag Atom Vol A) (p : Ag) (g : A) : Prop :=
+-  S.guards g = ∅ ∧ p = S.proposer g ∧ S.condInit g p (q p).app ∧ ∀ r y, .refused g r y ∉ q p
++  S.guards g = ∅ ∧ p = S.proposer g ∧ S.condInit g p (q p).app ∧ S.cond g p (q p).app ∧
++    ∀ r y, .refused g r y ∉ q p
+ 
+ section
+ variable {q : PConf Ag Atom Vol A} {c : Ag → Set Atom} (M : Names S)
+@@ -199,7 +199,7 @@ theorem retract_go (wf : S.WF) (h : Stage S q c) {Y : Set (A × Att Ag × Ag)} {
+       (by
+         have : (without q Y y).app = c y := by
+           rw [← h.app]; ext a; simp [without, PLoc.app]
+-        rw [this]; exact hc)) rfl
++        rw [this]; exact .inl hc)) rfl
+   refine ((Does.one s1).trans (.of ?_)).mono (K' := {.retract y r}) (by
+     rintro κ rfl; exact .inl rfl)
+   generalize hc1 : Function.update (without q Y) y _ = c1
+@@ -288,16 +288,17 @@ theorem mem_refuse {g : A} {p : Ag} {e : Att Ag} {x w : Ag} {b : PAtom Ag Atom V
+     b ∈ refuse q g p e x w ↔
+       b ∈ q w ∨ w = p ∧ b = .refused g e x ∨ w = x ∧ b = .recd (.no e g x) := Iff.rfl
+ 
+-theorem fail_stage [Finite Ag] (wf : S.WF) (ha : Acts S) (F : Firsts S) (h : Stage S q c)
+-    (hs : Still S q c) {p : Ag} {g : A} (hm : MayNow S q p g) (hn : ¬ S.Ready c g) :
++theorem fail_stage [Finite Ag] (wf : S.WF) (ha : Acts S) (hsuf : S.Suffice) (hrc : ∃ w, S.Reach ⟨c, w⟩)
++    (h : Stage S q c) (hs : Still S q c) {p : Ag} {g : A} (hm : MayNow S q p g) (hn : ¬ S.Ready c g) :
+     ∃ q', Stage S q' c ∧ Still S q' c ∧
+       (∀ p' g' r y, .refused g' r y ∈ q' p' → .refused g' r y ∈ q p' ∨ p' = p ∧ g' = g) ∧
+       Does S {.propose p g} ⟨q, ∅⟩ [] ⟨q', ∅⟩ := by
+-  obtain ⟨hu, hi, hci, hr⟩ := hm
+-  have hc := F.init g p _ hu (hi ▸ wf.proposer g hu) hci
+-  have hvp := wf.unguarded g hu
++  obtain ⟨hu, hi, hci, hc, hr⟩ := hm
+   obtain ⟨x, hx, hcx⟩ : ∃ x ∈ S.voters g, ¬ S.cond g x (c x) := by
+-    rw [hvp]; unfold Sys.Ready at hn; push Not at hn; exact hn
++    by_contra hno
++    push Not at hno
++    obtain ⟨w, hw⟩ := hrc
++    exact hn (hsuf _ hw g (by simp [hu]) hno)
+   rw [← h.app] at hcx
+   have J := h.reach.joined wf M
+   have hj : ∀ x ∈ S.voters g, .joined ∈ q x := by
+@@ -373,8 +374,8 @@ theorem fail_stage [Finite Ag] (wf : S.WF) (ha : Acts S) (F : Firsts S) (h : Sta
+ 
+ /-- "Second, `r` has the failing round of each pair `(p, g)` of number at most `j` such that `g` has
+ no guard, `p` may now propose `g`, and `g` is not ready in `c^j`." -/
+-theorem fails [Finite Ag] (wf : S.WF) (ha : Acts S) (F : Firsts S) (h : Stage S q c)
+-    (hs : Still S q c) {V : Set (Ag × A)} (hV : V.Finite) :
++theorem fails [Finite Ag] (wf : S.WF) (ha : Acts S) (hsuf : S.Suffice) (hrc : ∃ w, S.Reach ⟨c, w⟩)
++    (h : Stage S q c) (hs : Still S q c) {V : Set (Ag × A)} (hV : V.Finite) :
+     ∃ q', Stage S q' c ∧ Still S q' c ∧
+       Does S {κ | ∃ p g, (p, g) ∈ V ∧ MayNow S q p g ∧ ¬ S.Ready c g ∧ κ = .propose p g}
+         ⟨q, ∅⟩ [] ⟨q', ∅⟩ := by
+@@ -390,12 +391,13 @@ theorem fails [Finite Ag] (wf : S.WF) (ha : Acts S) (F : Firsts S) (h : Stage S
+     obtain ⟨q', h1, h2, h3, h4⟩ := ih
+     obtain ⟨p, g⟩ := a
+     by_cases hm : MayNow S q p g ∧ ¬ S.Ready c g
+-    · obtain ⟨⟨m1, m2, m3, m4⟩, m5⟩ := hm
+-      have hm' : MayNow S q' p g := ⟨m1, m2, by rw [h1.app, ← h.app]; exact m3, fun r y hh => by
++    · obtain ⟨⟨m1, m2, m3, m3', m4⟩, m5⟩ := hm
++      have hm' : MayNow S q' p g := ⟨m1, m2, by rw [h1.app, ← h.app]; exact m3,
++        by rw [h1.app, ← h.app]; exact m3', fun r y hh => by
+         rcases h3 _ _ _ _ hh with hh | hh
+         · exact m4 _ _ hh
+         · exact hn hh⟩
+-      obtain ⟨q'', k1, k2, k3, k4⟩ := fail_stage M wf ha F h1 h2 hm' m5
++      obtain ⟨q'', k1, k2, k3, k4⟩ := fail_stage M wf ha hsuf hrc h1 h2 hm' m5
+       refine ⟨q'', k1, k2, ?_, (h4.trans k4).mono ?_⟩
+       · intro p' g' r y hh
+         rcases k3 _ _ _ _ hh with hh | ⟨rfl, rfl⟩
 diff --git a/Grassroots/IVMAT/Proposals.lean b/Grassroots/IVMAT/Proposals.lean
 index d61e9f3..9cbf752 100644
 --- a/Grassroots/IVMAT/Proposals.lean
@@ -744,10 +2840,10 @@ index d61e9f3..9cbf752 100644
  
  end Grassroots.IVMAT
 diff --git a/Grassroots/IVMAT/Protocol.lean b/Grassroots/IVMAT/Protocol.lean
-index 72450fa..9fcda61 100644
+index 72450fa..2ab6ea1 100644
 --- a/Grassroots/IVMAT/Protocol.lean
 +++ b/Grassroots/IVMAT/Protocol.lean
-@@ -75,20 +75,23 @@ inductive Rule (Ag Vol A : Type)
+@@ -75,20 +75,27 @@ inductive Rule (Ag Vol A : Type)
    | closeAbort (r : Att Ag)
    | wound (r : Att Ag)
    | drop (k : ℕ)
@@ -775,10 +2871,14 @@ index 72450fa..9fcda61 100644
 +/-- "A voter is free if it agreed to no attempt of an act that conflicts with `g` at it." -/
 +def Free (g : A) (x : Ag) (s : PLoc Ag Atom Vol A) : Prop :=
 +  ∀ (r : Att Ag) g', .busy r ∈ s → .recd (.att r g') ∈ s → ¬ S.conflict g' g x
++
++/-- An agent that agreed to no attempt is free. -/
++theorem free_of {S : Sys Ag Atom Vol A} {g : A} {x : Ag} {s : PLoc Ag Atom Vol A}
++    (h : ∀ r : Att Ag, .busy r ∉ s) : Free S g x s := fun r _ hr => absurd hr (h r)
  
  /-- "`x` is present is `x:person` or `x:undertook(_)`". -/
  def Present (x : Ag) (s : PLoc Ag Atom Vol A) : Prop :=
-@@ -131,23 +134,24 @@ inductive Fires (x : Ag) (s : PLoc Ag Atom Vol A) :
+@@ -131,23 +138,24 @@ inductive Fires (x : Ag) (s : PLoc Ag Atom Vol A) :
        (x ∈ S.guards g → .willing (S.vol g) ∈ s ∨ ∃ r' g', .busy r' ∈ s ∧ .recd (.att r' g') ∈ s ∧
          x ∈ S.guards g' ∧ S.vol g' = S.vol g) →
        (x ∈ S.initiators g ∧ S.condInit g x s.app ∨ x ∉ S.initiators g ∧ ∃ r, .heard r g ∈ s) →
@@ -807,7 +2907,7 @@ index 72450fa..9fcda61 100644
        Fires x s (.voteUnwilling r) {.recd (.att r g)}
          {.voted r, .heard r g, .send (.unwilling r x) r.by_}
    /-- Decide, the commit.  The atom of `willing` is removed if it is there. -/
-@@ -177,6 +181,11 @@ inductive Fires (x : Ag) (s : PLoc Ag Atom Vol A) :
+@@ -177,6 +185,11 @@ inductive Fires (x : Ag) (s : PLoc Ag Atom Vol A) :
        (∀ y, .recd (.no r g y) ∉ s) → (∀ y, .recd (.unwilling r y) ∉ s) →
        Fires x s (.abort r g) {.recd (.wound r y), .recd (.att r g), .busy r}
          {b | ∃ z ∈ S.voters g, z ≠ x ∧ b = .send (.abort r) z}
@@ -819,7 +2919,7 @@ index 72450fa..9fcda61 100644
    /-- Close, the commit, of a voter.  It removes also its wound of the attempt, and the atom of
    `willing` if it is there. -/
    | closeVoter {g r} : x ∈ S.voters g → x ≠ r.by_ → .recd (.commit r g) ∈ s → .recd (.att r g) ∈ s →
-@@ -196,21 +205,24 @@ inductive Fires (x : Ag) (s : PLoc Ag Atom Vol A) :
+@@ -196,21 +209,24 @@ inductive Fires (x : Ag) (s : PLoc Ag Atom Vol A) :
        Fires x s (.closeAbort r) {.voted r, .recd (.abort r)} ∅
    /-- Wound, with an older attempt in the record, or with an older proposal.  There is no message
    if the attempt is of the agent. -/
@@ -1016,6 +3116,100 @@ index 34b34f7..bdff862 100644
    case closeCommit => exact R.closeCommit K wf h _ _ hf
    case closeAbort => exact R.closeAbort K wf h _ hf
    case wound => exact R.woundR K wf h _ hf
+diff --git a/Grassroots/IVMAT/Rounds.lean b/Grassroots/IVMAT/Rounds.lean
+index 4fb0d80..98ff035 100644
+--- a/Grassroots/IVMAT/Rounds.lean
++++ b/Grassroots/IVMAT/Rounds.lean
+@@ -20,11 +20,17 @@ def PLabel.takes : PLabel Ag Vol A → List A
+   | .loc _ (.commit _ g) => [g]
+   | _ => []
+ 
+-/-- `L` has the labels and the states of a finite sequence of transitions from `s` to `s'`. -/
++/-- A transition that gives up no act. -/
++def PLabel.Keeps : PLabel Ag Vol A → Prop
++  | .loc _ (.giveUp _ _) | .loc _ (.dropGiveUp _ _) => False
++  | _ => True
++
++/-- `L` has the labels and the states of a finite sequence of transitions from `s` to `s'`,
++none of which gives up an act. -/
+ def Exec (S : Sys Ag Atom Vol A) : PState Ag Atom Vol A → List (PLabel Ag Vol A × PState Ag Atom Vol A) →
+     PState Ag Atom Vol A → Prop
+   | s, [], s' => s = s'
+-  | s, (l, t) :: L, s' => PStep S s l t ∧ Exec S t L s'
++  | s, (l, t) :: L, s' => (PStep S s l t ∧ l.Keeps) ∧ Exec S t L s'
+ 
+ theorem Exec.append {s t u : PState Ag Atom Vol A} {L L' : List (PLabel Ag Vol A × PState Ag Atom Vol A)}
+     (h : Exec S s L t) (h' : Exec S t L' u) : Exec S s (L ++ L') u := by
+@@ -44,8 +50,8 @@ theorem Goes.trans {s t u : PState Ag Atom Vol A} {as bs : List A} (h : Goes S s
+   obtain ⟨L', h2, rfl⟩ := h'
+   exact ⟨L ++ L', h1.append h2, by simp⟩
+ 
+-theorem Goes.one {s t : PState Ag Atom Vol A} {l : PLabel Ag Vol A} (h : PStep S s l t) :
+-    Goes S s l.takes t := ⟨[(l, t)], ⟨h, rfl⟩, by simp⟩
++theorem Goes.one {s t : PState Ag Atom Vol A} {l : PLabel Ag Vol A} (h : PStep S s l t)
++    (hk : l.Keeps := by trivial) : Goes S s l.takes t := ⟨[(l, t)], ⟨⟨h, hk⟩, rfl⟩, by simp⟩
+ 
+ theorem Goes.quietly {s t u : PState Ag Atom Vol A} {as : List A} (h : Goes S s [] t)
+     (h' : Goes S t as u) : Goes S s as u := h.trans h'
+@@ -163,14 +169,14 @@ theorem yes_step {q : PConf Ag Atom Vol A} (hq : Quiet q) {g : A} {p : Ag} {e :
+       (by
+         have : (c2 y).app = (q y).app := by ext a; rw [e2]; simp [PLoc.app, wAt]
+         rw [this]; exact hc)
+-      (by intro r' h; rw [e2] at h; simp [wAt] at h; exact Q _ h)
++      (free_of (by intro r' h; rw [e2] at h; simp [wAt] at h; exact Q _ h))
+       (by
+         constructor
+-        · intro r' g' h; rw [e2] at h; simp [wAt] at h
++        · intro r' g' h _; rw [e2] at h; simp [wAt] at h
+           rcases h with ⟨rfl, -⟩ | h
+           · simp [Att.Older]
+           · exact absurd (Q _ h) id
+-        · intro k a g' h; rw [e2] at h; simp [wAt] at h; exact absurd (Q _ h) id)) rfl)
++        · intro k a g' h _; rw [e2] at h; simp [wAt] at h; exact absurd (Q _ h) id)) rfl)
+   refine h3.quietly ?_
+   -- the vote arrives
+   generalize hc3 : Function.update c2 y _ = c3
+@@ -357,6 +363,7 @@ theorem attempt_go {q : PConf Ag Atom Vol A} (hq : Quiet q) {g : A} {p : Ag} (hp
+     (by simp [hjp])
+     (.propose (g := g) (k := k) hp (by simpa [wAt] using hk) (fun h => .inl (by simp [wAt, h]))
+       (.inl ⟨hi, by simp only [Function.update_self, happ]; exact hci⟩)
++      (fun _ => .inl (by simp only [Function.update_self, happ]; exact hc))
+       (by intro k a h; simp [wAt] at h; exact Q _ h) (by intro r y h; simp [wAt] at h; exact hr r y h)
+       (by intro r y h; simp [wAt] at h; exact Q _ h)) rfl
+   refine ⟨Function.update q p ((q p \ {.count k}) ∪ {.count (k + 1)}), k + 1, _, ?_, ?_, ?_, h1, ?_⟩
+@@ -378,11 +385,11 @@ theorem attempt_go {q : PConf Ag Atom Vol A} (hq : Quiet q) {g : A} {p : Ag} (hp
+     have h2 := loc_go (S := S) (c := c1) (x := p) (l := .attempt (k + 1)) (by rw [ep]; simp [hjp])
+       (.attempt (g := g) (a := 0) (by rw [ep]; simp) (fun h => by rw [ep]; simp [wAt, h])
+         (by rw [happ']; exact hc)
+-        (by intro r h; rw [ep] at h; simp [wAt] at h; exact Q _ h)
++        (free_of (by intro r h; rw [ep] at h; simp [wAt] at h; exact Q _ h))
+         (by
+           constructor
+-          · intro r' g' h; rw [ep] at h; simp [wAt] at h; exact absurd (Q _ h) id
+-          · intro k' a g' h; rw [ep] at h; simp [wAt] at h
++          · intro r' g' h _; rw [ep] at h; simp [wAt] at h; exact absurd (Q _ h) id
++          · intro k' a g' h _; rw [ep] at h; simp [wAt] at h
+             rcases h with ⟨rfl, -⟩ | h
+             · simp [Att.Older]
+             · exact absurd (Q _ h) id)) rfl
+@@ -532,14 +539,14 @@ theorem fail_first {q : PConf Ag Atom Vol A} (hq : Quiet q) {g : A} {p x : Ag} {
+       (by
+         have : (c1 x).app = (q x).app := by ext a; rw [ey]; simp [PLoc.app]
+         rw [this]; exact hc)
+-      (by intro r h; rw [ey] at h; simp at h; exact Q _ h)
++      (free_of (by intro r h; rw [ey] at h; simp at h; exact Q _ h))
+       (by
+         constructor
+-        · intro r' g' h; rw [ey] at h; simp at h
++        · intro r' g' h _; rw [ey] at h; simp at h
+           rcases h with ⟨rfl, -⟩ | h
+           · simp [Att.Older]
+           · exact absurd (Q _ h) id
+-        · intro k a g' h; rw [ey] at h; simp at h; exact absurd (Q _ h) id)) rfl
++        · intro k a g' h _; rw [ey] at h; simp at h; exact absurd (Q _ h) id)) rfl
+   refine (Goes.one h2).quietly ?_
+   generalize hc2 : Function.update c1 x _ = c2
+   have ey2 : c2 x = q x ∪ {.recd (.no ⟨p, K, 1⟩ g x), .voted ⟨p, K, 1⟩, .send (.no ⟨p, K, 1⟩ g x) p} := by
 diff --git a/Grassroots/IVMAT/Runs.lean b/Grassroots/IVMAT/Runs.lean
 index b3afdf2..74e2df9 100644
 --- a/Grassroots/IVMAT/Runs.lean
@@ -1096,7 +3290,7 @@ index b3afdf2..74e2df9 100644
  
  def PRun.hist (r : PRun S) : ℕ → Hist Ag A
 diff --git a/Grassroots/IVMAT/Safety.lean b/Grassroots/IVMAT/Safety.lean
-index 6f00e18..9f4aa94 100644
+index 6f00e18..25d3fa5 100644
 --- a/Grassroots/IVMAT/Safety.lean
 +++ b/Grassroots/IVMAT/Safety.lean
 @@ -55,11 +55,12 @@ theorem Inv.due (h : Inv S c H) {x : Ag} {r : Att Ag} {g : A} (hd : Due c x r g)
@@ -1117,7 +3311,7 @@ index 6f00e18..9f4aa94 100644
  
  /-- A transaction that is due adds at a recipient deliveries, and removes nothing there. -/
  theorem due_recipient (hΔ : S.HasDeliveries Δ) (h : Inv S c H) {x : Ag} {r : Att Ag} {g : A}
-@@ -74,21 +75,37 @@ theorem due_same (hΔ : S.HasDeliveries Δ) (h : Inv S c H) {x : Ag} {r : Att Ag
+@@ -74,21 +75,54 @@ theorem due_same (hΔ : S.HasDeliveries Δ) (h : Inv S c H) {x : Ag} {r : Att Ag
      (hd : Due c x r g) (hx : x ∉ S.voters g) (s s' : Set Atom) : S.add g x s = S.add g x s' :=
    hΔ.recipient_same g x s s' (h.due hd).2.2.1 hx
  
@@ -1131,45 +3325,63 @@ index 6f00e18..9f4aa94 100644
 -    exact (due_recipient hΔ h hd (hv r g hd)).2 _ ha
 -  · unfold sigmaConf
 -    congr 1
-+/-- If the acts of the transactions that are due at `x`, and that `x` is a voter of, do not conflict with `g` at
-+`x`, then `g` is ready at `x` in `c′_x` if it is in the local state of `x`, and changes the same there. -/
-+theorem sigma_indiff (wf : S.WF) (hΔ : S.HasDeliveries Δ) (h : Inv S c H) {x : Ag} {g : A} (hx : x ∈ S.voters g)
-+    (hv : ∀ r g', Due c x r g' → x ∈ S.voters g' → ¬ S.conflict g' g x) :
-+    (S.isLocal (sigmaConf S c x) → S.cond g x (c x).app → S.cond g x (sigmaConf S c x)) ∧
-+      S.add g x (sigmaConf S c x) = S.add g x (c x).app ∧ S.del g x (sigmaConf S c x) = S.del g x (c x).app := by
-+  let D : Set Atom := {a | ∃ r g', Due c x r g' ∧ x ∉ S.voters g' ∧ a ∈ S.add g' x (c x).app}
-+  let s1 : Set Atom := ((c x).app \ {a | ∃ r g', Due c x r g' ∧ x ∈ S.voters g' ∧ a ∈ S.del g' x (c x).app}) ∪
-+    {a | ∃ r g', Due c x r g' ∧ x ∈ S.voters g' ∧ a ∈ S.add g' x (c x).app}
-+  have hD : D ⊆ Δ x := by
-+    rintro a ⟨r, g', hd, hn, ha⟩
-+    exact (due_recipient hΔ h hd hn).2 _ ha
-+  have he : sigmaConf S c x = s1 ∪ D := by
-     ext a
+-    ext a
 -    simp only [Set.mem_sdiff, Set.mem_ofPred_eq, not_exists, not_and, and_iff_left_iff_imp]
 -    intro _ r g hd ha
 -    rw [(due_recipient hΔ h hd (hv r g hd)).1] at ha
 -    exact ha
++/-- `c′_x` is a set `s` with deliveries, where the transactions that are due at `x`, and that `x` is a voter of,
++change each atom in which `s` and the local state of `x` differ. -/
++theorem sigma_voters (hΔ : S.HasDeliveries Δ) (h : Inv S c H) (x : Ag) :
++    ∃ s D, sigmaConf S c x = s ∪ D ∧ D ⊆ Δ x ∧ (∀ a, ¬ (a ∈ (c x).app ↔ a ∈ s) →
++      ∃ r g', Due c x r g' ∧ x ∈ S.voters g' ∧ a ∈ S.changes g' x (c x).app) ∧
++      ∀ a ∈ Δ x, a ∈ (c x).app → a ∈ s := by
++  refine ⟨((c x).app \ {a | ∃ r g', Due c x r g' ∧ x ∈ S.voters g' ∧ a ∈ S.del g' x (c x).app}) ∪
++    {a | ∃ r g', Due c x r g' ∧ x ∈ S.voters g' ∧ a ∈ S.add g' x (c x).app},
++    {a | ∃ r g', Due c x r g' ∧ x ∉ S.voters g' ∧ a ∈ S.add g' x (c x).app}, ?_, ?_, ?_, ?_⟩
++  · ext a
 +    have k : ∀ r g', Due c x r g' → x ∉ S.voters g' → a ∉ S.del g' x (c x).app := fun r g' hd hn => by
 +      rw [(due_recipient hΔ h hd hn).1]; exact id
-+    simp only [sigmaConf, s1, D, Set.mem_union, Set.mem_sdiff, Set.mem_ofPred_eq]
++    simp only [sigmaConf, Set.mem_union, Set.mem_sdiff, Set.mem_ofPred_eq]
 +    grind
-+  have hi : S.Indiff g x (c x).app s1 := by
-+    intro a ha
-+    by_cases h1 : ∃ r g', Due c x r g' ∧ x ∈ S.voters g' ∧ a ∈ S.changes g' x (c x).app
-+    · obtain ⟨r, g', hd, hv', hc⟩ := h1
-+      exact ⟨g', _, hv', hv r g' hd hv', hc⟩
-+    · refine absurd ?_ ha
-+      simp only [Sys.changes, Set.mem_union, not_exists, not_and, not_or] at h1
-+      simp only [s1, Set.mem_union, Set.mem_sdiff, Set.mem_ofPred_eq]
-+      grind
++  · rintro a ⟨r, g', hd, hn, ha⟩
++    exact (due_recipient hΔ h hd hn).2 _ ha
++  · intro a ha
++    by_contra h1
++    refine ha ?_
++    simp only [Sys.changes, Set.mem_union, not_exists, not_and, not_or] at h1
++    simp only [Set.mem_union, Set.mem_sdiff, Set.mem_ofPred_eq]
++    grind
++  · rintro a ha h1
++    refine .inl ⟨h1, ?_⟩
++    rintro ⟨r, g', -, hv', hd⟩
++    exact hΔ.voter_del g' x hv' _ a hd ha
++
++/-- If the acts of the transactions that are due at `x`, and that `x` is a voter of, do not conflict with `g` at
++`x`, then acts that do not conflict with `g` at `x` change there each atom in which that set `s` and the local
++state of `x` differ. -/
++theorem sigma_split (hΔ : S.HasDeliveries Δ) (h : Inv S c H) {x : Ag} {g : A}
++    (hv : ∀ r g', Due c x r g' → x ∈ S.voters g' → ¬ S.conflict g' g x) :
++    ∃ s D, sigmaConf S c x = s ∪ D ∧ D ⊆ Δ x ∧ S.Indiff g x (c x).app s ∧ ∀ a ∈ Δ x, a ∈ (c x).app → a ∈ s := by
++  obtain ⟨s, D, h1, h2, h3, h4⟩ := sigma_voters hΔ h x
++  refine ⟨s, D, h1, h2, fun a ha => ?_, h4⟩
++  obtain ⟨r, g', h5, h6, h7⟩ := h3 a ha
++  exact ⟨g', _, h6, hv r g' h5 h6, h7⟩
++
++/-- So `g` is ready at `x` in `c′_x` if it is in the local state of `x`, and changes the same there. -/
++theorem sigma_indiff (wf : S.WF) (hΔ : S.HasDeliveries Δ) (h : Inv S c H) {x : Ag} {g : A} (hx : x ∈ S.voters g)
++    (hv : ∀ r g', Due c x r g' → x ∈ S.voters g' → ¬ S.conflict g' g x) :
++    (S.isLocal (sigmaConf S c x) → S.cond g x (c x).app → S.cond g x (sigmaConf S c x)) ∧
++      S.add g x (sigmaConf S c x) = S.add g x (c x).app ∧ S.del g x (sigmaConf S c x) = S.del g x (c x).app := by
++  obtain ⟨s, D, he, hD, hi, -⟩ := sigma_split hΔ h hv
 +  obtain ⟨h1, -, h2, h3⟩ := wf.indiff g x hx _ _ hi
-+  obtain ⟨h4, h5⟩ := hΔ.voter_same g x hx s1 D hD
++  obtain ⟨h4, h5⟩ := hΔ.voter_same g x hx s D hD
 +  rw [he, h4, h5]
 +  exact ⟨fun hl hc => hΔ.keeps_union wf hx hl hD (h1.1 hc), h2.symm, h3.symm⟩
  
  /-- Lemma (Invariants), item 4: "If `x` agreed to `r` and the transaction of `r` is not due at `x`,
  then the act of `r` is ready at `x` in `c′_x`." -/
-@@ -103,11 +120,43 @@ theorem bound_iff {x : Ag} {i : Vol} :
+@@ -103,11 +137,43 @@ theorem bound_iff {x : Ag} {i : Vol} :
      Bound S c x i ↔ ∃ r g, Agreed c x r g ∧ x ∈ S.guards g ∧ S.vol g = i := by
    simp [Bound, Agreed, and_assoc]
  
@@ -1218,7 +3430,7 @@ index 6f00e18..9f4aa94 100644
  
  /-- An agent is willing only a volition of an act that it guards, and a volition of `𝒢^P` is willed
  only for a person or an operated agent. -/
-@@ -261,10 +310,10 @@ theorem due_upd {x y : Ag} {D N : PLoc Ag Atom Vol A} {r : Att Ag} {g : A}
+@@ -261,10 +327,10 @@ theorem due_upd {x y : Ag} {D N : PLoc Ag Atom Vol A} {r : Att Ag} {g : A}
  
  set_option maxHeartbeats 1000000 in
  /-- The transitions by the rules on which `σ` does not depend. -/
@@ -1231,7 +3443,7 @@ index 6f00e18..9f4aa94 100644
        | _ => False) :
      Holds4 S (Function.update c x ((c x \ D) ∪ N)) ∧
        Matches S ⟨c, w⟩ (.loc x l) ⟨Function.update c x ((c x \ D) ∪ N), w'⟩ := by
-@@ -272,8 +321,9 @@ theorem loc_quiet (h4 : Holds4 S c) {x : Ag} {l : Rule Ag Vol A} {D N : PLoc Ag
+@@ -272,8 +338,9 @@ theorem loc_quiet (h4 : Holds4 S c) {x : Ag} {l : Rule Ag Vol A} {D N : PLoc Ag
        (∀ r g, .recd (.commit r g) ∉ D ∧ .recd (.commit r g) ∉ N) ∧
        (∀ r g y, .send (.commit r g) y ∉ D ∧ .send (.commit r g) y ∉ N) ∧
        (∀ r, .busy r ∉ D ∧ .busy r ∉ N) ∧
@@ -1243,7 +3455,7 @@ index 6f00e18..9f4aa94 100644
    obtain ⟨k1, k2, k3, k4, k5, k6⟩ := key
    refine quiet (s := ⟨c, w⟩) (s' := ⟨Function.update c x ((c x \ D) ∪ N), w'⟩) h4 ?_ ?_ ?_ ?_
    · intro y a; dsimp only; simp only [mem_upd]; have := k1 a; by_cases y = x <;> grind
-@@ -281,7 +331,7 @@ theorem loc_quiet (h4 : Holds4 S c) {x : Ag} {l : Rule Ag Vol A} {D N : PLoc Ag
+@@ -281,7 +348,7 @@ theorem loc_quiet (h4 : Holds4 S c) {x : Ag} {l : Rule Ag Vol A} {D N : PLoc Ag
    · intro y r g; dsimp only; rw [due_upd fun r g y => (k4 r g y).1]
      simp [Due, k3 r g, k4 r g y]
    · intro y r g; dsimp only; simp only [Agreed, mem_upd]
@@ -1252,7 +3464,7 @@ index 6f00e18..9f4aa94 100644
  
  /-- Willing, by each of its implications, and the Willing that creates agents. -/
  theorem willing_matches (wf : S.WF) (h4 : Holds4 S c) {l : PLabel Ag Vol A} {x : Ag} {g : A}
-@@ -356,7 +406,7 @@ theorem loc_withdraw (h4 : Holds4 S c) {x : Ag} {i : Vol} {D N : PLoc Ag Atom Vo
+@@ -356,7 +423,7 @@ theorem loc_withdraw (h4 : Holds4 S c) {x : Ag} {i : Vol} {D N : PLoc Ag Atom Vo
  theorem agree_matches (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hl : ∀ y, S.isLocal (sigmaConf S c y))
      (h : Inv S c H) (h4 : Holds4 S c)
      {l : PLabel Ag Vol A} {x : Ag} {g : A} {r : Att Ag} {c' : PConf Ag Atom Vol A}
@@ -1261,7 +3473,7 @@ index 6f00e18..9f4aa94 100644
      (hwi : x ∈ S.guards g → .willing (S.vol g) ∈ c x)
      (ha : ∀ y a, .app a ∈ c' y ↔ .app a ∈ c y) (hd : ∀ y r g, Due c' y r g ↔ Due c y r g)
      (hg : ∀ y r' g', Agreed c' y r' g' → Agreed c y r' g' ∨ y = x ∧ r' = r ∧ g' = g)
-@@ -369,11 +419,8 @@ theorem agree_matches (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hl : ∀ y, S.isLo
+@@ -369,11 +436,8 @@ theorem agree_matches (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hl : ∀ y, S.isLo
      rw [hc]
      rcases hg y r g ⟨h1, h2⟩ with this | ⟨rfl, rfl, rfl⟩
      · exact h4 y r g this.1 this.2 (fun h => h3 ((hd _ _ _).2 h))
@@ -1275,7 +3487,7 @@ index 6f00e18..9f4aa94 100644
    · left
      ext1
      · exact funext hc
-@@ -402,14 +449,15 @@ theorem loc_attempt (wf : S.WF) (hΔ : S.HasDeliveries Δ)
+@@ -402,14 +466,15 @@ theorem loc_attempt (wf : S.WF) (hΔ : S.HasDeliveries Δ)
    · intro y a; simp only [mem_upd]; by_cases y = x <;> simp [*]
    · intro y r g; simp only [due_upd (D := {PAtom.prop k a _}) (by simp)]; simp [Due]
    · intro y r g; simp only [Agreed, mem_upd]
@@ -1295,7 +3507,7 @@ index 6f00e18..9f4aa94 100644
    · intro y r g; simp only [Agreed, mem_upd]; by_cases y = x <;> simp +contextual [*]
    · intro y j; simp only [mem_upd]; by_cases y = x <;> simp [*]
  
-@@ -425,7 +473,6 @@ theorem loc_voteYes (wf : S.WF) (hΔ : S.HasDeliveries Δ)
+@@ -425,7 +490,6 @@ theorem loc_voteYes (wf : S.WF) (hΔ : S.HasDeliveries Δ)
    · intro y a; simp only [mem_upd]; by_cases y = x <;> simp [*]
    · intro y r g; simp only [due_upd (D := ∅) (by simp)]; simp [Due]
    · intro y r' g'; simp only [Agreed, mem_upd]
@@ -1303,7 +3515,7 @@ index 6f00e18..9f4aa94 100644
      have h2 := fun h' => h.atts_fun r g g' (h.rec_att _ _ _ hatt).1 h'
      have h3 := h.rec_att y r' g'
      by_cases y = x <;> simp [*] <;> grind
-@@ -457,16 +504,18 @@ theorem commit_matches (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hsuf : S.Suffice)
+@@ -457,16 +521,18 @@ theorem commit_matches (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hsuf : S.Suffice)
        obtain ⟨g', hg', -⟩ := h.busy_rec _ _ hby
        rw [h.atts_fun _ _ _ hats (h.rec_att _ _ _ hg').1]
        exact ⟨hby, h.atts_fun _ _ _ hats (h.rec_att _ _ _ hg').1 ▸ hg'⟩
@@ -1326,7 +3538,7 @@ index 6f00e18..9f4aa94 100644
    have hready : S.Ready (sigmaConf S c) g :=
      hsuf _ hr g hwilled fun m hm => h4 m r g (hagr m hm).1 (hagr m hm).2 (nodue _ _)
    have happ : ∀ y, sigmaConf S c' y = S.produce (sigmaConf S c) g y := by
-@@ -474,31 +523,30 @@ theorem commit_matches (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hsuf : S.Suffice)
+@@ -474,31 +540,30 @@ theorem commit_matches (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hsuf : S.Suffice)
      have e0 : y ≠ x → (c' y).app = (c y).app := fun hyx => Set.ext fun a => by
        simp only [mem_app, ha]; simp [hyx]
      have e3 : y ∈ S.voters g → S.add g y (sigmaConf S c y) = S.add g y (c y).app ∧
@@ -1372,7 +3584,7 @@ index 6f00e18..9f4aa94 100644
      · have hyx : y ≠ x := fun e => hyv (e ▸ hxv)
        by_cases hyp : y ∈ S.parts g
        · have k1 : ∀ s, a ∉ S.del g y s := fun s => by
-@@ -518,14 +566,17 @@ theorem commit_matches (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hsuf : S.Suffice)
+@@ -518,14 +583,17 @@ theorem commit_matches (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hsuf : S.Suffice)
      have hy' : y ∈ S.voters g' := (h.rec_att _ _ _ h8.2).2.1
      have hnd : ¬ Due c y r' g' := fun hh => h7 ((hd _ _ _).2 (.inl hh))
      have hold := h4 y r' g' h8.1 h8.2 hnd
@@ -1397,7 +3609,7 @@ index 6f00e18..9f4aa94 100644
      have : S.produce (sigmaConf S c) g y = sigmaConf S c y ∪ S.add g y (sigmaConf S c y) := by
        have : S.del g y (sigmaConf S c y) = ∅ := by
          by_cases hyp : y ∈ S.parts g
-@@ -558,9 +609,9 @@ theorem commit_matches (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hsuf : S.Suffice)
+@@ -558,9 +626,9 @@ theorem commit_matches (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hsuf : S.Suffice)
              have hyv := wf.guard_voter h8 h7
              by_cases hyx : y = x
              · subst hyx
@@ -1409,7 +3621,7 @@ index 6f00e18..9f4aa94 100644
              · exact h6 r g (.inr ⟨rfl, rfl, wf.voters_parts _ hyv, hyx⟩) rfl
            refine ⟨⟨?_, fun r' g' hd' => h6 r' g' (.inl hd')⟩, hj⟩
            rcases h5 with ⟨h5, -⟩ | ⟨r', g', ⟨h5, -⟩, h7, h8⟩
-@@ -598,7 +649,7 @@ theorem loc_commit (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hsuf : S.Suffice) (h
+@@ -598,7 +666,7 @@ theorem loc_commit (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hsuf : S.Suffice) (h
  /-- Decide and Close, each with an abort: `x` ceases to agree to `r`. -/
  theorem abort_matches (h4 : Holds4 S c) (h : Inv S c H) {l : PLabel Ag Vol A} {x : Ag} {r : Att Ag}
      {g : A} {c' : PConf Ag Atom Vol A} (hatt : .recd (.att r g) ∈ c x)
@@ -1418,7 +3630,7 @@ index 6f00e18..9f4aa94 100644
      (ha : ∀ y a, .app a ∈ c' y ↔ .app a ∈ c y) (hd : ∀ y r g, Due c' y r g ↔ Due c y r g)
      (hg : ∀ y r' g', Agreed c' y r' g' ↔ Agreed c y r' g' ∧ ¬ (y = x ∧ r' = r))
      (hw : ∀ y i, .willing i ∈ c' y ↔ .willing i ∈ c y) :
-@@ -609,7 +660,21 @@ theorem abort_matches (h4 : Holds4 S c) (h : Inv S c H) {l : PLabel Ag Vol A} {x
+@@ -609,7 +677,21 @@ theorem abort_matches (h4 : Holds4 S c) (h : Inv S c H) {l : PLabel Ag Vol A} {x
      have := ((hg y r g).1 ⟨h1, h2⟩).1
      rw [hc]
      exact h4 y r g this.1 this.2 (fun h => h3 ((hd _ _ _).2 h))
@@ -1441,7 +3653,7 @@ index 6f00e18..9f4aa94 100644
      · rintro z ⟨h1, h2⟩
        simp only [sigmaWills, Set.mem_ofPred_eq, bound_iff, hg, hd, hw] at h1 h2 ⊢
        refine ⟨h1.imp_right ?_, h2⟩
-@@ -637,20 +702,32 @@ theorem loc_abort (h : Inv S c H) (h4 : Holds4 S c) {x : Ag} {r : Att Ag} {g : A
+@@ -637,20 +719,32 @@ theorem loc_abort (h : Inv S c H) (h4 : Holds4 S c) {x : Ag} {r : Att Ag} {g : A
        .recd (.att r g) ∈ c x := by
      cases hf <;> simp <;> grind
    obtain ⟨k1, k2, k3, k4, k5, k6, k7⟩ := key
@@ -1476,7 +3688,7 @@ index 6f00e18..9f4aa94 100644
      · intro y a; simp only [mem_upd]; by_cases y = x <;> simp [*]
      · intro y r' g'; rw [due_upd (by simp)]; simp [Due]
      · intro y r' g'; simp only [Agreed, mem_upd]; by_cases y = x <;> simp [*]; grind
-@@ -680,12 +757,10 @@ theorem close_matches (wf : S.WF) (hΔ : S.HasDeliveries Δ) (h : Inv S c H)
+@@ -680,12 +774,10 @@ theorem close_matches (wf : S.WF) (hΔ : S.HasDeliveries Δ) (h : Inv S c H)
      (hw : ∀ y i, .willing i ∈ c' y ↔ .willing i ∈ c y ∧ ¬ (y = x ∧ i = S.vol g)) :
      Holds4 S c' ∧ Matches S ⟨c, w⟩ l ⟨c', w'⟩ := by
    obtain ⟨hats, hcom, hxp, hne, hbv⟩ := h.due hdue
@@ -1493,7 +3705,7 @@ index 6f00e18..9f4aa94 100644
    have hc : ∀ y, sigmaConf S c' y = sigmaConf S c y := by
      intro y
      by_cases hyx : y = x
-@@ -693,12 +768,15 @@ theorem close_matches (wf : S.WF) (hΔ : S.HasDeliveries Δ) (h : Inv S c H)
+@@ -693,12 +785,15 @@ theorem close_matches (wf : S.WF) (hΔ : S.HasDeliveries Δ) (h : Inv S c H)
        ext a
        simp only [sigmaConf, mem_app, Set.mem_union, Set.mem_sdiff, Set.mem_ofPred_eq, ha, hd]
        by_cases hyv : y ∈ S.voters g
@@ -1515,7 +3727,7 @@ index 6f00e18..9f4aa94 100644
          grind
        · have k1 : ∀ s, a ∉ S.del g y s := fun s => by
            rw [hΔ.recipient_del g y s hxp hyv]; exact id
-@@ -740,7 +818,7 @@ theorem close_matches (wf : S.WF) (hΔ : S.HasDeliveries Δ) (h : Inv S c H)
+@@ -740,7 +835,7 @@ theorem close_matches (wf : S.WF) (hΔ : S.HasDeliveries Δ) (h : Inv S c H)
            rintro ⟨rfl, rfl⟩
            rcases h5 with ⟨-, h5⟩ | ⟨r', g', ⟨h7, h8⟩, h9, h10⟩
            · exact h5 ⟨rfl, rfl⟩
@@ -1524,7 +3736,7 @@ index 6f00e18..9f4aa94 100644
          refine ⟨h5.imp (·.1) fun ⟨r', g', h7, h8⟩ => ⟨r', g', h7.1, h8⟩, fun r' g' hd' hj => ?_⟩
          by_cases h8 : y = x ∧ r' = r ∧ g' = g
          · exact h7 ⟨h8.1, h8.2.2 ▸ hj⟩
-@@ -911,6 +989,7 @@ theorem Good.step (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hsuf : S.Suffice)
+@@ -911,6 +1006,7 @@ theorem Good.step (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hsuf : S.Suffice)
      case attempt => exact other (by simp) (loc_attempt wf hΔ (wf.local_reach _ hr) hi h4 hf)
      case voteYes => exact other (by simp) (loc_voteYes wf hΔ (wf.local_reach _ hr) hi h4 hf)
      case abort => exact other (by simp) (loc_abort hi h4 hf)
@@ -1532,7 +3744,7 @@ index 6f00e18..9f4aa94 100644
      case closeAbort => exact other (by simp) (loc_closeAbort hi h4 hf)
      case closeCommit => exact other (by simp) (loc_closeCommit wf hΔ hi hi2.willing_guard h4 hf)
      case commit r g =>
-@@ -920,7 +999,7 @@ theorem Good.step (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hsuf : S.Suffice)
+@@ -920,7 +1016,7 @@ theorem Good.step (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hsuf : S.Suffice)
        simp only [PLabel.loc.injEq, Rule.commit.injEq] at e
        obtain ⟨-, -, rfl⟩ := e
        exact h6
@@ -1541,6 +3753,39 @@ index 6f00e18..9f4aa94 100644
  
  theorem sigma_initial : sigma S (.initial : PState Ag Atom Vol A) = .initial := by
    ext1
+diff --git a/Grassroots/IVMAT/Stages.lean b/Grassroots/IVMAT/Stages.lean
+index 84b135a..18540c8 100644
+--- a/Grassroots/IVMAT/Stages.lean
++++ b/Grassroots/IVMAT/Stages.lean
+@@ -67,7 +67,17 @@ theorem machs_step (h0 : U 0 = .initial) (hU : ∀ j, Exec S (U j) (segs j) (U (
+   obtain ⟨c, L, k⟩ := m
+   cases L with
+   | nil => simp [Mach.lab]
+-  | cons a L => simpa [Mach.lab] using ih.1
++  | cons a L => simpa [Mach.lab] using ih.1.1
++
++/-- No transition of the stages gives up an act. -/
++theorem machs_keeps (h0 : U 0 = .initial) (hU : ∀ j, Exec S (U j) (segs j) (U (j + 1))) (n : ℕ)
++    {l : PLabel Ag Vol A} (h : (machs segs n).lab = some l) : l.Keeps := by
++  have ih := machs_exec h0 hU n
++  generalize machs segs n = m at *
++  obtain ⟨c, L, k⟩ := m
++  cases L with
++  | nil => simp [Mach.lab] at h
++  | cons a L => simp [Mach.lab] at h; exact h ▸ ih.1.2
+ 
+ /-- The rest of a stage is run. -/
+ theorem machs_run (n : ℕ) {L L' : Seg Ag Atom Vol A} (h : (machs segs n).rest = L ++ L') :
+@@ -251,6 +261,9 @@ theorem stageRun_correct (h0 : U 0 = .initial) (hU : ∀ j, Exec S (U j) (segs j
+     (h : ∀ κ J, (∀ j ≥ J, EnabledApart S ∅ κ (U j)) → ∃ j ≥ J, ∃ x ∈ segs j, x.1.cls S = some κ) :
+     (stageRun h0 hU).CorrectWith ∅ where
+   stops := ⟨0, fun _ _ _ _ _ _ => id⟩
++  given g _ := ⟨0, fun n _ x l hl hg => by
++    have := machs_keeps h0 hU _ (show (machs segs (pos _ n)).lab = _ from hl)
++    cases l <;> simp_all [Rule.GivesUp, PLabel.Keeps]⟩
+   fair := by
+     rintro ⟨κ, N, h1, h2⟩
+     set f := fun n => (machs segs n).lab with hf
 diff --git a/Grassroots/IVMAT/Stay.lean b/Grassroots/IVMAT/Stay.lean
 index 7e80fd8..aaff661 100644
 --- a/Grassroots/IVMAT/Stay.lean
@@ -2095,3 +4340,46 @@ index 7e80fd8..aaff661 100644
              ⟨rfl, hprop⟩
  
  end Grassroots.IVMAT
+diff --git a/Grassroots/IVMAT/Unwilling.lean b/Grassroots/IVMAT/Unwilling.lean
+index 8aff620..9752719 100644
+--- a/Grassroots/IVMAT/Unwilling.lean
++++ b/Grassroots/IVMAT/Unwilling.lean
+@@ -17,10 +17,11 @@ variable {Ag Atom Vol A : Type} {S : Sys Ag Atom Vol A} [LinearOrder Ag] {M : Na
+ /-- What the Calculus has of the acts, that the proof of Liveness needs.
+ Difference: representation.  Decision 124. -/
+ structure Acts (S : Sys Ag Atom Vol A) : Prop where
+-  /-- W5: an act with no guard that is ready in a state of a run changes a local state.  Its head adds
+-  an atom whose absence its body requires, or removes, and does not add, an atom that its body
+-  requires. -/
+-  changes : ∀ g, S.guards g = ∅ → ∀ s, S.Reach s → S.Ready s.conf g → S.produce s.conf g ≠ s.conf
++  /-- "If `C` has no guard, it has … an agent `x` as in W5 of the Calculus": the head of `C` at `x`
++  adds an atom whose absence its body at `x` requires, or removes, and does not add, an atom that its body
++  at `x` requires.  So the act changes the local state of the voter `x` where it is ready at `x`. -/
++  changes : ∀ g, S.guards g = ∅ → ∃ x ∈ S.voters g, ∀ s, S.Reach s → S.cond g x (s.conf x) →
++    S.produce s.conf g x ≠ s.conf x
+   /-- W7: "a guard of `g` is an initiator of its implication". -/
+   guard_initiator : ∀ g, S.guards g ≠ ∅ → ∃ x ∈ S.guards g, x ∈ S.initiators g
+   init_cond : ∀ g x s, x ∈ S.initiators g → S.cond g x s → S.condInit g x s
+@@ -196,16 +197,18 @@ theorem vote_before (L : Live S M Δ r T) (ha : Acts S) {u t t' : ℕ} {g : A} {
+   have habt : e' ∈ (r.hist t).abt := by
+     by_contra h6
+     have h7 : e' ∉ (r.hist t).com := fun h => (r.inv L u).dec_once _ ((r.hist_mono htu.le).2.1 h) d2
+-    have h8 := ((r.msgs L t).undecided _ _ hat' h7 h6).2.1
+-    rw [d1] at h8
+-    exact h5 _ h8
++    have h8 := ((r.msgs L t).undecided _ _ hat' h7 h6)
++    have h9 := (r.inv L u).atts_fun _ _ _ ((r.hist_mono htu.le).1 hat') d3
++    rw [d1, h9] at h8
++    exact h5 _ _ h8.2.1 h8.1 (L.wf.conflict_refl (L.wf.guards_voters _ h1))
+   have hdec : ∀ m ≥ t, m ≤ u → .declined g₂ e' y ∈ r.at m x := fun m h1 h2 =>
+     declined_back L h2 hd ((r.hist_mono h1).2.2 habt)
+   have key : ∀ m ≥ t, m ≤ u → .willing (S.vol g₂) ∉ r.at m x ∧
+       ¬ Bound S (r.state m).conf x (S.vol g₂) := by
+     intro m hm
+     induction m, hm using Nat.le_induction with
+-    | base => exact fun _ => ⟨h4, fun ⟨e, _, h, _⟩ => h5 e h⟩
++    | base => exact fun _ => ⟨h4, fun ⟨e, g', h, h', h6, h7⟩ =>
++        h5 e g' h h' (L.wf.conflict_vol _ _ _ (L.wf.guards_voters _ h6) h7)⟩
+     | succ m hm ih =>
+       intro hmu
+       obtain ⟨j1, j2⟩ := ih (by omega)
