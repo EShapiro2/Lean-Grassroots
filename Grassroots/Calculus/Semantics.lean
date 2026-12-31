@@ -205,10 +205,10 @@ def Agree (a b : Act TS Ag) : Prop :=
 
 /-- "Two proper ground instances of one implication with the same head, body, guards, participants and created
 agents are one act."  The implication is of one contract.
-Difference: none.  Decision 157. -/
+Difference: none.  Decisions 157, 215. -/
 structure Same (S : Sig TS) (a b : Act TS Ag) : Prop where
   contract : a.contract = b.contract
-  imp : a.imp = b.imp
+  imp : a.imp.parts = b.imp.parts
   head : ∀ l, l ∈ a.head W S ↔ l ∈ b.head W S
   body : ∀ l, l ∈ a.body W ↔ l ∈ b.body W
   guards : a.guards W = b.guards W
@@ -362,15 +362,15 @@ structure Ready (W : World TS Ag) (𝒢 : Set (Contract TS)) (c : Config Ag) (a 
 /-! ## Volitions and states -/
 
 /-- "The triple `⟨C, A ⊢ h⟩` is the volition of an act of `C` with participants `A` and head `h`."
-Difference: representation.  Decisions 3, 214. -/
+Difference: representation.  Decisions 3, 214, 215. -/
 @[ext] structure Volition (TS : TypeSystem) (Ag : Type) where
-  imp : Imp TS
+  imp : Parts BLit BLit
   parts : Set Ag
   head : Set (GLit Ag)
 
 /-- The volition of an act. -/
 def Act.volition (W : World TS Ag) (S : Sig TS) (a : Act TS Ag) : Volition TS Ag :=
-  ⟨a.imp, a.participants W, {l | l ∈ a.head W S}⟩
+  ⟨a.imp.parts, a.participants W, {l | l ∈ a.head W S}⟩
 
 /-- The volition `i` is of an act that `p` guards.
 "The triple `⟨C, A ⊢ h⟩` is the volition of an act of `C` with participants `A` and head `h`."

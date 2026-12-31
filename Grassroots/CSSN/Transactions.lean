@@ -1,7 +1,7 @@
 /-
 Child-Safe Social Networking: the transactions that the paper writes out, Children befriend and Child unfriend of
 Section 4.3 and Allow, Disallow and Of age of Section 4.7, are those that the acts of the contracts carry out.
-Source: EShapiro2/SGLP, commit 0aea50c, sections/atomic-transactions.tex, sections/artefact-txn-child-befriend.tex,
+Source: EShapiro2/SGLP, commit 95acf3d, sections/atomic-transactions.tex, sections/artefact-txn-child-befriend.tex,
 sections/artefact-txn-child-unfriend.tex and sections/browsing.tex.
 -/
 import Grassroots.CSSN.Contracts

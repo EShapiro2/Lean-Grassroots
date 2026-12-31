@@ -113,7 +113,7 @@ theorem Agree.mayBeTaken (hS : ContractSet.WellFormed 𝒢) (h : a.Agree b) {s :
 /-- One ground instance is one act. -/
 theorem Agree.same (h : a.Agree b) (S : Sig TS) : a.Same W S b where
   contract := h.1
-  imp := h.2.1
+  imp := congrArg Imp.parts h.2.1
   head l := by rw [h.head]
   body l := by rw [h.body]
   guards := h.guards

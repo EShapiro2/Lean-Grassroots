@@ -13,21 +13,12 @@ variable {TS : TypeSystem}
 
 /-! ## The parts of an act and of an implication, as sets -/
 
-/-- The effects, the conditions and the agents of an act, or the head, the body and the guards of an
-implication, as sets.  Decision 159. -/
-@[ext] structure Parts (α β : Type) where
-  head : Set α
-  body : Set β
-  guards : Set Var
-
 namespace Parts
 variable {α β γ δ : Type}
 
 /-- The parts of all of them. -/
 def all (s : Set (Parts α β)) : Parts α β :=
   ⟨{x | ∃ p ∈ s, x ∈ p.head}, {x | ∃ p ∈ s, x ∈ p.body}, {x | ∃ p ∈ s, x ∈ p.guards}⟩
-
-def map (f : α → γ) (g : β → δ) (p : Parts α β) : Parts γ δ := ⟨f '' p.head, g '' p.body, p.guards⟩
 
 /-- The one has the parts of the other. -/
 def Sub (p q : Parts α β) : Prop := p.head ⊆ q.head ∧ p.body ⊆ q.body ∧ p.guards ⊆ q.guards
@@ -59,8 +50,6 @@ theorem map_map {ε ζ : Type} (f : α → γ) (g : β → δ) (f' : γ → ε) 
   Parts.ext (Set.image_image _ _ _) (Set.image_image _ _ _) rfl
 
 end Parts
-
-def Imp.parts (C : Imp TS) : Parts BLit BLit := ⟨{l | l ∈ C.head}, {l | l ∈ C.body}, {x | x ∈ C.guards}⟩
 
 def ActBody.parts (A : ActBody TS) : Parts Effect Condition :=
   ⟨{e | e ∈ A.effects}, {k | k ∈ A.conditions}, {x | x ∈ A.guards}⟩

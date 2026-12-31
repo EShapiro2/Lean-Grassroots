@@ -361,11 +361,29 @@ structure Terms (C' : Imp TS) (σ : Var → Tm Var) (ρ : Var → Var) : Prop wh
 
 end Imp
 
+/-- The effects, the conditions and the agents of an act, or the head, the body and the guards of an
+implication, as sets.  Decision 159. -/
+@[ext] structure Parts (α β : Type) where
+  head : Set α
+  body : Set β
+  guards : Set Var
+
+def Parts.map {α β γ δ : Type} (f : α → γ) (g : β → δ) (p : Parts α β) : Parts γ δ :=
+  ⟨f '' p.head, g '' p.body, p.guards⟩
+
+/-- The head, the body and the guards of an implication, as sets. -/
+def Imp.parts {TS : TypeSystem} (C : Imp TS) : Parts BLit BLit :=
+  ⟨{l | l ∈ C.head}, {l | l ∈ C.body}, {x | x ∈ C.guards}⟩
+
 /-- `C` and `D` are one implication: they have the same literals, guards, types of the variables and pairs of
 variables possibly one. -/
 def Imp.Same {TS : TypeSystem} (C D : Imp TS) : Prop :=
   ((∀ l, l ∈ C.head ↔ l ∈ D.head) ∧ (∀ l, l ∈ C.body ↔ l ∈ D.body) ∧ ∀ x, x ∈ C.guards ↔ x ∈ D.guards) ∧
     (∀ x ∈ C.vars, C.ty x = D.ty x) ∧ ∀ v, v ∈ C.one ↔ v ∈ D.one
+
+/-- The order of the literals and of the guards does not matter. -/
+theorem Imp.Same.parts {TS : TypeSystem} {C D : Imp TS} (h : C.Same D) : C.parts = D.parts :=
+  Parts.ext (Set.ext h.1.1) (Set.ext h.1.2.1) (Set.ext h.1.2.2)
 
 theorem Imp.Same.refl {TS : TypeSystem} (C : Imp TS) : C.Same C :=
   ⟨⟨fun _ => Iff.rfl, fun _ => Iff.rfl, fun _ => Iff.rfl⟩, fun _ _ => rfl, fun _ => Iff.rfl⟩

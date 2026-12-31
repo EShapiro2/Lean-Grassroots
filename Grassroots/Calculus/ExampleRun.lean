@@ -646,7 +646,7 @@ theorem conf_s20 : s20.conf 0 = s15.conf 0 ∧ s20.conf 2 = s15.conf 2 := by
 /-- "`i₂ = ⟨Acquaint, {p, q} ⊢ p:knows(q), q:knows(p)⟩`", the volition of Acquaint with `p` for `Alice` and
 `q` for `Bob`. -/
 theorem i2_eq : (acqAct 0 2).volition W (sig 𝒢) =
-    ⟨(acqAct 0 2).imp, {0, 2}, {l | l ∈ [(⟨false, 0, (gAtom knows 2).up⟩ : GLit ℕ), ⟨false, 2, (gAtom knows 0).up⟩]}⟩ := by
+    ⟨(acqAct 0 2).imp.parts, {0, 2}, {l | l ∈ [(⟨false, 0, (gAtom knows 2).up⟩ : GLit ℕ), ⟨false, 2, (gAtom knows 0).up⟩]}⟩ := by
   unfold Act.volition
   rw [acqAct_parts, acqAct_head (by decide)]
 
@@ -661,48 +661,18 @@ theorem i2_not_may {a : Act TS ℕ} (hv : a.volition W (sig 𝒢) = (acqAct 0 2)
     rw [w9, hv] at h
     exact congrArg Prod.fst (Set.mem_singleton_iff.1 h)
   have hp : a.participants W = {0, 2} := (congrArg Volition.parts hv).trans (acqAct_parts 0 2)
-  have hh : ∀ l, l ∈ a.head W (sig 𝒢) ↔ l ∈ (acqAct 0 2).head W (sig 𝒢) :=
-    fun l => Set.ext_iff.1 (congrArg Volition.head hv) l
-  have h1 : (⟨false, 0, (gAtom knows 2).up⟩ : GLit ℕ) ∈ a.head W (sig 𝒢) := (hh _).2 (by rw [acqAct_head (by decide)]; simp)
-  have h2 : (⟨false, 2, (gAtom knows 0).up⟩ : GLit ℕ) ∈ a.head W (sig 𝒢) := (hh _).2 (by rw [acqAct_head (by decide)]; simp)
-  have hk : ∃ l ∈ a.imp.head, l.atom.pred = knows := by
-    obtain ⟨l, hl, he, -⟩ := Act.mem_head.1 h1
-    exact ⟨l, hl, congrArg (fun L : GLit ℕ => L.atom.pred) he⟩
-  obtain ⟨l, hl, hlp⟩ := hk
-  rcases hm.isAct.impIn with hC | ⟨n, hn, hC⟩
-  · rw [hC] at hl
-    simp [Contract.impliedUndertaking] at hl
-    subst hl
-    simp [Contract.undLit, undertakeAtom, knows] at hlp
-  · rcases mem_𝒢.1 hm.isAct.mem with hG | hG | hG <;> rw [hG] at hn hC
-    · simp [identity] at hn
-    · simp [acquaintance, own] at hn
-      rcases hn with rfl | rfl
-      · rw [Contract.withUndertakings_of_not_creates _ not_creates_acquaintI] at hC
-        have h2P : (2 : ℕ) ∈ a.participants W := by rw [hp]; simp
-        obtain ⟨v, hv', he⟩ := h2P
-        rw [hC, agents_acquaintI] at hv'
-        have : (2 : ℕ) = 0 := hg 2 ⟨v, by rw [hC]; simpa [acquaintI, acquaint, knImp] using hv', he⟩
-        omega
-      · rw [Contract.withUndertakings_of_not_creates _ not_creates_introduce] at hC
-        obtain ⟨l1, g1, e1, -⟩ := Act.mem_head.1 h1
-        obtain ⟨l2, g2, e2, -⟩ := Act.mem_head.1 h2
-        rw [hC] at g1 g2
-        have : l1 = l2 := (List.mem_singleton.1 g1).trans (List.mem_singleton.1 g2).symm
-        have := congrArg (fun L : GLit ℕ => L.agent) (e1.symm.trans (this ▸ e2))
-        simp at this
-    · simp [friendship, own] at hn
-      rcases hn with rfl | rfl
-      · rw [Contract.withUndertakings_of_not_creates _ not_creates_befriend] at hC
-        rw [hC] at hl
-        have := (head_befriend hl).1
-        rw [hlp] at this
-        simp [knows, friend, TA, TF] at this
-      · rw [Contract.withUndertakings_of_not_creates _ not_creates_unfriend] at hC
-        rw [hC] at hl
-        have := (head_unfriend hl).1
-        rw [hlp] at this
-        simp [knows, friend, TA, TF] at this
+  obtain ⟨x, hx, h2⟩ : (2 : ℕ) ∈ a.participants W := by rw [hp]; simp
+  have hi : a.imp.parts = acquaintI.parts := congrArg Volition.imp hv
+  have hgs : x ∈ a.imp.guards := by
+    have e1 := Set.ext_iff.1 (congrArg Parts.head hi)
+    have e2 := Set.ext_iff.1 (congrArg Parts.body hi)
+    have e3 := Set.ext_iff.1 (congrArg Parts.guards hi)
+    simp only [Imp.parts, Set.mem_setOf_eq] at e1 e2 e3
+    rw [e3]
+    have hx' : x ∈ acquaintI.agents := by simpa only [Imp.agents, e1, e2, Set.mem_setOf_eq] using hx
+    rw [agents_acquaintI] at hx'
+    simpa [acquaintI, acquaint, knImp] using hx'
+  exact absurd (hg 2 ⟨x, hgs, h2⟩) (by decide)
 
 /-! ## A run that is not correct -/
 

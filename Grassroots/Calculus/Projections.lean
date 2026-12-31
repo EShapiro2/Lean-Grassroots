@@ -561,7 +561,7 @@ noncomputable def gList (k : ℕ) : List Ag :=
 def gVol (k : ℕ) : Volition TS Ag :=
   match s k with
   | some a => a.volition W S
-  | none => ⟨(⟨"", "", [], [], []⟩ : Contract TS).impliedUndertaking, ∅, ∅⟩
+  | none => ⟨⟨∅, ∅, ∅⟩, ∅, ∅⟩
 
 /-- Before transition `n` the run has taken `k` acts, and `j` guards of the next act have willed
 its volition. -/

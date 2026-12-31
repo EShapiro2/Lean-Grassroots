@@ -166,9 +166,13 @@ states, configurations, volitions, states, transitions and runs."
 Difference: none. -/
 def retextConf (f : String → String) (c : Config Ag) : Config Ag := fun p => Atom.retext f '' c p
 
+theorem Imp.retext_parts (f : String → String) (C : Imp TS) :
+    (C.retext f).parts = C.parts.map (Lit.retext f) (Lit.retext f) := by
+  ext <;> simp [Imp.parts, Parts.map, Imp.retext]
+
 /-- A volition with `f(T)` for each canonical text `T`. -/
 def Volition.retext (f : String → String) (i : Volition TS Ag) : Volition TS Ag :=
-  ⟨i.imp.retext f, i.parts, Lit.retext f '' i.head⟩
+  ⟨i.imp.map (Lit.retext f) (Lit.retext f), i.parts, Lit.retext f '' i.head⟩
 
 /-- A will with `f(T)` for each canonical text `T`. -/
 def retextWill (f : String → String) (x : Ag × Volition TS Ag) : Ag × Volition TS Ag :=
@@ -192,7 +196,7 @@ theorem retextConf_cancel {f g : String → String} (h : ∀ s, g (f s) = s) (c 
 theorem Volition.retext_cancel {f g : String → String} (h : ∀ s, g (f s) = s) (i : Volition TS Ag) :
     (i.retext f).retext g = i := by
   cases i
-  simp only [Volition.retext, Set.image_image, Lit.retext_cancel h, Set.image_id', Imp.retext_cancel h]
+  simp only [Volition.retext, Set.image_image, Lit.retext_cancel h, Set.image_id', Parts.map]
 
 theorem Volition.retext_injective {f g : String → String} (h : ∀ s, g (f s) = s) :
     Function.Injective (Volition.retext f : Volition TS Ag → Volition TS Ag) :=
@@ -222,10 +226,10 @@ theorem State.retext_initial (f : String → String) :
 theorem Act.retext_volition (W : World TS Ag) (e : String ≃ String) (ν : String → String)
     {S S' : Sig TS} (hS : SigRel e S S') (a : Act TS Ag) :
     (a.retext e ν).volition W S' = (a.volition (W.pull e) S).retext e := by
-  simp only [Act.volition, Volition.retext, Act.retext_participants, Act.retext_head W e ν a hS]
-  congr 1
-  ext l
-  simp only [Set.mem_ofPred_eq, List.mem_map, Set.mem_image]
+  have h (l : List (GLit Ag)) : {b | b ∈ l.map (Lit.retext e)} = Lit.retext e '' {b | b ∈ l} := by
+    ext; simp
+  simp only [Act.volition, Volition.retext, Act.retext_participants, Act.retext_head W e ν a hS, h,
+    show (a.retext e ν).imp = a.imp.retext e from rfl, Imp.retext_parts]
 
 /-! ## Truth -/
 
@@ -520,7 +524,7 @@ theorem Act.IsAct.retext {a : Act TS Ag} (h : a.IsAct (W.pull e) 𝒢) :
 theorem Act.Same.retext {a b : Act TS Ag} (h : a.Same (W.pull e) (sig 𝒢) b) :
     (a.retext e ν).Same W (sig (Contract.retext e ν '' 𝒢)) (b.retext e ν) where
   contract := congrArg (Contract.retext e ν) h.contract
-  imp := congrArg (Imp.retext e) h.imp
+  imp := (Imp.retext_parts _ _).trans ((congrArg (Parts.map _ _) h.imp).trans (Imp.retext_parts _ _).symm)
   head l := by simp only [Act.retext_head W e ν _ (sig_retext e ν 𝒢), List.mem_map, h.head]
   body l := by simp only [Act.retext_body, List.mem_map, h.body]
   guards := by rw [Act.retext_guards, Act.retext_guards, h.guards]

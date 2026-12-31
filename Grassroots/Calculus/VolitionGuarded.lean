@@ -80,7 +80,7 @@ open Classical in
 /-- "A transaction of `R` over `A` has one volition, the last of the sequence of each agent of `A`
 after it." -/
 noncomputable def volOf (t : MTrans Ag (MState TS Ag)) : Volition TS Ag :=
-  (t.tgt t.nonempty.some).2.getLastD ⟨(⟨"", "", [], [], []⟩ : Contract TS).impliedUndertaking, ∅, ∅⟩
+  (t.tgt t.nonempty.some).2.getLastD ⟨⟨∅, ∅, ∅⟩, ∅, ∅⟩
 
 theorem InducesT.volition {a : Act TS Ag} {g : VGTrans Ag (MState TS Ag)}
     (h : InducesT W 𝒢 a g) : a.volition W (sig 𝒢) = volOf g.trans := by
