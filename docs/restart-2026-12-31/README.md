@@ -13,6 +13,8 @@ A run of madGLP continues across a restart, by hand and by runs.  Two rules of I
 5. A lost transition has sent nothing.  Its names and serials are given again, and no agent knows the lost ones.
 6. A message that comes twice changes nothing, by Remark (Message Delivery).
 
+7. A condition: a save that is made is not lost, also through a loss of power, and messages leave only after it.  Otherwise the agent restarts from the save before the last, after messages of the last have left, and gives names and serials a second time.  By Code T51 (2026-12-31, 10:12 UTC) the stores of today do not assure this.  The queue of the layer has the same condition.
+
 ## The two corrections
 
 1. *Pending.*  By Definition (madGLP Local State), item 4, a value is pending only after its delivery.  Alice sends Bob the reader X?, and Bob forwards it to Carol.  Alice gives X a value, which is undelivered to Bob.  Now Carol's request comes.  No pending value exists, so Alice adds no copy.  Then Bob gets the value and drops it.  Carol waits without end.  The correction: a value for a reader name is pending from when it is added to `M_p` until it is acknowledged.  The code has it so.
