@@ -22,3 +22,7 @@ Lean T4, 2026-12-31, for GLP #24's question of 10:37 UTC: which results hold if 
    - Equality of HSrc also showed that the program of the peer is well-typed.  Now each runtime must run only a program that passed the type check.
 6. The results of a contract are of parties that run one contract.
    - Equality of HSrc showed it.  Equality of the type does not.
+7. By hand, a proposal in place of the handshake: each runtime checks every term that arrives against the type of its place.
+   - Each link end has the type of its variable, and the network input has the type of its stream.
+   - Soundness of each agent is then by its program and the check, and rests on nothing that a peer says.
+   - It is not in Lean, and no program ran it.  Udi has not approved it.
