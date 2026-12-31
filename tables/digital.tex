@@ -1,10 +1,10 @@
 % The rows of the Lean formalisation of Grassroots Contracts: The Digital Sphere.
 % Made by scripts/tables.py of EShapiro2/Lean-Grassroots; do not edit.
-% The paper: EShapiro2/DigitalRealisation-of-Grassroots-Contracts at bd862e09d841f90fce4f5ef169f7315aa652dbf8.
-% The formalisation: EShapiro2/Lean-Grassroots at 63b5e47eaf50166c6f0c1565dee12e2daa6bb742.
+% The paper: EShapiro2/DigitalRealisation-of-Grassroots-Contracts at c843150250c6b02a47d1691fd0acf296be0d5811.
+% The formalisation: EShapiro2/Lean-Grassroots at 2421986fe1d8b34bd329d34e53cc6052a9cdac8a.
 % The file that inputs this one defines \LeanTable, \LeanRow, \LeanNotFormalised, LeanSentences, LeanDecl
 % (a verbatim environment) and \LeanArgument, and the macros of the paper.
-\LeanTable{digital}{EShapiro2/DigitalRealisation-of-Grassroots-Contracts}{bd862e09d841f90fce4f5ef169f7315aa652dbf8}{EShapiro2/Lean-Grassroots}{63b5e47eaf50166c6f0c1565dee12e2daa6bb742}
+\LeanTable{digital}{EShapiro2/DigitalRealisation-of-Grassroots-Contracts}{c843150250c6b02a47d1691fd0acf296be0d5811}{EShapiro2/Lean-Grassroots}{2421986fe1d8b34bd329d34e53cc6052a9cdac8a}
 
 \LeanRow{Grassroots.Digital.SameRule}{def}{Grassroots/Digital/Renaming.lean}{29}{none}{}
 \begin{LeanSentences}
@@ -94,8 +94,8 @@ The agent configurations of each run of $\mathcal{G}^D$ over $P$ are a safe run 
 \begin{LeanDecl}
 theorem atomic_transactions (h𝒢 : Setting W 𝒢)
     (r : Run (W.pull μ) (digitalSet μ ν 𝒢) P) :
-    ((vgProtocol (W.pull μ) (digitalSet μ ν 𝒢)).sys P).IsRun r.agentConfigs ∧
-      ((vgProtocol (W.pull μ) (digitalSet μ ν 𝒢)).sys P).Safe r.agentConfigs
+    ((vgProtocol (h𝒢.pull μ ν).wf (W.pull μ)).sys P).IsRun r.agentConfigs ∧
+      ((vgProtocol (h𝒢.pull μ ν).wf (W.pull μ)).sys P).Safe r.agentConfigs
 \end{LeanDecl}
 
 \LeanRow{Grassroots.Calculus.Tm.retext}{def}{Grassroots/Digital/Retext.lean}{38}{representation}{38}
