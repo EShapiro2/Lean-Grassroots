@@ -11,7 +11,7 @@ Task: the Lean proofs of GLP (GLP-ICLP-2026), IGLP (CGLP) and TGLP (Moded-Types)
 3. TGLP d2d1eba had a fault in Soundness with guards; it is corrected.  The two programs that showed it are in `docs/soundness-and-the-root-2026-12-30.md` and in the mail of 2026-12-30.
 4. The proofs with guards are in `Guards.lean`, `TypingGuards.lean`, `GuardsFacts.lean` and `GuardsMaGLP.lean`; decisions 140 to 142.
 5. Udi approved on 2026-12-31 the reader of a ground-guarded writer (07:43 UTC), `MutualRef(X)`, `run/3` and the network output (08:01 UTC), as Papers and GLP #24 report.
-6. `docs/confirmation-2026-12-31-T4.md`: GLP 55d68af, TGLP 10f9cf6 and IGLP 681e572 are confirmed.
+6. `docs/confirmation-2026-12-31-T4.md`: GLP a7a074d (in place of 55d68af), TGLP 10f9cf6 and IGLP 681e572 are confirmed.
 7. Of the 894 programs that load, one file repeats a writer: `programs/tests/srsw/ground_writer_multi_ok.glp` of GLP.
 8. `docs/soundness-and-the-root-2026-12-30.md`: every declaration of the root and every kernel against Soundness.
 9. By hand stay the defined guards in SO Preservation and Soundness, and all of madGLP.
