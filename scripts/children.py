@@ -12,8 +12,8 @@ a child, is its origin with its additions: Make child guardian.
 """
 import os, re, subprocess, sys
 
-COMMIT = 'bf6abfd'
-CARERS = 'a85f156'                               # Carers:3 as Udi approved it, on revision
+COMMIT = '681a923'
+CARERS = '681a923'                               # Carers:3 as Udi approved it, on revision
 CH, CALC, SPH = sys.argv[1:4]
 DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'Grassroots', 'CSSN')
 DATA = {'Grupo', 'Text', 'Act', 'Site'}         # the names that are no agent, from the names line of each contract

@@ -196,7 +196,7 @@ Source: `EShapiro2/IVMAT`, commit `48e5add` of its branch `revision` (2026-12-31
 
 ## Child-Safe Social Networking (CSSN)
 
-Source: `EShapiro2/SGLP`, commit `2f74a82` of its branch `revision` (2026-12-31), and the contracts Children and Child Browsing of `EShapiro2/Children`, commit `bf6abfd`.  Udi has not yet approved it.  Lean: `Grassroots/CSSN/`.  The statements are proved of the contracts, in the runs of the Calculus (decisions 193 to 200).
+Source: `EShapiro2/SGLP`, commit `d74d8c6` of its branch `revision` (2026-12-31), and the contracts Children and Child Browsing of `EShapiro2/Children`, commit `681a923`.  Udi has approved `2f74a82`, with the same statements and proofs.  Lean: `Grassroots/CSSN/`.  The statements are proved of the contracts, in the runs of the Calculus (decisions 193 to 200).
 
 | Statement of the paper | Lean | State |
 |---|---|---|
@@ -209,13 +209,13 @@ Source: `EShapiro2/SGLP`, commit `2f74a82` of its branch `revision` (2026-12-31)
 | Proposition (The Child's Consent), (1), (2), (3) | `comes_to_know`, `befriends`, `joins` | proved |
 | Proposition (The Child's Consent), (4) | `Properties.lean`: `child_ends_friendship`, `child_leaves`, `child_closes` | proved |
 | Proposition (Grassroots Property) | `Contracts.lean`: `children_grassroots`; of Child Browsing, `browsing_grassroots` | proved |
-| Section 4.7, Child Browsing is Children with two implications and an effect of Of age | `browsing_of_children` | proved |
-| Section 4.7, "each site of a child was added with the consent of a guardian of theirs, and a guardian of the child can always remove it" | `site_added`, `site_removed` | proved |
-| Section 4.7, "A retired child has no site" | `site_not_retired` | proved |
-| Section 4.3, the transactions Children befriend and Child unfriend | `Transactions.lean`: `comp`, `childrenBefriend`, `childUnfriend`; `childrenBefriend_carries`, `childUnfriend_carries`, `childrenBefriend_can`, `childUnfriend_can` | defined; the acts of the contract carry them out, and each can be taken when its conditions hold, proved |
-| Section 4.7, the transactions Allow, Disallow and Of age | `allow`, `disallow`, `ofAge`; `allow_carries`, `disallow_carries`, `ofAge_carries`, `allow_can`, `disallow_can`, `ofAge_can` | the same |
+| Section 3.7, Child Browsing is Children with two implications and an effect of Of age | `browsing_of_children` | proved |
+| Section 3.7, "each site of a child was added with the consent of a guardian of theirs, and a guardian of the child can always remove it" | `site_added`, `site_removed` | proved |
+| Section 3.7, "A retired child has no site" | `site_not_retired` | proved |
+| Section 3.3, the transactions Children befriend and Child unfriend | `Transactions.lean`: `comp`, `childrenBefriend`, `childUnfriend`; `childrenBefriend_carries`, `childUnfriend_carries`, `childrenBefriend_can`, `childUnfriend_can` | defined; the acts of the contract carry them out, and each can be taken when its conditions hold, proved |
+| Section 3.7, the transactions Allow, Disallow and Of age | `allow`, `disallow`, `ofAge`; `allow_carries`, `disallow_carries`, `ofAge_carries`, `allow_can`, `disallow_can`, `ofAge_can` | the same |
 | A run in which the statements have an instance: two children, their guardians, friends and groups, a retired child, and a child with a site | `Play.lean`: `exists_run`, `world_setting`; `Family.lean`: `children_family`, `children_retired`, `browsing_family` | proved |
-| Section 4.6, "By Corollary Cascade of that paper, each run of the program that it defines, in which the agents created are new, induces a run of the contract", and its next sentence | `Cascade.lean`: `children_cascade`, `children_voters` | proved, for voters that pass the check of that paper; Children has such voters |
+| Section 3.6, "By Corollary Cascade of that paper, each run of the program that it defines, in which the agents created are new, induces a run of the contract", and its next sentence | `Cascade.lean`: `children_cascade`, `children_voters` | proved, for voters that pass the check of that paper; Children has such voters |
 | The compiler and its voters, the simulation and the app | | not in Lean |
 
 ### The prohibitions of the clauses of Children

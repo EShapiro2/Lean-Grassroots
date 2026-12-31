@@ -3,7 +3,7 @@ Child-Safe Social Networking, Appendix A, Lemma (Mutuality), and the facts of th
 Propositions (Guardians' Capabilities) and (The Child's Consent) use: a child is not a person, a guardian is one,
 guardians and friends know each other, and a child has a guardian until retired.
 `Keeps C` is a condition on an implication, decided by computation.  An act of an implication with it keeps `Inv`.
-Source: EShapiro2/SGLP, commit 3909ed5, sections/appendix-cascade.tex.
+Source: EShapiro2/SGLP, commit d74d8c6, sections/appendix-cascade.tex.
 -/
 import Grassroots.CSSN.Mutual
 

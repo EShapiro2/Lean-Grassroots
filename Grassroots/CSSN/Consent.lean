@@ -1,8 +1,8 @@
 /-
-Child-Safe Social Networking, Section 4.4, Propositions (Guardians' Capabilities) (1), (2), (3) and (5), and
+Child-Safe Social Networking, Section 3.4, Propositions (Guardians' Capabilities) (1), (2), (3) and (5), and
 (The Child's Consent) (1), (2) and (3).
 `Consents C` is a condition on an implication, decided by computation, from which they follow.
-Source: EShapiro2/SGLP, commit 0f7c5ba, sections/child-safe.tex and sections/appendix-cascade.tex.
+Source: EShapiro2/SGLP, commit d74d8c6, sections/child-safe.tex and sections/appendix-cascade.tex.
 -/
 import Grassroots.CSSN.Invariants
 

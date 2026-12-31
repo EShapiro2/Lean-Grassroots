@@ -2,7 +2,7 @@
 Child-Safe Social Networking: what the clauses of Guardians, Warded Groups, Groups and Children permit only so, or
 forbid, as statements on the acts of a run.  Each has the words of its clause.
 `Forbids C` is the condition on an implication, decided by computation, from which they follow.
-Source: EShapiro2/Children, commit bf6abfd, contracts/Children/full-contract.txt.
+Source: EShapiro2/Children, commit 681a923, contracts/Children/full-contract.txt.
 -/
 import Grassroots.CSSN.Consent
 
@@ -457,7 +457,7 @@ theorem guardian_person (n : ℕ) {g p : Ag} (h : Rel F (r.state n).conf "guardi
   have hI := inv hS.ok hS.vocab hS.keeps r n
   ⟨hI.person _ _ h, (inv2 hS hB r n).ward _ _ (hI.guardian _ _ h)⟩
 
-/-- The proof of Proposition 4.3 (4): "Only a person may be a guardian of a child, so `κ_r` is empty", for a child `r`. -/
+/-- The proof of Proposition 3.3 (4): "Only a person may be a guardian of a child, so `κ_r` is empty", for a child `r`. -/
 theorem child_guards_no_one (n : ℕ) {p : Ag} (h : Is F (r.state n).conf "child" p) (q : Ag) :
     ¬ Rel F (r.state n).conf "guardian" p q := fun h1 =>
   ((inv hS.ok hS.vocab hS.keeps r n).child _ h).1 (guardian_person hS hB r n h1).1

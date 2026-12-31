@@ -5,7 +5,7 @@ Remove guardian changes the local state of the child only, and Removed guardian 
 was removed.  So Lemma (Mutuality) of Child-Safe Social Networking holds in one direction, and in the other but for one
 whom the child has removed.
 `Late C` is a condition on an implication, decided by computation.  It holds of each implication of Carers.
-Source: EShapiro2/Children, commit a85f156, contracts/Carers.
+Source: EShapiro2/Children, commit 681a923, contracts/Carers.
 -/
 import Grassroots.CSSN.Contracts
 import Grassroots.CSSN.CarersData

@@ -1,6 +1,6 @@
 /-
-Child-Safe Social Networking, Section 4.6 (The App): Corollary (Cascade) of the protocol paper, of Children.
-Source: EShapiro2/SGLP, commit 0f7c5ba, sections/implementation.tex, over EShapiro2/Children, commit bf6abfd, and
+Child-Safe Social Networking, Section 3.6 (The App): Corollary (Cascade) of the protocol paper, of Children.
+Source: EShapiro2/SGLP, commit d74d8c6, sections/implementation.tex, over EShapiro2/Children, commit 681a923, and
 EShapiro2/IVMAT, commit bf70e92, sections/compilation-correct.tex.
 -/
 import Grassroots.CSSN.Contracts
@@ -13,7 +13,7 @@ open Grassroots.Calculus Grassroots.Calculus.Examples Grassroots.IVMAT
 
 variable {Ag : Type} {W : World TS Ag} {P : Set Ag}
 
-/-- Section 4.6, of Children: "By Corollary Cascade of that paper, each run of the program that it defines, in which
+/-- Section 3.6, of Children: "By Corollary Cascade of that paper, each run of the program that it defines, in which
 the agents created are new, induces a run of the contract.  A correct run induces a correct run if each approval
 question is answered or decided, and the machines find each act."  The voters pass the check of that paper, `h`.
 Decision 199. -/
