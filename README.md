@@ -132,7 +132,7 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 
 ## GLP, IGLP and TGLP
 
-Sources, on the branches `revision`: `EShapiro2/GLP-ICLP-2026`, commit `55d68af`; `EShapiro2/CGLP` (IGLP), commit `d6345ba`; `EShapiro2/Moded-Types` (TGLP), commit `0426178`, and `cd66dd7` in `Guards.lean`.  `Original.lean`, `OriginalMaGLP.lean`, `OriginalDGLP.lean` and `TypingFaults.lean` have the text of these commits.  The other files have the text before the revision: GLP `23f5421`, IGLP `f0baae5` and `d04bfa4`, TGLP `95fb7ab`.  The examples of `Faults.lean` are against statements of that text.  Lean: `Grassroots/GLP/`; decisions 114 to 138.
+Sources, on the branches `revision`: `EShapiro2/GLP-ICLP-2026`, commit `55d68af`; `EShapiro2/CGLP` (IGLP), commit `5aa059b`; `EShapiro2/Moded-Types` (TGLP), commit `0426178`, and `10f9cf6` in `Guards.lean`.  `Original.lean`, `OriginalMaGLP.lean`, `OriginalDGLP.lean` and `TypingFaults.lean` have the text of these commits.  The other files have the text before the revision: GLP `23f5421`, IGLP `f0baae5` and `d04bfa4`, TGLP `95fb7ab`.  The examples of `Faults.lean` are against statements of that text.  Lean: `Grassroots/GLP/`; decisions 114 to 138.
 
 | Statement of the paper | Lean | State |
 |---|---|---|

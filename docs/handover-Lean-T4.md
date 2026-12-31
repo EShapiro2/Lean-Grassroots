@@ -13,7 +13,7 @@ Task: the Lean proofs of GLP (GLP-ICLP-2026), IGLP (CGLP) and TGLP (Moded-Types)
    - `main(Out?) :- allocate_mutual_reference(Ref, Out), stream_append(0.5, Ref?, Ref1), close_mutual_reference(Ref1?).` with `procedure main(Stream(Integer))` has the outcome [0.5].
 4. Soundness, SO Preservation and Deduction with guards are proved, if only the reader of a ground-guarded writer is repeated: `Guards.lean`, `GuardsFaults.lean`, decision 140, b1a05e3.
 5. Udi approved on 2026-12-31 that only the reader of a ground-guarded writer may be repeated (07:43 UTC), `MutualRef(X)`, `run/3` and the network output (08:01 UTC), as Papers and GLP #24 report.
-6. `docs/confirmation-2026-12-31-T4.md`: GLP 55d68af is confirmed; TGLP cd66dd7 waits for a text on the identity of `MutualRef(X)`; IGLP 64ab44d waits for two corrections on requests.
+6. `docs/confirmation-2026-12-31-T4.md`: GLP 55d68af, TGLP 10f9cf6 and IGLP 5aa059b are confirmed.
 7. Of the 894 programs that load, one file repeats a writer: `programs/tests/srsw/ground_writer_multi_ok.glp` of GLP.
 8. GLP 9b2cef0 is confirmed (15:27 UTC).
 9. `docs/soundness-and-the-root-2026-12-30.md`: every declaration of the root and every kernel against Soundness, with the programs, and the rules for `run` and for peers.
@@ -22,7 +22,7 @@ Task: the Lean proofs of GLP (GLP-ICLP-2026), IGLP (CGLP) and TGLP (Moded-Types)
 ## The next steps
 
 1. The mails of GLP #24 of 2026-12-31 are answered at 09:57 and 09:59 UTC, on the save, on two versions of the app, and on the commits.  Udi has not approved the save.  `docs/restart-2026-12-31` has the runs.
-2. Check the next commits of TGLP and IGLP, confirm them, and bring the quotations of the Lean files to them.
+2. ChatGPT reviews the three commits.  Check each correction that follows, and confirm the new commit.  The texts on the save and on two versions of the app wait for Udi.
 3. At Udi's approval bring the Lean text to the approved commits, and merge with the papers.
 
 ## How to work

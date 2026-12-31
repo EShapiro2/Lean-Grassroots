@@ -4,7 +4,7 @@ reader of a ground-guarded writer may occur more than once.  Each run is a run w
 instantiations of the clauses, and each instantiation is well-typed by the type of the unit goal
 that it reduces.  So SO Preservation, Computation is Deduction and Soundness hold with guards.
 Source: EShapiro2/GLP-ICLP-2026, branch revision, commit 55d68af, sections/glp.tex;
-EShapiro2/Moded-Types, branch revision, commit cd66dd7, sections/glp-semantics.tex.
+EShapiro2/Moded-Types, branch revision, commit 10f9cf6, sections/glp-semantics.tex.
 -/
 import Grassroots.GLP.Original
 
