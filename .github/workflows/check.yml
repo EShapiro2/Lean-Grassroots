@@ -1,9 +1,30 @@
 name: check
-on: [push, pull_request]
+# It runs once a night, if there was a commit on main since the night before, and when a session starts it by hand; no push starts it (Udi, 2026-12-30 18:53 UTC).
+on:
+  schedule:
+    - cron: '0 3 * * *'
+  workflow_dispatch:
+concurrency:
+  group: check
+  cancel-in-progress: true
 jobs:
+  changed:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    outputs:
+      yes: ${{ steps.since.outputs.yes }}
+    steps:
+      - uses: actions/checkout@v4
+      - id: since
+        run: |
+          if [ "$GITHUB_EVENT_NAME" = workflow_dispatch ] || [ $(( $(date +%s) - $(git log -1 --format=%ct) )) -lt 87000 ]; then echo "yes=1" >> "$GITHUB_OUTPUT"; fi
   check:
+    needs: changed
+    if: needs.changed.outputs.yes
     runs-on: ubuntu-latest
     steps:
+      - name: Free the disk of what the build does not use, since Mathlib and the project fill it
+        run: sudo rm -rf /usr/local/lib/android /usr/share/dotnet /opt/ghc /usr/local/.ghcup /opt/hostedtoolcache/CodeQL && df -h /
       - uses: actions/checkout@v4
       - uses: leanprover/lean-action@v1
         with:
