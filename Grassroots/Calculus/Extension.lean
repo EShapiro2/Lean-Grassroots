@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 5 and Appendix A: Lemma (Extension).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 568615b4,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit b0fd3ecf,
 sections/01d-grassroots.tex and sections/appendix-grassroots-proofs.tex.
 -/
 import Grassroots.Calculus.Observations
@@ -24,13 +24,13 @@ variable (W 𝒢 P) (σ : ℕ → Act TS Ag)
 open Classical in
 /-- A round considers the acts in the order of the enumeration: from the place `x.2` on, the first
 act that may be taken in the state `x.1`. -/
-noncomputable def extNext (x : State Ag × ℕ) : Option (Act TS Ag × ℕ) :=
+noncomputable def extNext (x : State TS Ag × ℕ) : Option (Act TS Ag × ℕ) :=
   if h : ∃ k, x.2 ≤ k ∧ MayBeTaken W 𝒢 P x.1 (σ k) then some (σ (Nat.find h), Nat.find h)
   else none
 
 variable {W 𝒢 P σ}
 
-theorem extNext_some {x : State Ag × ℕ} {a : Act TS Ag} {k : ℕ}
+theorem extNext_some {x : State TS Ag × ℕ} {a : Act TS Ag} {k : ℕ}
     (h : extNext W 𝒢 P σ x = some (a, k)) :
     x.2 ≤ k ∧ a = σ k ∧ MayBeTaken W 𝒢 P x.1 a ∧
       ∀ k', x.2 ≤ k' → MayBeTaken W 𝒢 P x.1 (σ k') → k ≤ k' := by
@@ -42,7 +42,7 @@ theorem extNext_some {x : State Ag × ℕ} {a : Act TS Ag} {k : ℕ}
   exact ⟨(Nat.find_spec hex).1, rfl, (Nat.find_spec hex).2,
     fun k' h1 h2 => Nat.find_min' hex ⟨h1, h2⟩⟩
 
-theorem extNext_none {x : State Ag × ℕ} (h : extNext W 𝒢 P σ x = none) :
+theorem extNext_none {x : State TS Ag × ℕ} (h : extNext W 𝒢 P σ x = none) :
     ∀ k, x.2 ≤ k → ¬ MayBeTaken W 𝒢 P x.1 (σ k) := by
   classical
   unfold extNext at h
@@ -53,7 +53,7 @@ theorem extNext_none {x : State Ag × ℕ} (h : extNext W 𝒢 P σ x = none) :
 variable (W 𝒢 P σ)
 
 /-- The states of the extension, each with its place in the enumeration. -/
-noncomputable def extSeq (s0 : State Ag) : ℕ → State Ag × ℕ
+noncomputable def extSeq (s0 : State TS Ag) : ℕ → State TS Ag × ℕ
   | 0 => (s0, 0)
   | m + 1 =>
     match extNext W 𝒢 P σ (extSeq s0 m) with

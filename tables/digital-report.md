@@ -1,6 +1,6 @@
 # The rows of Grassroots Contracts: The Digital Sphere
 
-The paper: `EShapiro2/DigitalRealisation-of-Grassroots-Contracts` at `c843150250c6b02a47d1691fd0acf296be0d5811`.  The formalisation: `EShapiro2/Lean-Grassroots` at `63b5e47eaf50166c6f0c1565dee12e2daa6bb742` with changes not committed.
+The paper: `EShapiro2/DigitalRealisation-of-Grassroots-Contracts` at `bd862e09d841f90fce4f5ef169f7315aa652dbf8`.  The formalisation: `EShapiro2/Lean-Grassroots` at `63b5e47eaf50166c6f0c1565dee12e2daa6bb742`.
 
 - Rows: 13.
 - Definitions and theorems of the paper: 7, of them not formalised: 2.

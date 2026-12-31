@@ -299,7 +299,7 @@ section
 variable {TS : TypeSystem} {Ag : Type} {W : World TS Ag} {𝒢 : Set (Contract TS)} {P : Set Ag}
 
 /-- The values that a volition has. -/
-def headVals (i : Volition Ag) : Set (Tm Ag) :=
+def headVals (i : Volition TS Ag) : Set (Tm Ag) :=
   (Tm.leaf '' i.parts) ∪ {u | ∃ l ∈ i.head, ∃ t ∈ l.atom.args, Sub (Tm.map some u) t}
 
 theorem headVals_finite (a : Act TS Ag) : (headVals (a.volition W (sig 𝒢))).Finite := by
@@ -443,12 +443,12 @@ theorem merged_finite (C : Imp TS) :
 contracts, of which the agent is an initiator, with the literals of the body by which it has the values
 true at it, and with one of finitely many volitions if they have a guard. -/
 theorem acts_finite (Ch : Choice W 𝒢 P) (h𝒢 : 𝒢.Finite) (p : P) {s : LocalState Ag} (hs : s.Finite)
-    {I : Set (Volition Ag)} (hI : I.Finite) :
+    {I : Set (Volition TS Ag)} (hI : I.Finite) :
     {g : ActOver W 𝒢 P | InitiatorAt W 𝒢 g.1 p.1 ∧ Ch.rules.condInit g p s ∧
       (g.1.guards W ≠ ∅ → g.1.volition W (sig 𝒢) ∈ I)}.Finite := by
   classical
   obtain ⟨x, hx⟩ := p
-  let I' : Set (Volition Ag) := {i | i ∈ I ∧ ∃ a : Act TS Ag, a.volition W (sig 𝒢) = i}
+  let I' : Set (Volition TS Ag) := {i | i ∈ I ∧ ∃ a : Act TS Ag, a.volition W (sig 𝒢) = i}
   let H : Set (Tm Ag) := ⋃ i ∈ I', headVals i
   have hH : H.Finite := (hI.subset fun i (h : i ∈ I') => h.1).biUnion fun i hi => by
     obtain ⟨-, a, rfl⟩ := hi; exact headVals_finite a

@@ -20,7 +20,7 @@ variable {TS : TypeSystem} {Ag : Type} (W : World TS Ag) (𝒢 : Set (Contract T
 /-! ## The agents of an act, and those that its conditions name -/
 
 /-- The agents of a volition: its participants and the agents that occur in its head. -/
-def AgentOf (i : Volition Ag) (q : Ag) : Prop :=
+def AgentOf (i : Volition TS Ag) (q : Ag) : Prop :=
   q ∈ i.parts ∨ ∃ l ∈ i.head, ∃ t ∈ l.atom.args, t.Occurs (some q)
 
 /-- "The conditions on `x` name an agent `z` if `z` occurs in a primitive atom of `B_x`."

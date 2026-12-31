@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 3.2: Observations (Consent), (First act) and Lemma
 (Functional predicates).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 568615b4, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit b0fd3ecf, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Truth
 
@@ -11,7 +11,7 @@ variable {TS : TypeSystem} {Ag : Type} {W : World TS Ag} {𝒢 : Set (Contract T
 
 /-! ## Transitions and runs -/
 
-theorem Step.mayBeTaken {s s' : State Ag} {a : Act TS Ag} (h : Step W 𝒢 P s (.act a) s') :
+theorem Step.mayBeTaken {s s' : State TS Ag} {a : Act TS Ag} (h : Step W 𝒢 P s (.act a) s') :
     MayBeTaken W 𝒢 P s a ∧
       s' = ⟨produce (sig 𝒢) s.conf (a.head W (sig 𝒢)), {x ∈ s.wills | x.2 ≠ a.volition W (sig 𝒢)}⟩ := by
   cases h with
@@ -19,7 +19,7 @@ theorem Step.mayBeTaken {s s' : State Ag} {a : Act TS Ag} (h : Step W 𝒢 P s (
 
 /-- "An act changes the local states of its participants only", and Will and Unwill change no
 local state. -/
-theorem Step.conf_eq {s s' : State Ag} {l : Label TS Ag} {p : Ag} (h : Step W 𝒢 P s l s')
+theorem Step.conf_eq {s s' : State TS Ag} {l : Label TS Ag} {p : Ag} (h : Step W 𝒢 P s l s')
     (hp : ∀ a, l = .act a → p ∉ a.participants W) : s'.conf p = s.conf p := by
   cases h with
   | will => rfl
@@ -27,7 +27,7 @@ theorem Step.conf_eq {s s' : State Ag} {l : Label TS Ag} {p : Ag} (h : Step W �
   | act h => exact produce_of_not_participant (hp _ rfl)
 
 /-- A volition is willed for persons and for operated agents. -/
-theorem Step.wills_kind {s s' : State Ag} {l : Label TS Ag} (h : Step W 𝒢 P s l s')
+theorem Step.wills_kind {s s' : State TS Ag} {l : Label TS Ag} (h : Step W 𝒢 P s l s')
     (hs : ∀ x ∈ s.wills, W.person x.1 ∨ W.operated x.1) :
     ∀ x ∈ s'.wills, W.person x.1 ∨ W.operated x.1 := by
   cases h with
@@ -41,7 +41,7 @@ theorem Step.wills_kind {s s' : State Ag} {l : Label TS Ag} (h : Step W 𝒢 P s
 
 /-- Before an agent has a local state that is not empty, a volition is willed for it only if it is a
 person. -/
-theorem Step.wills_person {s s' : State Ag} {l : Label TS Ag} {p : Ag} (h : Step W 𝒢 P s l s')
+theorem Step.wills_person {s s' : State TS Ag} {l : Label TS Ag} {p : Ag} (h : Step W 𝒢 P s l s')
     (hp : s.conf p = ∅) (hs : ∀ i, (p, i) ∈ s.wills → W.person p) :
     ∀ i, (p, i) ∈ s'.wills → W.person p := by
   cases h with
@@ -58,7 +58,7 @@ namespace Run
 variable (r : Run W 𝒢 P)
 
 /-- Induction on the states of a run. -/
-theorem induction {Inv : State Ag → Prop} (h0 : Inv State.initial)
+theorem induction {Inv : State TS Ag → Prop} (h0 : Inv State.initial)
     (hstep : ∀ n l, r.label n = some l → Inv (r.state n) → Inv (r.state (n + 1))) :
     ∀ n, Inv (r.state n) := by
   intro n
@@ -201,7 +201,7 @@ variable (hS : ContractSet.WellFormed 𝒢)
 include hS
 
 /-- The case of a functional predicate of which the act adds the atom `A`. -/
-theorem MayBeTaken.produce_functional_aux {s : State Ag} {a : Act TS Ag}
+theorem MayBeTaken.produce_functional_aux {s : State TS Ag} {a : Act TS Ag}
     (h : MayBeTaken W 𝒢 P s a) {p : Ag} {A B : GAtom Ag}
     (hA : (⟨false, p, A.up⟩ : GLit Ag) ∈ a.head W (sig 𝒢))
     (hB : B ∈ produce (sig 𝒢) s.conf (a.head W (sig 𝒢)) p)
@@ -517,7 +517,7 @@ Implies: `MayBeTaken W 𝒢 P s a` is that the act may be taken in the state `s`
 (`IsLocalState`) has at most one atom of each functional predicate for each `t₁, …, tₖ`.  The Lean
 statement has also that the local state of `c'` is finite and of primitive atoms, and that the same
 holds of each counted predicate. -/
-theorem MayBeTaken.produce_isLocalState {s : State Ag} {a : Act TS Ag}
+theorem MayBeTaken.produce_isLocalState {s : State TS Ag} {a : Act TS Ag}
     (h : MayBeTaken W 𝒢 P s a) {p : Ag} (hl : IsLocalState (sig 𝒢) (s.conf p)) :
     IsLocalState (sig 𝒢) (produce (sig 𝒢) s.conf (a.head W (sig 𝒢)) p) := by
   refine ⟨produce_finite hl.finite, ?_, ?_, ?_⟩
@@ -543,7 +543,7 @@ theorem MayBeTaken.produce_isLocalState {s : State Ag} {a : Act TS Ag}
     exact ⟨_, m, hm, h1⟩
 
 /-- A transition of `𝒢` over `P` is between two states of `𝒢` over `P`. -/
-theorem Step.isOver {s s' : State Ag} {l : Label TS Ag} (h : Step W 𝒢 P s l s')
+theorem Step.isOver {s s' : State TS Ag} {l : Label TS Ag} (h : Step W 𝒢 P s l s')
     (hs : s.IsOver W 𝒢 P) : s'.IsOver W 𝒢 P := by
   cases h with
   | will hv ho hp hn =>

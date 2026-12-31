@@ -6,7 +6,7 @@ Check: `sh scripts/check.sh`.
 
 ## Grassroots Contracts Calculus
 
-Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `568615b4` of its branch `revision` (2026-12-30), the whole paper compared, which Udi has not yet approved.  Lean: `Grassroots/Calculus/`.  A row says where Lean has less than the paper, and the rows with "not in Lean" are not proved.
+Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `b0fd3ecf` of its branch `revision` (2026-12-31), the whole paper compared, which Udi has not yet approved.  Lean: `Grassroots/Calculus/`.  A row says where Lean has less than the paper, and the rows with "not in Lean" are not proved.
 
 Lean is wider than the paper in one thing that each theorem has: a declaration of a predicate has no number and no types of its arguments, so an atom is not checked against it (`Decl`, decision 110).
 
@@ -136,7 +136,7 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 
 ## Implementing Volition-Guarded Multiagent Atomic Transactions (IVMAT)
 
-Source: `EShapiro2/IVMAT`, commit `b88a995` of its branch `revision` (2026-12-30).  From `259839e`, the commit that the Lean files name, it differs in one sentence of Section 3, in Definition (Answer) of Section 7, in the merge, the senders of two messages, a no and an example of Section 8, in one sentence of the proof of Completeness and one of the proof of Own Acts, and in two sentences of Appendix B; decision 211 has those that Lean has.  The Lean files are of its Sections 2 to 9 and its Appendix A of proofs.  Udi has not yet approved it.  Lean: `Grassroots/IVMAT/`.
+Source: `EShapiro2/IVMAT`, commit `bf70e92` of its branch `revision` (2026-12-31).  From `b88a995` it differs in the implication of a volition (decision 214), and in the buttons, the new phones and the approvals of Appendix B.  From `259839e`, the commit that the Lean files name, it differs in one sentence of Section 3, in Definition (Answer) of Section 7, in the merge, the senders of two messages, a no and an example of Section 8, in one sentence of the proof of Completeness and one of the proof of Own Acts, and in two sentences of Appendix B; decision 211 has those that Lean has.  The Lean files are of its Sections 2 to 9 and its Appendix A of proofs.  Udi has not yet approved it.  Lean: `Grassroots/IVMAT/`.
 
 | Statement of the paper | Lean | State |
 |---|---|---|

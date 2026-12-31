@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 3.2, Definition (Operational semantics).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 568615b4, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit b0fd3ecf, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Syntax
 
@@ -185,7 +185,7 @@ def WellTyped : Prop := ∀ x ∈ a.imp.vars, W.hasType (a.val x) (a.imp.ty x)
 
 /-- "The ground instance is proper if each two variables over agents with the same value are possibly
 one, and `C′` is well-formed and creates the agents that `C` creates.  A proper ground instance of an
-implication of `G` in `𝒢`, taken with `G`, is an act of `G`."
+implication `C` of `G` in `𝒢`, taken with `C` and `G`, is an act of `C` and of `G`."
 Difference: representation.  Decision 136. -/
 structure IsAct (𝒢 : Set (Contract TS)) : Prop where
   mem : a.contract ∈ 𝒢
@@ -361,40 +361,41 @@ structure Ready (W : World TS Ag) (𝒢 : Set (Contract TS)) (c : Config Ag) (a 
 
 /-! ## Volitions and states -/
 
-/-- "The pair `⟨A ⊢ h⟩` is the volition of an act with participants `A` and head `h`."
-Difference: representation.  Decision 3. -/
-@[ext] structure Volition (Ag : Type) where
+/-- "The triple `⟨C, A ⊢ h⟩` is the volition of an act of `C` with participants `A` and head `h`."
+Difference: representation.  Decisions 3, 214. -/
+@[ext] structure Volition (TS : TypeSystem) (Ag : Type) where
+  imp : Imp TS
   parts : Set Ag
   head : Set (GLit Ag)
 
 /-- The volition of an act. -/
-def Act.volition (W : World TS Ag) (S : Sig TS) (a : Act TS Ag) : Volition Ag :=
-  ⟨a.participants W, {l | l ∈ a.head W S}⟩
+def Act.volition (W : World TS Ag) (S : Sig TS) (a : Act TS Ag) : Volition TS Ag :=
+  ⟨a.imp, a.participants W, {l | l ∈ a.head W S}⟩
 
 /-- The volition `i` is of an act that `p` guards.
-"The pair `⟨A ⊢ h⟩` is the volition of an act with participants `A` and head `h`."
+"The triple `⟨C, A ⊢ h⟩` is the volition of an act of `C` with participants `A` and head `h`."
 "`i` a volition over `P` of an act that `p` guards"
 Difference: reading.  Decision 13. -/
-def GuardsVolition (W : World TS Ag) (𝒢 : Set (Contract TS)) (p : Ag) (i : Volition Ag) : Prop :=
+def GuardsVolition (W : World TS Ag) (𝒢 : Set (Contract TS)) (p : Ag) (i : Volition TS Ag) : Prop :=
   ∃ a : Act TS Ag, a.IsAct W 𝒢 ∧ a.volition W (sig 𝒢) = i ∧ p ∈ a.guards W
 
 /-- "It is a volition over `P` if `A ⊆ P` and the atoms of `h` have only agents of `P`."
 Difference: none. -/
-def Volition.Over (i : Volition Ag) (P : Set Ag) : Prop :=
+def Volition.Over (i : Volition TS Ag) (P : Set Ag) : Prop :=
   i.parts ⊆ P ∧ ∀ l ∈ i.head, ∀ t ∈ l.atom.args, ∀ q, t.Occurs (some q) → q ∈ P
 
 /-- A configuration with the wills.
 "The volitions of `W_p = {i : (p, i) ∈ W}` are willed for `p`."
 Difference: representation.  Decision 11. -/
-@[ext] structure State (Ag : Type) where
+@[ext] structure State (TS : TypeSystem) (Ag : Type) where
   conf : Config Ag
-  wills : Set (Ag × Volition Ag)
+  wills : Set (Ag × Volition TS Ag)
 
 /-- "A configuration `c` over `P` with `W` is a state `(c, W)` of `𝒢` over `P`."
 "Let `W` be a finite set of pairs `(p, i)` of an agent `p ∈ P` that is a person or operated and a
 volition `i` over `P` of an act that `p` guards."
 Difference: reading.  Decisions 11, 13. -/
-structure State.IsOver (W : World TS Ag) (𝒢 : Set (Contract TS)) (P : Set Ag) (s : State Ag) :
+structure State.IsOver (W : World TS Ag) (𝒢 : Set (Contract TS)) (P : Set Ag) (s : State TS Ag) :
     Prop where
   local_ : ∀ p, IsLocalState (sig 𝒢) (s.conf p)
   outside : ∀ p, p ∉ P → s.conf p = ∅
@@ -404,7 +405,7 @@ structure State.IsOver (W : World TS Ag) (𝒢 : Set (Contract TS)) (P : Set Ag)
 
 /-- "In the initial state of `𝒢` over `P` each local state is empty and `W` is empty."
 Difference: representation.  Decision 11. -/
-def State.initial : State Ag := ⟨fun _ => ∅, ∅⟩
+def State.initial : State TS Ag := ⟨fun _ => ∅, ∅⟩
 
 /-! ## Transitions -/
 
@@ -412,8 +413,8 @@ def State.initial : State Ag := ⟨fun _ => ∅, ∅⟩
 "The transition by Act takes the act, and transitions that take different acts are different."
 Difference: representation.  Decision 104. -/
 inductive Label (TS : TypeSystem) (Ag : Type)
-  | will (p : Ag) (i : Volition Ag)
-  | unwill (p : Ag) (i : Volition Ag)
+  | will (p : Ag) (i : Volition TS Ag)
+  | unwill (p : Ag) (i : Volition TS Ag)
   | act (a : Act TS Ag)
 
 section Transitions
@@ -421,7 +422,7 @@ variable (W : World TS Ag) (𝒢 : Set (Contract TS)) (P : Set Ag)
 
 /-- "An act may be taken in a state if the premises of Act hold of it."
 Difference: none. -/
-structure MayBeTaken (s : State Ag) (a : Act TS Ag) : Prop where
+structure MayBeTaken (s : State TS Ag) (a : Act TS Ag) : Prop where
   isAct : a.IsAct W 𝒢
   parts : a.participants W ⊆ P
   ready : Ready W 𝒢 s.conf a
@@ -431,13 +432,13 @@ structure MayBeTaken (s : State Ag) (a : Act TS Ag) : Prop where
 "A transition of `𝒢` over `P` is between two states of `𝒢` over `P`, by one of three rules, with
 its label on the arrow:"
 Difference: widening.  Decisions 13, 104. -/
-inductive Step : State Ag → Label TS Ag → State Ag → Prop
-  | will {c : Config Ag} {w : Set (Ag × Volition Ag)} {p : Ag} {i : Volition Ag} :
+inductive Step : State TS Ag → Label TS Ag → State TS Ag → Prop
+  | will {c : Config Ag} {w : Set (Ag × Volition TS Ag)} {p : Ag} {i : Volition TS Ag} :
       GuardsVolition W 𝒢 p i → i.Over P → (W.person p ∨ W.operated p ∧ c p ≠ ∅) → (p, i) ∉ w →
       Step ⟨c, w⟩ (.will p i) ⟨c, insert (p, i) w⟩
-  | unwill {c : Config Ag} {w : Set (Ag × Volition Ag)} {p : Ag} {i : Volition Ag} :
+  | unwill {c : Config Ag} {w : Set (Ag × Volition TS Ag)} {p : Ag} {i : Volition TS Ag} :
       (p, i) ∈ w → Step ⟨c, w⟩ (.unwill p i) ⟨c, w \ {(p, i)}⟩
-  | act {s : State Ag} {a : Act TS Ag} : MayBeTaken W 𝒢 P s a →
+  | act {s : State TS Ag} {a : Act TS Ag} : MayBeTaken W 𝒢 P s a →
       Step s (.act a) ⟨produce (sig 𝒢) s.conf (a.head W (sig 𝒢)), {x ∈ s.wills | x.2 ≠ a.volition W (sig 𝒢)}⟩
 
 /-- "A finite or infinite sequence of transitions of `𝒢` over `P` from the initial state of `𝒢`
@@ -445,7 +446,7 @@ over `P` is a run of `𝒢` over `P`."  A finite run is here the sequence that r
 state, with no label from there on.
 Difference: representation, widening.  Decisions 14, 15. -/
 structure Run where
-  state : ℕ → State Ag
+  state : ℕ → State TS Ag
   label : ℕ → Option (Label TS Ag)
   init : state 0 = State.initial
   step : ∀ n l, label n = some l → Step W 𝒢 P (state n) l (state (n + 1))

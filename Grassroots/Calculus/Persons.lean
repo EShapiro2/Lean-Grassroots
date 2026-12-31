@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 3.2, Observation (Persons).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 568615b4, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit b0fd3ecf, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Observations
 
@@ -47,7 +47,7 @@ condition on the implications, by decision 50.  `(r.state n).conf` is a configur
 theorem persons (r : Run W 𝒢 P) {ψ : Pred} {j : ℕ} (hψ : PersonAt 𝒢 ψ j) (n : ℕ) {p : Ag}
     {A : GAtom Ag} (hA : A ∈ (r.state n).conf p) (hpred : A.pred = ψ) {q : Ag}
     (hq : ArgIs p A j q) : W.person q := by
-  have hstepInv : ∀ (s s' : State Ag) (l : Label TS Ag), Step W 𝒢 P s l s' →
+  have hstepInv : ∀ (s s' : State TS Ag) (l : Label TS Ag), Step W 𝒢 P s l s' →
       ((∀ p, ∀ A ∈ s.conf p, A.pred ≠ Pred.person) ∧
         (∀ p, ∀ A ∈ s.conf p, A.pred = ψ → ∀ q, ArgIs p A j q → W.person q)) →
       ((∀ p, ∀ A ∈ s'.conf p, A.pred ≠ Pred.person) ∧

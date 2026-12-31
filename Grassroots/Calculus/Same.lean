@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 3.2: two representations of one ground instance (decision 137) have the
 same head, body, participants, guards and volition, and may be taken in the same states.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 568615b4, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit b0fd3ecf, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Truth
 
@@ -77,7 +77,7 @@ theorem Agree.created (h : a.Agree b) : a.created W = b.created W := by
   rw [h.2.2 x (Imp.agents_subset_vars hx.2.1)]
 
 theorem Agree.volition (h : a.Agree b) (S : Sig TS) : a.volition W S = b.volition W S := by
-  simp only [Act.volition, h.head, h.participants]
+  simp only [Act.volition, h.head, h.participants, h.2.1]
 
 theorem merge_agents_vars {C : Imp TS} {S : Sig TS} {val : Var → Tm Ag} (hf : C.Form) {x : Var}
     (hx : x ∈ (C.merge S val).agents) : x ∈ C.vars := by
@@ -103,7 +103,7 @@ theorem Agree.isAct (hS : ContractSet.WellFormed 𝒢) (h : a.Agree b) (ha : a.I
     · rw [e3 x (merge_agents_vars hf hx.2.1)]
     · rw [e3 x (Imp.agents_subset_vars hx.2.1)]
 
-theorem Agree.mayBeTaken (hS : ContractSet.WellFormed 𝒢) (h : a.Agree b) {s : State Ag}
+theorem Agree.mayBeTaken (hS : ContractSet.WellFormed 𝒢) (h : a.Agree b) {s : State TS Ag}
     (ha : MayBeTaken W 𝒢 P s a) : MayBeTaken W 𝒢 P s b := by
   obtain ⟨h1, h2, ⟨r1, r2, r3, r4⟩, h4⟩ := ha
   simp only [Act.Undertakes, h.head, h.body, h.participants, h.guards, h.created, h.1,
@@ -133,7 +133,7 @@ theorem Same.trans {S : Sig TS} {c : Act TS Ag} (h : a.Same W S b) (h' : b.Same 
     h.participants.trans h'.participants, h.created.trans h'.created⟩
 
 theorem Same.volition {S : Sig TS} (h : a.Same W S b) : a.volition W S = b.volition W S := by
-  simp only [Act.volition, h.participants, h.head]
+  simp only [Act.volition, h.participants, h.head, h.imp]
 
 /-- One act produces one configuration. -/
 theorem Same.produce {S : Sig TS} (h : a.Same W S b) (c : Config Ag) :
@@ -142,7 +142,7 @@ theorem Same.produce {S : Sig TS} (h : a.Same W S b) (c : Config Ag) :
   simp only [Calculus.produce, Calculus.add, Calculus.remove, h.head]
 
 /-- The conditions of an act are of the act, and of no ground instance of it. -/
-theorem Same.mayBeTaken (h : a.Same W (sig 𝒢) b) (hb : b.IsAct W 𝒢) {s : State Ag}
+theorem Same.mayBeTaken (h : a.Same W (sig 𝒢) b) (hb : b.IsAct W 𝒢) {s : State TS Ag}
     (ha : MayBeTaken W 𝒢 P s a) : MayBeTaken W 𝒢 P s b := by
   obtain ⟨h1, h2, ⟨r1, r2, r3, r4⟩, h4⟩ := ha
   simp only [Act.Undertakes, h.head, h.participants, h.guards, h.created, h.contract,

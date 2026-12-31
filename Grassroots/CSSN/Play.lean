@@ -1,7 +1,7 @@
 /-
 Runs of a contract given by data, computed: a check, by computation, that an act may be taken in a state whose atoms
 are a list, and the list after it.  With it Lean decides that a list of acts is taken in a run.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 568615b4, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit b0fd3ecf, sections/01b-contract-object.tex.
 -/
 import Grassroots.CSSN.Properties
 import Grassroots.Calculus.Activity
@@ -145,7 +145,7 @@ section
 variable {TS : TypeSystem} {Ag : Type} {W : World TS Ag} {𝒢 : Set (Contract TS)} {P : Set Ag}
 
 /-- A ready act over `P` whose guards are persons, or operated agents with a local state, comes to be taken. -/
-theorem reach_act {s : State Ag} {a : Act TS Ag} (ha : a.IsAct W 𝒢) (ho : (a.volition W (sig 𝒢)).Over P)
+theorem reach_act {s : State TS Ag} {a : Act TS Ag} (ha : a.IsAct W 𝒢) (ho : (a.volition W (sig 𝒢)).Over P)
     (hr : Ready W 𝒢 s.conf a) {L : List Ag} (hL : ∀ q ∈ a.guards W, q ∈ L)
     (hg : ∀ q ∈ a.guards W, W.person q ∨ W.operated q ∧ s.conf q ≠ ∅) :
     ∃ s', Reach W 𝒢 P s s' ∧ s'.conf = produce (sig 𝒢) s.conf (a.head W (sig 𝒢)) := by
@@ -172,7 +172,7 @@ theorem reach_act {s : State Ag} {a : Act TS Ag} (ha : a.IsAct W 𝒢) (ho : (a.
 end
 
 /-- The state `s` of a run over `V` has the atoms `db`, and the agents of `U` have undertaken the contract. -/
-structure Rep (F : FContract) (V U : List ℕ) (db : List Row) (s : State ℕ) : Prop where
+structure Rep (F : FContract) (V U : List ℕ) (db : List Row) (s : State TS ℕ) : Prop where
   reach : Reach (world F) F.set {p | p ∈ V} State.initial s
   rows : ∀ p t ts, t ≠ "undertake" → (Has F s.conf p t ts ↔ ∃ as, (p, t, as) ∈ db ∧ ts = as.map Arg.tm)
   undertaken : ∀ p ∈ U, Undertaken s.conf p F.text ∧ Undertaken s.conf p TI
@@ -199,7 +199,7 @@ theorem Rep.undertake {V U db s} (h : Rep F V U db s) {p : ℕ} (hp : p ∈ V) (
   · exact ⟨s, h.reach, h.rows, fun q hq => h.undertaken q (by rcases List.mem_cons.1 hq with rfl | hq <;> assumption),
       fun q hq => h.empty q fun h => hq (List.mem_cons_of_mem _ h)⟩
   have hW := hF.wellFormed
-  have one : ∀ {K : Contract TS} {s : State ℕ}, K ∈ F.set → (∀ T ∈ K.supers, Undertaken s.conf p T) →
+  have one : ∀ {K : Contract TS} {s : State TS ℕ}, K ∈ F.set → (∀ T ∈ K.supers, Undertaken s.conf p T) →
       ¬ Undertaken s.conf p K.text → ∃ s', Reach (world F) F.set {p | p ∈ V} s s' ∧
         ∀ q A, A ∈ s'.conf q ↔ A ∈ s.conf q ∨ q = p ∧ A = undertakeAtom K.text := by
     intro K s hK h3 h4

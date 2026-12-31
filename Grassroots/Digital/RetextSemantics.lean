@@ -167,15 +167,15 @@ Difference: none. -/
 def retextConf (f : String → String) (c : Config Ag) : Config Ag := fun p => Atom.retext f '' c p
 
 /-- A volition with `f(T)` for each canonical text `T`. -/
-def Volition.retext (f : String → String) (i : Volition Ag) : Volition Ag :=
-  ⟨i.parts, Lit.retext f '' i.head⟩
+def Volition.retext (f : String → String) (i : Volition TS Ag) : Volition TS Ag :=
+  ⟨i.imp.retext f, i.parts, Lit.retext f '' i.head⟩
 
 /-- A will with `f(T)` for each canonical text `T`. -/
-def retextWill (f : String → String) (x : Ag × Volition Ag) : Ag × Volition Ag :=
+def retextWill (f : String → String) (x : Ag × Volition TS Ag) : Ag × Volition TS Ag :=
   (x.1, x.2.retext f)
 
 /-- A state with `f(T)` for each canonical text `T`. -/
-def State.retext (f : String → String) (s : State Ag) : State Ag :=
+def State.retext (f : String → String) (s : State TS Ag) : State TS Ag :=
   ⟨retextConf f s.conf, retextWill f '' s.wills⟩
 
 /-- A label with `f(T)` for each canonical text `T`. -/
@@ -189,32 +189,32 @@ theorem retextConf_cancel {f g : String → String} (h : ∀ s, g (f s) = s) (c 
   funext p
   simp only [retextConf, Set.image_image, Atom.retext_cancel h, Set.image_id']
 
-theorem Volition.retext_cancel {f g : String → String} (h : ∀ s, g (f s) = s) (i : Volition Ag) :
+theorem Volition.retext_cancel {f g : String → String} (h : ∀ s, g (f s) = s) (i : Volition TS Ag) :
     (i.retext f).retext g = i := by
   cases i
-  simp only [Volition.retext, Set.image_image, Lit.retext_cancel h, Set.image_id']
+  simp only [Volition.retext, Set.image_image, Lit.retext_cancel h, Set.image_id', Imp.retext_cancel h]
 
 theorem Volition.retext_injective {f g : String → String} (h : ∀ s, g (f s) = s) :
-    Function.Injective (Volition.retext f : Volition Ag → Volition Ag) :=
+    Function.Injective (Volition.retext f : Volition TS Ag → Volition TS Ag) :=
   Function.LeftInverse.injective (g := Volition.retext g) (Volition.retext_cancel h)
 
-theorem retextWill_cancel {f g : String → String} (h : ∀ s, g (f s) = s) (x : Ag × Volition Ag) :
+theorem retextWill_cancel {f g : String → String} (h : ∀ s, g (f s) = s) (x : Ag × Volition TS Ag) :
     retextWill g (retextWill f x) = x := by
   cases x
   simp only [retextWill, Volition.retext_cancel h]
 
 theorem retextWill_injective {f g : String → String} (h : ∀ s, g (f s) = s) :
-    Function.Injective (retextWill f : Ag × Volition Ag → Ag × Volition Ag) :=
+    Function.Injective (retextWill f : Ag × Volition TS Ag → Ag × Volition TS Ag) :=
   Function.LeftInverse.injective (g := retextWill g) (retextWill_cancel h)
 
-theorem State.retext_cancel {f g : String → String} (h : ∀ s, g (f s) = s) (s : State Ag) :
+theorem State.retext_cancel {f g : String → String} (h : ∀ s, g (f s) = s) (s : State TS Ag) :
     (s.retext f).retext g = s := by
   cases s
   simp only [State.retext, retextConf_cancel h, Set.image_image, retextWill_cancel h,
     Set.image_id']
 
 theorem State.retext_initial (f : String → String) :
-    (State.initial : State Ag).retext f = State.initial := by
+    (State.initial : State TS Ag).retext f = State.initial := by
   simp only [State.retext, State.initial, Set.image_empty, State.mk.injEq, and_true]
   funext p
   simp only [retextConf, Set.image_empty]
@@ -527,20 +527,20 @@ theorem Act.Same.retext {a b : Act TS Ag} (h : a.Same (W.pull e) (sig 𝒢) b) :
   participants := by rw [Act.retext_participants, Act.retext_participants, h.participants]
   created := by rw [Act.retext_created, Act.retext_created, h.created]
 
-theorem GuardsVolition.retext {p : Ag} {i : Volition Ag} (h : GuardsVolition (W.pull e) 𝒢 p i) :
+theorem GuardsVolition.retext {p : Ag} {i : Volition TS Ag} (h : GuardsVolition (W.pull e) 𝒢 p i) :
     GuardsVolition W (Contract.retext e ν '' 𝒢) p (i.retext e) := by
   obtain ⟨a, ha, rfl, hg⟩ := h
   exact ⟨a.retext e ν, ha.retext e ν, Act.retext_volition W e ν (sig_retext e ν 𝒢) a,
     by rw [Act.retext_guards]; exact hg⟩
 
-theorem Volition.Over.retext (f : String → String) {i : Volition Ag} (h : i.Over P) :
+theorem Volition.Over.retext (f : String → String) {i : Volition TS Ag} (h : i.Over P) :
     (i.retext f).Over P := by
   refine ⟨h.1, ?_⟩
   rintro _ ⟨l, hl, rfl⟩ t ht q hq
   obtain ⟨t0, ht0, rfl⟩ := List.mem_map.1 ht
   exact h.2 l hl t0 ht0 q (Tm.occurs_retext.1 hq)
 
-theorem MayBeTaken.retext {s : State Ag} {a : Act TS Ag} (h : MayBeTaken (W.pull e) 𝒢 P s a) :
+theorem MayBeTaken.retext {s : State TS Ag} {a : Act TS Ag} (h : MayBeTaken (W.pull e) 𝒢 P s a) :
     MayBeTaken W (Contract.retext e ν '' 𝒢) P (s.retext e) (a.retext e ν) where
   isAct := h.isAct.retext e ν
   parts := by
@@ -553,7 +553,7 @@ theorem MayBeTaken.retext {s : State Ag} {a : Act TS Ag} (h : MayBeTaken (W.pull
     rw [Act.retext_volition W e ν (sig_retext e ν 𝒢)]
     exact ⟨(q, a.volition (W.pull e) (sig 𝒢)), h.willed q hq, rfl⟩
 
-theorem Step.retext {s s' : State Ag} {l : Label TS Ag} (h : Step (W.pull e) 𝒢 P s l s') :
+theorem Step.retext {s s' : State TS Ag} {l : Label TS Ag} (h : Step (W.pull e) 𝒢 P s l s') :
     Step W (Contract.retext e ν '' 𝒢) P (s.retext e) (l.retext e ν) (s'.retext e) := by
   cases h with
   | @will c w p i hi ho hp hn =>
@@ -571,7 +571,7 @@ theorem Step.retext {s s' : State Ag} {l : Label TS Ag} (h : Step (W.pull e) �
   | @act s a hm =>
     have hS := sig_retext e ν 𝒢
     have hst : (⟨produce (sig 𝒢) s.conf (a.head (W.pull e) (sig 𝒢)),
-        {x ∈ s.wills | x.2 ≠ a.volition (W.pull e) (sig 𝒢)}⟩ : State Ag).retext e =
+        {x ∈ s.wills | x.2 ≠ a.volition (W.pull e) (sig 𝒢)}⟩ : State TS Ag).retext e =
         ⟨produce (sig (Contract.retext e ν '' 𝒢)) (s.retext e).conf
             ((a.retext e ν).head W (sig (Contract.retext e ν '' 𝒢))),
           {x ∈ (s.retext e).wills |
@@ -626,7 +626,7 @@ theorem ready_retext_iff {c : Config Ag} {a : Act TS Ag} :
       Ready (W.pull e) 𝒢 c a :=
   ⟨Ready.of_retext e ν, Ready.retext e ν⟩
 
-theorem MayBeTaken.of_retext {s : State Ag} {a : Act TS Ag}
+theorem MayBeTaken.of_retext {s : State TS Ag} {a : Act TS Ag}
     (h : MayBeTaken W (Contract.retext e ν '' 𝒢) P (s.retext e) a) :
     MayBeTaken (W.pull e) 𝒢 P s (a.retext e.symm ν.symm) := by
   have h' : MayBeTaken ((W.pull e).pull e.symm) (Contract.retext e ν '' 𝒢) P (s.retext e) a := by

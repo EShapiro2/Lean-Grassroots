@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 3.3, the contracts considered.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit 568615b4,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit b0fd3ecf,
 sections/01b2-realising.tex.
 -/
 import Grassroots.Calculus.Commute

@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 3: facts of the definitions that the proofs use.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 568615b4, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit b0fd3ecf, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Semantics
 
@@ -734,7 +734,7 @@ theorem IsAct.of_injective (hS : ContractSet.WellFormed 𝒢) (hG : a.contract �
 
 /-- An agent for which a volition may be willed is a participant of its acts. -/
 theorem _root_.Grassroots.Calculus.GuardsVolition.mem_parts (hS : ContractSet.WellFormed 𝒢) {p : Ag}
-    {i : Volition Ag} (h : GuardsVolition W 𝒢 p i) : p ∈ i.parts := by
+    {i : Volition TS Ag} (h : GuardsVolition W 𝒢 p i) : p ∈ i.parts := by
   obtain ⟨a, ha, rfl, hg⟩ := h
   exact guards_subset (ha.impIn.form hS ha.mem) hg
 

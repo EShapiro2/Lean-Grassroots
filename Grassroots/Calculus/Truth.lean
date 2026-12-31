@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 3.2: facts of truth, and of the literals of a head, that the
 proofs use.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 568615b4, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit b0fd3ecf, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Basic
 

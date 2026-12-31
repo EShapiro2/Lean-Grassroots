@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 5 and Appendix A: Proposition (No privileged agent).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 568615b4,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit b0fd3ecf,
 sections/01d-grassroots.tex and sections/appendix-grassroots-proofs.tex.
 -/
 import Grassroots.Calculus.Observations
@@ -81,32 +81,32 @@ def permConf (σ : Equiv.Perm Ag) (c : Config Ag) : Config Ag :=
   fun p => mapAtom σ '' c (σ.symm p)
 
 /-- A volition under `σ`. -/
-def Volition.perm (σ : Ag → Ag) (i : Volition Ag) : Volition Ag :=
-  ⟨σ '' i.parts, permLit σ '' i.head⟩
+def Volition.perm (σ : Ag → Ag) (i : Volition TS Ag) : Volition TS Ag :=
+  ⟨i.imp, σ '' i.parts, permLit σ '' i.head⟩
 
-theorem Volition.perm_cancel {σ τ : Ag → Ag} (h : ∀ a, τ (σ a) = a) (i : Volition Ag) :
+theorem Volition.perm_cancel {σ τ : Ag → Ag} (h : ∀ a, τ (σ a) = a) (i : Volition TS Ag) :
     (i.perm σ).perm τ = i := by
   cases i
   simp only [Volition.perm, Set.image_image, h, permLit_cancel h, Set.image_id']
 
 theorem Volition.perm_injective {σ τ : Ag → Ag} (h : ∀ a, τ (σ a) = a) :
-    Function.Injective (Volition.perm σ : Volition Ag → Volition Ag) :=
+    Function.Injective (Volition.perm σ : Volition TS Ag → Volition TS Ag) :=
   Function.LeftInverse.injective (g := Volition.perm τ) (Volition.perm_cancel h)
 
 /-- A will under `σ`. -/
-def permWill (σ : Ag → Ag) (x : Ag × Volition Ag) : Ag × Volition Ag := (σ x.1, x.2.perm σ)
+def permWill (σ : Ag → Ag) (x : Ag × Volition TS Ag) : Ag × Volition TS Ag := (σ x.1, x.2.perm σ)
 
-theorem permWill_cancel {σ τ : Ag → Ag} (h : ∀ a, τ (σ a) = a) (x : Ag × Volition Ag) :
+theorem permWill_cancel {σ τ : Ag → Ag} (h : ∀ a, τ (σ a) = a) (x : Ag × Volition TS Ag) :
     permWill τ (permWill σ x) = x := by
   cases x
   simp only [permWill, h, Volition.perm_cancel h]
 
 theorem permWill_injective {σ τ : Ag → Ag} (h : ∀ a, τ (σ a) = a) :
-    Function.Injective (permWill σ : Ag × Volition Ag → Ag × Volition Ag) :=
+    Function.Injective (permWill σ : Ag × Volition TS Ag → Ag × Volition TS Ag) :=
   Function.LeftInverse.injective (g := permWill τ) (permWill_cancel h)
 
 /-- A state under `σ`. -/
-def State.perm (σ : Equiv.Perm Ag) (s : State Ag) : State Ag :=
+def State.perm (σ : Equiv.Perm Ag) (s : State TS Ag) : State TS Ag :=
   ⟨permConf σ s.conf, permWill σ '' s.wills⟩
 
 /-- A label under `σ`. -/
@@ -128,13 +128,13 @@ theorem permConf_cancel {σ τ : Equiv.Perm Ag} (h : ∀ a, τ (σ a) = a) (c : 
   simp only [permConf, Set.image_image, mapAtom_cancel h, Set.image_id', h1,
     Equiv.symm_apply_apply]
 
-theorem State.perm_cancel {σ τ : Equiv.Perm Ag} (h : ∀ a, τ (σ a) = a) (s : State Ag) :
+theorem State.perm_cancel {σ τ : Equiv.Perm Ag} (h : ∀ a, τ (σ a) = a) (s : State TS Ag) :
     (s.perm σ).perm τ = s := by
   cases s
   simp only [State.perm, permConf_cancel h, Set.image_image, permWill_cancel h, Set.image_id']
 
 theorem State.perm_initial (σ : Equiv.Perm Ag) :
-    (State.initial : State Ag).perm σ = State.initial := by
+    (State.initial : State TS Ag).perm σ = State.initial := by
   simp only [State.perm, State.initial, Set.image_empty, State.mk.injEq, and_true]
   funext p
   simp only [permConf, Set.image_empty]
@@ -554,7 +554,7 @@ theorem Act.Same.perm {a b : Act TS Ag} (h : a.Same W (sig 𝒢) b) (ha : a.IsAc
   · rw [Act.perm_participants σ fa ta, Act.perm_participants σ fb tb, h.participants]
   · rw [Act.perm_created σ fa ta, Act.perm_created σ fb tb, h.created]
 
-theorem GuardsVolition.perm {p : Ag} {i : Volition Ag} (h : GuardsVolition W 𝒢 p i) :
+theorem GuardsVolition.perm {p : Ag} {i : Volition TS Ag} (h : GuardsVolition W 𝒢 p i) :
     GuardsVolition W 𝒢 (σ p) (i.perm σ) := by
   obtain ⟨a, ha, rfl, hg⟩ := h
   have hf := ha.impIn.form hS ha.mem
@@ -563,7 +563,7 @@ theorem GuardsVolition.perm {p : Ag} {i : Volition Ag} (h : GuardsVolition W �
   exact ⟨p, hg, rfl⟩
 
 omit hS hσ in
-theorem Volition.Over.perm {i : Volition Ag} (h : i.Over P) : (i.perm σ).Over (σ '' P) := by
+theorem Volition.Over.perm {i : Volition TS Ag} (h : i.Over P) : (i.perm σ).Over (σ '' P) := by
   refine ⟨Set.image_mono h.1, ?_⟩
   rintro _ ⟨l, hl, rfl⟩ t ht q hq
   obtain ⟨t0, ht0, rfl⟩ := List.mem_map.1 ht
@@ -574,7 +574,7 @@ theorem Volition.Over.perm {i : Volition Ag} (h : i.Over P) : (i.perm σ).Over (
     obtain rfl : q = σ a := by simpa using hqa
     exact ⟨a, h.2 l hl t0 ht0 a ha, rfl⟩
 
-theorem MayBeTaken.perm {s : State Ag} {a : Act TS Ag} (h : MayBeTaken W 𝒢 P s a) :
+theorem MayBeTaken.perm {s : State TS Ag} {a : Act TS Ag} (h : MayBeTaken W 𝒢 P s a) :
     MayBeTaken W 𝒢 (σ '' P) (s.perm σ) (a.perm σ) := by
   have hf := h.isAct.impIn.form hS h.isAct.mem
   have ht := h.isAct.wellTyped
@@ -589,7 +589,7 @@ theorem MayBeTaken.perm {s : State Ag} {a : Act TS Ag} (h : MayBeTaken W 𝒢 P 
 
 /-- "A state `e` of `𝒢` over `P` has a transition to `e′` by a rule exactly if `σ(e)`, a state of
 `𝒢` over `σ(P)`, has a transition to `σ(e′)` by that rule." -/
-theorem Step.perm {s s' : State Ag} {l : Label TS Ag} (h : Step W 𝒢 P s l s') :
+theorem Step.perm {s s' : State TS Ag} {l : Label TS Ag} (h : Step W 𝒢 P s l s') :
     Step W 𝒢 (σ '' P) (s.perm σ) (l.perm σ) (s'.perm σ) := by
   cases h with
   | @will c w p i hi ho pers hn =>
@@ -610,7 +610,7 @@ theorem Step.perm {s s' : State Ag} {l : Label TS Ag} (h : Step W 𝒢 P s l s')
     have ht := hm.isAct.wellTyped
     have hst : (⟨produce (sig 𝒢) s.conf (a.head W (sig 𝒢)),
         {x ∈ s.wills | x.2 ≠ a.volition W (sig 𝒢)}⟩ :
-        State Ag).perm σ =
+        State TS Ag).perm σ =
         ⟨produce (sig 𝒢) (s.perm σ).conf ((a.perm σ).head W (sig 𝒢)),
           {x ∈ (s.perm σ).wills | x.2 ≠ (a.perm σ).volition W (sig 𝒢)}⟩ := by
       simp only [State.perm, Act.perm_head σ hf ht (s_cancel σ), produce_perm, Act.perm_volition σ hf ht (s_cancel σ),

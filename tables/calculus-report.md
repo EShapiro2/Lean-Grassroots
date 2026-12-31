@@ -1,6 +1,6 @@
 # The rows of Grassroots Contracts Calculus
 
-The paper: `EShapiro2/GCC-Grassroots-Contracts-Calculus` at `568615b4ad0d224be47e68ca2c63593b654215d9`.  The formalisation: `EShapiro2/Lean-Grassroots` at `63b5e47eaf50166c6f0c1565dee12e2daa6bb742` with changes not committed.
+The paper: `EShapiro2/GCC-Grassroots-Contracts-Calculus` at `b0fd3ecf6096831bc8432c64c924acfd95200dbf`.  The formalisation: `EShapiro2/Lean-Grassroots` at `b14c4c05e06c4a8e2f16e71487652e448d4a1189` with changes not committed.
 
 - Rows: 194.
 - Definitions and theorems of the paper: 53, of them not formalised: 4.

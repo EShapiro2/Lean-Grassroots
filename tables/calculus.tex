@@ -1,10 +1,10 @@
 % The rows of the Lean formalisation of Grassroots Contracts Calculus.
 % Made by scripts/tables.py of EShapiro2/Lean-Grassroots; do not edit.
-% The paper: EShapiro2/GCC-Grassroots-Contracts-Calculus at 568615b4ad0d224be47e68ca2c63593b654215d9.
-% The formalisation: EShapiro2/Lean-Grassroots at 63b5e47eaf50166c6f0c1565dee12e2daa6bb742 (with changes not committed).
+% The paper: EShapiro2/GCC-Grassroots-Contracts-Calculus at b0fd3ecf6096831bc8432c64c924acfd95200dbf.
+% The formalisation: EShapiro2/Lean-Grassroots at b14c4c05e06c4a8e2f16e71487652e448d4a1189 (with changes not committed).
 % The file that inputs this one defines \LeanTable, \LeanRow, \LeanNotFormalised, LeanSentences, LeanDecl
 % (a verbatim environment) and \LeanArgument, and the macros of the paper.
-\LeanTable{calculus}{EShapiro2/GCC-Grassroots-Contracts-Calculus}{568615b4ad0d224be47e68ca2c63593b654215d9}{EShapiro2/Lean-Grassroots}{63b5e47eaf50166c6f0c1565dee12e2daa6bb742}
+\LeanTable{calculus}{EShapiro2/GCC-Grassroots-Contracts-Calculus}{b0fd3ecf6096831bc8432c64c924acfd95200dbf}{EShapiro2/Lean-Grassroots}{b14c4c05e06c4a8e2f16e71487652e448d4a1189}
 
 \LeanRow{Grassroots.Calculus.Run.speechActs}{def}{Grassroots/Calculus/Activity.lean}{24}{representation}{19}
 \begin{LeanSentences}
@@ -646,7 +646,7 @@ Let $\varphi$ be a functional primitive predicate.
 Each local state of $c'$ has at most one atom $\varphi(t_1, \ldots, t_k, v)$ for each $t_1, \ldots, t_k$.
 \end{LeanSentences}
 \begin{LeanDecl}
-theorem MayBeTaken.produce_isLocalState {s : State Ag} {a : Act TS Ag}
+theorem MayBeTaken.produce_isLocalState {s : State TS Ag} {a : Act TS Ag}
     (h : MayBeTaken W 𝒢 P s a) {p : Ag} (hl : IsLocalState (sig 𝒢) (s.conf p)) :
     IsLocalState (sig 𝒢) (produce (sig 𝒢) s.conf (a.head W (sig 𝒢)) p)
 \end{LeanDecl}
@@ -1430,7 +1430,7 @@ def WellTyped : Prop := ∀ x ∈ a.imp.vars, W.hasType (a.val x) (a.imp.ty x)
 \begin{LeanSentences}
 \LeanSource{Definition}{Act}{def:ground-act}
 The ground instance is \emph{proper} if each two variables over agents with the same value are possibly one, and $C'$ is well-formed and creates the agents that $C$ creates.
-A proper ground instance of an implication of $G$ in $\mathcal{G}$, taken with $G$, is an \emph{act} of $G$.
+A proper ground instance of an implication $C$ of $G$ in $\mathcal{G}$, taken with $C$ and $G$, is an \emph{act} of $C$ and of $G$.
 \end{LeanSentences}
 \begin{LeanDecl}
 structure IsAct (𝒢 : Set (Contract TS)) : Prop where
@@ -1615,57 +1615,58 @@ structure Ready (W : World TS Ag) (𝒢 : Set (Contract TS)) (c : Config Ag) (a 
     (p ∉ a.guards W → p ∉ a.created W → ¬ W.person p ∧ Undertaken c p a.contract.text)
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Volition}{structure}{Grassroots/Calculus/Semantics.lean}{366}{representation}{3}
+\LeanRow{Grassroots.Calculus.Volition}{structure}{Grassroots/Calculus/Semantics.lean}{366}{representation}{3, 214}
 \begin{LeanSentences}
 \LeanSource{Definition}{Volition and state}{def:state}
-The pair $\langle A \vdash h \rangle$ is the \emph{volition} of an act with participants $A$ and head $h$.
+The triple $\langle C, A \vdash h \rangle$ is the \emph{volition} of an act of $C$ with participants $A$ and head $h$.
 \end{LeanSentences}
 \begin{LeanDecl}
-@[ext] structure Volition (Ag : Type) where
+@[ext] structure Volition (TS : TypeSystem) (Ag : Type) where
+  imp : Imp TS
   parts : Set Ag
   head : Set (GLit Ag)
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.GuardsVolition}{def}{Grassroots/Calculus/Semantics.lean}{378}{reading}{13}
+\LeanRow{Grassroots.Calculus.GuardsVolition}{def}{Grassroots/Calculus/Semantics.lean}{379}{reading}{13}
 \begin{LeanSentences}
 \LeanSource{Definition}{Volition and state}{def:state}
-The pair $\langle A \vdash h \rangle$ is the \emph{volition} of an act with participants $A$ and head $h$.
+The triple $\langle C, A \vdash h \rangle$ is the \emph{volition} of an act of $C$ with participants $A$ and head $h$.
 Let $W$ be a finite set of pairs $(p, i)$ of an agent $p \in P$ that is a person or operated and a volition $i$ over $P$ of an act that $p$ guards.
 \end{LeanSentences}
 \begin{LeanDecl}
-def GuardsVolition (W : World TS Ag) (𝒢 : Set (Contract TS)) (p : Ag) (i : Volition Ag) : Prop :=
+def GuardsVolition (W : World TS Ag) (𝒢 : Set (Contract TS)) (p : Ag) (i : Volition TS Ag) : Prop :=
   ∃ a : Act TS Ag, a.IsAct W 𝒢 ∧ a.volition W (sig 𝒢) = i ∧ p ∈ a.guards W
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Volition.Over}{def}{Grassroots/Calculus/Semantics.lean}{383}{none}{}
+\LeanRow{Grassroots.Calculus.Volition.Over}{def}{Grassroots/Calculus/Semantics.lean}{384}{none}{}
 \begin{LeanSentences}
 \LeanSource{Definition}{Volition and state}{def:state}
 It is a volition \emph{over} $P$ if $A \subseteq P$ and the atoms of $h$ have only agents of $P$.
 \end{LeanSentences}
 \begin{LeanDecl}
-def Volition.Over (i : Volition Ag) (P : Set Ag) : Prop :=
+def Volition.Over (i : Volition TS Ag) (P : Set Ag) : Prop :=
   i.parts ⊆ P ∧ ∀ l ∈ i.head, ∀ t ∈ l.atom.args, ∀ q, t.Occurs (some q) → q ∈ P
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.State}{structure}{Grassroots/Calculus/Semantics.lean}{389}{representation}{11}
+\LeanRow{Grassroots.Calculus.State}{structure}{Grassroots/Calculus/Semantics.lean}{390}{representation}{11}
 \begin{LeanSentences}
 \LeanSource{Definition}{Volition and state}{def:state}
 The volitions of $W_p = \{i : (p, i) \in W\}$ are \emph{willed for} $p$.
 \end{LeanSentences}
 \begin{LeanDecl}
-@[ext] structure State (Ag : Type) where
+@[ext] structure State (TS : TypeSystem) (Ag : Type) where
   conf : Config Ag
-  wills : Set (Ag × Volition Ag)
+  wills : Set (Ag × Volition TS Ag)
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.State.IsOver}{structure}{Grassroots/Calculus/Semantics.lean}{397}{reading}{11, 13}
+\LeanRow{Grassroots.Calculus.State.IsOver}{structure}{Grassroots/Calculus/Semantics.lean}{398}{reading}{11, 13}
 \begin{LeanSentences}
 \LeanSource{Definition}{Volition and state}{def:state}
 Let $W$ be a finite set of pairs $(p, i)$ of an agent $p \in P$ that is a person or operated and a volition $i$ over $P$ of an act that $p$ guards.
 A configuration $c$ over $P$ with $W$ is a \emph{state} $(c, W)$ of $\mathcal{G}$ over $P$.
 \end{LeanSentences}
 \begin{LeanDecl}
-structure State.IsOver (W : World TS Ag) (𝒢 : Set (Contract TS)) (P : Set Ag) (s : State Ag) :
+structure State.IsOver (W : World TS Ag) (𝒢 : Set (Contract TS)) (P : Set Ag) (s : State TS Ag) :
     Prop where
   local_ : ∀ p, IsLocalState (sig 𝒢) (s.conf p)
   outside : ∀ p, p ∉ P → s.conf p = ∅
@@ -1674,28 +1675,28 @@ structure State.IsOver (W : World TS Ag) (𝒢 : Set (Contract TS)) (P : Set Ag)
     GuardsVolition W 𝒢 x.1 x.2 ∧ x.2.Over P
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.State.initial}{def}{Grassroots/Calculus/Semantics.lean}{407}{representation}{11}
+\LeanRow{Grassroots.Calculus.State.initial}{def}{Grassroots/Calculus/Semantics.lean}{408}{representation}{11}
 \begin{LeanSentences}
 \LeanSource{Definition}{Volition and state}{def:state}
 In the \emph{initial state} of $\mathcal{G}$ over $P$ each local state is empty and $W$ is empty.
 \end{LeanSentences}
 \begin{LeanDecl}
-def State.initial : State Ag := ⟨fun _ => ∅, ∅⟩
+def State.initial : State TS Ag := ⟨fun _ => ∅, ∅⟩
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Label}{inductive}{Grassroots/Calculus/Semantics.lean}{414}{representation}{104}
+\LeanRow{Grassroots.Calculus.Label}{inductive}{Grassroots/Calculus/Semantics.lean}{415}{representation}{104}
 \begin{LeanSentences}
 \LeanSource{Definition}{Transition}{def:transition}
 The transition by Act \emph{takes} the act, and transitions that take different acts are different.
 \end{LeanSentences}
 \begin{LeanDecl}
 inductive Label (TS : TypeSystem) (Ag : Type)
-  | will (p : Ag) (i : Volition Ag)
-  | unwill (p : Ag) (i : Volition Ag)
+  | will (p : Ag) (i : Volition TS Ag)
+  | unwill (p : Ag) (i : Volition TS Ag)
   | act (a : Act TS Ag)
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.MayBeTaken}{structure}{Grassroots/Calculus/Semantics.lean}{424}{none}{}
+\LeanRow{Grassroots.Calculus.MayBeTaken}{structure}{Grassroots/Calculus/Semantics.lean}{425}{none}{}
 \begin{LeanSentences}
 \LeanSource{Definition}{Transition}{def:transition}
 A \emph{transition} of $\mathcal{G}$ over $P$ is between two states of $\mathcal{G}$ over $P$, by one of three rules, with its label on the arrow:
@@ -1705,14 +1706,14 @@ A \emph{transition} of $\mathcal{G}$ over $P$ is between two states of $\mathcal
 An act \emph{may be taken} in a state if the premises of Act hold of it.
 \end{LeanSentences}
 \begin{LeanDecl}
-structure MayBeTaken (s : State Ag) (a : Act TS Ag) : Prop where
+structure MayBeTaken (s : State TS Ag) (a : Act TS Ag) : Prop where
   isAct : a.IsAct W 𝒢
   parts : a.participants W ⊆ P
   ready : Ready W 𝒢 s.conf a
   willed : ∀ q ∈ a.guards W, (q, a.volition W (sig 𝒢)) ∈ s.wills
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Step}{inductive}{Grassroots/Calculus/Semantics.lean}{434}{widening}{13, 104}
+\LeanRow{Grassroots.Calculus.Step}{inductive}{Grassroots/Calculus/Semantics.lean}{435}{widening}{13, 104}
 \begin{LeanSentences}
 \LeanSource{Definition}{Transition}{def:transition}
 A \emph{transition} of $\mathcal{G}$ over $P$ is between two states of $\mathcal{G}$ over $P$, by one of three rules, with its label on the arrow:
@@ -1722,31 +1723,31 @@ A \emph{transition} of $\mathcal{G}$ over $P$ is between two states of $\mathcal
 An act \emph{may be taken} in a state if the premises of Act hold of it.
 \end{LeanSentences}
 \begin{LeanDecl}
-inductive Step : State Ag → Label TS Ag → State Ag → Prop
-  | will {c : Config Ag} {w : Set (Ag × Volition Ag)} {p : Ag} {i : Volition Ag} :
+inductive Step : State TS Ag → Label TS Ag → State TS Ag → Prop
+  | will {c : Config Ag} {w : Set (Ag × Volition TS Ag)} {p : Ag} {i : Volition TS Ag} :
       GuardsVolition W 𝒢 p i → i.Over P → (W.person p ∨ W.operated p ∧ c p ≠ ∅) → (p, i) ∉ w →
       Step ⟨c, w⟩ (.will p i) ⟨c, insert (p, i) w⟩
-  | unwill {c : Config Ag} {w : Set (Ag × Volition Ag)} {p : Ag} {i : Volition Ag} :
+  | unwill {c : Config Ag} {w : Set (Ag × Volition TS Ag)} {p : Ag} {i : Volition TS Ag} :
       (p, i) ∈ w → Step ⟨c, w⟩ (.unwill p i) ⟨c, w \ {(p, i)}⟩
-  | act {s : State Ag} {a : Act TS Ag} : MayBeTaken W 𝒢 P s a →
+  | act {s : State TS Ag} {a : Act TS Ag} : MayBeTaken W 𝒢 P s a →
       Step s (.act a) ⟨produce (sig 𝒢) s.conf (a.head W (sig 𝒢)), {x ∈ s.wills | x.2 ≠ a.volition W (sig 𝒢)}⟩
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Run}{structure}{Grassroots/Calculus/Semantics.lean}{447}{representation, widening}{14, 15}
+\LeanRow{Grassroots.Calculus.Run}{structure}{Grassroots/Calculus/Semantics.lean}{448}{representation, widening}{14, 15}
 \begin{LeanSentences}
 \LeanSource{Definition}{Run}{def:run}
 A finite or infinite sequence of transitions of $\mathcal{G}$ over $P$ from the initial state of $\mathcal{G}$ over $P$ is a \emph{run} of $\mathcal{G}$ over $P$.
 \end{LeanSentences}
 \begin{LeanDecl}
 structure Run where
-  state : ℕ → State Ag
+  state : ℕ → State TS Ag
   label : ℕ → Option (Label TS Ag)
   init : state 0 = State.initial
   step : ∀ n l, label n = some l → Step W 𝒢 P (state n) l (state (n + 1))
   stop : ∀ n, label n = none → state (n + 1) = state n ∧ label (n + 1) = none
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Run.Correct}{def}{Grassroots/Calculus/Semantics.lean}{465}{representation}{14, 137}
+\LeanRow{Grassroots.Calculus.Run.Correct}{def}{Grassroots/Calculus/Semantics.lean}{466}{representation}{14, 137}
 \begin{LeanSentences}
 \LeanSource{Definition}{Run}{def:run}
 A run is \emph{correct} if each act that may be taken in every state of a suffix of it is taken in that suffix; the last state of a finite run is a suffix of it.
@@ -1756,7 +1757,7 @@ def Run.Correct (r : Run W 𝒢 P) : Prop :=
   ∀ a n, (∀ m, n ≤ m → MayBeTaken W 𝒢 P (r.state m) a) → ∃ m, n ≤ m ∧ ∃ b, r.Takes m b ∧ a.Same W (sig 𝒢) b
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Contract.withSupers}{def}{Grassroots/Calculus/Semantics.lean}{476}{none}{}
+\LeanRow{Grassroots.Calculus.Contract.withSupers}{def}{Grassroots/Calculus/Semantics.lean}{477}{none}{}
 \begin{LeanSentences}
 \LeanSource{Definition}{Run}{def:run}
 A \emph{run} of a contract $G$ of $\mathcal{G}$ over $P$ is a run over $P$ of $G$ with its supercontracts.
@@ -1766,7 +1767,7 @@ def Contract.withSupers (𝒢 : Set (Contract TS)) (G : Contract TS) : Set (Cont
   {K | K ∈ 𝒢 ∧ (K = G ∨ K.text ∈ G.supers)}
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Setting}{structure}{Grassroots/Calculus/Semantics.lean}{482}{none}{}
+\LeanRow{Grassroots.Calculus.Setting}{structure}{Grassroots/Calculus/Semantics.lean}{483}{none}{}
 \begin{LeanSentences}
 \LeanSource{Definition}{Set of contracts}{def:sets}
 The canonical texts of the contracts of $\mathcal{G}$ are the values of the type \emph{contract}.
@@ -2635,7 +2636,7 @@ The \emph{machine state} of an agent has a local state and a finite sequence of 
 Its initial machine state has the initial local state and the empty sequence.
 \end{LeanSentences}
 \begin{LeanDecl}
-abbrev MState (Ag : Type) := LocalState Ag × List (Volition Ag)
+abbrev MState (TS : TypeSystem) (Ag : Type) := LocalState Ag × List (Volition TS Ag)
 \end{LeanDecl}
 
 \LeanRow{Grassroots.Calculus.InducesT}{structure}{Grassroots/Calculus/VolitionGuarded.lean}{46}{representation}{73}
@@ -2648,7 +2649,7 @@ They add $i$ at the end of the sequence of each agent of $A$.
 \end{LeanSentences}
 \begin{LeanDecl}
 structure InducesT (W : World TS Ag) (𝒢 : Set (Contract TS)) (a : Act TS Ag)
-    (g : VGTrans Ag (MState Ag)) : Prop where
+    (g : VGTrans Ag (MState TS Ag)) : Prop where
   isAct : a.IsAct W 𝒢
   parts : g.trans.parts = a.participants W
   local_ : ∀ p, IsLocalState (sig 𝒢) (g.trans.src p).1
@@ -2664,7 +2665,7 @@ structure InducesT (W : World TS Ag) (𝒢 : Set (Contract TS)) (a : Act TS Ag)
 Let $R$ be the set of the volition-guarded transactions that the acts of the contracts of $\mathcal{G}$ induce, and $\sim$ the equivalence of the transactions that acts with the same volition induce.
 \end{LeanSentences}
 \begin{LeanDecl}
-def vgSpec (W : World TS Ag) (𝒢 : Set (Contract TS)) : VSpec Ag (MState Ag) where
+def vgSpec (W : World TS Ag) (𝒢 : Set (Contract TS)) : VSpec Ag (MState TS Ag) where
   vg := {g | ∃ a, InducesT W 𝒢 a g}
   ite := ∅
 \end{LeanDecl}
@@ -2675,7 +2676,7 @@ def vgSpec (W : World TS Ag) (𝒢 : Set (Contract TS)) : VSpec Ag (MState Ag) w
 Let $R$ be the set of the volition-guarded transactions that the acts of the contracts of $\mathcal{G}$ induce, and $\sim$ the equivalence of the transactions that acts with the same volition induce.
 \end{LeanSentences}
 \begin{LeanDecl}
-def sameVol (W : World TS Ag) (𝒢 : Set (Contract TS)) (t t' : MTrans Ag (MState Ag)) : Prop :=
+def sameVol (W : World TS Ag) (𝒢 : Set (Contract TS)) (t t' : MTrans Ag (MState TS Ag)) : Prop :=
   ∃ a a' g g', InducesT W 𝒢 a g ∧ InducesT W 𝒢 a' g' ∧ g.trans = t ∧ g'.trans = t' ∧
     a.volition W (sig 𝒢) = a'.volition W (sig 𝒢)
 \end{LeanDecl}
@@ -2686,7 +2687,7 @@ def sameVol (W : World TS Ag) (𝒢 : Set (Contract TS)) (t t' : MTrans Ag (MSta
 For $P \subset \Pi$, let $S(P)$ be the set of the machine states whose atoms and volitions have only agents of $P$.
 \end{LeanSentences}
 \begin{LeanDecl}
-def localStates (𝒢 : Set (Contract TS)) : LocalStates Ag (MState Ag) where
+def localStates (𝒢 : Set (Contract TS)) : LocalStates Ag (MState TS Ag) where
   S := fun P => {m | IsLocalState (sig 𝒢) m.1 ∧ (∀ q, Records m.1 q → q ∈ P) ∧ ∀ i ∈ m.2, i.Over P}
   init := fun _ => ⟨⟨Set.finite_empty, fun _ h => h.elim, fun _ h => h.elim, fun _ h => h.elim⟩,
     fun _ ⟨_, h, _⟩ => h.elim, fun _ h => absurd h List.not_mem_nil⟩
@@ -2694,38 +2695,38 @@ def localStates (𝒢 : Set (Contract TS)) : LocalStates Ag (MState Ag) where
     ⟨(hs.2.2 i hi).1.trans hPP', fun l hl t ht q hq => hPP' ((hs.2.2 i hi).2 l hl t ht q hq)⟩⟩
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.vgProtocol}{def}{Grassroots/Calculus/VolitionGuarded.lean}{216}{representation}{73}
+\LeanRow{Grassroots.Calculus.vgProtocol}{def}{Grassroots/Calculus/VolitionGuarded.lean}{214}{representation}{73}
 \begin{LeanSentences}
 \LeanSource{Definition}{Agent configurations}{def:agent-configurations}
 Let $\mathcal{F}$ be the volitional transactions-based protocol over $R$, $S$ and $\sim$~\cite[Definition Volitional Transactions-Based Protocol]{lewis2026volitional}.
 \end{LeanSentences}
 \begin{LeanDecl}
-noncomputable def vgProtocol (W : World TS Ag) (𝒢 : Set (Contract TS)) : Protocol Ag (AState Ag (MState Ag)) :=
-  vProtocol (localStates 𝒢) (vgSpec W 𝒢) (sameVol W 𝒢) (vgPSpec W 𝒢)
+noncomputable def vgProtocol (hS : ContractSet.WellFormed 𝒢) (W : World TS Ag) : Protocol Ag (AState Ag (MState TS Ag)) :=
+  vProtocol (localStates 𝒢) (vgSpec W 𝒢) (sameVol W 𝒢) (vgPSpec hS W)
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.clsOfVol}{def}{Grassroots/Calculus/VolitionGuarded.lean}{224}{reading}{75}
+\LeanRow{Grassroots.Calculus.clsOfVol}{def}{Grassroots/Calculus/VolitionGuarded.lean}{222}{reading}{75}
 \begin{LeanSentences}
 \LeanSource{Definition}{Agent configurations}{def:agent-configurations}
 If the acts with a volition induce any transactions, these constitute the \emph{class} of the volition.
 \end{LeanSentences}
 \begin{LeanDecl}
-def clsOfVol (W : World TS Ag) (𝒢 : Set (Contract TS)) (i : Volition Ag) :
-    Set (MTrans Ag (MState Ag)) :=
+def clsOfVol (W : World TS Ag) (𝒢 : Set (Contract TS)) (i : Volition TS Ag) :
+    Set (MTrans Ag (MState TS Ag)) :=
   {t | ∃ a g, InducesT W 𝒢 a g ∧ g.trans = t ∧ a.volition W (sig 𝒢) = i}
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.OverP}{def}{Grassroots/Calculus/VolitionGuarded.lean}{256}{reading}{75}
+\LeanRow{Grassroots.Calculus.OverP}{def}{Grassroots/Calculus/VolitionGuarded.lean}{254}{reading}{75}
 \begin{LeanSentences}
 \LeanSource{Definition}{Agent configurations}{def:agent-configurations}
 A class is \emph{over} $P$ if it has a transaction with participants in $P$ and machine states in $S(P)$.
 \end{LeanSentences}
 \begin{LeanDecl}
-def OverP (W : World TS Ag) (𝒢 : Set (Contract TS)) (P : Set Ag) (i : Volition Ag) : Prop :=
+def OverP (W : World TS Ag) (𝒢 : Set (Contract TS)) (P : Set Ag) (i : Volition TS Ag) : Prop :=
   ∃ t, t ∈ clsOfVol W 𝒢 i ∧ t ∈ ((vgSpec W 𝒢).restrictTo (localStates 𝒢) P).TR
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.acfg}{def}{Grassroots/Calculus/VolitionGuarded.lean}{292}{representation}{73}
+\LeanRow{Grassroots.Calculus.acfg}{def}{Grassroots/Calculus/VolitionGuarded.lean}{290}{representation}{73}
 \begin{LeanSentences}
 \LeanSource{Definition}{Agent configurations}{def:agent-configurations}
 The \emph{agent configuration} of a state of a run of $\mathcal{G}$ over $P$ has a machine state and a volitional state for each agent.
@@ -2733,31 +2734,31 @@ The machine state has the local state of the agent and, in their order, the voli
 The volitional state has the classes over $P$ of the volitions willed for the agent.
 \end{LeanSentences}
 \begin{LeanDecl}
-def acfg (W : World TS Ag) (𝒢 : Set (Contract TS)) (P : Set Ag) (e : Past Ag) (s : State Ag) :
-    AConfig Ag (MState Ag) :=
+def acfg (W : World TS Ag) (𝒢 : Set (Contract TS)) (P : Set Ag) (e : Past TS Ag) (s : State TS Ag) :
+    AConfig Ag (MState TS Ag) :=
   fun p => ({K | ∃ i, (p, i) ∈ s.wills ∧ OverP W 𝒢 P i ∧ K = clsOfVol W 𝒢 i}, s.conf p, e p)
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Run.agentConfigs}{def}{Grassroots/Calculus/VolitionGuarded.lean}{299}{reading}{76}
+\LeanRow{Grassroots.Calculus.Run.agentConfigs}{def}{Grassroots/Calculus/VolitionGuarded.lean}{297}{reading}{76}
 \begin{LeanSentences}
 \LeanSource{Definition}{Agent configurations}{def:agent-configurations}
 The \emph{agent configurations} of a run of $\mathcal{G}$ over $P$ are those of its states, in their order, with consecutive equal ones taken once.
 \end{LeanSentences}
 \begin{LeanDecl}
-noncomputable def Run.agentConfigs (r : Run W 𝒢 P) : ℕ → Option (AConfig Ag (MState Ag)) :=
+noncomputable def Run.agentConfigs (r : Run W 𝒢 P) : ℕ → Option (AConfig Ag (MState TS Ag)) :=
   once (fun n => acfg W 𝒢 P (r.past n) (r.state n))
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.volition\_guarded\_safe}{theorem}{Grassroots/Calculus/VolitionGuarded.lean}{614}{widening}{15, 77}
+\LeanRow{Grassroots.Calculus.volition\_guarded\_safe}{theorem}{Grassroots/Calculus/VolitionGuarded.lean}{612}{widening}{15, 77}
 \begin{LeanSentences}
 \LeanSource{Proposition}{Volition-guarded transactions}{prop:vmat}
 The agent configurations of each run of $\mathcal{G}$ over $P$ are a safe run of $\mathcal{F}(P)$.
 \end{LeanSentences}
 \begin{LeanDecl}
 theorem volition_guarded_safe (r : Run W 𝒢 P) :
-    ((vgProtocol W 𝒢).sys P).IsRun r.agentConfigs ∧ ((vgProtocol W 𝒢).sys P).Safe r.agentConfigs
+    ((vgProtocol hS W).sys P).IsRun r.agentConfigs ∧ ((vgProtocol hS W).sys P).Safe r.agentConfigs
 \end{LeanDecl}
-\LeanArgument{A run of the paper is a run of Lean, by decisions 14 and 15.  `(vgProtocol W 𝒢).sys P` is
+\LeanArgument{A run of the paper is a run of Lean, by decisions 14 and 15.  `(vgProtocol hS W).sys P` is
 `𝓕(P)`, and `r.agentConfigs` is the sequence of the agent configurations of `r`, by decision 76. 
 `IsRun` and `Safe` are a run and a safe run of a transition system, of the VMAT paper.  The Lean
 statement assumes that `𝒢` is well-formed.}

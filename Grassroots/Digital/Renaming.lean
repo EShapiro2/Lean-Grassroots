@@ -17,9 +17,9 @@ variable {TS : TypeSystem} {Ag : Type}
 /-- A transition of `𝒢` over `P`: its two states, its label, and that it is by one of the three rules of
 the Calculus. -/
 @[ext] structure Trans (W : World TS Ag) (𝒢 : Set (Contract TS)) (P : Set Ag) where
-  src : State Ag
+  src : State TS Ag
   label : Label TS Ag
-  dst : State Ag
+  dst : State TS Ag
   step : Step W 𝒢 P src label dst
 
 /-- What a transition of `ℋ`, with label `l`, and its image, with label `l′`, have in common.
@@ -209,8 +209,8 @@ volition-guarded multiagent atomic transactions."
 Difference: representation.  Decisions 39, 40, 41, 42, 77. -/
 theorem atomic_transactions (h𝒢 : Setting W 𝒢)
     (r : Run (W.pull μ) (digitalSet μ ν 𝒢) P) :
-    ((vgProtocol (W.pull μ) (digitalSet μ ν 𝒢)).sys P).IsRun r.agentConfigs ∧
-      ((vgProtocol (W.pull μ) (digitalSet μ ν 𝒢)).sys P).Safe r.agentConfigs :=
+    ((vgProtocol (h𝒢.pull μ ν).wf (W.pull μ)).sys P).IsRun r.agentConfigs ∧
+      ((vgProtocol (h𝒢.pull μ ν).wf (W.pull μ)).sys P).Safe r.agentConfigs :=
   volition_guarded_safe (h𝒢.pull μ ν).wf r
 
 end Grassroots.Digital

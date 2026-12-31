@@ -136,7 +136,7 @@ def:ground-act	Its \emph{head}, its \emph{body}, its \emph{guards}, its \emph{pa
 def:ground-act	Its literals are $p{:}s$ and $\neg p{:}s$, with $p$ an agent and $s$ an atom, which is ground if it has no existentially quantified variable.
 def:ground-act	Let $C'$ be $C$ with one variable in place of each set of variables over agents with the same value, and without its head atoms $x{:}\varphi(x)$ of reflexive predicates.
 def:ground-act	The ground instance is \emph{proper} if each two variables over agents with the same value are possibly one, and $C'$ is well-formed and creates the agents that $C$ creates.
-def:ground-act	A proper ground instance of an implication of $G$ in $\mathcal{G}$, taken with $G$, is an \emph{act} of $G$.
+def:ground-act	A proper ground instance of an implication $C$ of $G$ in $\mathcal{G}$, taken with $C$ and $G$, is an \emph{act} of $C$ and of $G$.
 def:ground-act	Two proper ground instances of one implication with the same head, body, guards, participants and created agents are one act.
 def:computable	A computable predicate has an algorithm that determines, for each agent $p$, each local state of $p$ and each of its ground atoms, whether the atom is true of $p$ in that local state.
 def:computable	This depends only on the atoms in the local state of the predicates of the contract that declares the computable predicate.
@@ -163,7 +163,7 @@ def:ready	Each of its participants has undertaken $G$ in $c$, or undertakes its 
 def:ready	Each agent that it creates is not a person, and has the empty local state in $c$.
 def:ready	For each atom $p{:}\mathit{undertake}(T')$ of its head, with $T'$ the canonical text of a contract $G'$ of $\mathcal{G}$, $p$ has undertaken the supercontracts of $G'$ in $c$ or undertakes their terms by the act.
 def:ready	If $p$ neither guards the act nor is created by it, then $p$ is not a person and has undertaken $G$ in $c$.
-def:state	The pair $\langle A \vdash h \rangle$ is the \emph{volition} of an act with participants $A$ and head $h$.
+def:state	The triple $\langle C, A \vdash h \rangle$ is the \emph{volition} of an act of $C$ with participants $A$ and head $h$.
 def:state	It is a volition \emph{over} $P$ if $A \subseteq P$ and the atoms of $h$ have only agents of $P$.
 def:state	Let $W$ be a finite set of pairs $(p, i)$ of an agent $p \in P$ that is a person or operated and a volition $i$ over $P$ of an act that $p$ guards.
 def:state	A configuration $c$ over $P$ with $W$ is a \emph{state} $(c, W)$ of $\mathcal{G}$ over $P$.

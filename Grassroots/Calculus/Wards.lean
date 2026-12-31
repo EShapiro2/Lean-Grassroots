@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 5, Proposition (Wards).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 568615b4,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit b0fd3ecf,
 sections/01b-contract-object.tex and sections/01d-grassroots.tex.
 -/
 import Grassroots.Calculus.Projections
@@ -207,7 +207,7 @@ its volition for each of `g` and `q`." -/
 theorem agAct_reach
     (hinj : ∀ u ∈ (knImp TS kn x y B o).vars, ∀ v ∈ (knImp TS kn x y B o).vars, u ≠ v → f u ≠ f v)
     (hxy : x ≠ y) {V : Set Ag} (hV : ∀ v ∈ (knImp TS kn x y B o).agents, f v ∈ V)
-    (pa : W.person (f "Alice")) (pb : W.person (f "Bob")) (s : State Ag)
+    (pa : W.person (f "Alice")) (pb : W.person (f "Bob")) (s : State TS Ag)
     (hu : ∀ v ∈ (knImp TS kn x y B o).agents, Undertaken s.conf (f v) K.text)
     (hbody : ∀ l ∈ B, l.neg = false ∧ TrueAt W (sig 𝒢) s.conf (f l.agent)
       ((agAct K (knImp TS kn x y B o) f).bodyLit W l).atom) :
@@ -336,7 +336,7 @@ end Names
 correct run that takes the act.  "By Lemma (Extension) the extended run is a prefix of a correct
 run." -/
 theorem exists_correct_taking (hS : Setting W 𝒢) {V : Set Ag} (r : Run W 𝒢 V) {L : ℕ} (hend : r.label L = none)
-    (hL : ∀ m, m < L → r.label m ≠ none) {s' : State Ag} (hreach : Reach W 𝒢 V (r.state L) s')
+    (hL : ∀ m, m < L → r.label m ≠ none) {s' : State TS Ag} (hreach : Reach W 𝒢 V (r.state L) s')
     {a : Act TS Ag} (hm : MayBeTaken W 𝒢 V s' a) :
     ∃ r3 : Run W 𝒢 V, r.IsPrefix r3 ∧ r3.Correct ∧ ∃ n, r3.Takes n a := by
   obtain ⟨r1, L1, hLL1, hend1, hL1, hs1, hlab1, hst1⟩ := r.exists_reach hend hL hreach
@@ -484,7 +484,7 @@ include hS hG hK hKG hna hnae
 
 /-- "extend it as in the proof of Proposition (Interaction) by Acquaint of `g` and `g'`": the two persons have
 undertaken `G` and know each other, and no agent loses an atom. -/
-theorem reach_acquaint {V : Set Ag} (s : State Ag) {g g' : Ag} (hgV : g ∈ V) (hgV' : g' ∈ V)
+theorem reach_acquaint {V : Set Ag} (s : State TS Ag) {g g' : Ag} (hgV : g ∈ V) (hgV' : g' ∈ V)
     (pg : W.person g) (pg' : W.person g') (hne : g ≠ g') :
     ∃ s', Reach W 𝒢 V s s' ∧ (∀ p, s.conf p ⊆ s'.conf p) ∧
       Undertaken s'.conf g G.text ∧ Undertaken s'.conf g' G.text ∧
@@ -536,7 +536,7 @@ include hnw hnwe hp
 omit hKG in
 /-- "Then extend it by Ward acquaint with `q` for `Wendy`, `g'` for `Alice` and `g` for `Bob`, after a Will
 of its volition for each of `g` and `g'`.  Its body holds, since `g'` knows `g`." -/
-theorem reach_wardAcquaint {V : Set Ag} (s : State Ag) {x g y : Ag} (hxV : x ∈ V) (hgV : g ∈ V)
+theorem reach_wardAcquaint {V : Set Ag} (s : State TS Ag) {x g y : Ag} (hxV : x ∈ V) (hgV : g ∈ V)
     (hyV : y ∈ V) (pg : W.person g) (py : W.person y) (h1 : x ≠ g) (h2 : x ≠ y) (h3 : g ≠ y)
     (hw : WardOf s.conf wd gd hg x g) (hk : (⟨kn, [Tm.leaf y]⟩ : GAtom Ag) ∈ s.conf g)
     (hux : Undertaken s.conf x G.text) (hug : Undertaken s.conf g G.text)
@@ -573,7 +573,7 @@ theorem reach_wardAcquaint {V : Set Ag} (s : State Ag) {x g y : Ag} (hxV : x ∈
     (by simpa using h2) (c := s1.conf) (q := q) (A := A)
 
 /-- The case of a ward `x`, with `g` a guardian of `x`, and a person `y`. -/
-theorem ward_person_key {V : Set Ag} (s : State Ag) {x g y : Ag}
+theorem ward_person_key {V : Set Ag} (s : State TS Ag) {x g y : Ag}
     (hxV : x ∈ V) (hgV : g ∈ V) (hyV : y ∈ V) (pg : W.person g) (py : W.person y)
     (h1 : x ≠ g) (h2 : x ≠ y) (h3 : g ≠ y) (hw : WardOf s.conf wd gd hg x g)
     (hux : Undertaken s.conf x G.text) :
@@ -589,7 +589,7 @@ and `g'` for `Bob`, again after a Will of its volition for each of `g` and `g'`.
 Ward acquaint `g` knows `q`." -/
 theorem wards_key {nww : NamedImp TS} (hnww : nww ∈ G.imps) {oww : List (Var × Var)}
     (hnwwe : nww.imp = wardsAcquaint TS kn wd gd hg oww)
-    {V : Set Ag} (s : State Ag) {x y g g' : Ag} (hxV : x ∈ V) (hyV : y ∈ V) (hgV : g ∈ V)
+    {V : Set Ag} (s : State TS Ag) {x y g g' : Ag} (hxV : x ∈ V) (hyV : y ∈ V) (hgV : g ∈ V)
     (hgV' : g' ∈ V) (pg : W.person g) (pg' : W.person g') (h1 : x ≠ y) (h2 : x ≠ g)
     (h3 : x ≠ g') (h4 : y ≠ g) (h5 : y ≠ g') (h6 : g ≠ g')
     (hw : WardOf s.conf wd gd hg x g) (hw' : WardOf s.conf wd gd hg y g')
@@ -602,7 +602,7 @@ theorem wards_key {nww : NamedImp TS} (hnww : nww ∈ G.imps) {oww : List (Var �
   obtain ⟨s2, a, hr2, hc2, hm, -, -, -, -, hmem⟩ := reach_wardAcquaint hS hG hK hna hnae hnw hnwe
     hp s1 hyV hgV' hgV pg' pg h5 h4 h6.symm (hw'.mono hs1) hk' (hs1 y huy) hu2 hu1
   have hstep := Step.act hm
-  set s3 : State Ag := ⟨produce (sig 𝒢) s2.conf (a.head W (sig 𝒢)),
+  set s3 : State TS Ag := ⟨produce (sig 𝒢) s2.conf (a.head W (sig 𝒢)),
     {z ∈ s2.wills | z.2 ≠ a.volition W (sig 𝒢)}⟩ with hs3
   have h13 : ∀ p, s1.conf p ⊆ s3.conf p := fun p A hA => (hmem p A).2 (Or.inl (by rw [hc2]; exact hA))
   have h03 : ∀ p, s.conf p ⊆ s3.conf p := fun p => (hs1 p).trans (h13 p)
@@ -709,7 +709,7 @@ theorem meet_of_key {G : Contract TS} {r : Run W 𝒢 P} {r' : Run W 𝒢 P'} (h
     (hr' : r'.Correct) (hfin : SeqFinite (projection W 𝒢 G r.speechActs))
     (hfin' : SeqFinite (projection W 𝒢 G r'.speechActs)) {p q : Ag}
     (J : SeqInterleaving (projection W 𝒢 G r.speechActs) (projection W 𝒢 G r'.speechActs))
-    (hkey : ∀ s : State Ag, EndFacts G r r' s.conf →
+    (hkey : ∀ s : State TS Ag, EndFacts G r r' s.conf →
       ∃ s' a, Reach W 𝒢 (P ∪ P') s s' ∧ MayBeTaken W 𝒢 (P ∪ P') s' a ∧ a.contract = G ∧
         p ∈ a.participants W ∧ q ∈ a.participants W ∧ (W.person p → p ∈ a.guards W) ∧
         (W.person q → q ∈ a.guards W)) :

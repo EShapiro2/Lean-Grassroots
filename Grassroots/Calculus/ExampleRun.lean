@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 3.2: the run of eight steps of Identity, Acquaintance and
 Friendship over two persons, as theorems.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 568615b4,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit b0fd3ecf,
 sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Examples
@@ -284,39 +284,39 @@ theorem over2 {a : Act TS ℕ} {n : Bool} {φ : Pred} {x y : ℕ} (hp : a.partic
 /-! ## The states of the run -/
 
 /-- The state after `x` wills the volition of `a`. -/
-def willS (s : State ℕ) (x : ℕ) (a : Act TS ℕ) : State ℕ :=
+def willS (s : State TS ℕ) (x : ℕ) (a : Act TS ℕ) : State TS ℕ :=
   ⟨s.conf, insert (x, a.volition W (sig 𝒢)) s.wills⟩
 
 /-- The state after `a` is taken. -/
-def actS (s : State ℕ) (a : Act TS ℕ) : State ℕ :=
+def actS (s : State TS ℕ) (a : Act TS ℕ) : State TS ℕ :=
   ⟨produce (sig 𝒢) s.conf (a.head W (sig 𝒢)), {z ∈ s.wills | z.2 ≠ a.volition W (sig 𝒢)}⟩
 
-theorem will_step {s : State ℕ} {x : ℕ} {a : Act TS ℕ} (ha : a.IsAct W 𝒢)
+theorem will_step {s : State TS ℕ} {x : ℕ} {a : Act TS ℕ} (ha : a.IsAct W 𝒢)
     (ho : (a.volition W (sig 𝒢)).Over P) (hx : x ∈ a.guards W) (pers : W.person x)
     (hn : (x, a.volition W (sig 𝒢)) ∉ s.wills) :
     Step W 𝒢 P s (.will x (a.volition W (sig 𝒢))) (willS s x a) := Step.will ⟨a, ha, rfl, hx⟩ ho (Or.inl pers) hn
 
-theorem act_step {s : State ℕ} {a : Act TS ℕ} (h : MayBeTaken W 𝒢 P s a) :
+theorem act_step {s : State TS ℕ} {a : Act TS ℕ} (h : MayBeTaken W 𝒢 P s a) :
     Step W 𝒢 P s (.act a) (actS s a) := Step.act h
 
-theorem actS_wills {s : State ℕ} {a : Act TS ℕ} (h : ∀ z ∈ s.wills, z.2 = a.volition W (sig 𝒢)) :
+theorem actS_wills {s : State TS ℕ} {a : Act TS ℕ} (h : ∀ z ∈ s.wills, z.2 = a.volition W (sig 𝒢)) :
     (actS s a).wills = ∅ := by
   ext z
   simp only [actS, Set.mem_empty_iff_false, iff_false]
   rintro ⟨hz, hne⟩
   exact hne (h z hz)
 
-theorem willS_empty {s : State ℕ} {x : ℕ} {a : Act TS ℕ} (h : s.wills = ∅) :
+theorem willS_empty {s : State TS ℕ} {x : ℕ} {a : Act TS ℕ} (h : s.wills = ∅) :
     (willS s x a).wills = {(x, a.volition W (sig 𝒢))} := by simp [willS, h]
 
-theorem willS_single {s : State ℕ} {x y : ℕ} {a : Act TS ℕ} (h : s.wills = {(y, a.volition W (sig 𝒢))}) :
+theorem willS_single {s : State TS ℕ} {x y : ℕ} {a : Act TS ℕ} (h : s.wills = {(y, a.volition W (sig 𝒢))}) :
     (willS s x a).wills = {(x, a.volition W (sig 𝒢)), (y, a.volition W (sig 𝒢))} := by simp [willS, h]
 
-theorem actS_single {s : State ℕ} {x : ℕ} {a : Act TS ℕ} (h : s.wills = {(x, a.volition W (sig 𝒢))}) :
+theorem actS_single {s : State TS ℕ} {x : ℕ} {a : Act TS ℕ} (h : s.wills = {(x, a.volition W (sig 𝒢))}) :
     (actS s a).wills = ∅ := actS_wills (by
   intro z hz; rw [h] at hz; rw [Set.mem_singleton_iff.1 hz])
 
-theorem actS_pair {s : State ℕ} {x y : ℕ} {a : Act TS ℕ}
+theorem actS_pair {s : State TS ℕ} {x y : ℕ} {a : Act TS ℕ}
     (h : s.wills = {(x, a.volition W (sig 𝒢)), (y, a.volition W (sig 𝒢))}) : (actS s a).wills = ∅ :=
   actS_wills (by
     intro z hz; rw [h] at hz
@@ -333,13 +333,13 @@ theorem mI : identity ∈ 𝒢 := mem_𝒢.2 (Or.inl rfl)
 theorem mA : acquaintance ∈ 𝒢 := mem_𝒢.2 (Or.inr (Or.inl rfl))
 theorem mF : friendship ∈ 𝒢 := mem_𝒢.2 (Or.inr (Or.inr rfl))
 
-theorem und_will {s : State ℕ} {K : Contract TS} (hK : K ∈ 𝒢) {x : ℕ} (hx : x ∈ P)
+theorem und_will {s : State TS ℕ} {K : Contract TS} (hK : K ∈ 𝒢) {x : ℕ} (hx : x ∈ P)
     (pers : W.person x) (hn : (x, (undertakeAct K x).volition W (sig 𝒢)) ∉ s.wills) :
     Step W 𝒢 P s (.will x ((undertakeAct K x).volition W (sig 𝒢))) (willS s x (undertakeAct K x)) :=
   will_step (undertakeAct_isAct wf_𝒢 hK x) (undertakeAct_volition_over wf_𝒢 K hx)
     (by rw [undertakeAct_guards]; rfl) pers hn
 
-theorem und_may {s : State ℕ} {K : Contract TS} (hK : K ∈ 𝒢) {x : ℕ} (hx : x ∈ P)
+theorem und_may {s : State TS ℕ} {K : Contract TS} (hK : K ∈ 𝒢) {x : ℕ} (hx : x ∈ P)
     (pers : W.person x) (hsup : ∀ T ∈ K.supers, Undertaken s.conf x T)
     (hnot : ¬ Undertaken s.conf x K.text) (hw : (x, (undertakeAct K x).volition W (sig 𝒢)) ∈ s.wills) :
     MayBeTaken W 𝒢 P s (undertakeAct K x) :=
@@ -347,27 +347,27 @@ theorem und_may {s : State ℕ} {K : Contract TS} (hK : K ∈ 𝒢) {x : ℕ} (h
     undertakeAct_ready wf_𝒢 hK pers hsup hnot, by
       intro g hg; rw [undertakeAct_guards] at hg; cases hg; exact hw⟩
 
-def s0 : State ℕ := State.initial
-def s1 : State ℕ := willS s0 0 (uI 0)
-def s2 : State ℕ := actS s1 (uI 0)
-def s3 : State ℕ := willS s2 2 (uI 2)
-def s4 : State ℕ := actS s3 (uI 2)
-def s5 : State ℕ := willS s4 0 (uA 0)
-def s6 : State ℕ := actS s5 (uA 0)
-def s7 : State ℕ := willS s6 2 (uA 2)
-def s8 : State ℕ := actS s7 (uA 2)
-def s9 : State ℕ := willS s8 0 (acqAct 0 2)
-def s10 : State ℕ := willS s9 2 (acqAct 0 2)
-def s11 : State ℕ := actS s10 (acqAct 0 2)
-def s12 : State ℕ := willS s11 0 (uF 0)
-def s13 : State ℕ := actS s12 (uF 0)
-def s14 : State ℕ := willS s13 2 (uF 2)
-def s15 : State ℕ := actS s14 (uF 2)
-def s16 : State ℕ := willS s15 0 (befAct 0 2)
-def s17 : State ℕ := willS s16 2 (befAct 0 2)
-def s18 : State ℕ := actS s17 (befAct 0 2)
-def s19 : State ℕ := willS s18 0 (unfAct 0 2)
-def s20 : State ℕ := actS s19 (unfAct 0 2)
+def s0 : State TS ℕ := State.initial
+def s1 : State TS ℕ := willS s0 0 (uI 0)
+def s2 : State TS ℕ := actS s1 (uI 0)
+def s3 : State TS ℕ := willS s2 2 (uI 2)
+def s4 : State TS ℕ := actS s3 (uI 2)
+def s5 : State TS ℕ := willS s4 0 (uA 0)
+def s6 : State TS ℕ := actS s5 (uA 0)
+def s7 : State TS ℕ := willS s6 2 (uA 2)
+def s8 : State TS ℕ := actS s7 (uA 2)
+def s9 : State TS ℕ := willS s8 0 (acqAct 0 2)
+def s10 : State TS ℕ := willS s9 2 (acqAct 0 2)
+def s11 : State TS ℕ := actS s10 (acqAct 0 2)
+def s12 : State TS ℕ := willS s11 0 (uF 0)
+def s13 : State TS ℕ := actS s12 (uF 0)
+def s14 : State TS ℕ := willS s13 2 (uF 2)
+def s15 : State TS ℕ := actS s14 (uF 2)
+def s16 : State TS ℕ := willS s15 0 (befAct 0 2)
+def s17 : State TS ℕ := willS s16 2 (befAct 0 2)
+def s18 : State TS ℕ := actS s17 (befAct 0 2)
+def s19 : State TS ℕ := willS s18 0 (unfAct 0 2)
+def s20 : State TS ℕ := actS s19 (unfAct 0 2)
 
 theorem w0 : s0.wills = ∅ := rfl
 theorem w1 : s1.wills = {(0, (uI 0).volition W (sig 𝒢))} := willS_empty w0
@@ -527,7 +527,7 @@ def labels : List (Label TS ℕ) :=
     .act (unfAct 0 2)]
 
 /-- The states of the run; the last state is repeated. -/
-def states : ℕ → State ℕ
+def states : ℕ → State TS ℕ
   | 0 => s0
   | 1 => s1
   | 2 => s2
@@ -600,7 +600,7 @@ theorem imp_guards {G : Contract TS} (hG : G ∈ 𝒢) {C : Imp TS} (hC : G.ImpI
       rcases hn with rfl | rfl <;> exact ⟨"Alice", by simp [befriend, unfriend]⟩
 
 /-- No act may be taken in a state with no will. -/
-theorem not_may_of_wills_empty {s : State ℕ} (h : s.wills = ∅) (a : Act TS ℕ) :
+theorem not_may_of_wills_empty {s : State TS ℕ} (h : s.wills = ∅) (a : Act TS ℕ) :
     ¬ MayBeTaken W 𝒢 P s a := by
   intro hm
   obtain ⟨v, hv⟩ := imp_guards hm.isAct.mem hm.isAct.impIn
@@ -643,10 +643,10 @@ theorem conf_s20 : s20.conf 0 = s15.conf 0 ∧ s20.conf 2 = s15.conf 2 := by
 
 /-! ## After step 4 -/
 
-/-- "`i₂ = ⟨{p, q} ⊢ p:knows(q), q:knows(p)⟩`", the volition of Acquaint with `p` for `Alice` and
+/-- "`i₂ = ⟨Acquaint, {p, q} ⊢ p:knows(q), q:knows(p)⟩`", the volition of Acquaint with `p` for `Alice` and
 `q` for `Bob`. -/
 theorem i2_eq : (acqAct 0 2).volition W (sig 𝒢) =
-    ⟨{0, 2}, {l | l ∈ [(⟨false, 0, (gAtom knows 2).up⟩ : GLit ℕ), ⟨false, 2, (gAtom knows 0).up⟩]}⟩ := by
+    ⟨(acqAct 0 2).imp, {0, 2}, {l | l ∈ [(⟨false, 0, (gAtom knows 2).up⟩ : GLit ℕ), ⟨false, 2, (gAtom knows 0).up⟩]}⟩ := by
   unfold Act.volition
   rw [acqAct_parts, acqAct_head (by decide)]
 

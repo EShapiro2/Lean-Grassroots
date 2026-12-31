@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 5 and Appendix A: interleavings, and item 1 of Theorem
 (Grassroots).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 568615b4,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit b0fd3ecf,
 sections/01d-grassroots.tex and sections/appendix-grassroots-proofs.tex.
 -/
 import Grassroots.Calculus.Records
@@ -48,23 +48,23 @@ theorem Ready.congr {c d : Config Ag} {a : Act TS Ag} (hcd : ∀ p ∈ a.partici
 
 /-- "A state of `𝒢` over `P` and a state of `𝒢` over `P'` together are a state of `𝒢` over
 `P ∪ P'`." -/
-def State.join (s t : State Ag) : State Ag :=
+def State.join (s t : State TS Ag) : State TS Ag :=
   ⟨fun p => s.conf p ∪ t.conf p, s.wills ∪ t.wills⟩
 
-theorem State.join_comm (s t : State Ag) : s.join t = t.join s := by
+theorem State.join_comm (s t : State TS Ag) : s.join t = t.join s := by
   simp only [State.join, Set.union_comm]
 
 section
 variable (hdisj : ∀ p, p ∈ P → p ∉ P')
 include hdisj
 
-theorem State.join_conf_left {s t : State Ag} (ht : t.IsOver W 𝒢 P') {p : Ag} (hp : p ∈ P) :
+theorem State.join_conf_left {s t : State TS Ag} (ht : t.IsOver W 𝒢 P') {p : Ag} (hp : p ∈ P) :
     (s.join t).conf p = s.conf p := by
   show s.conf p ∪ t.conf p = s.conf p
   rw [ht.outside p (hdisj p hp), Set.union_empty]
 
 /-- An act that may be taken in a state over `P` may be taken with a state over `P'` added. -/
-theorem MayBeTaken.join_left {s t : State Ag} {a : Act TS Ag} (h : MayBeTaken W 𝒢 P s a)
+theorem MayBeTaken.join_left {s t : State TS Ag} {a : Act TS Ag} (h : MayBeTaken W 𝒢 P s a)
     (ht : t.IsOver W 𝒢 P') : MayBeTaken W 𝒢 (P ∪ P') (s.join t) a :=
   ⟨h.isAct, fun _ hp => Or.inl (h.parts hp),
     h.ready.congr (fun _ hp => (State.join_conf_left hdisj ht (h.parts hp)).symm),
@@ -72,7 +72,7 @@ theorem MayBeTaken.join_left {s t : State Ag} {a : Act TS Ag} (h : MayBeTaken W 
 
 /-- An act with its participants in `P` that may be taken in the two states together may be taken
 in the state over `P`. -/
-theorem MayBeTaken.of_join_left {s t : State Ag} {a : Act TS Ag}
+theorem MayBeTaken.of_join_left {s t : State TS Ag} {a : Act TS Ag}
     (hS : ContractSet.WellFormed 𝒢)
     (h : MayBeTaken W 𝒢 (P ∪ P') (s.join t) a) (hparts : a.participants W ⊆ P)
     (ht : t.IsOver W 𝒢 P') : MayBeTaken W 𝒢 P s a := by
@@ -85,7 +85,7 @@ theorem MayBeTaken.of_join_left {s t : State Ag} {a : Act TS Ag}
     exact absurd (ht.wills _ h1).1 (hdisj q hq')
 
 /-- A transition over `P` is a transition over `P ∪ P'`, with a state over `P'` added. -/
-theorem Step.join_left (hS : ContractSet.WellFormed 𝒢) {s s' t : State Ag} {l : Label TS Ag} (h : Step W 𝒢 P s l s')
+theorem Step.join_left (hS : ContractSet.WellFormed 𝒢) {s s' t : State TS Ag} {l : Label TS Ag} (h : Step W 𝒢 P s l s')
     (hs : s.IsOver W 𝒢 P) (ht : t.IsOver W 𝒢 P') :
     Step W 𝒢 (P ∪ P') (s.join t) l (s'.join t) := by
   cases h with
@@ -158,7 +158,7 @@ namespace Interleaving
 variable {r : Run W 𝒢 P} {r' : Run W 𝒢 P'} (I : Interleaving r r')
 
 /-- The states of the interleaving. -/
-def state (m : ℕ) : State Ag := (r.state (I.f m)).join (r'.state (I.f' m))
+def state (m : ℕ) : State TS Ag := (r.state (I.f m)).join (r'.state (I.f' m))
 
 /-- The labels of the interleaving. -/
 def label (m : ℕ) : Option (Label TS Ag) :=

@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 5, Proposition (Runs and activities), with its proof of
 Appendix A.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 568615b4,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit b0fd3ecf,
 sections/01d-grassroots.tex and sections/appendix-grassroots-proofs.tex.
 -/
 import Grassroots.Calculus.Activity
@@ -558,10 +558,10 @@ noncomputable def gList (k : ℕ) : List Ag :=
   | none => []
 
 /-- The volition of act `k` of the sequence. -/
-def gVol (k : ℕ) : Volition Ag :=
+def gVol (k : ℕ) : Volition TS Ag :=
   match s k with
   | some a => a.volition W S
-  | none => ⟨∅, ∅⟩
+  | none => ⟨(⟨"", "", [], [], []⟩ : Contract TS).impliedUndertaking, ∅, ∅⟩
 
 /-- Before transition `n` the run has taken `k` acts, and `j` guards of the next act have willed
 its volition. -/
@@ -573,11 +573,11 @@ noncomputable def mach : ℕ → ℕ × ℕ
         else ((mach n).1 + 1, 0)
 
 /-- The wills of the first `j` guards of act `k`. -/
-def willsAt (k j : ℕ) : Set (Ag × Volition Ag) :=
+def willsAt (k j : ℕ) : Set (Ag × Volition TS Ag) :=
   {x | ∃ m, m < j ∧ (gList W s k)[m]? = some x.1 ∧ x.2 = gVol W S s k}
 
 /-- The states of the run. -/
-noncomputable def mState (n : ℕ) : State Ag :=
+noncomputable def mState (n : ℕ) : State TS Ag :=
   ⟨confSeq W S s (mach W s n).1, willsAt W S s (mach W s n).1 (mach W s n).2⟩
 
 /-- The transitions of the run. -/

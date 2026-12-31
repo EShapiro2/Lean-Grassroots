@@ -202,7 +202,7 @@ def dels (a : Act TS Ag) (x : Ag) (s : LocalState Ag) : Set (GAtom Ag) :=
     ((sig 𝒢).counted b.pred ∧ b ∈ s ∧ b ∉ newState W 𝒢 a x s)}
 
 /-- The acts of `𝒢` over `P`, with what the protocol reads of them. -/
-noncomputable def sysOf (R : Rules W 𝒢 P) : Sys P (GAtom Ag) (Volition Ag) (ActOver W 𝒢 P) where
+noncomputable def sysOf (R : Rules W 𝒢 P) : Sys P (GAtom Ag) (Volition TS Ag) (ActOver W 𝒢 P) where
   person x := W.person x.1
   operated x := W.operated x.1
   undertaking b := ∃ T, b = undertakeAtom T
@@ -248,12 +248,12 @@ theorem sysOf_produce (R : Rules W 𝒢 P) (c : Config Ag) (g : ActOver W 𝒢 P
 /-! ## The runs -/
 
 /-- A state of the system is the state of `𝒢` over `P`. -/
-structure SameState (s : SState P (GAtom Ag) (Volition Ag)) (t : State Ag) : Prop where
+structure SameState (s : SState P (GAtom Ag) (Volition TS Ag)) (t : State TS Ag) : Prop where
   conf : ∀ x : P, s.conf x = t.conf x.1
   wills : ∀ (x : P) i, (x, i) ∈ s.wills ↔ (x.1, i) ∈ t.wills
 
 /-- A finite run with one more transition. -/
-theorem exists_snoc (r : Run W 𝒢 P) {n : ℕ} (hn : r.label n = none) {l : Label TS Ag} {t : State Ag}
+theorem exists_snoc (r : Run W 𝒢 P) {n : ℕ} (hn : r.label n = none) {l : Label TS Ag} {t : State TS Ag}
     (h : Step W 𝒢 P (r.state n) l t) :
     ∃ (r' : Run W 𝒢 P) (m : ℕ), r'.state m = t ∧ r'.label m = none := by
   classical
@@ -295,8 +295,8 @@ section
 variable (hS : Setting W 𝒢) (R : Rules W 𝒢 P)
 include hS
 
-theorem sysOf_ready {t : State Ag} (hr : ∃ (r : Run W 𝒢 P) (n : ℕ), r.state n = t)
-    {s : SState P (GAtom Ag) (Volition Ag)} (h : SameState s t) (g : ActOver W 𝒢 P) :
+theorem sysOf_ready {t : State TS Ag} (hr : ∃ (r : Run W 𝒢 P) (n : ℕ), r.state n = t)
+    {s : SState P (GAtom Ag) (Volition TS Ag)} (h : SameState s t) (g : ActOver W 𝒢 P) :
     (sysOf W 𝒢 P R).Ready s.conf g ↔ Ready W 𝒢 t.conf g.1 := by
   obtain ⟨r, n, rfl⟩ := hr
   rw [locality hS r n g.1]
@@ -310,7 +310,7 @@ theorem sysOf_ready {t : State Ag} (hr : ∃ (r : Run W 𝒢 P) (n : ℕ), r.sta
     exact h1 x.1 hx
 
 /-- Each state that the system reaches is a state of a run of `𝒢` over `P`. -/
-theorem sysOf_reach_run {s : SState P (GAtom Ag) (Volition Ag)} (h : (sysOf W 𝒢 P R).Reach s) :
+theorem sysOf_reach_run {s : SState P (GAtom Ag) (Volition TS Ag)} (h : (sysOf W 𝒢 P R).Reach s) :
     ∃ (r : Run W 𝒢 P) (n : ℕ), r.label n = none ∧ SameState s (r.state n) := by
   classical
   induction h with

@@ -125,7 +125,7 @@ structure WF (S : Sys Ag Atom Vol A) : Prop where
   proposer : ∀ g, S.guards g = ∅ → S.proposer g ∈ S.initiators g
   /-- "Two acts with the same volition have the same voters." -/
   vol_voters : ∀ g g', S.vol g = S.vol g' → S.voters g = S.voters g'
-  /-- A volition is the participants with the head. -/
+  /-- A volition has the participants and the head. -/
   vol_parts : ∀ g g', S.vol g = S.vol g' → S.parts g = S.parts g'
   vol_add : ∀ g g', S.vol g = S.vol g' → S.add g = S.add g'
   vol_del : ∀ g g', S.vol g = S.vol g' → S.del g = S.del g'

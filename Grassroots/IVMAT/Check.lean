@@ -230,7 +230,7 @@ theorem mem_newState {a : Act TS Ag} {x : Ag} {s : LocalState Ag} {b : GAtom Ag}
 include hS
 
 /-- Lemma (Rests), of one step. -/
-theorem rests_directly (R : Rules W 𝒢 P) {s : SState P (GAtom Ag) (Volition Ag)}
+theorem rests_directly (R : Rules W 𝒢 P) {s : SState P (GAtom Ag) (Volition TS Ag)}
     (h : (sysOf W 𝒢 P R).Reach s) {x y : P × GAtom Ag} (hxy : RestsDirectly W 𝒢 P x y)
     (hv : x.2 ∈ s.conf x.1) :
     y.2 ∈ modelAt W 𝒢 y.1 (s.conf y.1) := by
@@ -267,7 +267,7 @@ theorem rests_directly (R : Rules W 𝒢 P) {s : SState P (GAtom Ag) (Volition A
 "Let `v` at `m` rest on `u` at `q`, and let `c` be a configuration of a run of `𝒢` over `P`."  "If
 `v ∈ c_m` then `u` is true at `q` in `c`."
 Difference: none. -/
-theorem rests (R : Rules W 𝒢 P) {s : SState P (GAtom Ag) (Volition Ag)}
+theorem rests (R : Rules W 𝒢 P) {s : SState P (GAtom Ag) (Volition TS Ag)}
     (h : (sysOf W 𝒢 P R).Reach s) {x y : P × GAtom Ag} (hxy : Rests W 𝒢 P x y)
     (hv : x.2 ∈ s.conf x.1) : y.2 ∈ modelAt W 𝒢 y.1 (s.conf y.1) := by
   induction hxy with

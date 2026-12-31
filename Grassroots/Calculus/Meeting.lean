@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 5 and Appendix A: item 2 of Theorem (Grassroots).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 568615b4,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit b0fd3ecf,
 sections/01d-grassroots.tex and sections/appendix-grassroots-proofs.tex.
 -/
 import Grassroots.Calculus.Records
@@ -15,7 +15,7 @@ variable {TS : TypeSystem} {Ag : Type} {W : World TS Ag} {𝒢 : Set (Contract T
 
 /-- A finite run with one more transition. -/
 def Run.snoc (r : Run W 𝒢 P) (L : ℕ) (hL : ∀ m, m < L → r.label m ≠ none) (l : Label TS Ag)
-    (s' : State Ag) (h : Step W 𝒢 P (r.state L) l s') : Run W 𝒢 P where
+    (s' : State TS Ag) (h : Step W 𝒢 P (r.state L) l s') : Run W 𝒢 P where
   state m := if m ≤ L then r.state m else s'
   label m := if m < L then r.label m else if m = L then some l else none
   init := by simp [r.init]
@@ -49,23 +49,23 @@ def Run.snoc (r : Run W 𝒢 P) (L : ℕ) (hL : ∀ m, m < L → r.label m ≠ n
         simp [h1, h2, h3, h4]
 
 /-- A state that finitely many transitions of `𝒢` over `P` reach. -/
-def Reach (W : World TS Ag) (𝒢 : Set (Contract TS)) (P : Set Ag) : State Ag → State Ag → Prop :=
+def Reach (W : World TS Ag) (𝒢 : Set (Contract TS)) (P : Set Ag) : State TS Ag → State TS Ag → Prop :=
   Relation.ReflTransGen (fun s s' => ∃ l, Step W 𝒢 P s l s')
 
 /-- Finitely many transitions, each by Will, by Unwill or by an act of `Q`. -/
 def ReachBy (Q : Act TS Ag → Prop) (W : World TS Ag) (𝒢 : Set (Contract TS)) (P : Set Ag) :
-    State Ag → State Ag → Prop :=
+    State TS Ag → State TS Ag → Prop :=
   Relation.ReflTransGen (fun s s' => ∃ l, (∀ a, l = .act a → Q a) ∧ Step W 𝒢 P s l s')
 
-theorem ReachBy.reach {Q : Act TS Ag → Prop} {s s' : State Ag} (h : ReachBy Q W 𝒢 P s s') :
+theorem ReachBy.reach {Q : Act TS Ag → Prop} {s s' : State TS Ag} (h : ReachBy Q W 𝒢 P s s') :
     Reach W 𝒢 P s s' := h.lift id (fun _ _ ⟨l, _, h⟩ => ⟨l, h⟩)
 
-theorem Reach.step {s s' : State Ag} {l : Label TS Ag} (h : Step W 𝒢 P s l s') :
+theorem Reach.step {s s' : State TS Ag} {l : Label TS Ag} (h : Step W 𝒢 P s l s') :
     Reach W 𝒢 P s s' := Relation.ReflTransGen.single ⟨l, h⟩
 
 /-- A finite run with further transitions is a finite run. -/
 theorem Run.exists_reachBy {Q : Act TS Ag → Prop} (r : Run W 𝒢 P) {L : ℕ} (hend : r.label L = none)
-    (hL : ∀ m, m < L → r.label m ≠ none) {s' : State Ag} (h : ReachBy Q W 𝒢 P (r.state L) s') :
+    (hL : ∀ m, m < L → r.label m ≠ none) {s' : State TS Ag} (h : ReachBy Q W 𝒢 P (r.state L) s') :
     ∃ (r' : Run W 𝒢 P) (L' : ℕ), L ≤ L' ∧ r'.label L' = none ∧ (∀ m, m < L' → r'.label m ≠ none) ∧
       r'.state L' = s' ∧ (∀ m, m < L → r'.label m = r.label m) ∧
       (∀ m, m ≤ L → r'.state m = r.state m) ∧ ∀ m, L ≤ m → ∀ a, r'.Takes m a → Q a := by
@@ -116,7 +116,7 @@ theorem Run.exists_reachBy {Q : Act TS Ag → Prop} (r : Run W 𝒢 P) {L : ℕ}
 
 /-- A finite run with further transitions is a finite run. -/
 theorem Run.exists_reach (r : Run W 𝒢 P) {L : ℕ} (hend : r.label L = none)
-    (hL : ∀ m, m < L → r.label m ≠ none) {s' : State Ag} (h : Reach W 𝒢 P (r.state L) s') :
+    (hL : ∀ m, m < L → r.label m ≠ none) {s' : State TS Ag} (h : Reach W 𝒢 P (r.state L) s') :
     ∃ (r' : Run W 𝒢 P) (L' : ℕ), L ≤ L' ∧ r'.label L' = none ∧ (∀ m, m < L' → r'.label m ≠ none) ∧
       r'.state L' = s' ∧ (∀ m, m < L → r'.label m = r.label m) ∧
       (∀ m, m ≤ L → r'.state m = r.state m) := by
@@ -127,12 +127,12 @@ theorem Run.exists_reach (r : Run W 𝒢 P) {L : ℕ} (hend : r.label L = none)
 /-! ## A state with further undertakings -/
 
 /-- `s'` is `s` with further atoms of `undertake`. -/
-def State.Grows (s s' : State Ag) : Prop :=
+def State.Grows (s s' : State TS Ag) : Prop :=
   ∀ p, s.conf p ⊆ s'.conf p ∧ ∀ A ∈ s'.conf p, A ∈ s.conf p ∨ ∃ T, A = undertakeAtom T
 
-theorem State.Grows.refl (s : State Ag) : s.Grows s := fun _ => ⟨fun _ h => h, fun _ h => Or.inl h⟩
+theorem State.Grows.refl (s : State TS Ag) : s.Grows s := fun _ => ⟨fun _ h => h, fun _ h => Or.inl h⟩
 
-theorem State.Grows.trans {s s' s'' : State Ag} (h : s.Grows s') (h' : s'.Grows s'') :
+theorem State.Grows.trans {s s' s'' : State TS Ag} (h : s.Grows s') (h' : s'.Grows s'') :
     s.Grows s'' := by
   intro p
   refine ⟨fun A hA => (h' p).1 ((h p).1 hA), fun A hA => ?_⟩
@@ -140,7 +140,7 @@ theorem State.Grows.trans {s s' s'' : State Ag} (h : s.Grows s') (h' : s'.Grows 
   · exact (h p).2 A h1
   · exact Or.inr h1
 
-theorem State.Grows.records {s s' : State Ag} (h : s.Grows s') {p q : Ag}
+theorem State.Grows.records {s s' : State TS Ag} (h : s.Grows s') {p q : Ag}
     (hr : Records (s'.conf p) q) : Records (s.conf p) q := by
   obtain ⟨A, hA, t, ht, hq⟩ := hr
   rcases (h p).2 A hA with h1 | ⟨T, rfl⟩
@@ -149,11 +149,11 @@ theorem State.Grows.records {s s' : State Ag} (h : s.Grows s') {p q : Ag}
     subst ht
     simp [textTm] at hq
 
-theorem State.Grows.undertaken {s s' : State Ag} (h : s.Grows s') {p : Ag} {T : String}
+theorem State.Grows.undertaken {s s' : State TS Ag} (h : s.Grows s') {p : Ag} {T : String}
     (hu : Undertaken s.conf p T) : Undertaken s'.conf p T := (h p).1 hu
 
 /-- A person, or an operated agent with a local state that is not empty, comes to will a volition. -/
-theorem reach_will {Q : Act TS Ag → Prop} {V : Set Ag} (s : State Ag) {i : Volition Ag} {p : Ag}
+theorem reach_will {Q : Act TS Ag → Prop} {V : Set Ag} (s : State TS Ag) {i : Volition TS Ag} {p : Ag}
     (hi : GuardsVolition W 𝒢 p i) (ho : i.Over V)
     (pers : W.person p ∨ W.operated p ∧ s.conf p ≠ ∅) :
     ∃ s', ReachBy Q W 𝒢 V s s' ∧ s'.conf = s.conf ∧ (p, i) ∈ s'.wills ∧ s.wills ⊆ s'.wills := by
@@ -307,7 +307,7 @@ theorem undertakeAct_ready {K : Contract TS} (hK : K ∈ 𝒢) {c : Config Ag} {
     exact absurd (by rw [undertakeAct_guards]; rfl) hng
 
 /-- A person who has undertaken the supercontracts of `K` comes to have undertaken `K`. -/
-theorem reach_undertake {V : Set Ag} {K : Contract TS} (hK : K ∈ 𝒢) (s : State Ag) {p : Ag}
+theorem reach_undertake {V : Set Ag} {K : Contract TS} (hK : K ∈ 𝒢) (s : State TS Ag) {p : Ag}
     (hp : p ∈ V) (pers : W.person p) (hsup : ∀ T ∈ K.supers, Undertaken s.conf p T) :
     ∃ s', ReachBy (IsUndertaking 𝒢) W 𝒢 V s s' ∧ s.Grows s' ∧ Undertaken s'.conf p K.text := by
   by_cases hnot : Undertaken s.conf p K.text
@@ -339,14 +339,14 @@ theorem reach_undertake {V : Set Ag} {K : Contract TS} (hK : K ∈ 𝒢) (s : St
 /-- "Each undertakes the terms of those that it has not undertaken, the supercontracts
 first." -/
 theorem reach_undertake_all {V : Set Ag} {p : Ag} (hp : p ∈ V) (pers : W.person p) :
-    ∀ (n : ℕ) (K : Contract TS), K ∈ 𝒢 → K.supers.toFinset.card = n → ∀ s : State Ag,
+    ∀ (n : ℕ) (K : Contract TS), K ∈ 𝒢 → K.supers.toFinset.card = n → ∀ s : State TS Ag,
       ∃ s', ReachBy (IsUndertaking 𝒢) W 𝒢 V s s' ∧ s.Grows s' ∧ Undertaken s'.conf p K.text ∧
         ∀ T ∈ K.supers, Undertaken s'.conf p T := by
   intro n
   induction n using Nat.strong_induction_on with
   | _ n ih =>
     intro K hK hcard s
-    have inner : ∀ Ts : List String, (∀ T ∈ Ts, T ∈ K.supers) → ∀ s : State Ag,
+    have inner : ∀ Ts : List String, (∀ T ∈ Ts, T ∈ K.supers) → ∀ s : State TS Ag,
         ∃ s', ReachBy (IsUndertaking 𝒢) W 𝒢 V s s' ∧ s.Grows s' ∧ ∀ T ∈ Ts, Undertaken s'.conf p T := by
       intro Ts
       induction Ts with
