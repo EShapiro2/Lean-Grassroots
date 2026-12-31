@@ -1,7 +1,7 @@
 /-
 IGLP, Section dGLP, Lemma (τ is Correct): the image of an acyclic run of dGLP is a run of cGLP with
 the Reduce that the paper of GLP has.
-Source: EShapiro2/CGLP, branch revision, commit 5aa059b, sections/dglp.tex.
+Source: EShapiro2/CGLP, branch revision, commit 681e572, sections/dglp.tex.
 -/
 import Grassroots.GLP.Original
 
