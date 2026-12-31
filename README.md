@@ -136,7 +136,7 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 
 ## Implementing Volition-Guarded Multiagent Atomic Transactions (IVMAT)
 
-Source: `EShapiro2/IVMAT`, commit `bf70e92` of its branch `revision` (2026-12-31).  From `b88a995` it differs in the implication of a volition (decision 214), and in the buttons, the new phones and the approvals of Appendix B.  From `259839e`, the commit that the Lean files name, it differs in one sentence of Section 3, in Definition (Answer) of Section 7, in the merge, the senders of two messages, a no and an example of Section 8, in one sentence of the proof of Completeness and one of the proof of Own Acts, and in two sentences of Appendix B; decision 211 has those that Lean has.  The Lean files are of its Sections 2 to 9 and its Appendix A of proofs.  Udi has not yet approved it.  Lean: `Grassroots/IVMAT/`.
+Source: `EShapiro2/IVMAT`, commit `d09b717` of its branch `revision` (2026-12-31).  From `bf70e92` it differs in one sentence of Appendix B, on how long a request lasts, which Lean does not have.  From `b88a995` it differs in the implication of a volition (decision 214), and in the buttons, the new phones and the approvals of Appendix B.  From `259839e`, the commit that the Lean files name, it differs in one sentence of Section 3, in Definition (Answer) of Section 7, in the merge, the senders of two messages, a no and an example of Section 8, in one sentence of the proof of Completeness and one of the proof of Own Acts, and in two sentences of Appendix B; decision 211 has those that Lean has.  The Lean files are of its Sections 2 to 9 and its Appendix A of proofs.  Udi has not yet approved it.  Lean: `Grassroots/IVMAT/`.
 
 | Statement of the paper | Lean | State |
 |---|---|---|
