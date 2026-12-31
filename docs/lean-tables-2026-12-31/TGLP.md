@@ -4,8 +4,6 @@ Paper: `EShapiro2/Moded-Types`, commit `10f9cf6`.
 
 The number after each file is the line of the name.
 
-TGLP gets the names with no link for now.
-
 | Label | Lean proves it | Lean | File | What Lean assumes, or what is by hand |
 |---|---|---|---|---|
 | `prop:so-preservation` | whole | `Grassroots.GLP.original_so_preservation` | `Grassroots/GLP/Original.lean:718` | Clauses have no guards; the clauses and the initial goal satisfy SO. |

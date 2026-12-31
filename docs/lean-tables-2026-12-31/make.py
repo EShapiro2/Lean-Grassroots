@@ -130,7 +130,6 @@ bad = 0; names = set()
 for t, repo, commit, clone, rows in [('GLP','GLP-ICLP-2026','55d68af','glp-iclp-2026',GLP), ('IGLP','CGLP','681e572','cglp',IGLP), ('TGLP','Moded-Types','10f9cf6','moded-types',TGLP)]:
     tex = ''.join(open(f).read() for f in glob.glob(os.path.join(root, '..', clone, '**/*.tex'), recursive=True) if 'archive' not in f and '/docs/' not in f)
     out = [f'# {t}, the Lean proof of each statement', '', f'Paper: `EShapiro2/{repo}`, commit `{commit}`.', '', 'The number after each file is the line of the name.', '']
-    if t == 'TGLP': out += ['TGLP gets the names with no link for now.', '']
     out += ['| Label | Lean proves it | Lean | File | What Lean assumes, or what is by hand |', '|---|---|---|---|---|']
     seen = set()
     order = [x for x in rows if not x[0].startswith('def')] + [x for x in rows if x[0].startswith('def')]
