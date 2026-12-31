@@ -5,7 +5,7 @@ import re, sys, os, glob
 root = sys.argv[1]; here = os.path.join(root, 'docs/lean-tables-2026-12-31')
 G, V = 'Grassroots.GLP.', 'Grassroots.VMAT.'
 W, P, N, D = 'whole', 'in part', 'no', 'defined'
-files = {}
+files, lines = {}, {}
 for f in glob.glob(root + '/Grassroots/GLP/*.lean') + glob.glob(root + '/Grassroots/VMAT/*.lean') :
     s = open(f).read(); ns = re.search(r'^namespace (\S+)', s, re.M)[1]
     for m in re.finditer(r'^(?:@\[[^\]]*\] *)?(?:noncomputable )?(?:theorem|def|structure|inductive|abbrev) ([^\s:({\[]+)', s, re.M):
@@ -15,7 +15,8 @@ for f in glob.glob(root + '/Grassroots/GLP/*.lean') + glob.glob(root + '/Grassro
         for k, n in inner:
             if k == 'namespace': st.append(n)
             elif st and st[-1] == n: st.pop()
-        files['.'.join(st + [m[1]])] = os.path.relpath(f, root)
+        n = '.'.join(st + [m[1]])
+        files[n] = os.path.relpath(f, root); lines[n] = s.count('\n', 0, m.start(1)) + 1
 
 SO = 'Clauses have no guards; the clauses and the initial goal satisfy SO.'
 glp_defs = [
@@ -128,7 +129,7 @@ LINE = {  # the words after the names, at the end of the textual proof
 bad = 0; names = set()
 for t, repo, commit, clone, rows in [('GLP','GLP-ICLP-2026','55d68af','glp-iclp-2026',GLP), ('IGLP','CGLP','681e572','cglp',IGLP), ('TGLP','Moded-Types','10f9cf6','moded-types',TGLP)]:
     tex = ''.join(open(f).read() for f in glob.glob(os.path.join(root, '..', clone, '**/*.tex'), recursive=True) if 'archive' not in f and '/docs/' not in f)
-    out = [f'# {t}, the Lean proof of each statement', '', f'Paper: `EShapiro2/{repo}`, commit `{commit}`.', '']
+    out = [f'# {t}, the Lean proof of each statement', '', f'Paper: `EShapiro2/{repo}`, commit `{commit}`.', '', 'The number after each file is the line of the name.', '']
     if t == 'TGLP': out += ['TGLP gets the names with no link for now.', '']
     out += ['| Label | Lean proves it | Lean | File | What Lean assumes, or what is by hand |', '|---|---|---|---|---|']
     seen = set()
@@ -141,7 +142,7 @@ for t, repo, commit, clone, rows in [('GLP','GLP-ICLP-2026','55d68af','glp-iclp-
         for n in ns:
             names.add(n)
             if n not in files: print('no Lean name', n); bad = 1
-            elif files[n] not in fs: fs.append(files[n])
+            else: fs.append(f'{files[n]}:{lines[n]}')
         out.append('| ' + ' | '.join([f'`{l}`', w, '<br>'.join(f'`{n}`' for n in ns), '<br>'.join(f'`{f}`' for f in fs), note]) + ' |')
     out += ['', '## The line at the end of each textual proof', '']
     for l, w, ns, note in order:

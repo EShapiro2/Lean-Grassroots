@@ -15,7 +15,7 @@ Task: the Lean proofs of GLP (GLP-ICLP-2026), IGLP (CGLP) and TGLP (Moded-Types)
 7. Of the 894 programs that load, one file repeats a writer: `programs/tests/srsw/ground_writer_multi_ok.glp` of GLP.
 8. `docs/soundness-and-the-root-2026-12-30.md`: every declaration of the root and every kernel against Soundness.
 9. By hand stay the defined guards in SO Preservation and Soundness, and all of madGLP.
-10. 2026-12-31, 12:00 UTC: new in Lean are `original_monotonicity`, `partial_oblivious`, `input_oblivious` and `input_grassroots`; decisions 143 and 144.  The proofs of GLP and IGLP import no file of TGLP; decision 145.
+10. 2026-12-31, 11:48 UTC: new in Lean are `original_monotonicity`, `partial_oblivious`, `input_oblivious` and `input_grassroots`; decisions 143 and 144.  The proofs of GLP and IGLP import no file of TGLP; decision 145.
 11. `docs/lean-tables-2026-12-31`: the table of each paper, by the labels, with the Lean names; `make.py` prints it and checks it.
 
 ## The next steps
