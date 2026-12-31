@@ -69,18 +69,20 @@ theorem Act.merged_self {a : Act TS Ag} (ha : a.IsAct W 𝒢) {l : HLit}
   · simp at h4
 
 /-- The proof, from the two cases of W5 for `C′`, with three facts of the literal of the second. -/
-theorem Ready.changes_aux {c : Config Ag} (hc : ∀ p, IsLocalState (sig 𝒢) (c p))
-    {a : Act TS Ag} (ha : a.IsAct W 𝒢) (hr : Ready W 𝒢 c a)
-    (hw : (∃ l ∈ (a.merged (sig 𝒢)).head, l.neg = false ∧ ∃ b ∈ (a.merged (sig 𝒢)).body,
+theorem Act.changes_aux {c : Config Ag} (hc : ∀ p, IsLocalState (sig 𝒢) (c p))
+    {a : Act TS Ag} (ha : a.IsAct W 𝒢) {x : Ag}
+    (hr : ∀ l ∈ a.body W, l.agent = x → (l.neg = false → TrueAt W (sig 𝒢) c x l.atom) ∧
+      (l.neg = true → ¬ TrueAt W (sig 𝒢) c x l.atom))
+    (hw : (∃ l ∈ (a.merged (sig 𝒢)).head, (a.bodyLit W l).agent = x ∧ l.neg = false ∧ ∃ b ∈ (a.merged (sig 𝒢)).body,
         b.neg = true ∧ b.agent = l.agent ∧ Imp.InstanceOf l.atom b.atom) ∨
-      (∃ l ∈ (a.merged (sig 𝒢)).head, l.neg = true ∧
+      (∃ l ∈ (a.merged (sig 𝒢)).head, (a.bodyLit W l).agent = x ∧ l.neg = true ∧
         ({ l with neg := false } : BLit) ∈ (a.merged (sig 𝒢)).body ∧
         (∀ l' ∈ (a.merged (sig 𝒢)).head, l'.neg = false → l'.agent = l.agent →
           ¬ Imp.CommonInstance l.atom l'.atom) ∧
         ((sig 𝒢).reflexive (a.bodyLit W l).atom.pred →
           ¬ List.Forall₂ Tm.IsInstance (a.bodyLit W l).atom.args [Tm.leaf (a.bodyLit W l).agent]) ∧
         (a.bodyLit W l).atom.pred ≠ Pred.person ∧ (a.bodyLit W l).Clear (sig 𝒢))) :
-    produce (sig 𝒢) c (a.head W (sig 𝒢)) ≠ c := by
+    produce (sig 𝒢) c (a.head W (sig 𝒢)) x ≠ c x := by
   have hform := ha.impIn.form hS ha.mem
   -- the last argument of a counted literal of the head is positive
   have hpos : ∀ l ∈ a.head W (sig 𝒢), ∀ (D : GAtom Ag) n m, CountsAt (sig 𝒢) l.atom D n m →
@@ -101,14 +103,14 @@ theorem Ready.changes_aux {c : Config Ag} (hc : ∀ p, IsLocalState (sig 𝒢) (
     refine Act.mem_head.2 ⟨g, hg1, by rw [← he, Act.bodyLit_ren], ?_⟩
     exact fun ⟨h1, h2, h3⟩ => hns ⟨h1, h2, Act.merged_self hS ha hl h2 h3⟩
   intro heq
-  have heq' : ∀ {p : Ag} {A : GAtom Ag}, A ∈ c p → A ∈ produce (sig 𝒢) c (a.head W (sig 𝒢)) p := by
-    intro p A h; rw [heq]; exact h
+  have heq' : ∀ {A : GAtom Ag}, A ∈ c x → A ∈ produce (sig 𝒢) c (a.head W (sig 𝒢)) x := by
+    intro A h; rw [heq]; exact h
   have huniq : ∀ p, ∀ D ∈ c p, ∀ E ∈ c p, ∀ ts (n m : ℤ), (sig 𝒢).counted D.pred →
       D.pred = E.pred → D.args = ts ++ [Tm.const (.int n)] → E.args = ts ++ [Tm.const (.int m)] →
       n = m := fun p D hD E hE ts n m hk hp h1 h2 =>
     const_int_inj ((hc p).functional D hD E hE (Or.inr hk) hp _ _ _ h1 h2)
   rcases hw with
-    ⟨l, hl, hneg, b, hb, hbn, hba, hin⟩ | ⟨l, hl, hneg, hb, hno, hrefl, hper, hcl⟩
+    ⟨l, hl, rfl, hneg, b, hb, hbn, hba, hin⟩ | ⟨l, hl, rfl, hneg, hb, hno, hrefl, hper, hcl⟩
   · -- the head adds an atom that is not true before
     obtain ⟨A, hA⟩ := Act.head_ground hS ha (hmem l hl) hneg
     set p := W.agentOf (a.val l.agent) with hp
@@ -126,9 +128,8 @@ theorem Ready.changes_aux {c : Config Ag} (hc : ∀ p, IsLocalState (sig 𝒢) (
       simp only [Act.bodyLit, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
       exact h2.imp (fun _ _ h => h.value a.val)
     have hApred : A.pred = l.atom.pred := (congrArg Atom.pred hA).symm
-    have hfalse := (hr.body _ (Act.mem_body_merged.2 ⟨b, hb, rfl⟩)).2 hbn
+    have hfalse := (hr _ (Act.mem_body_merged.2 ⟨b, hb, rfl⟩) (by simp [Act.bodyLit, hba])).2 hbn
     have hag : (a.bodyLit W b).agent = p := by simp [Act.bodyLit, hba, hp]
-    rw [hag] at hfalse
     apply hfalse
     by_cases hk : (sig 𝒢).counted A.pred
     · obtain ⟨g, hg1, hg2, -⟩ := Act.mem_head.1 (hmem l hl)
@@ -169,9 +170,11 @@ theorem Ready.changes_aux {c : Config Ag} (hc : ∀ p, IsLocalState (sig 𝒢) (
             exact List.map_injective_iff.2 Tm.map_some_injective
               (append_singleton_inj (i3.symm.trans h1)).1
           refine ⟨B.setLast (m' + n), m' + n, ?_, hBp, by simp [Atom.setLast, hd], by omega⟩
+          change _ ∈ c (a.bodyLit W l).agent
           rw [← heq]
           exact Or.inr (Or.inr ⟨_, hmem l hl, hneg, rfl, B, hB, n, m', hcn, rfl⟩)
         · refine ⟨A, n, ?_, rfl, h3, le_refl n⟩
+          change _ ∈ c (a.bodyLit W l).agent
           rw [← heq]
           refine Or.inr (Or.inl ⟨_, hmem l hl, hneg, rfl, hA, fun _ B hB n' m hcn => hex ⟨B, hB, m, ?_⟩⟩)
           obtain ⟨i1, i2, i3, i4⟩ := countsAt_iff.1 hcn
@@ -202,6 +205,7 @@ theorem Ready.changes_aux {c : Config Ag} (hc : ∀ p, IsLocalState (sig 𝒢) (
         subst this
         exact Or.inr ⟨hbk, B, Or.inl hB, hbp, xs, ts, n, k, hz, hBa, h7, hnk⟩
     · refine trueAt_of_mem hprim (A := A) ?_ ⟨hin.1.trans hApred.symm, hAin⟩
+      change _ ∈ c (a.bodyLit W l).agent
       rw [← heq]
       have h1 := hmem l hl
       refine Or.inr (Or.inl ⟨_, h1, hneg, rfl, hA, fun h => absurd h hk⟩)
@@ -219,7 +223,7 @@ theorem Ready.changes_aux {c : Config Ag} (hc : ∀ p, IsLocalState (sig 𝒢) (
         (Or.inl ⟨l, hl, rfl⟩) hag'
       exact hno m hm hn' hx (commonInstance_of_ground a.val hp'.symm h1 h2)
     have htrue := (trueAt_primitive hS hprim).1
-      ((hr.body _ (Act.mem_body_merged.2 ⟨_, hb, rfl⟩)).1 rfl)
+      ((hr _ (Act.mem_body_merged.2 ⟨_, hb, rfl⟩) rfl).1 rfl)
     have hloc : ∀ A ∈ model W (sig 𝒢) c L.agent, L.atom.pred = A.pred →
         (List.Forall₂ Tm.IsInstance L.atom.args A.args ∨ (sig 𝒢).counted L.atom.pred) →
         A ∈ c L.agent := by
@@ -379,14 +383,40 @@ theorem Act.merged_guards_nil {a : Act TS Ag} (hg : a.guards W = ∅) :
   rw [hg] at this
   exact this
 
-/-- By W5 and C4 a ready act with no guard changes a local state. -/
-theorem Ready.changes_of_no_guard {c : Config Ag} (hc : ∀ p, IsLocalState (sig 𝒢) (c p))
-    {a : Act TS Ag} (ha : a.IsAct W 𝒢)
-    (hr : Ready W 𝒢 c a) (hg : a.guards W = ∅) :
-    produce (sig 𝒢) c (a.head W (sig 𝒢)) ≠ c := by
-  refine Ready.changes_aux hS hc ha hr ((ha.wf.w5 (Act.merged_guards_nil hg)).2.imp id ?_)
-  rintro ⟨l, hl, hn, hb, hno, hanon⟩
-  refine ⟨l, hl, hn, hb, hno, fun hrf hi => ?_, ?_, fun hk ts n he => ?_⟩
+variable (W 𝒢) in
+/-- An agent as in W5: the implication of the act, with one variable in place of each set of variables over
+agents with one value, has at `x` one of the two of W5: an atom in the head whose absence the body requires, or an
+atom in the body that the head removes and does not add. -/
+def Act.W5At (a : Act TS Ag) (x : Ag) : Prop :=
+  (∃ l ∈ (a.merged (sig 𝒢)).head, (a.bodyLit W l).agent = x ∧ l.neg = false ∧
+    ∃ b ∈ (a.merged (sig 𝒢)).body, b.neg = true ∧ b.agent = l.agent ∧ Imp.InstanceOf l.atom b.atom) ∨
+  (∃ l ∈ (a.merged (sig 𝒢)).head, (a.bodyLit W l).agent = x ∧ l.neg = true ∧
+    ({ l with neg := false } : BLit) ∈ (a.merged (sig 𝒢)).body ∧
+    (∀ l' ∈ (a.merged (sig 𝒢)).head, l'.neg = false → l'.agent = l.agent → ¬ Imp.CommonInstance l.atom l'.atom) ∧
+    ((sig 𝒢).reflexive l.atom.pred ∨ (sig 𝒢).counted l.atom.pred → ∀ t ∈ l.atom.args, ¬ t.Occurs none))
+
+omit hS in
+/-- By W5 an act with no guard has such an agent. -/
+theorem Act.IsAct.w5At {a : Act TS Ag} (ha : a.IsAct W 𝒢) (hg : a.guards W = ∅) : ∃ x, a.W5At W 𝒢 x := by
+  rcases (ha.wf.w5 (Act.merged_guards_nil hg)).2 with ⟨l, hl, h⟩ | ⟨l, hl, h⟩
+  · exact ⟨_, .inl ⟨l, hl, rfl, h⟩⟩
+  · exact ⟨_, .inr ⟨l, hl, rfl, h⟩⟩
+
+omit hS in
+theorem Act.W5At.participant {a : Act TS Ag} {x : Ag} (h : a.W5At W 𝒢 x) : x ∈ a.participants W := by
+  rcases h with ⟨l, hl, rfl, -⟩ | ⟨l, hl, rfl, -⟩ <;>
+  · obtain ⟨y, hy, he⟩ := Imp.merge_agents (C := a.imp) (val := a.val) (S := sig 𝒢) (Or.inl ⟨l, hl, rfl⟩)
+    exact ⟨y, hy, by simp only [Act.bodyLit, ← he]; rw [Imp.val_rep (C := a.imp) (val := a.val)]⟩
+
+/-- By W5 and C4 an act changes the local state of an agent as in W5, where the body holds at this agent. -/
+theorem Act.W5At.changes {c : Config Ag} (hc : ∀ p, IsLocalState (sig 𝒢) (c p))
+    {a : Act TS Ag} (ha : a.IsAct W 𝒢) {x : Ag} (h : a.W5At W 𝒢 x)
+    (hr : ∀ l ∈ a.body W, l.agent = x → (l.neg = false → TrueAt W (sig 𝒢) c x l.atom) ∧
+      (l.neg = true → ¬ TrueAt W (sig 𝒢) c x l.atom)) :
+    produce (sig 𝒢) c (a.head W (sig 𝒢)) x ≠ c x := by
+  refine Act.changes_aux hS hc ha hr (h.imp id ?_)
+  rintro ⟨l, hl, hx, hn, hb, hno, hanon⟩
+  refine ⟨l, hl, hx, hn, hb, hno, fun hrf hi => ?_, ?_, fun hk ts n he => ?_⟩
   · obtain ⟨A, hA⟩ := bodyLit_ground (W := W) (a := a) (hanon (Or.inl hrf))
     refine ha.wf.w1.2.1 l hl hrf (Act.merged_self hS ha hl hrf ?_)
     have h1 : Atom.IsInstance A.up ⟨A.pred, [Tm.leaf (a.bodyLit W l).agent]⟩ :=

@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Sections 3 and 4: runs of the
 protocol, its liveness classes, correct runs with stopped agents, and what a run has done.
-Source: EShapiro2/IVMAT, commit 259839e, sections/cvgi.tex and sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 3d5c123, sections/cvgi.tex and sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Messages
 import Grassroots.IVMAT.Safety
@@ -12,8 +12,8 @@ namespace Grassroots.IVMAT
 
 variable {Ag Atom Vol A : Type}
 
-/-- The liveness classes of `𝒢^P`: "The transitions that take equivalent acts are a liveness
-class" (Definition Runs of the Protocol). -/
+/-- The liveness classes of `𝒢^P`: "The transitions that take equivalent acts, other than those that
+give up an act, are a liveness class" (Definition Runs of the Protocol). -/
 inductive Cls (Ag Vol A : Type)
   | join (x : Ag)
   | meet (x y : Ag)
@@ -29,22 +29,31 @@ inductive Cls (Ag Vol A : Type)
   | retract (x : Ag) (r : Att Ag)
   | clear (x : Ag) (μ : Msg Ag A)
 
-def Rule.cls (x : Ag) : Rule Ag Vol A → Cls Ag Vol A
-  | .willing i => .willing x i
-  | .withdraw i => .withdraw x i
-  | .propose g => .propose x g
-  | .attempt k => .proposal x k
-  | .drop k => .proposal x k
-  | .voteYes r => .vote x r
-  | .voteNo r => .vote x r
-  | .voteUnwilling r => .vote x r
-  | .commit r _ => .decide x r
-  | .abort r _ => .decide x r
-  | .closeCommit r _ => .close x r
-  | .closeAbort r => .close x r
-  | .wound r => .wound x r
-  | .retract r => .retract x r
-  | .clear μ => .clear x μ
+/-- "The transitions that take equivalent acts, other than those that give up an act, are a liveness class". -/
+def Rule.cls (x : Ag) : Rule Ag Vol A → Option (Cls Ag Vol A)
+  | .willing i => some (.willing x i)
+  | .withdraw i => some (.withdraw x i)
+  | .propose g => some (.propose x g)
+  | .attempt k => some (.proposal x k)
+  | .drop k => some (.proposal x k)
+  | .voteYes r => some (.vote x r)
+  | .voteNo r => some (.vote x r)
+  | .voteUnwilling r => some (.vote x r)
+  | .commit r _ => some (.decide x r)
+  | .abort r _ => some (.decide x r)
+  | .giveUp _ _ => none
+  | .dropGiveUp _ _ => none
+  | .closeCommit r _ => some (.close x r)
+  | .closeAbort r => some (.close x r)
+  | .wound r => some (.wound x r)
+  | .retract r => some (.retract x r)
+  | .clear μ => some (.clear x μ)
+
+/-- The transitions that give up the act `g`: Decide and Drop, the giving up. -/
+def Rule.GivesUp (g : A) : Rule Ag Vol A → Prop
+  | .giveUp _ g' => g' = g
+  | .dropGiveUp _ g' => g' = g
+  | _ => False
 
 /-- The liveness class of a transition by Act; Will and Unwill are of no liveness class. -/
 def PLabel.cls (S : Sys Ag Atom Vol A) : PLabel Ag Vol A → Option (Cls Ag Vol A)
@@ -54,7 +63,7 @@ def PLabel.cls (S : Sys Ag Atom Vol A) : PLabel Ag Vol A → Option (Cls Ag Vol 
   | .meet x y => some (.meet x y)
   | .create g => some (.willing (S.starter g) (S.vol g))
   | .communicate x μ y => some (.comm x μ y)
-  | .loc x l => some (l.cls x)
+  | .loc x l => l.cls x
 
 /-- "A transition of `𝒢^P` over `P` by Will or by Unwill of `(x, i)` is of the agent `x`, and a
 transition by Act is of each participant of its act." -/
@@ -90,6 +99,21 @@ structure PRun.CorrectWith (r : PRun S) (T : Set Ag) : Prop where
   stops : ∃ N, ∀ n ≥ N, ∀ l, r.label n = some l → ∀ x ∈ l.agents S, x ∉ T
   fair : ¬ ∃ κ N, (∀ n ≥ N, EnabledApart S T κ (r.state n)) ∧
     ∀ n ≥ N, ∀ l, r.label n = some l → l.cls S ≠ some κ
+  /-- "each act with no voter in `S` is given up in it finitely many times" -/
+  given : ∀ g, (∀ x ∈ S.voters g, x ∉ T) →
+    ∃ N, ∀ n ≥ N, ∀ x l, r.label n = some (.loc x l) → ¬ l.GivesUp g
+
+/-- What the proof of Lemma (Termination) uses of a run that is correct with `T` stopped: it "uses no class of
+Propose" (Section 9). -/
+structure PRun.NearCorrect (r : PRun S) (T : Set Ag) : Prop where
+  stops : ∃ N, ∀ n ≥ N, ∀ l, r.label n = some l → ∀ x ∈ l.agents S, x ∉ T
+  fair : ¬ ∃ κ N, (∀ x g, κ ≠ .propose x g) ∧ (∀ n ≥ N, EnabledApart S T κ (r.state n)) ∧
+    ∀ n ≥ N, ∀ l, r.label n = some l → l.cls S ≠ some κ
+  given : ∀ g, (∀ x ∈ S.voters g, x ∉ T) →
+    ∃ N, ∀ n ≥ N, ∀ x l, r.label n = some (.loc x l) → ¬ l.GivesUp g
+
+theorem PRun.CorrectWith.near {r : PRun S} {T : Set Ag} (h : r.CorrectWith T) : r.NearCorrect T :=
+  ⟨h.stops, fun ⟨κ, N, _, h1, h2⟩ => h.fair ⟨κ, N, h1, h2⟩, h.given⟩
 
 /-- The local state of an agent in a state of a run. -/
 abbrev PRun.at (r : PRun S) (n : ℕ) (x : Ag) : PLoc Ag Atom Vol A := (r.state n).conf x
@@ -104,10 +128,10 @@ theorem PRun.reach (r : PRun S) (n : ℕ) : PReach S (r.state n) := by
 
 /-- What stays until a transition of a liveness class, and enables the class, leads to a
 transition of the class. -/
-theorem PRun.CorrectWith.leads {r : PRun S} {T : Set Ag} (hr : r.CorrectWith T) (κ : Cls Ag Vol A)
+theorem PRun.NearCorrect.leads {r : PRun S} {T : Set Ag} (hr : r.NearCorrect T) (κ : Cls Ag Vol A)
     (P : ℕ → Prop) {n : ℕ} (h0 : P n)
     (hst : ∀ m ≥ n, P m → (∀ l, r.label m = some l → l.cls S ≠ some κ) → P (m + 1))
-    (hen : ∀ m ≥ n, P m → EnabledApart S T κ (r.state m)) :
+    (hen : ∀ m ≥ n, P m → EnabledApart S T κ (r.state m)) (hκ : ∀ x g, κ ≠ .propose x g := by simp) :
     ∃ m ≥ n, P m ∧ ∃ l, r.label m = some l ∧ l.cls S = some κ := by
   by_contra hno
   push Not at hno
@@ -116,7 +140,7 @@ theorem PRun.CorrectWith.leads {r : PRun S} {T : Set Ag} (hr : r.CorrectWith T) 
     induction m, hm using Nat.le_induction with
     | base => exact h0
     | succ m hm ih => exact hst m hm ih (fun l hl => hno m hm ih l hl)
-  exact hr.fair ⟨κ, n, fun m hm => hen m hm (hP m hm), fun m hm l hl => hno m hm (hP m hm) l hl⟩
+  exact hr.fair ⟨κ, n, hκ, fun m hm => hen m hm (hP m hm), fun m hm l hl => hno m hm (hP m hm) l hl⟩
 
 /-! ## What a transition removes and adds -/
 
@@ -175,6 +199,7 @@ def Hist.after (H : Hist Ag A) (c' : PConf Ag Atom Vol A) : Option (PLabel Ag Vo
       { H with atts := H.atts ∪ {q | q.1.by_ = x ∧ .recd (.att q.1 q.2) ∈ c' x} }
   | some (.loc _ (.commit r _)) => { H with com := insert r H.com }
   | some (.loc _ (.abort r _)) => { H with abt := insert r H.abt }
+  | some (.loc _ (.giveUp r _)) => { H with abt := insert r H.abt }
   | _ => H
 
 def PRun.hist (r : PRun S) : ℕ → Hist Ag A

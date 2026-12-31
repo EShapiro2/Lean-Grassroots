@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 9 (The Compilation is
 Correct): Theorem (Compilation), item 2: the transitions of the compiled program.
-Source: EShapiro2/IVMAT, commit 259839e, sections/compilation-correct.tex.
+Source: EShapiro2/IVMAT, commit 3d5c123, sections/compilation-correct.tex.
 -/
 import Grassroots.IVMAT.InducedRun
 
@@ -17,16 +17,16 @@ variable {Ag Atom Vol A : Type} [LinearOrder Ag] {S : Sys Ag Atom Vol A} {P : Di
 /-! ## Each transition of a liveness class changes the state -/
 
 /-- "The act has no guard, so it changes a local state". -/
-theorem Fires.changes {x : Ag} {s D N : PLoc Ag Atom Vol A} {l : Rule Ag Vol A}
+theorem Fires.changes (wf : S.WF) {x : Ag} {s D N : PLoc Ag Atom Vol A} {l : Rule Ag Vol A}
     (h : Fires S x s l D N) (hv : l.vol x = none) : (s \ D) ∪ N ≠ s := by
   intro e
   have key : ∀ b, (b ∈ s ∧ b ∉ D ∨ b ∈ N) ↔ b ∈ s := fun b => by
     have := congrArg (b ∈ ·) e
     simpa using this
   cases h <;> simp only [Rule.vol, reduceCtorEq] at hv
-  case propose g k h1 h2 h3 h4 h5 h6 h7 => exact h5 _ _ ((key (.prop (k + 1) 0 g)).1 (.inr (by simp)))
+  case propose g k h0 h1 h2 h3 h4 h5 h6 h7 => exact h5 _ _ ((key (.prop (k + 1) 0 g)).1 (.inr (by simp)))
   case attempt g k a h1 h2 h3 h4 h5 => have := (key (.prop k a g)).2 h1; simp at this
-  case voteYes g r h1 h2 h3 h4 h5 h6 h7 => exact h6 r ((key (.busy r)).1 (.inr (by simp)))
+  case voteYes g r h1 h2 h3 h4 h5 h6 h7 => exact h6 r g ((key (.busy r)).1 (.inr (by simp))) h3 (wf.conflict_refl h1)
   case voteNo g r h1 h2 h3 h4 h5 h6 h7 => have := (key (.recd (.att r g))).2 h3; simp at this
   case voteUnwilling g r h1 h2 h3 h4 h5 => have := (key (.recd (.att r g))).2 h3; simp at this
   case commit g r h1 h2 h3 h4 h5 h6 h7 => have := (key (.recd (.att r g))).2 h2; simp at this
@@ -35,12 +35,14 @@ theorem Fires.changes {x : Ag} {s D N : PLoc Ag Atom Vol A} {l : Rule Ag Vol A}
   case abortWithdrawal g r h1 h2 h3 h4 h5 h6 => have := (key (.recd (.att r g))).2 h3; simp at this
   case abortWound g r y z h1 h2 h3 h4 h5 h6 h7 h8 h9 =>
     have := (key (.recd (.att r g))).2 h2; simp at this
+  case giveUp g r z h1 h2 h3 h4 h5 h6 h7 h8 => have := (key (.recd (.att r g))).2 h3; simp at this
+  case dropGiveUp g k a h1 h2 h3 => have := (key (.prop k a g)).2 h1; simp at this
   case closeVoter g r h1 h2 h3 h4 h5 h6 h7 => have := (key (.recd (.att r g))).2 h4; simp at this
   case closeRecipient g r h1 h2 h3 => have := (key (.recd (.commit r g))).2 h3; simp at this
   case closeAbort g r h1 h2 h3 h4 h5 h6 => have := (key (.recd (.att r g))).2 h4; simp at this
   case closeAbortFree g r h1 h2 h3 h4 h5 => have := (key (.recd (.att r g))).2 h4; simp at this
   case closeAbortVoted r h1 h2 h3 => have := (key (.voted r)).2 h3; simp at this
-  case wound r' h1 h2 h3 => exact h2 ((key (.recd (.wound r' x))).1 (.inr (by simp)))
+  case wound r' _ h1 h1' h2 h3 => exact h2 ((key (.recd (.wound r' x))).1 (.inr (by simp)))
   case dropUnwilling g k a h1 h2 h3 h4 => have := (key (.prop k a g)).2 h1; simp at this
   case dropNo g k a h1 h2 h3 h4 h5 => have := (key (.prop k a g)).2 h1; simp at this
   case retract g r h1 h2 h3 h4 => have := (key (.recd (.no r g x))).2 h3; simp at this
@@ -49,7 +51,7 @@ theorem Fires.changes {x : Ag} {s D N : PLoc Ag Atom Vol A} {l : Rule Ag Vol A}
   case retractDecline g r y h1 h2 h3 => have := (key (.declined g r y)).2 h2; simp at this
   case clear μ r h1 h2 h3 h4 => have := (key (.recd μ)).2 h3; simp at this
 
-theorem PStep.changes {s s' : PState Ag Atom Vol A} {l : PLabel Ag Vol A} (h : PStep S s l s')
+theorem PStep.changes (wf : S.WF) {s s' : PState Ag Atom Vol A} {l : PLabel Ag Vol A} (h : PStep S s l s')
     (hc : l.cls S ≠ none) : s' ≠ s := by
   intro e
   have e1 := congrArg PState.conf e
@@ -77,7 +79,7 @@ theorem PStep.changes {s s' : PState Ag Atom Vol A} {l : PLabel Ag Vol A} (h : P
     | none =>
       have := congrFun e1 x
       simp only [Function.update_self] at this
-      exact h2.changes hv this
+      exact h2.changes wf hv this
     | some v =>
       have : (x, v) ∈ {z ∈ w | some z.2 ≠ l.vol x} := by
         rw [show {z ∈ w | some z.2 ≠ l.vol x} = w from e2]; exact h3 v hv

@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 9 (The Compilation is
 Correct), of the proof of Lemma (Own Acts): "At each step the agent goal puts up finitely many own
 acts."
-Source: EShapiro2/IVMAT, commit 259839e, sections/compilation-correct.tex.
+Source: EShapiro2/IVMAT, commit 3d5c123, sections/compilation-correct.tex.
 -/
 import Grassroots.IVMAT.OwnActs
 import Mathlib.Data.Set.Finite.Lattice
@@ -15,33 +15,29 @@ namespace Grassroots.IVMAT
 
 variable {Ag Atom Vol A : Type}
 
-/-- What W7 of the Calculus gives: in a finite local state an agent is an initiator of finitely many acts
-that it may propose, and an act adds finitely many atoms. -/
-structure Sys.Finitary (S : Sys Ag Atom Vol A) : Prop where
-  adds : ∀ g x s, s.Finite → (S.add g x s).Finite
-  acts : ∀ x s, s.Finite → ∀ I : Set Vol, I.Finite →
-    {g | x ∈ S.initiators g ∧ S.condInit g x s ∧ (S.guards g ≠ ∅ → S.vol g ∈ I)}.Finite
-
 theorem PLoc.app_finite {s : PLoc Ag Atom Vol A} (hs : s.Finite) : s.app.Finite :=
   hs.preimage (f := PAtom.app) fun a _ b _ h => by injection h
 
 variable [LinearOrder Ag] {S : Sys Ag Atom Vol A} {P : Dispatch S}
 
 /-- An act of one agent adds finitely many atoms to the agent state. -/
-theorem Fires.finite (hS : S.Finitary) {x : Ag} {s : PLoc Ag Atom Vol A} (hs : s.Finite)
+theorem Fires.finite_st (wf : S.WF) {x : Ag} {s : PLoc Ag Atom Vol A} (hs : s.Finite)
     {l : Rule Ag Vol A} {D N : PLoc Ag Atom Vol A} (h : Fires S x s l D N) :
     {b ∈ N | ¬ b.IsSend}.Finite := by
   have key : ∀ (N₁ N₂ : PLoc Ag Atom Vol A), N₁.Finite → (∀ b ∈ N₂, b.IsSend) →
       {b ∈ N₁ ∪ N₂ | ¬ b.IsSend}.Finite := fun N₁ N₂ h1 h2 =>
     h1.subset fun b hb => hb.1.elim id fun h => absurd (h2 b h) hb.2
   have ha : ∀ g, (PAtom.app '' S.add g x s.app : PLoc Ag Atom Vol A).Finite := fun g =>
-    (hS.adds g x _ (PLoc.app_finite hs)).image _
+    (wf.add_finite g x _ (PLoc.app_finite hs)).image _
   cases h
   case commit => exact key _ _ (ha _) (by rintro b ⟨y, -, -, rfl⟩; trivial)
   case attempt => exact key _ _ (Set.toFinite _) (by rintro b ⟨y, -, -, rfl⟩; trivial)
   case abortNo => exact key _ _ (Set.toFinite _) (by rintro b ⟨y, -, -, rfl⟩; trivial)
   case abortUnwilling => exact key _ _ (Set.toFinite _) (by rintro b ⟨y, -, -, rfl⟩; trivial)
   case abortWithdrawal =>
+    refine Set.finite_empty.subset ?_
+    rintro b ⟨⟨y, -, -, rfl⟩, h⟩; exact h trivial
+  case giveUp =>
     refine Set.finite_empty.subset ?_
     rintro b ⟨⟨y, -, -, rfl⟩, h⟩; exact h trivial
   case abortWound =>
@@ -53,7 +49,7 @@ theorem Fires.finite (hS : S.Finitary) {x : Ag} {s : PLoc Ag Atom Vol A} (hs : s
   all_goals exact Set.Finite.subset (Set.toFinite _) fun b hb => hb.1
 
 /-- The agent state is finite. -/
-theorem CRun.st_finite [Finite Ag] (hS : S.Finitary) (r : CRun P) (n : ℕ) (x : Ag) :
+theorem CRun.st_finite [Finite Ag] (wf : S.WF) (r : CRun P) (n : ℕ) (x : Ag) :
     (r.state n x).st.Finite := by
   induction n with
   | zero => rw [r.init]; exact Set.finite_empty
@@ -63,7 +59,7 @@ theorem CRun.st_finite [Finite Ag] (hS : S.Finitary) (r : CRun P) (n : ℕ) (x :
     · obtain ⟨l, hl⟩ := hl
       obtain ⟨D, N, h1, h2, -⟩ := hs.at_loc hl
       rw [h2]
-      exact (ih.subset Set.sdiff_subset).union (h1.finite hS ih)
+      exact (ih.subset Set.sdiff_subset).union (h1.finite_st wf ih)
     · generalize r.state (n + 1) = c' at *
       generalize r.state n = c at *
       generalize r.label n = o at *
@@ -127,9 +123,9 @@ theorem busyCls_finite (x : Ag) (b : PAtom Ag Atom Vol A) : (busyCls x b).Finite
   cases b <;> simp only [busyCls] <;> exact Set.toFinite _
 
 /-- "At each step the agent goal puts up finitely many own acts." -/
-theorem CRun.up_finite [Finite Ag] (hS : S.Finitary) (r : CRun P) (n : ℕ) (x : Ag) :
+theorem CRun.up_finite [Finite Ag] (wf : S.WF) (hS : S.Finitary) (r : CRun P) (n : ℕ) (x : Ag) :
     {κ | r.IsUp n x κ}.Finite := by
-  have hs := r.st_finite hS n x
+  have hs := r.st_finite wf n x
   generalize hst : (r.state n x).st = s at hs
   let I : Set Vol := {i | .willing i ∈ s} ∪ {i | ∃ r' g', .recd (.att r' g') ∈ s ∧ S.vol g' = i}
   have hI : I.Finite := by
@@ -141,25 +137,34 @@ theorem CRun.up_finite [Finite Ag] (hS : S.Finitary) (r : CRun P) (n : ℕ) (x :
   let G : Set A := {g | x ∈ S.initiators g ∧ S.condInit g x s.app ∧ (S.guards g ≠ ∅ → S.vol g ∈ I)} ∪
     {g | ∃ r', .heard r' g ∈ s}
   have hG : G.Finite := by
-    refine (hS.acts x _ (PLoc.app_finite hs) I hI).union ?_
+    refine (hS x _ I (PLoc.app_finite hs) hI).union ?_
     refine ((hs.preimage (f := fun q : Att Ag × A => PAtom.heard q.1 q.2)
       (fun a _ b _ h => by injection h with h1 h2; exact Prod.ext h1 h2)).image fun q => q.2).subset ?_
     rintro g ⟨r', h⟩; exact ⟨(r', g), h, rfl⟩
-  refine ((((hs.biUnion fun b _ => atomCls_finite x b).union (hs.biUnion fun b _ => busyCls_finite x b)).union
-    (hG.image (Cls.propose x))).union (Set.finite_range (Cls.meet x))).subset ?_
-  rintro κ ⟨l, hl, hc, -⟩
+  have hP : {g | ∃ k a, .prop k a g ∈ s}.Finite := by
+    refine ((hs.preimage (f := fun q : ℕ × ℕ × A => PAtom.prop q.1 q.2.1 q.2.2) (fun a _ b _ h => by
+      injection h with h1 h2 h3; exact Prod.ext h1 (Prod.ext h2 h3))).image fun q => q.2.2).subset ?_
+    rintro g ⟨k, a, h⟩; exact ⟨(k, a, g), h, rfl⟩
+  refine (((((hs.biUnion fun b _ => atomCls_finite x b).union (hs.biUnion fun b _ => busyCls_finite x b)).union
+    (hG.image (Cls.propose x))).union (Set.finite_range (Cls.meet x))).image Sum.inl |>.union (hP.image Sum.inr)).subset ?_
+  rintro κ ⟨l, ⟨hl, -, -⟩, hc⟩
   cases hl with
-  | meet => cases hc; exact .inr ⟨_, rfl⟩
+  | meet => cases hc; exact .inl ⟨_, .inr ⟨_, rfl⟩, rfl⟩
   | @loc l D N hj hv hf =>
-    left
-    cases hc
     rw [hst] at hf
-    have A1 : ∀ b ∈ s, l.cls x ∈ atomCls x b → l.cls x ∈ ⋃ b ∈ s, atomCls x b :=
+    by_cases hgu : ∃ g, l.GivesUp g
+    · obtain ⟨g, hgu⟩ := hgu
+      cases l <;> simp only [Rule.GivesUp] at hgu <;> subst hgu <;> cases hc <;> cases hf <;>
+        exact .inr ⟨_, ⟨_, _, ‹PAtom.prop _ _ _ ∈ s›⟩, rfl⟩
+    obtain ⟨κ₀, hκ, rfl⟩ : ∃ κ₀, l.cls x = some κ₀ ∧ κ = .inl κ₀ := by
+      cases l <;> first | (cases hc; exact ⟨_, rfl, rfl⟩) | exact absurd ⟨_, rfl⟩ hgu
+    refine .inl ⟨κ₀, .inl ?_, rfl⟩
+    have A1 : ∀ b ∈ s, κ₀ ∈ atomCls x b → κ₀ ∈ ⋃ b ∈ s, atomCls x b :=
       fun b hb h => Set.mem_biUnion hb h
-    have A2 : ∀ b ∈ s, l.cls x ∈ busyCls x b → l.cls x ∈ ⋃ b ∈ s, busyCls x b :=
+    have A2 : ∀ b ∈ s, κ₀ ∈ busyCls x b → κ₀ ∈ ⋃ b ∈ s, busyCls x b :=
       fun b hb h => Set.mem_biUnion hb h
-    cases hf
-    case propose g k h1 h2 h3 h4 h5 h6 h7 =>
+    cases hf <;> simp only [Rule.cls, Option.some.injEq, reduceCtorEq] at hκ <;> subst hκ
+    case propose g k h1 h2 h3 h4 h4c h5 h6 h7 =>
       refine .inr ⟨g, ?_, rfl⟩
       rcases h4 with ⟨h4, h4'⟩ | ⟨-, h4⟩
       · refine .inl ⟨h4, h4', fun hg => ?_⟩
@@ -183,7 +188,7 @@ theorem CRun.up_finite [Finite Ag] (hS : S.Finitary) (r : CRun P) (n : ℕ) (x :
     case closeAbort h _ _ _ => exact .inl (.inl (A1 _ h (by simp [Rule.cls, atomCls])))
     case closeAbortFree h _ _ => exact .inl (.inl (A1 _ h (by simp [Rule.cls, atomCls])))
     case closeAbortVoted h _ => exact .inl (.inl (A1 _ h (by simp [Rule.cls, atomCls])))
-    case wound h _ _ => exact .inl (.inl (A1 _ h (by simp [Rule.cls, atomCls])))
+    case wound h _ _ _ => exact .inl (.inl (A1 _ h (by simp [Rule.cls, atomCls])))
     case dropUnwilling h _ _ _ => exact .inl (.inl (A1 _ h (by simp [Rule.cls, atomCls])))
     case dropNo h _ _ _ _ => exact .inl (.inl (A1 _ h (by simp [Rule.cls, atomCls])))
     case retract h _ => exact .inl (.inl (A1 _ h (by simp [Rule.cls, atomCls])))
@@ -192,7 +197,7 @@ theorem CRun.up_finite [Finite Ag] (hS : S.Finitary) (r : CRun P) (n : ℕ) (x :
     case retractDecline h _ => exact .inl (.inl (A1 _ h (by simp [Rule.cls, atomCls])))
     case clear h _ => exact .inl (.inl (A1 _ h (by simp [Rule.cls, atomCls])))
 
-theorem Order.Rules.correct [Finite Ag] (hS : S.Finitary) {r : CRun P} {σ : Order r} (h : σ.Rules) :
-    σ.Correct := { h with finite := fun n x _ => r.up_finite hS n x }
+theorem Order.Rules.correct [Finite Ag] (wf : S.WF) (hS : S.Finitary) {r : CRun P} {σ : Order r} (h : σ.Rules) :
+    σ.Correct := { h with finite := fun n x _ => r.up_finite wf hS n x }
 
 end Grassroots.IVMAT

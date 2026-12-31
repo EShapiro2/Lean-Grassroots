@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4, from the proof of Lemma
 (Termination): "An agent has a message to send to an agent at most once."  Section 9 needs it: a
 message that arrives is then not still to be sent.
-Source: EShapiro2/IVMAT, commit 259839e, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 3d5c123, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Phases
 
@@ -40,7 +40,7 @@ theorem Once.initial : Once (fun _ => ∅ : PConf Ag Atom Vol A) (⟨∅, ∅, �
 /-- The proof of each field of `Once` after an act of the agent `x`. -/
 macro "once_loc" O:ident h:ident K:ident hf:ident : tactic => `(tactic| (
   have a1 := ($h).rec_att; have a2 := ($h).send_att; have a3 := ($h).atts_fun; have a4 := ($h).busy_rec
-  have a5 := ($h).busy_unique
+  have a5 := ($h).busy_apart
   have b1 := ($K).no_rec; have b2 := ($K).send_att; have b3 := ($K).no_send
   have b4 := ($K).unwilling_send; have b5 := ($K).voted_att; have b6 := ($K).wound_send_att
   have b7 := ($h).yes_send; have b8 := ($h).atts_prop
@@ -98,7 +98,24 @@ theorem Once.loc_yes (O : Once c H) (h : Inv S c H) (K : Msgs S c H) {x : Ag}
     ∀ x r g y z, .send (.yes r g y) z ∈ c' x → x = y ∧
     ((∃ g, .recd (.att r g) ∈ c' x) → .busy r ∈ c' x) ∧ ∀ z g, .send (.att r g) x ∉ c' z := by
   subst hc'
-  once_loc O h K hf
+  have a1 := h.rec_att; have a2 := h.send_att; have a3 := h.atts_fun; have a4 := h.busy_rec
+  have b8 := h.atts_prop
+  have b1 := K.no_rec; have b2 := K.send_att; have b3 := K.no_send
+  have b4 := K.unwilling_send; have b5 := K.voted_att; have b7 := h.yes_send
+  obtain ⟨o1, o2, o3, o4, o5, o6⟩ := O
+  cases hf
+  case attempt g k a hp hw hc hfr hfi =>
+    have new : ∀ g', ((⟨_, k, a + 1⟩ : Att _), g') ∉ _ := fun g' hh => by
+      have := (b8 _ _ _ _ hh hp).1
+      simp only at this
+      omega
+    clear b8 h K hfi hc hw
+    intros <;> (try simp only [mem_upd] at *) <;> (try simp at *) <;> grind (branches := 25)
+  case giveUp => clear b8 h K; intros <;> (try simp only [mem_upd] at *) <;> (try simp at *) <;> first | done | grind (branches := 25)
+  case voteYes => clear b8 h K; intros <;> (try simp only [mem_upd] at *) <;> (try simp at *) <;> first | done | grind (branches := 25)
+  case voteNo => clear b8 h K; intros <;> (try simp only [mem_upd] at *) <;> (try simp at *) <;> first | done | grind (branches := 25)
+  all_goals clear b8 h K
+  all_goals intros <;> (try simp only [mem_upd] at *) <;> (try simp at *) <;> first | done | grind (branches := 25)
 
 set_option maxHeartbeats 0 in
 theorem Once.loc_wound (O : Once c H) (h : Inv S c H) (K : Msgs S c H) {x : Ag}
@@ -183,6 +200,7 @@ theorem PReach.send_new (wf : S.WF) {s : PState Ag Atom Vol A} (h : PReach S s) 
   generalize (r.state n).conf = c at *
   intro hc
   have a1 := h.rec_att; have a2 := h.send_att
+  have hcr : ∀ g, x ∈ S.voters g → S.conflict g g x := fun g => wf.conflict_refl
   have a8 := h.commit_send; have a9 := h.abort_send; have a4 := h.busy_rec
   obtain ⟨o1, o2, o3, o4, o5, o6⟩ := O
   cases hf

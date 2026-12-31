@@ -33,6 +33,12 @@ theorem children_voters (hS : Setting W children.set) :
     ∃ (Ch : Choice W children.set P) (Δ : P → Set (GAtom Ag)), PassCheck Ch.voters Δ := by
   obtain ⟨Ch, h⟩ := exists_choice hS.wf (P := P) (fun g => {x | x.1 ∈ g.1.participants W})
     (fun g x hx => Act.guards_subset (Contract.ImpIn.form hS.wf g.2.1.mem g.2.1.impIn) hx) (fun _ _ h => h) (fun _ _ _ h => h)
+    (fun g hg => by
+      obtain ⟨v, hv, -⟩ := g.2.1.wf.w7
+      obtain ⟨x, hx⟩ := g.2.1.w5At hg
+      exact ⟨⟨⟨_, g.2.2.1.1 (initiator_part ⟨v, hv, rfl⟩)⟩, initiator_part ⟨v, hv, rfl⟩, v, hv, rfl⟩,
+        ⟨x, g.2.2.1.1 hx.participant⟩, hx.participant, hx⟩)
+    (fun g l hl _ x hx => (show x.1 ∈ g.1.participants W from hx ▸ Act.head_agent_mem hl))
     (fun g g' e => by
       have : g.1.participants W = g'.1.participants W := congrArg Volition.parts e
       simp only [this])

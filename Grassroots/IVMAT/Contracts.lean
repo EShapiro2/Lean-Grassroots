@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 2 (Grassroots Contracts) and
 the definitions of voters and deliveries of Sections 3 and 4.
-Source: EShapiro2/IVMAT, commit 259839e, sections/digital-contracts.tex, sections/cvgi.tex and
+Source: EShapiro2/IVMAT, commit 3d5c123, sections/digital-contracts.tex, sections/cvgi.tex and
 sections/cvgi-correct.tex.
 -/
 import Mathlib.Data.Set.Finite.Basic
@@ -52,6 +52,8 @@ structure Sys (Ag Atom Vol A : Type) where
   /-- The other agents of `C` or of `H` that the conditions on `x` do not name and that `C` does
   not create. -/
   unnamed : A → Ag → Set Ag
+  /-- "Two acts conflict at a participant `x` of both" (Definition Conflict). -/
+  conflict : A → A → Ag → Prop
 
 variable {Ag Atom Vol A : Type}
 
@@ -112,17 +114,25 @@ def Sys.Suffice (S : Sys Ag Atom Vol A) : Prop :=
 
 namespace Sys
 
+/-- "It changes the atoms that it adds or removes." -/
+def changes (S : Sys Ag Atom Vol A) (g : A) (x : Ag) (s : Set Atom) : Set Atom := S.add g x s ∪ S.del g x s
+
+/-- "some act that does not conflict with `g` at `x` changes there each atom in which they differ" -/
+def Indiff (S : Sys Ag Atom Vol A) (g : A) (x : Ag) (s s' : Set Atom) : Prop :=
+  ∀ a, ¬ (a ∈ s ↔ a ∈ s') → ∃ g' t, x ∈ S.voters g' ∧ ¬ S.conflict g' g x ∧ a ∈ S.changes g' x t
+
 /-- What Definition (Voters, Recipient) and the Calculus have of the acts. -/
 structure WF (S : Sys Ag Atom Vol A) : Prop where
   /-- "a set of agents of `C` that has each guard of `C`" -/
   guards_voters : ∀ g, S.guards g ⊆ S.voters g
   voters_parts : ∀ g, S.voters g ⊆ S.parts g
-  /-- "Each agent of `C` is a voter of `C` if `C` has no guard or creates an agent." -/
-  unguarded : ∀ g, S.guards g = ∅ → S.voters g = S.parts g
+  /-- "Each agent of `C` is a voter of `C` if `C` creates an agent." -/
   creating : ∀ g, S.created g ≠ ∅ → S.voters g = S.parts g
   initiators_parts : ∀ g, S.initiators g ⊆ S.parts g
   /-- "If `C` has no guard, its proposer is an initiator of `C`." -/
   proposer : ∀ g, S.guards g = ∅ → S.proposer g ∈ S.initiators g
+  /-- "If `C` has no guard, `p` is an initiator of `C` that is a voter." -/
+  proposer_voter : ∀ g, S.guards g = ∅ → S.proposer g ∈ S.voters g
   /-- "Two acts with the same volition have the same voters." -/
   vol_voters : ∀ g g', S.vol g = S.vol g' → S.voters g = S.voters g'
   /-- A volition has the participants and the head. -/
@@ -139,12 +149,25 @@ structure WF (S : Sys Ag Atom Vol A) : Prop where
   local_subset : ∀ s t, S.isLocal s → t ⊆ s → S.isLocal t
   local_finite : ∀ s, S.isLocal s → s.Finite
   add_finite : ∀ g x s, s.Finite → (S.add g x s).Finite
+  conflict_symm : ∀ g g' x, S.conflict g g' x → S.conflict g' g x
+  /-- "Two acts conflict at a participant `x` of both if they have the same volition". -/
+  conflict_vol : ∀ g g' x, x ∈ S.voters g → S.vol g = S.vol g' → S.conflict g g' x
+  /-- Lemma (Acts that do not Conflict), item 2. -/
+  apart : ∀ g g' x, x ∈ S.voters g → x ∈ S.voters g' → ¬ S.conflict g' g x →
+    ∀ s s' a, a ∈ S.changes g' x s → a ∉ S.changes g x s'
+  /-- Lemma (Acts that do not Conflict), item 1. -/
+  indiff : ∀ g x, x ∈ S.voters g → ∀ s s', S.Indiff g x s s' →
+    (S.cond g x s ↔ S.cond g x s') ∧ (S.condHead g x s ↔ S.condHead g x s') ∧
+      S.add g x s = S.add g x s' ∧ S.del g x s = S.del g x s'
 
 /-- Two acts with one volition have one set of guards or not; a guard of either is a voter of
 both. -/
 theorem WF.guard_voter {S : Sys Ag Atom Vol A} (h : S.WF) {g g' : A} {x : Ag}
     (hv : S.vol g = S.vol g') (hx : x ∈ S.guards g) : x ∈ S.voters g' :=
   h.vol_voters g g' hv ▸ h.guards_voters g hx
+
+theorem WF.conflict_refl {S : Sys Ag Atom Vol A} (h : S.WF) {g : A} {x : Ag} (hx : x ∈ S.voters g) :
+    S.conflict g g x := h.conflict_vol g g x hx rfl
 
 /-- "for each agent `m` let `Δ_m` be a set of ground primitive atoms …, the deliveries at `m`.  The
 voters have these deliveries if": items 1 and 2.
@@ -155,8 +178,7 @@ structure HasDeliveries (S : Sys Ag Atom Vol A) (Δ : Ag → Set Atom) : Prop wh
   recipient_del : ∀ g m s, m ∈ S.parts g → m ∉ S.voters g → S.del g m s = ∅
   recipient_add : ∀ g m s, m ∈ S.parts g → m ∉ S.voters g → S.add g m s ⊆ Δ m
   recipient_same : ∀ g m s s', m ∈ S.parts g → m ∉ S.voters g → S.add g m s = S.add g m s'
-  /-- "if `m` is a voter of `g`, then `g` changes no delivery at `m`" -/
-  voter_add : ∀ g m, m ∈ S.voters g → ∀ s, ∀ a ∈ S.add g m s, a ∉ Δ m
+  /-- "if `m` is a voter of `g`, then `g` removes no delivery at `m`" -/
   voter_del : ∀ g m, m ∈ S.voters g → ∀ s, ∀ a ∈ S.del g m s, a ∉ Δ m
   /-- "atoms of predicates that are neither functional nor counted": a delivery is no atom that a
   counted predicate has in place of another, so what an act changes at a voter does not depend on

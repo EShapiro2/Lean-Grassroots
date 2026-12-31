@@ -3,7 +3,7 @@ Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Suffici
 (Termination), Lemma (Delivery), and that the conditions of an act come
 to hold in the local state of each voter ((e) of the proof of Proposition Liveness in a Run with
 Stopped Agents).
-Source: EShapiro2/IVMAT, commit 259839e, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 3d5c123, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Stay
 import Grassroots.IVMAT.Refusals
@@ -179,8 +179,9 @@ theorem delivery (L : Live S M Δ r T) {n : ℕ} {q : Ag} {r₁ : Att Ag} {g : A
 /-- "The acts that `S` holds in `r` are the least set of acts of `𝒢` over `P` with three properties.  It has
 each act with a voter in `S` and with an attempt to which one agent that is not in `S` agreed in every state
 of a suffix of `r`.  It has each act with a voter in `S` and with a transaction that is due at one agent that
-is not in `S` in every state of a suffix of `r`.  It has each act with a voter that is a participant of an
-act of the set."
+is not in `S` in every state of a suffix of `r`.  Let an act `g` conflict, at a voter of `g` that is not in
+`S`, with an act of the set.  The set has `g` if `g` has a proposal, or an attempt in the record of one agent
+that is not in `S`, that is there in every state of a suffix of `r`."
 Difference: none. -/
 inductive Holds (r : PRun S) (T : Set Ag) : A → Prop
   | agreed {m r₁ g v} : m ∉ T →
@@ -188,14 +189,25 @@ inductive Holds (r : PRun S) (T : Set Ag) : A → Prop
       Holds r T g
   | due {m r₁ g v} : m ∉ T → Ev (fun n => Due (r.state n).conf m r₁ g) → v ∈ S.voters g → v ∈ T →
       Holds r T g
-  | part {g g' q} : Holds r T g → q ∈ S.parts g → q ∈ S.voters g' → Holds r T g'
+  | waits {g g' q} : Holds r T g' → q ∈ S.voters g → q ∉ T → S.conflict g' g q → Lasts r T g → Holds r T g
 
-/-- "An act is free in `r` if none of its voters is in `S` and `S` does not hold it in `r`."
+/-- "An act is free in `r` if none of its voters is in `S` and it conflicts at none of them with an act that
+`S` holds in `r`."
 Difference: none. -/
-def FreeIn (r : PRun S) (T : Set Ag) (g : A) : Prop := (∀ v ∈ S.voters g, v ∉ T) ∧ ¬ Holds r T g
+def FreeIn (r : PRun S) (T : Set Ag) (g : A) : Prop :=
+  (∀ v ∈ S.voters g, v ∉ T) ∧ ∀ v ∈ S.voters g, ∀ g', S.conflict g' g v → ¬ Holds r T g'
+
+/-- An act that is free in `r` is not one that `S` holds in `r`: it conflicts with itself at its voters. -/
+theorem FreeIn.not_holds {g : A} (h : FreeIn r T g) (wf : S.WF) : ¬ Holds r T g := by
+  obtain ⟨v, hv⟩ : (S.voters g).Nonempty := by
+    by_cases hg : S.guards g = ∅
+    · exact ⟨_, wf.proposer_voter g hg⟩
+    · obtain ⟨x, hx⟩ := Set.nonempty_iff_ne_empty.2 hg
+      exact ⟨x, wf.guards_voters g hx⟩
+  exact h.2 v hv g (wf.conflict_refl hv)
 
 theorem holding_holds : Holding r T {g | Holds r T g} where
-  part g g' q h hq hq' := .part h hq hq'
+  lasts g g' q h hl hq hT hc h' := h (.waits h' hq hT hc hl)
   agreed m hm r₁ g h hg v hv ht := hg (.agreed hm h hv ht)
 
 /-- A transaction that is due without end at an agent that did not stop is of an attempt by an agent of `S`. -/
@@ -212,7 +224,7 @@ theorem not_holds_empty (g : A) : ¬ Holds r ∅ g := by
   induction h with
   | agreed _ _ _ h => exact h
   | due _ _ _ h => exact h
-  | part _ _ _ ih => exact ih
+  | waits _ _ _ _ _ ih => exact ih
 
 /-- Lemma (Termination), items 1 to 3, of the proposal `k` of `p`, of an act that `S` does not hold in `r`. -/
 theorem termination [Finite Ag] (L : Live S M Δ r T) {p : Ag} {k : ℕ} {g : A} (hact : ActOf r p k g)

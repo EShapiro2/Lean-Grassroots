@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Sections 2 to 4 over the contracts of
 the Calculus: the acts of `𝒢` over `P`, the conditions of an act on a participant, and Lemma
 (Locality).
-Source: EShapiro2/IVMAT, commit 259839e, sections/digital-contracts.tex, sections/cvgi.tex and
+Source: EShapiro2/IVMAT, commit 3d5c123, sections/digital-contracts.tex, sections/cvgi.tex and
 sections/cvgi-correct.tex.
 -/
 import Grassroots.Calculus.Records
@@ -183,6 +183,7 @@ structure Rules where
   condInit : ActOver W 𝒢 P → P → LocalState Ag → Prop
   condHead : ActOver W 𝒢 P → P → LocalState Ag → Prop
   unnamed : ActOver W 𝒢 P → P → Set P
+  conflict : ActOver W 𝒢 P → ActOver W 𝒢 P → P → Prop
 
 /-- The local state that the head of the act produces from `s` at `x`. -/
 noncomputable def newState (a : Act TS Ag) (x : Ag) (s : LocalState Ag) : LocalState Ag :=
@@ -222,6 +223,7 @@ noncomputable def sysOf (R : Rules W 𝒢 P) : Sys P (GAtom Ag) (Volition TS Ag)
   condInit := R.condInit
   condHead := R.condHead
   unnamed := R.unnamed
+  conflict := R.conflict
 
 variable {W 𝒢 P}
 

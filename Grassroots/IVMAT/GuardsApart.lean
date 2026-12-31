@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 9 (The Compilation is
 Correct): a guard of an act is not an agent that an act with the same volition creates.
-Source: EShapiro2/IVMAT, commit 259839e, sections/compilation-correct.tex, and
+Source: EShapiro2/IVMAT, commit 3d5c123, sections/compilation-correct.tex, and
 C4 of the Calculus, EShapiro2/GCC-Grassroots-Contracts-Calculus, commit b0fd3ecf.
 -/
 import Grassroots.IVMAT.Cascade
@@ -104,12 +104,12 @@ theorem undertakers_apart (hS : Setting W 𝒢) : UndertakersApart 𝒢 :=
   fun G hG n hn l hl hneg hp => ((hS.wf.wf G hG).c4 n hn l hl |>.2 hneg hp).2.1.2
 
 /-- Theorem (Compilation), of the contracts of the Calculus, with no hypothesis on the guards.
-Difference: representation.  Decisions 166, 168. -/
+Difference: representation.  Decisions 166, 168, 219. -/
 theorem compilation_of_c4 [Finite P] [LinearOrder P] (hS : Setting W 𝒢) (h𝒢 : 𝒢.Finite) (Ch : Choice W 𝒢 P)
     {D : Dispatch (sysOf W 𝒢 P Ch.rules)} (r : CRun D) (σ : Order r) (hn : r.CreatesNew) :
     ∃ R : PRun (sysOf W 𝒢 P Ch.rules),
       (∀ k s, once (fun n => tau D (r.state n)) k = some s → R.state k = s) ∧
-      (σ.Rules → σ.Answered → r.FindsEach → R.CorrectWith ∅) :=
+      ((∃ Δ : P → Set (GAtom Ag), Deliveries Ch.voters Δ) → σ.Rules → σ.Answered → r.FindsEach → R.CorrectWith ∅) :=
   compilation_contracts hS h𝒢 Ch (guards_apart hS (undertakers_apart hS) Ch) r σ hn
 
 /-- Corollary (Cascade), of the contracts of the Calculus, with no hypothesis on the guards.

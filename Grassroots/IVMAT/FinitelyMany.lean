@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 9 (The Compilation is
 Correct), of the proof of Lemma (Own Acts): the acts that an agent may propose in a local state are
 finitely many, by W7 of the Calculus.
-Source: EShapiro2/IVMAT, commit 259839e, sections/compilation-correct.tex.
+Source: EShapiro2/IVMAT, commit 3d5c123, sections/compilation-correct.tex.
 -/
 import Grassroots.IVMAT.Assumptions
 import Grassroots.Calculus.Countable
@@ -225,7 +225,7 @@ theorem given_finite (hs : s.Finite) (hH : H.Finite) {v : Var} (h₀ : v₀ ∈ 
             rw [e7] at e8; injection e8 with e8; injection e8 with e8; subst e8
             refine .inl (.inr (Set.mem_biUnion hs' (Set.mem_biUnion
               (show Tm.const (.int m) ∈ A.args by rw [e2]; simp) ⟨n, m, hk, hnm, rfl, e7⟩)))
-  | @comp l ts u v hB hl hneg hag hc hf hargs hgiv ho ih =>
+  | @comp l ts u v hB hl hneg hag hc hf hargs _ hgiv ho ih =>
     let G : Var → Set (Tm Ag) := fun w =>
       if e : ∃ t, ∃ ht : t ∈ ts, t.Occurs (some w) then
         (ih e.choose e.choose_spec.choose w e.choose_spec.choose_spec).choose else ∅
@@ -520,7 +520,7 @@ theorem acts_finite (Ch : Choice W 𝒢 P) (h𝒢 : 𝒢.Finite) (p : P) {s : Lo
   refine Set.mem_biUnion ha.mem (Set.mem_biUnion ha.impIn (Set.mem_biUnion ⟨a, rfl, rfl⟩
     (Set.mem_biUnion (Imp.agents_subset_vars h1.1) (Set.mem_biUnion
       (x := {l | Ch.gives ⟨a, ha, ho, hf⟩ ⟨x, hx⟩ l}) (fun l hl => h6 l hl)
-      ⟨rfl, rfl, ⟨ha, rfl, h2, h3.1, ?_⟩, ⟨h1.1, h5⟩, hb, hgi⟩))))
+      ⟨rfl, rfl, ⟨ha, rfl, h2, fun l hl _ => h3 l hl, ?_⟩, ⟨h1.1, h5⟩, hb, hgi⟩))))
   intro hg v hv
   have hg' : a.imp.guards ≠ [] := by
     rintro h; exact hg (by simp [Act.merged, Imp.merge, h])

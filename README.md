@@ -19,7 +19,7 @@ Lean is wider than the paper in one thing that each theorem has: a declaration o
 | Section 1, "An implication of `G` that changes facts of supercontracts augments an instance of one implication of theirs" | `SuperInstance.lean`: `Contract.WellFormed.superInstance` | proved; the instance need not be an act (decision 191) |
 | Lemma (Functional predicates) | `MayBeTaken.produce_isLocalState`, `Run.isOver` | proved |
 | Observation (Persons), not in the paper since a5251bff | `persons` | proved |
-| W5 and C4: a ready act with no guard changes a local state, which is not in the paper | `NoGuard.lean`: `Ready.changes_of_no_guard` | proved |
+| W5 and C4: a ready act with no guard changes a local state, which is not in the paper | `NoGuard.lean`: `Act.W5At`, `Act.IsAct.w5At`, `Act.W5At.changes` | proved, of the local state of an agent as in W5 |
 | The induced transactions, `R`, `∼`, `S(P)`, `𝓕`, the agent configurations of a run | `VolitionGuarded.lean`: `MState`, `InducesT`, `vgSpec`, `sameVol`, `localStates`, `vgProtocol`, `Run.past`, `acfg`, `Run.agentConfigs`; `Destutter.lean`: `once` | defined |
 | Proposition (Volition-guarded transactions) | `volition_guarded_safe` | proved |
 | Section 2.1, facts and parametric acts | `Language.lean`: `Phrase`, `Vocabulary`, `Fact`, `Effect`, `Condition`, `PAct` | defined |
@@ -136,16 +136,18 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 
 ## Implementing Volition-Guarded Multiagent Atomic Transactions (IVMAT)
 
-Source: `EShapiro2/IVMAT`, commit `d09b717` of its branch `revision` (2026-12-31).  From `bf70e92` it differs in one sentence of Appendix B, on how long a request lasts, which Lean does not have.  From `b88a995` it differs in the implication of a volition (decision 214), and in the buttons, the new phones and the approvals of Appendix B.  From `259839e`, the commit that the Lean files name, it differs in one sentence of Section 3, in Definition (Answer) of Section 7, in the merge, the senders of two messages, a no and an example of Section 8, in one sentence of the proof of Completeness and one of the proof of Own Acts, and in two sentences of Appendix B; decision 211 has those that Lean has.  The Lean files are of its Sections 2 to 9 and its Appendix A of proofs.  Udi has not yet approved it.  Lean: `Grassroots/IVMAT/`.
+Source: `EShapiro2/IVMAT`, commit `3d5c123` of its branch `revision` (2026-12-31), which the Lean files name.  From `d09b717` it differs in the conflicts of acts, in `unchanged(e)`, in Proposition (Rest), in the acts with no guard that wait for the machine of another agent, and in the check of the voters (decisions 217 to 220).  The Lean files are of its Sections 2 to 9 and its Appendix A of proofs.  Udi has not yet approved it.  Lean: `Grassroots/IVMAT/`.
 
 | Statement of the paper | Lean | State |
 |---|---|---|
 | Section 2, the runs of contracts; Definitions (Voters, Recipient), (Deliveries), (Sufficient Voters) | `Contracts.lean`: `Sys`, `Sys.WF`, `Sys.Step`, `Sys.HasDeliveries`, `Sys.Suffice`; `Check.lean`: `Deliveries`, `Deliveries.has` | defined (decision 210) |
-| Section 3, volition-guarded two-phase commit, Figure 1 and "More implications" | `Protocol.lean`: `PAtom`, `Msg`, `Fires`, `PStep` | defined |
+| Section 3, volition-guarded two-phase commit, Figure 1 and "More implications" | `Protocol.lean`: `PAtom`, `Msg`, `Fires`, `PStep`; `Unchanged.lean`: `PRun.not_busy` | defined (decision 218) |
+| Definition (Conflict) | `Conflict.lean`: `Conflicts` | defined (decision 217) |
+| Lemma (Acts that do not Conflict) | `Conflict.lean`: `ready_iff_of_not_concerns`, `not_changes_of_not_conflicts`; `Sys.WF.indiff`, `Sys.WF.apart` | proved, over the Calculus |
 | Lemma (Invariants), items 1, 2 and 6 | `Invariants.lean`: `Inv`, `PReach.inv` | proved |
 | Definition (The Function sigma) | `Safety.lean`: `sigma` | defined |
 | Lemma (Invariants), item 3 | `sigma_local` | proved from Safety |
-| Lemma (Invariants), item 4 | `sigmaConf_free`, `Holds4`, `PReach.good` | proved |
+| Lemma (Invariants), item 4 | `Conditions.lean`: `agreed_ready`; `Holds4`, `PReach.good` | proved; the first sentence has the hypothesis that the atoms of the agent are a local state (decision 220) |
 | Proposition (Safety) | `safety`, `induced_isRun` | proved, of each transition and of the sequence `sigma(r)` |
 | Definition (Stops, Correct with Stopped Agents), the liveness classes | `Runs.lean`: `PRun`, `Cls`, `PRun.CorrectWith` | defined |
 | Lemma (Invariants), item 5 | `PRun.joined` | proved |
@@ -156,6 +158,7 @@ Source: `EShapiro2/IVMAT`, commit `d09b717` of its branch `revision` (2026-12-31
 | Lemma (Votes Unwilling) | `votes_unwilling` | proved |
 | Proposition (Liveness in a Run with Stopped Agents) | `liveness_in_run` | proved |
 | Corollary (Liveness) | `liveness` | proved |
+| Proposition (Rest) | `Rest.lean`: `rest`; `Cascade.lean`: `rest_contracts` | proved (decision 219) |
 | Proposition (Completeness) | `completeness` | proved |
 | Theorem (Sufficient Voters), item 1 | `sufficient_voters` | proved |
 | Theorem (Sufficient Voters), item 2 | `insufficient_voters` | proved |
@@ -187,10 +190,9 @@ Source: `EShapiro2/IVMAT`, commit `d09b717` of its branch `revision` (2026-12-31
 | Theorem (Compilation), item 2 | `compilation_correct` | proved (decision 165) |
 | Corollary (Cascade), its second part | `cascade_correct` | proved, as item 2 of the theorem |
 | Theorem (Compilation) and Corollary (Cascade), of the contracts of the Calculus | `Cascade.lean`: `compilation_contracts`, `cascade_contracts` | proved, as item 2 of the theorem; `compilation_of_c4`, `cascade_of_c4` have no hypothesis on the guards (decision 167) |
-| The order in which the dispatch takes the own acts, and how it goes on with acts of the machine (Section 8) | `OwnActs.lean`: `Order`, `Order.Rules` | defined (decision 168) |
+| The order in which the dispatch takes the own acts (Section 8) | `OwnActs.lean`: `Order`, `Order.Rules` | defined (decision 168) |
 | Lemma (Own Acts) | `Order.Correct.reads_msg`, `Order.Correct.reads_ans`, `Order.Correct.own_acts` | proved (decision 168) |
 | "At each step the agent goal puts up finitely many own acts", in the proof of Lemma (Own Acts) | `FinitelyMany.lean`: `acts_finite`; `PutUp.lean`: `CRun.up_finite`; `Cascade.lean`: `contracts_finitary` | proved, by W7 of the Calculus (decision 169) |
-| An agent that may vote is free, a step in the proof of Theorem (Compilation) | `CorrectRun.lean`: `vote_free` | proved |
 | A guard of an act is not an agent that an act with the same volition creates | `GuardsApart.lean`: `guards_apart` | proved, from C4 (`undertakers_apart`, decision 167) |
 
 ## Child-Safe Social Networking (CSSN)

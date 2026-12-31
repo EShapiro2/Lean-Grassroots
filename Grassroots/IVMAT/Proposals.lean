@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): the
 proposals and the attempts of a run, over time.  The proofs of Lemma (Termination) and Lemma
 (Delivery) use these facts.
-Source: EShapiro2/IVMAT, commit 259839e, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 3d5c123, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Decided
 
@@ -49,7 +49,7 @@ variable {Ag Atom Vol A : Type} {S : Sys Ag Atom Vol A} [LinearOrder Ag] {M : Na
 /-- An attempt is made by Attempt. -/
 theorem PRun.atts_new (L : Live S M Δ r T) {n : ℕ} {r₁ : Att Ag} {g : A}
     (h : (r₁, g) ∈ (r.hist (n + 1)).atts) : (r₁, g) ∈ (r.hist n).atts ∨
-      ∃ a, r₁.try_ = a + 1 ∧ .prop r₁.num a g ∈ r.at n r₁.by_ ∧ Free (r.at n r₁.by_) := by
+      ∃ a, r₁.try_ = a + 1 ∧ .prop r₁.num a g ∈ r.at n r₁.by_ ∧ Free S g r₁.by_ (r.at n r₁.by_) := by
   have I := r.inv L n
   by_cases h0 : (r₁, g) ∈ (r.hist n).atts
   · exact .inl h0
@@ -132,7 +132,7 @@ theorem PRun.count_mono (r : PRun S) {n m : ℕ} (hm : n ≤ m) {p : Ag} {K : �
         | _ => rw [PRun.at, he, mem_upd] at h3; simp_all
 
 /-- "A proposal that ended is not a proposal of its agent later, by Propose." -/
-theorem PRun.prop_back (L : Live S M Δ r T) {n m : ℕ} (hm : n ≤ m) {p : Ag} {K k a : ℕ} {g : A}
+theorem PRun.prop_back_wf (wf : S.WF) (r : PRun S) {n m : ℕ} (hm : n ≤ m) {p : Ag} {K k a : ℕ} {g : A}
     (h : .count K ∈ r.at n p) (hk : k ≤ K) (hp : .prop k a g ∈ r.at m p) :
     ∃ a' ≤ a, .prop k a' g ∈ r.at n p := by
   induction m, hm using Nat.le_induction generalizing a with
@@ -143,9 +143,9 @@ theorem PRun.prop_back (L : Live S M Δ r T) {n m : ℕ} (hm : n ≤ m) {p : Ag}
     · rcases r.gained h0 hp id with ⟨μ, y, -, e, -⟩ | ⟨l, D, N, hl, hf, hN⟩
       · exact absurd e (by simp)
       · obtain ⟨K', h1, h2⟩ := r.count_mono hm h
-        have I := r.inv L m
+        have I := (r.facts wf m).1
         cases hf <;> simp at hN
-        case propose k₀ hc _ _ _ _ _ =>
+        case propose k₀ hc _ _ _ _ _ _ =>
           exfalso
           rcases hc with hc | ⟨rfl, hc⟩
           · have := I.count_unique _ _ _ hc h2; omega
@@ -158,19 +158,26 @@ theorem PRun.prop_back (L : Live S M Δ r T) {n m : ℕ} (hm : n ≤ m) {p : Ag}
 /-- The proposal `k` of `p` is of the act `g`. -/
 def ActOf (r : PRun S) (p : Ag) (k : ℕ) (g : A) : Prop := ∃ n a, .prop k a g ∈ r.at n p
 
-theorem ActOf.unique (L : Live S M Δ r T) {p : Ag} {k : ℕ} {g g' : A} (h : ActOf r p k g)
+theorem act_unique (wf : S.WF) {p : Ag} {k : ℕ} {g g' : A} (h : ActOf r p k g)
     (h' : ActOf r p k g') : g = g' := by
   have key : ∀ {n m a a' g g'}, n ≤ m → .prop k a g ∈ r.at n p → .prop k a' g' ∈ r.at m p →
       g = g' := by
     intro n m a a' g g' hnm h h'
-    obtain ⟨K, h1, h2⟩ := (r.inv L n).prop_le _ _ _ _ h
-    obtain ⟨a'', -, h3⟩ := r.prop_back L hnm h1 h2 h'
-    exact ((r.inv L n).prop_unique _ _ _ _ _ _ h h3).2
+    obtain ⟨K, h1, h2⟩ := (r.facts wf n).1.prop_le _ _ _ _ h
+    obtain ⟨a'', -, h3⟩ := r.prop_back_wf wf hnm h1 h2 h'
+    exact ((r.facts wf n).1.prop_unique _ _ _ _ _ _ h h3).2
   obtain ⟨n, a, h⟩ := h
   obtain ⟨m, a', h'⟩ := h'
   rcases le_total n m with hnm | hnm
   · exact key hnm h h'
   · exact (key hnm h' h).symm
+
+theorem PRun.prop_back (L : Live S M Δ r T) {n m : ℕ} (hm : n ≤ m) {p : Ag} {K k a : ℕ} {g : A}
+    (h : .count K ∈ r.at n p) (hk : k ≤ K) (hp : .prop k a g ∈ r.at m p) :
+    ∃ a' ≤ a, .prop k a' g ∈ r.at n p := r.prop_back_wf L.wf hm h hk hp
+
+theorem ActOf.unique (L : Live S M Δ r T) {p : Ag} {k : ℕ} {g g' : A} (h : ActOf r p k g)
+    (h' : ActOf r p k g') : g = g' := act_unique L.wf h h'
 
 theorem PRun.atts_act (L : Live S M Δ r T) {n : ℕ} {r₁ : Att Ag} {g : A}
     (h : (r₁, g) ∈ (r.hist n).atts) : ActOf r r₁.by_ r₁.num g := by
@@ -275,14 +282,52 @@ theorem PRun.busy_ends (L : Live S M Δ r T) (y : Ag) (r₁ : Att Ag) :
   · push Not at h0
     exact .inr ⟨0, fun n _ => h0 n⟩
 
-/-- An agent comes to agree to an attempt only when it is free, and the attempt is first at it. -/
+/-- An agent comes to agree to an attempt only when it is free for its act, and the attempt is first at it. -/
 theorem PRun.busy_new (L : Live S M Δ r T) {n : ℕ} {x : Ag} {r₁ : Att Ag} (h : .busy r₁ ∉ r.at n x)
-    (h' : .busy r₁ ∈ r.at (n + 1) x) : Free (r.at n x) ∧ First x (r.at n x) r₁ ∧
-      ((∃ g, .recd (.att r₁ g) ∈ r.at n x) ∨ r₁.by_ = x ∧ ∃ a g, .prop r₁.num a g ∈ r.at n x) := by
-  rcases r.gained h h' id with ⟨μ, y, -, e, -⟩ | ⟨l, D, N, hl, hf, hN⟩
+    (h' : .busy r₁ ∈ r.at (n + 1) x) : ∃ g, Free S g x (r.at n x) ∧ First S g x (r.at n x) r₁ ∧
+      (.recd (.att r₁ g) ∈ r.at n x ∨ r₁.by_ = x ∧ ∃ a, .prop r₁.num a g ∈ r.at n x) ∧
+      .recd (.att r₁ g) ∈ r.at (n + 1) x := by
+  rcases r.gained h h' id with ⟨μ, y, -, e, -⟩ | ⟨l, D, N, hl, -, -⟩
   · exact absurd e (by simp)
-  · cases hf <;> simp at hN
-    case attempt h1 _ _ h2 h3 => subst hN; exact ⟨h2, h3, .inr ⟨rfl, _, _, h1⟩⟩
-    case voteYes h1 _ _ h2 h3 => subst hN; exact ⟨h2, h3, .inl ⟨_, h1⟩⟩
+  · obtain ⟨D, N, hf, he, -⟩ := r.at_loc hl
+    have hN : .busy r₁ ∈ N := by
+      rw [PRun.at, he, mem_upd] at h'
+      rcases h' with ⟨-, ⟨h', -⟩ | h'⟩ | ⟨h', -⟩
+      · exact absurd h' h
+      · exact h'
+      · exact absurd rfl h'
+    have h3 : ∀ b, b ∈ (r.at n x \ D) ∪ N → b ∈ r.at (n + 1) x := fun b hb => by
+      rw [PRun.at, he, mem_upd]; exact .inl ⟨rfl, hb⟩
+    cases hf <;> simp at hN
+    case attempt h1 _ _ h2 h4 =>
+      subst hN; exact ⟨_, h2, h4, .inr ⟨rfl, _, h1⟩, h3 _ (by simp)⟩
+    case voteYes h1 _ _ h2 h4 =>
+      subst hN; exact ⟨_, h2, h4, .inl h1, h3 _ (by simp; exact h1)⟩
+
+/-- An agent agreed to finitely many attempts. -/
+theorem PRun.busy_finite (wf : S.WF) (r : PRun S) (n : ℕ) (x : Ag) : {r₁ | .busy r₁ ∈ r.at n x}.Finite := by
+  induction n with
+  | zero => rw [PRun.at, r.init]; exact Set.finite_empty
+  | succ n ih =>
+    by_cases hex : ∃ r₁, .busy r₁ ∉ r.at n x ∧ .busy r₁ ∈ r.at (n + 1) x
+    · obtain ⟨r₁, h1, h2⟩ := hex
+      refine (ih.insert r₁).subset fun r₂ h3 => ?_
+      by_cases h4 : .busy r₂ ∈ r.at n x
+      · exact .inr h4
+      · rcases r.gained h1 h2 id with ⟨μ, y, -, e, -⟩ | ⟨l, D, N, hl, hf, hN⟩
+        · exact absurd e (by simp)
+        · rcases r.gained h4 h3 id with ⟨μ, y, -, e, -⟩ | ⟨l', D', N', hl', hf', hN'⟩
+          · exact absurd e (by simp)
+          · rw [hl] at hl'
+            simp only [Option.some.injEq, PLabel.loc.injEq, true_and] at hl'
+            subst hl'
+            obtain ⟨D₀, N₀, -, he, -⟩ := r.at_loc hl
+            left
+            cases hf <;> simp at hN <;> cases hf' <;> simp at hN' <;> subst hN <;> subst hN'
+            · have := (r.facts wf n).1.prop_unique x
+              grind
+            · rfl
+    · push Not at hex
+      exact ih.subset fun r₁ h => by_contra fun h' => hex r₁ h' h
 
 end Grassroots.IVMAT

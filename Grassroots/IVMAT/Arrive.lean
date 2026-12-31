@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): item 5
 of Lemma (Invariants), and items (a) and (b) of the proof of Lemma (Termination).
-Source: EShapiro2/IVMAT, commit 259839e, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 3d5c123, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Runs
 
@@ -120,8 +120,9 @@ theorem fires_agents (wf : S.WF) (h : Inv S c H) (K : Msgs S c H) (J : AllJoined
       · exact attb h1
   | voteNo _ _ h1 =>
     refine ⟨by simp, ?_⟩
-    rintro b (rfl | rfl | rfl) z hz
+    rintro b (rfl | rfl | rfl | rfl) z hz
     · exact attn h1 z hz
+    · exact absurd hz id
     · exact absurd hz id
     · rcases hz with hz | rfl
       · exact attn h1 z hz
@@ -167,6 +168,13 @@ theorem fires_agents (wf : S.WF) (h : Inv S c H) (K : Msgs S c H) (J : AllJoined
     rcases hz with hz | rfl
     · exact absurd hz id
     · exact attn h1 _ (pn hy)
+  | giveUp _ _ h1 =>
+    refine ⟨by simp, ?_⟩
+    rintro b ⟨y, hy, -, rfl⟩ z hz
+    rcases hz with hz | rfl
+    · exact absurd hz id
+    · exact attn h1 _ (pn hy)
+  | dropGiveUp => simp
   | closeVoter _ _ h1 =>
     refine ⟨by simp, ?_⟩
     rintro b ⟨a, ha, rfl⟩ z hz
@@ -187,7 +195,7 @@ theorem fires_agents (wf : S.WF) (h : Inv S c H) (K : Msgs S c H) (J : AllJoined
       · obtain ⟨g, h2, -⟩ := h.busy_rec _ _ h1
         exact attb h2
   | dropUnwilling => simp
-  | dropNo => refine ⟨by simp, ?_⟩; rintro b rfl z hz; exact absurd hz id
+  | dropNo => refine ⟨by simp, ?_⟩; rintro b (rfl | rfl) z hz <;> exact absurd hz id
   | @retract g r _ _ h1 =>
     refine ⟨by simp, ?_⟩
     rintro b rfl z hz
@@ -295,8 +303,8 @@ theorem PRun.send_ne (wf : S.WF) (r : PRun S) (n : ℕ) : ∀ x μ, .send μ x �
 
 /-- "(a) Each message that an agent that is not in `S` has to send to an agent that is not in `S`
 arrives." -/
-theorem PRun.CorrectWith.arrives (wf : S.WF) (M : Names S) {r : PRun S} {T : Set Ag}
-    (hr : r.CorrectWith T) {n : ℕ} {x y : Ag} {μ : Msg Ag A} (h : .send μ y ∈ r.at n x)
+theorem PRun.NearCorrect.arrives (wf : S.WF) (M : Names S) {r : PRun S} {T : Set Ag}
+    (hr : r.NearCorrect T) {n : ℕ} {x y : Ag} {μ : Msg Ag A} (h : .send μ y ∈ r.at n x)
     (hx : x ∉ T) (hy : y ∉ T) : ∃ m ≥ n, .recd μ ∈ r.at m y := by
   obtain ⟨m, hm, hP, l, hl, hc⟩ := hr.leads (.comm x μ y) (fun m => .send μ y ∈ r.at m x) h
     (by
@@ -365,9 +373,9 @@ theorem PRun.at_loc (r : PRun S) {n : ℕ} {x : Ag} {l : Rule Ag Vol A}
 /-- An implication of one agent whose body holds may be taken. -/
 theorem PRun.enabled_loc (r : PRun S) {T : Set Ag} {n : ℕ} {x : Ag} {l : Rule Ag Vol A}
     {D N : PLoc Ag Atom Vol A} (hx : x ∉ T) (hj : .joined ∈ r.at n x)
-    (hf : Fires S x (r.at n x) l D N) (hv : l.vol x = none) :
-    EnabledApart S T (l.cls x) (r.state n) :=
-  ⟨.loc x l, _, rfl, PStep.loc (c := (r.state n).conf) (w := (r.state n).wills) hj hf
+    (hf : Fires S x (r.at n x) l D N) (hv : l.vol x = none) {κ : Cls Ag Vol A} (hκ : l.cls x = some κ := by rfl) :
+    EnabledApart S T κ (r.state n) :=
+  ⟨.loc x l, _, hκ, PStep.loc (c := (r.state n).conf) (w := (r.state n).wills) hj hf
     (by simp [hv]), by rintro z rfl; exact hx⟩
 
 theorem PRun.heads (wf : S.WF) {Δ : Ag → Set Atom} (hΔ : S.HasDeliveries Δ) (hH : Heads S Δ)
@@ -389,8 +397,8 @@ theorem PRun.heads (wf : S.WF) {Δ : Ag → Set Atom} (hΔ : S.HasDeliveries Δ)
       have h0 := ih x r₁ g hb0 hatt0
       by_cases happ : (r.at (n + 1) x).app = (r.at n x).app
       · rw [happ]; exact h0
-      · -- a transaction that `x` is a recipient of is closed
-        have : ∃ D, D ⊆ Δ x ∧ (r.at (n + 1) x).app = (r.at n x).app ∪ D := by
+      · -- a transaction that `x` is a recipient of is closed, or one of an act that does not conflict with `g`
+        have : (∃ D, D ⊆ Δ x ∧ (r.at (n + 1) x).app = (r.at n x).app ∪ D) ∨ S.Indiff g x (r.at n x).app (r.at (n + 1) x).app := by
           have hex : ∃ a, ¬ (PAtom.app a ∈ r.at (n + 1) x ↔ PAtom.app a ∈ r.at n x) := by
             by_contra hno
             push Not at hno
@@ -415,21 +423,34 @@ theorem PRun.heads (wf : S.WF) {Δ : Ag → Set Atom} (hΔ : S.HasDeliveries Δ)
             rw [he'] at hb; rcases hb with hb | hb
             · exact .inl hb.2
             · exact .inr hb
-          have uniq := h.busy_unique x r₁
+          have uniq := fun r' g' => h.busy_apart x r' r₁ g' g
           have key : ((∀ a, PAtom.app a ∉ D) ∧ ∀ a, PAtom.app a ∉ N) ∨
-              ∃ r' g', x ∈ S.parts g' ∧ x ∉ S.voters g' ∧ D = .app '' S.del g' x (r.at n x).app ∪
-                {.recd (.commit r' g')} ∧ N = .app '' S.add g' x (r.at n x).app := by
+              (∃ r' g', x ∈ S.parts g' ∧ x ∉ S.voters g' ∧ D = .app '' S.del g' x (r.at n x).app ∪
+                {.recd (.commit r' g')} ∪ Set.range .unchanged ∧ N = .app '' S.add g' x (r.at n x).app) ∨
+              ∃ g', x ∈ S.voters g' ∧ ¬ S.conflict g' g x ∧ (∀ a, PAtom.app a ∈ D ↔ a ∈ S.del g' x (r.at n x).app) ∧
+                ∀ a, PAtom.app a ∈ N ↔ a ∈ S.add g' x (r.at n x).app := by
             cases hf
-            case closeRecipient => exact .inr ⟨_, _, ‹_›, ‹_›, rfl, rfl⟩
+            case closeRecipient => exact .inr (.inl ⟨_, _, ‹_›, ‹_›, rfl, rfl⟩)
+            case closeVoter h1 h2 h3 h4 h5 h6 h7 =>
+              simp at hbD
+              exact .inr (.inr ⟨_, h1, uniq _ _ h6 h4 hb0 hatt0 (Ne.symm hbD), by simp, by simp⟩)
+            case commit a2 a3 a4 a5 a6 a7 =>
+              simp at hbD
+              exact .inr (.inr ⟨_, (h.rec_att _ _ _ a2).2.1, uniq _ _ a3 a2 hb0 hatt0 (Ne.symm hbD), by simp, by simp⟩)
             all_goals left; simp at hbD ⊢ <;> grind
-          rcases key with ⟨k1, k2⟩ | ⟨r', g', k1, k2, rfl, rfl⟩
+          rcases key with ⟨k1, k2⟩ | ⟨r', g', k1, k2, rfl, rfl⟩ | ⟨g', k1, k2, k3, k4⟩
           · exfalso; apply happ
             ext a
             simp [PLoc.app, he', k1 a, k2 a]
-          · refine ⟨_, hΔ.recipient_add g' x (r.at n x).app k1 k2, ?_⟩
+          · refine .inl ⟨_, hΔ.recipient_add g' x (r.at n x).app k1 k2, ?_⟩
             ext a
             simp [mem_app, he', hΔ.recipient_del g' x _ k1 k2]
-        obtain ⟨D, hD, he⟩ := this
+          · refine .inr fun a ha => ⟨g', (r.at n x).app, k1, k2, ?_⟩
+            simp only [mem_app, he', Set.mem_union, Set.mem_sdiff, k3, k4, Sys.changes] at ha ⊢
+            tauto
+        rcases this with ⟨D, hD, he⟩ | hi
+        swap
+        · exact (wf.indiff g x (h.rec_att _ _ _ hatt0).2.1 _ _ hi).2.1.1 h0
         rw [he]
         exact hH.keeps g x (h.rec_att _ _ _ hatt0).2.1 _ _ hD h0
     · rcases r.gained hb0 hb id with ⟨_, _, _, e, _⟩ | ⟨l, D, N, h3, hf, h5⟩

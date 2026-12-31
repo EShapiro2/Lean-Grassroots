@@ -47,7 +47,7 @@ open Grassroots.Digital
 #print axioms Grassroots.VMAT.volitionallyGrassroots_of_grassroots
 #print axioms Grassroots.VMAT.volitional_coalescence
 #print axioms Grassroots.Calculus.volition_guarded_safe
-#print axioms Grassroots.Calculus.Ready.changes_of_no_guard
+#print axioms Grassroots.Calculus.Act.W5At.changes
 #print axioms Grassroots.VMAT.Protocol.interactive_of_extend
 #print axioms Grassroots.VMAT.will_and_take
 #print axioms Grassroots.VMAT.SG.graph_step
@@ -130,7 +130,6 @@ open Grassroots.IVMAT
 #print axioms Grassroots.IVMAT.cascade_correct
 #print axioms Grassroots.IVMAT.compilation_contracts
 #print axioms Grassroots.IVMAT.cascade_contracts
-#print axioms Grassroots.IVMAT.Order.Correct.go_stops
 #print axioms Grassroots.IVMAT.Order.Correct.reads_msg
 #print axioms Grassroots.IVMAT.Order.Correct.reads_ans
 #print axioms Grassroots.IVMAT.Order.Correct.own_acts
@@ -142,7 +141,6 @@ open Grassroots.IVMAT
 #print axioms Grassroots.IVMAT.find_voters
 #print axioms Grassroots.IVMAT.implications_suffice
 #print axioms Grassroots.IVMAT.sCheck_all
-#print axioms Grassroots.IVMAT.vote_free
 #print axioms Grassroots.IVMAT.Order.Correct.correct
 #print axioms Grassroots.IVMAT.created_not_guard
 #print axioms Grassroots.IVMAT.guards_apart
@@ -236,3 +234,11 @@ open Grassroots.IVMAT
 #print axioms Grassroots.IVMAT.exists_choice_gives
 #print axioms Grassroots.IVMAT.given_by_volition
 #print axioms Grassroots.IVMAT.Deliveries.has
+#print axioms Grassroots.IVMAT.rest
+#print axioms Grassroots.IVMAT.rest_contracts
+#print axioms Grassroots.IVMAT.agreed_ready
+#print axioms Grassroots.IVMAT.PRun.not_busy
+#print axioms Grassroots.IVMAT.contracts_inits
+#print axioms Grassroots.IVMAT.ready_iff_of_not_concerns
+#print axioms Grassroots.IVMAT.not_changes_of_not_conflicts
+#print axioms Grassroots.IVMAT.depends_given

@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 5 (Eventual Consistency):
 Proposition (Eventual Consistency).
-Source: EShapiro2/IVMAT, commit 259839e, sections/eventual-consistency.tex.
+Source: EShapiro2/IVMAT, commit 3d5c123, sections/eventual-consistency.tex.
 -/
 import Grassroots.IVMAT.Liveness
 
@@ -9,15 +9,6 @@ namespace Grassroots.IVMAT
 
 variable {Ag Atom Vol A : Type} [LinearOrder Ag] {S : Sys Ag Atom Vol A} {M : Names S}
   {Δ : Ag → Set Atom} {r : PRun S} {T : Set Ag}
-
-/-- The agent `m` takes a transaction of the act `g` in transition `n`: "by Decide or by Close". -/
-def PRun.TakesAt (r : PRun S) (n : ℕ) (m : Ag) (r₁ : Att Ag) (g : A) : Prop :=
-  r.label n = some (.loc m (.commit r₁ g)) ∨ r.label n = some (.loc m (.closeCommit r₁ g))
-
-/-- The local state that the transaction of `g` produces from `s` at `m`: it "removes and then adds
-the literals of its `H_m`". -/
-def Sys.effect (S : Sys Ag Atom Vol A) (m : Ag) (s : Set Atom) (g : A) : Set Atom :=
-  (s \ S.del g m s) ∪ S.add g m s
 
 open Classical in
 /-- The acts of the transactions that `m` took in the first `n` transitions, in the order in which `m`
@@ -42,55 +33,6 @@ theorem PRun.taken_of_not {n : ℕ} {m : Ag} (h : ∀ g r₁, ¬ r.TakesAt n m r
   have hex : ¬ ∃ g, ∃ r₁, r.TakesAt n m r₁ g := fun ⟨g, r₁, h'⟩ => h g r₁ h'
   simp only [PRun.taken, dite_eq_right hex, List.append_nil]
 
-/-- "The local state of `m` changes only when `m` takes a transaction, by Decide or by Close, which
-removes and then adds the literals of its `H_m`." -/
-theorem PRun.app_taken (r : PRun S) (wf : S.WF) (n : ℕ) (m : Ag) :
-    ((r.at (n + 1) m).app = (r.at n m).app ∧ ∀ g r₁, ¬ r.TakesAt n m r₁ g) ∨
-    ∃ r₁ g, r.TakesAt n m r₁ g ∧ m ∈ S.parts g ∧
-      (r.at (n + 1) m).app = S.effect m (r.at n m).app g := by
-  by_cases h : ∃ g, ∃ r₁, r.TakesAt n m r₁ g
-  · right
-    obtain ⟨g, r₁, h⟩ := h
-    have I := (r.facts wf n).1
-    refine ⟨r₁, g, h, ?_⟩
-    rcases h with h | h
-    · obtain ⟨D, N, hf, he, -⟩ := r.at_loc h
-      cases hf with
-      | commit h1 h2 h3 =>
-        refine ⟨h1 ▸ wf.voters_parts _ (I.atts_voter _ _ (I.rec_att _ _ _ h2).1), ?_⟩
-        ext b; simp only [Sys.effect, PRun.at, he, mem_app, Set.mem_union, Set.mem_sdiff, mem_upd]; simp
-    · obtain ⟨D, N, hf, he, -⟩ := r.at_loc h
-      cases hf with
-      | closeVoter h1 h2 h3 h4 h5 h6 =>
-        refine ⟨wf.voters_parts _ h1, ?_⟩
-        ext b; simp only [Sys.effect, PRun.at, he, mem_app, Set.mem_union, Set.mem_sdiff, mem_upd]; simp
-      | closeRecipient h1 h2 h3 =>
-        refine ⟨h1, ?_⟩
-        ext b; simp only [Sys.effect, PRun.at, he, mem_app, Set.mem_union, Set.mem_sdiff, mem_upd]; simp
-  · left
-    push Not at h
-    refine ⟨?_, h⟩
-    have hrule : ∀ l D N, r.label n = some (.loc m l) → Fires S m (r.at n m) l D N →
-        ∀ a, PAtom.app a ∉ D ∧ PAtom.app a ∉ N := by
-      intro l D N hl hf a
-      cases hf <;> first
-        | exact absurd (Or.inl hl) (h _ _)
-        | exact absurd (Or.inr hl) (h _ _)
-        | (constructor <;> simp)
-    ext a
-    simp only [mem_app]
-    constructor
-    · intro h2
-      by_contra h1
-      rcases r.gained h1 h2 id with ⟨μ, y, -, e, -⟩ | ⟨l, D, N, hl, hf, hN⟩
-      · exact absurd e (by simp)
-      · exact (hrule l D N hl hf a).2 hN
-    · intro h1
-      by_contra h2
-      rcases r.lost h1 h2 with ⟨μ, y, -, e⟩ | ⟨l, D, N, hl, hf, hD⟩
-      · exact absurd e (by simp)
-      · exact (hrule l D N hl hf a).1 hD
-
 theorem PRun.taken_parts (r : PRun S) (wf : S.WF) (n : ℕ) (m : Ag) :
     (∀ g ∈ r.taken m n, m ∈ S.parts g) ∧ (r.taken m n).foldl (S.effect m) ∅ = (r.at n m).app := by
   induction n with
@@ -109,7 +51,7 @@ theorem PRun.taken_parts (r : PRun S) (wf : S.WF) (n : ℕ) (m : Ag) :
 
 omit [LinearOrder Ag] in
 /-- "A transaction of an act that `m` is a recipient of adds deliveries at `m`, and each act that `m` is a
-voter of changes no delivery at `m`." -/
+voter of removes no delivery at `m`" -/
 theorem effect_union (hΔ : S.HasDeliveries Δ) {m : Ag} {g : A} (hg : m ∈ S.voters g) {s D : Set Atom}
     (hD : D ⊆ Δ m) : S.effect m (s ∪ D) g = S.effect m s g ∪ D := by
   obtain ⟨h1, h2⟩ := hΔ.voter_same g m hg s D hD

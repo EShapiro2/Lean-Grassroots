@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): item 2
 of Theorem (Sufficient Voters).
-Source: EShapiro2/IVMAT, commit 259839e, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 3d5c123, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Complete
 
@@ -78,14 +78,15 @@ theorem insufficient_voters [Finite Ag] (wf : S.WF) (hh : ∀ g x s, S.cond g x 
   unfold Sys.Suffice at hs
   push Not at hs
   obtain ⟨s, hr, g, hw, hc, hn⟩ := hs
-  have hu : S.guards g ≠ ∅ := fun hu => hn (by rw [Sys.Ready, ← wf.unguarded g hu]; exact hc)
   have K := (Known.reach wf F hr).willed hw
   obtain ⟨q, h, href⟩ := stage_reach wf hh ha F M hr
   have hcr : S.created g = ∅ := by
     by_contra hcr; exact hn (by rw [Sys.Ready, ← wf.creating g hcr]; exact hc)
+  have hch : S.guards g = ∅ → ∃ x ∈ S.voters g, S.produce s.conf g x ≠ s.conf x := fun hu => by
+    obtain ⟨x, hx, h⟩ := ha.changes g hu
+    exact ⟨x, hx, h s hr (hc x hx)⟩
   generalize s.conf = c at *
   obtain ⟨p, q₁, h1, h2, h3, h4, h5, h6, h7, h8⟩ := proposer M wf ha F h K hc
-  have hpg : p ∈ S.guards g := h1.resolve_right fun h => hu h.1
   have happ : ∀ x, (q₁ x).app = c x := by
     intro x; rw [← h.app]; ext a; exact h4 x (.app a) trivial
   have hpv := h1.voter wf
@@ -108,10 +109,68 @@ theorem insufficient_voters [Finite Ag] (wf : S.WF) (hh : ∀ g x s, S.cond g x 
   obtain ⟨r, n, e1, e2⟩ := hreach.run
   rw [← e1] at k5
   obtain ⟨r', e3, e4, e5, -⟩ := r.extend k5 e2
+  have hdq : ∀ x r g', ¬ Due (yConf S q' g p ⟨p, k, 1⟩ k {y | y ∈ S.voters g ∧ y ≠ p}) x r g' := by
+    rintro x r g' (hd | ⟨y, hd⟩) <;>
+    · simp only [yConf] at hd
+      split at hd
+      · simp [wAt] at hd; exact absurd (k1 _ _ hd) id
+      · split at hd
+        · simp [wAt] at hd; exact absurd (k1 _ _ hd) id
+        · exact absurd (k1 _ _ hd) id
+  have happY : ∀ x, (yConf S q' g p ⟨p, k, 1⟩ k {y | y ∈ S.voters g ∧ y ≠ p} x).app = c x := by
+    intro x
+    rw [← happ' x]
+    ext a
+    simp only [PLoc.app, yConf, Set.mem_ofPred_eq]
+    split
+    · subst_vars; simp [wAt]
+    · split <;> simp [wAt]
   refine ⟨r', not_run r' e4 ?_ ?_⟩
   all_goals rw [e3, e1]
   · rw [e5]
     intro e
+    by_cases hu : S.guards g = ∅
+    · -- "So `g` changes the local state `c_x`."
+      obtain ⟨x, hx, h9⟩ := hch hu
+      apply h9
+      have e := congrFun (congrArg SState.conf e) x
+      simp only [sigma] at e
+      rw [sigma_quiet hdq, happY x] at e
+      rw [← e]
+      have hxp := wf.voters_parts g hx
+      have M' := k1.made (S := S) g
+      have hdue : ∀ r g', Due (cConf S q' g p ⟨p, k, 1⟩ ∅) x r g' ↔
+          r = ⟨p, k, 1⟩ ∧ g' = g ∧ x ≠ p := by
+        intro r g'
+        constructor
+        · rintro (hd | ⟨y, hd⟩) <;> simp only [cConf] at hd <;> split at hd
+          · simp at hd; exact absurd (M' _ _ hd) id
+          · split at hd
+            · exact absurd ‹_› id
+            · simp [wAt] at hd; exact absurd (k1 _ _ hd) id
+          · rcases hd with hd | ⟨z, hz, hzp, -, hd⟩
+            · exact absurd (M' _ _ hd) id
+            · simp at hd; obtain ⟨⟨rfl, rfl⟩, rfl⟩ := hd; exact ⟨rfl, rfl, hzp⟩
+          · split at hd
+            · exact absurd ‹_› id
+            · split at hd
+              · simp [wAt] at hd; exact absurd (k1 _ _ hd) id
+              · exact absurd (k1 _ _ hd) id
+        · rintro ⟨rfl, rfl, hne⟩
+          exact .inr ⟨p, by simp [cConf, hxp, hne]⟩
+      have happC : (cConf S q' g p ⟨p, k, 1⟩ ∅ x).app = if x = p then S.produce c g x else c x := by
+        split
+        · subst_vars
+          have : (cConf S q' g x ⟨x, k, 1⟩ ∅ x).app = (made S q' g x).app := by
+            ext a; simp [cConf, PLoc.app]
+          rw [this, made_app wf, happ']; rfl
+        · rw [← happ' x]; ext a; simp [cConf, PLoc.app, *, wAt]
+      unfold sigmaConf
+      simp only [hdue, happC]
+      split
+      · simp [*]
+      · ext a; simp [*, Sys.produce]
+    have hpg : p ∈ S.guards g := h1.resolve_right fun h => hu h.1
     have e := congrArg SState.wills e
     have h9 : (p, S.vol g) ∈ sigmaWills S
         (yConf S q' g p ⟨p, k, 1⟩ k {y | y ∈ S.voters g ∧ y ≠ p}) := by
@@ -132,23 +191,10 @@ theorem insufficient_voters [Finite Ag] (wf : S.WF) (hh : ∀ g x s, S.cond g x 
     simp only [sigma] at e
     rw [e] at h10
     exact h10 h9
-  · have hd : ∀ x r g', ¬ Due (yConf S q' g p ⟨p, k, 1⟩ k {y | y ∈ S.voters g ∧ y ≠ p}) x r g' := by
-      rintro x r g' (hd | ⟨y, hd⟩) <;>
-      · simp only [yConf] at hd
-        split at hd
-        · simp [wAt] at hd; exact absurd (k1 _ _ hd) id
-        · split at hd
-          · simp [wAt] at hd; exact absurd (k1 _ _ hd) id
-          · exact absurd (k1 _ _ hd) id
-    have e : (sigma S ⟨yConf S q' g p ⟨p, k, 1⟩ k {y | y ∈ S.voters g ∧ y ≠ p}, ∅⟩).conf = c := by
+  · have e : (sigma S ⟨yConf S q' g p ⟨p, k, 1⟩ k {y | y ∈ S.voters g ∧ y ≠ p}, ∅⟩).conf = c := by
       funext x
       simp only [sigma]
-      rw [sigma_quiet hd, ← happ' x]
-      ext a
-      simp only [PLoc.app, yConf, Set.mem_ofPred_eq]
-      split
-      · subst_vars; simp [wAt]
-      · split <;> simp [wAt]
+      rw [sigma_quiet hdq, happY x]
     rw [e]; exact hn
 
 end Grassroots.IVMAT

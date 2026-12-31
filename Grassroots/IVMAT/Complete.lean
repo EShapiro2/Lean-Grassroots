@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters):
 Proposition (Completeness), item 1 of Theorem (Sufficient Voters), and Corollary (Strong
 Consistency).
-Source: EShapiro2/IVMAT, commit 259839e, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 3d5c123, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Phases
 import Mathlib.Basic.Countable.Basic
@@ -255,18 +255,19 @@ def classes (S : Sys Ag Atom Vol A) (q : PConf Ag Atom Vol A) (c : Ag → Set At
     ∃ p g, (p, g) ∈ V ∧ MayNow S q p g ∧ ¬ S.Ready c g ∧ κ = .propose p g}
 
 theorem one_stage [Finite Ag] (wf : S.WF) (hh : ∀ g x s, S.cond g x s → S.condHead g x s)
-    (ha : Acts S) (F : Firsts S) (M : Names S) (h : S.IsRun ρ lab) {V : Set (Ag × A)} (hV : V.Finite)
+    (hsuf : S.Suffice) (ha : Acts S) (F : Firsts S) (M : Names S) (h : S.IsRun ρ lab) {V : Set (Ag × A)} (hV : V.Finite)
     (j : ℕ) (q : PConf Ag Atom Vol A) (hq : Stage S q (tot ρ j).conf) :
     ∃ q', Stage S q' (tot ρ (j + 1)).conf ∧
       Does S (classes S q (tot ρ j).conf V ∪ {κ | ∃ g, ρ (j + 1) ≠ none ∧ lab j = some (.act g) ∧
           S.guards g = ∅ ∧ κ = .propose (S.proposer g) g}) ⟨q, ∅⟩ (actAt ρ lab j) ⟨q', ∅⟩ := by
   obtain ⟨q₁, a1, a2, a3, a4⟩ := retracts M wf hq
-  obtain ⟨q₂, b1, b2, b3⟩ := fails M wf ha F a1 a2 hV
+  obtain ⟨q₂, b1, b2, b3⟩ := fails M wf ha hsuf ⟨_, (Known.tot wf F h j).reached⟩ a1 a2 hV
   have hd := (a4.trans b3).mono (K' := classes S q (tot ρ j).conf V) (by
-    rintro κ (h1 | ⟨p, g, h1, ⟨h2, h3, h4, h5⟩, h6, rfl⟩)
+    rintro κ (h1 | ⟨p, g, h1, ⟨h2, h3, h4, h4', h5⟩, h6, rfl⟩)
     · exact .inl h1
-    · refine .inr ⟨p, g, h1, ⟨h2, h3, ?_, fun r y hh => h5 r y (a3 _ _ _ _ hh)⟩, h6, rfl⟩
-      rw [a1.app, ← hq.app]; exact h4)
+    · refine .inr ⟨p, g, h1, ⟨h2, h3, ?_, ?_, fun r y hh => h5 r y (a3 _ _ _ _ hh)⟩, h6, rfl⟩
+      · rw [a1.app, ← hq.app]; exact h4
+      · rw [a1.app, ← hq.app]; exact h4')
   rcases tot_step h j with ⟨h1, h2⟩ | ⟨-, h1, l, h2, h3⟩
   · refine ⟨q₂, by rw [h2]; exact b1, ?_⟩
     simp only [actAt, h1]
@@ -325,9 +326,9 @@ theorem enabled_quiet {q : PConf Ag Atom Vol A} {c : Ag → Set Atom} (h : Stage
     | willingHeard => exact absurd (hw _ rfl) id
     | willingAgain => exact absurd (hw _ rfl) id
     | withdraw => exact absurd (hw _ rfl) id
-    | @propose g k hp _ hg hi _ hr _ =>
+    | @propose g k hp _ hg hi hcd _ hr _ =>
       right
-      refine ⟨x, g, ?_, hl.symm⟩
+      refine ⟨x, g, ?_, (Option.some.inj hl).symm⟩
       have hu : S.guards g = ∅ ∧ x = S.proposer g := by
         rcases hp with hp | hp
         · rcases hg hp with h1 | ⟨r, g', h1, -⟩
@@ -335,7 +336,7 @@ theorem enabled_quiet {q : PConf Ag Atom Vol A} {c : Ag → Set Atom} (h : Stage
           · exact absurd (Q _ h1) id
         · exact hp
       rcases hi with ⟨h1, h2⟩ | ⟨-, r, h2⟩
-      · exact ⟨hu.1, hu.2, h2, hr⟩
+      · exact ⟨hu.1, hu.2, h2, (hcd hu.1).resolve_right (not_not.2 (free_of fun r h3 => Q _ h3)), hr⟩
       · exact absurd (Q _ h2) id
     | attempt h1 => exact absurd (Q _ h1) id
     | voteYes _ _ h1 => exact absurd (Q _ h1) id
@@ -351,13 +352,15 @@ theorem enabled_quiet {q : PConf Ag Atom Vol A} {c : Ag → Set Atom} (h : Stage
     | closeAbort _ _ h1 => exact absurd (Q _ h1) id
     | closeAbortFree _ _ h1 => exact absurd (Q _ h1) id
     | closeAbortVoted _ h1 => exact absurd (Q _ h1) id
+    | giveUp _ _ h1 => exact absurd (Q _ h1) id
+    | dropGiveUp h1 => exact absurd (Q _ h1) id
     | wound h1 => exact absurd (Q _ h1) id
     | dropUnwilling h1 => exact absurd (Q _ h1) id
     | dropNo h1 => exact absurd (Q _ h1) id
     | @retract g r h1 h2 h3 h4 =>
       left
-      refine ⟨g, r, x, (h.nos _ _ _ _ h3).2, ?_, hl.symm⟩
-      rw [← h.app]; exact h4
+      refine ⟨g, r, x, (h.nos _ _ _ _ h3).2, ?_, (Option.some.inj hl).symm⟩
+      rw [← h.app]; exact h4.resolve_right (fun k => k.2 (free_of fun r h5 => Q _ h5))
     | retracted _ h1 => exact absurd (Q _ h1) id
     | retractOwn _ h1 => exact absurd rfl (h.refused _ _ _ _ h1).2.2.2.1
     | retractDecline _ h1 => exact absurd (Q _ h1) id
@@ -426,7 +429,7 @@ theorem completeness [Finite Ag] [Countable A] (wf : S.WF) (hΔ : S.HasDeliverie
     (Set.finite_le_nat j).preimage hf.injOn
   obtain ⟨q₀, z1, -, L₀, z2, z3, -⟩ := stage_zero (S := S)
   choose nx hnx L hL1 hL2 hL3 using fun (j : ℕ) (q : {q // Stage S q (tot ρ j).conf}) =>
-    one_stage wf hh ha F M h (hV j) j q.1 q.2
+    one_stage wf hh hs ha F M h (hV j) j q.1 q.2
   let Q : ∀ j, {q // Stage S q (tot ρ j).conf} := fun j =>
     Nat.rec (motive := fun j => {q // Stage S q (tot ρ j).conf}) ⟨q₀, z1⟩
       (fun j q => ⟨nx j q, hnx j q⟩) j
@@ -498,19 +501,20 @@ theorem sufficient_voters [Finite Ag] [Countable A] (wf : S.WF) (hd : Heads S Δ
     ∀ ρ lab, S.IsRun ρ lab → S.CorrectFor ρ lab Set.univ →
       ∃ r : PRun S, r.CorrectWith ∅ ∧ SameActs ρ lab (induced r) (inducedLab r) :=
   ⟨induced_isRun wf hΔ C.suffice,
-    fun r hr => (liveness (M := M) (Δ := Δ) ⟨wf, hΔ, hd, hr⟩ C).2,
+    fun r hr => (liveness (M := M) (Δ := Δ) ⟨wf, hΔ, hd, hr.near⟩ hr C).2,
     fun _ _ h hc => completeness wf hΔ hd.of_cond C.suffice C.acts F M h hc⟩
 
 /-- Corollary (Strong Consistency): "With each participant of each act a voter of it, the mapping
 with `σ` is a correct and complete implementation of `𝒢`." -/
 theorem strong_consistency_complete [Finite Ag] [Countable A] (wf : S.WF) (ha : Acts S) (F : Firsts S)
-    (M : Names S) (hh : ∀ g x s, S.cond g x s → S.condHead g x s) (hv : ∀ g, S.voters g = S.parts g) :
+    (M : Names S) (hh : ∀ g x s, S.cond g x s → S.condHead g x s) (hv : ∀ g, S.voters g = S.parts g)
+    (I : Inits S (fun _ => ∅)) :
     (∀ r : PRun S, S.IsRun (induced r) (inducedLab r)) ∧
     (∀ r : PRun S, r.CorrectWith ∅ → S.CorrectFor (induced r) (inducedLab r) Set.univ) ∧
     ∀ ρ lab, S.IsRun ρ lab → S.CorrectFor ρ lab Set.univ →
       ∃ r : PRun S, r.CorrectWith ∅ ∧ SameActs ρ lab (induced r) (inducedLab r) :=
   sufficient_voters (Δ := fun _ => ∅) wf ⟨hh, fun g x _ s D hD h => by
     rw [Set.subset_empty_iff.1 hD, Set.union_empty]; exact h⟩ (strong_deliveries wf hv)
-    ⟨ha, ⟨strongTests⟩, strong_suffice hv⟩ F M
+    ⟨ha, ⟨strongTests⟩, ⟨I⟩, strong_suffice hv⟩ F M
 
 end Grassroots.IVMAT

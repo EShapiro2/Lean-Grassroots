@@ -45,19 +45,20 @@ def sys : Sys (Fin 2) At Act Act where
        | tell => fun y s => und ∈ s ∧ (y = 0 → friend ∈ s)
        | greet => fun _ s => und ∈ s ∧ friend ∈ s ∧ done ∉ s
   condOther | tell => fun y s => y = 0 → friend ∈ s | _ => fun _ _ => True
-  condInit | greet => fun _ s => und ∈ s ∧ friend ∈ s ∧ done ∉ s | _ => fun _ _ => True
+  condInit | greet => fun _ s => und ∈ s ∧ friend ∈ s | _ => fun _ _ => True
   condHead _ _ _ := True
   unnamed | befriend => fun x => {z | z ≠ x} | _ => fun _ => ∅
+  conflict _ _ _ := True
 
 def del (_ : Fin 2) : Set At := {note}
 
 theorem wf : sys.WF where
   guards_voters g := by cases g <;> simp [sys]
   voters_parts g := by cases g <;> simp [sys]
-  unguarded g h := by cases g <;> simp [sys] at h ⊢
   creating g h := absurd rfl h
   initiators_parts g := by cases g <;> simp [sys]
   proposer g h := by cases g <;> simp [sys] at h ⊢
+  proposer_voter g h := by cases g <;> simp [sys] at h ⊢
   vol_voters g g' h := by cases (show g = g' from h); rfl
   vol_parts g g' h := by cases (show g = g' from h); rfl
   vol_add g g' h := by cases (show g = g' from h); rfl
@@ -69,18 +70,21 @@ theorem wf : sys.WF where
   local_subset _ _ _ _ := Set.toFinite _
   local_finite _ h := h
   add_finite _ _ _ _ := Set.toFinite _
+  conflict_symm _ _ _ _ := trivial
+  conflict_vol _ _ _ _ _ := trivial
+  apart _ _ _ _ _ h := absurd trivial h
+  indiff g x _ s s' h := by
+    obtain rfl : s = s' := Set.ext fun a => by
+      by_contra h'
+      obtain ⟨_, _, _, h, -⟩ := h a h'
+      exact h trivial
+    exact ⟨.rfl, .rfl, rfl, rfl⟩
 
 theorem deliveries : sys.HasDeliveries del where
   recipient_del _ _ _ _ _ := rfl
   recipient_same g m _ _ _ _ := by cases g <;> rfl
   recipient_add g m _ h h' := by cases g <;> simp [sys, del] at h h' ⊢; exact absurd h h'
   voter_same g m _ _ _ _ := by cases g <;> exact ⟨rfl, rfl⟩
-  voter_add g m h _ a ha := by
-    cases g <;> simp [sys, del] at h ha ⊢
-    · simp [ha.2]
-    · simp [ha]
-    · subst h; simp at ha
-    · simp [ha]
   voter_del _ _ _ _ _ ha := absurd ha id
   local_add _ _ _ _ _ := Set.toFinite _
   keeps g m h s _ d hd hc := by
@@ -92,11 +96,11 @@ theorem heads : Heads sys del := ⟨fun _ _ _ _ => trivial, fun _ _ _ _ _ _ _ =>
 theorem acts : Acts sys where
   changes g h := by
     cases g with
-    | greet => exact fun s _ hr e => (hr 0 trivial).2.2 ((congrFun e 0) ▸ .inr rfl)
+    | greet => exact ⟨0, trivial, fun s _ hr e => hr.2.2 (e ▸ .inr rfl)⟩
     | befriend => simp [sys] at h
     | _ => simp [sys] at h
   guard_initiator g h := by cases g <;> simp [sys] at h ⊢
-  init_cond g x s h hc := by cases g <;> simp [sys] at hc ⊢; exact hc
+  init_cond g x s h hc := by cases g <;> simp [sys] at hc ⊢; exact ⟨hc.1, hc.2.1⟩
   undertaken g x s h _ hc := by
     cases g with
     | greet => exact ⟨und, hc.1⟩
@@ -115,10 +119,7 @@ theorem firsts : Firsts sys where
     cases g with
     | tell => exact h.2
     | _ => trivial
-  init g p s h _ hc := by
-    cases g with
-    | greet => exact hc
-    | _ => simp [sys] at h
+  init g x s h := by cases g <;> simp [sys] at h ⊢; exact ⟨h.1, h.2.1⟩
   created _ _ _ h := absurd h id
   guarded _ _ := rfl
   creates _ _ h _ := absurd h id
@@ -143,7 +144,7 @@ def names : Names sys where
     | greet => exact absurd hx id
   init g x s h hx hc z hz hzx := by
     cases g with
-    | greet => exact ⟨friend, hc.2.1, trivial⟩
+    | greet => exact ⟨friend, hc.2, trivial⟩
     | _ => simp [sys] at h
 
 theorem friends {s : SState (Fin 2) At Act} (h : sys.Reach s) (x : Fin 2) :
@@ -175,6 +176,24 @@ def tests : Tests sys del where
     have h1 : ∀ a, a ≠ note → (a ∈ s ∪ D ↔ a ∈ s) := fun a ha =>
       ⟨fun h => h.resolve_right fun h => ha (hD h), .inl⟩
     cases g <;> simpa [sys, h1] using hc
+  conflict _ _ _ _ _ _ _ _ _ _ _ := trivial
+
+def inits : Inits sys del where
+  prims | greet => fun _ => {{und}, {friend}} | _ => fun _ => ∅
+  comps _ _ := ∅
+  prims_finite g _ := by cases g <;> exact Set.toFinite _
+  comps_finite _ _ := Set.finite_empty
+  of_all g p s _ _ h _ := by cases g <;> simp [sys] at h ⊢; exact h
+  of_cond g p s _ _ h := by
+    refine ⟨?_, by simp⟩
+    cases g <;> simp [sys] at h ⊢
+    exact ⟨h.1, h.2.1⟩
+  prim_conflict _ _ _ _ _ _ _ _ _ _ _ := trivial
+  comp_conflict _ _ _ _ h := absurd h id
+  prim_apart _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ := trivial
+  comp_apart _ _ _ _ h := absurd h id
+  comp_only _ _ _ h := absurd h id
+  comp_delivery _ _ _ _ h := absurd h id
 
 instance : Countable Act := by
   have : Function.Injective fun g : Act => match g with
@@ -189,6 +208,6 @@ theorem example_implemented :
     (∀ r : PRun sys, r.CorrectWith ∅ → sys.CorrectFor (induced r) (inducedLab r) Set.univ) ∧
     ∀ ρ lab, sys.IsRun ρ lab → sys.CorrectFor ρ lab Set.univ →
       ∃ r : PRun sys, r.CorrectWith ∅ ∧ SameActs ρ lab (induced r) (inducedLab r) :=
-  sufficient_voters wf heads deliveries ⟨acts, ⟨tests⟩, suffice⟩ firsts names
+  sufficient_voters wf heads deliveries ⟨acts, ⟨tests⟩, ⟨inits⟩, suffice⟩ firsts names
 
 end Grassroots.IVMAT.Example

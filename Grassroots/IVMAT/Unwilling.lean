@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): Lemma
 (Votes Unwilling).
-Source: EShapiro2/IVMAT, commit 259839e, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 3d5c123, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Conditions
 
@@ -17,10 +17,11 @@ variable {Ag Atom Vol A : Type} {S : Sys Ag Atom Vol A} [LinearOrder Ag] {M : Na
 /-- What the Calculus has of the acts, that the proof of Liveness needs.
 Difference: representation.  Decision 124. -/
 structure Acts (S : Sys Ag Atom Vol A) : Prop where
-  /-- W5: an act with no guard that is ready in a state of a run changes a local state.  Its head adds
-  an atom whose absence its body requires, or removes, and does not add, an atom that its body
-  requires. -/
-  changes : ∀ g, S.guards g = ∅ → ∀ s, S.Reach s → S.Ready s.conf g → S.produce s.conf g ≠ s.conf
+  /-- "If `C` has no guard, it has … an agent `x` as in W5 of the Calculus": the head of `C` at `x`
+  adds an atom whose absence its body at `x` requires, or removes, and does not add, an atom that its body
+  at `x` requires.  So the act changes the local state of the voter `x` where it is ready at `x`. -/
+  changes : ∀ g, S.guards g = ∅ → ∃ x ∈ S.voters g, ∀ s, S.Reach s → S.cond g x (s.conf x) →
+    S.produce s.conf g x ≠ s.conf x
   /-- W7: "a guard of `g` is an initiator of its implication". -/
   guard_initiator : ∀ g, S.guards g ≠ ∅ → ∃ x ∈ S.guards g, x ∈ S.initiators g
   init_cond : ∀ g x s, x ∈ S.initiators g → S.cond g x s → S.condInit g x s
@@ -196,16 +197,18 @@ theorem vote_before (L : Live S M Δ r T) (ha : Acts S) {u t t' : ℕ} {g : A} {
   have habt : e' ∈ (r.hist t).abt := by
     by_contra h6
     have h7 : e' ∉ (r.hist t).com := fun h => (r.inv L u).dec_once _ ((r.hist_mono htu.le).2.1 h) d2
-    have h8 := ((r.msgs L t).undecided _ _ hat' h7 h6).2.1
-    rw [d1] at h8
-    exact h5 _ h8
+    have h8 := ((r.msgs L t).undecided _ _ hat' h7 h6)
+    have h9 := (r.inv L u).atts_fun _ _ _ ((r.hist_mono htu.le).1 hat') d3
+    rw [d1, h9] at h8
+    exact h5 _ _ h8.2.1 h8.1 (L.wf.conflict_refl (L.wf.guards_voters _ h1))
   have hdec : ∀ m ≥ t, m ≤ u → .declined g₂ e' y ∈ r.at m x := fun m h1 h2 =>
     declined_back L h2 hd ((r.hist_mono h1).2.2 habt)
   have key : ∀ m ≥ t, m ≤ u → .willing (S.vol g₂) ∉ r.at m x ∧
       ¬ Bound S (r.state m).conf x (S.vol g₂) := by
     intro m hm
     induction m, hm using Nat.le_induction with
-    | base => exact fun _ => ⟨h4, fun ⟨e, _, h, _⟩ => h5 e h⟩
+    | base => exact fun _ => ⟨h4, fun ⟨e, g', h, h', h6, h7⟩ =>
+        h5 e g' h h' (L.wf.conflict_vol _ _ _ (L.wf.guards_voters _ h6) h7)⟩
     | succ m hm ih =>
       intro hmu
       obtain ⟨j1, j2⟩ := ih (by omega)

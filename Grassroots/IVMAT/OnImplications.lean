@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 6 (A Check of the Contracts),
 "The check on the implications".
-Source: EShapiro2/IVMAT, commit 259839e, sections/check.tex.
+Source: EShapiro2/IVMAT, commit 3d5c123, sections/check.tex.
 -/
 import Grassroots.IVMAT.Find
 
@@ -185,17 +185,14 @@ structure SDirect (V : ImpVoters TS) (K : Case TS) (x y : Var × VAtom) : Prop w
 def SRests (V : ImpVoters TS) (K : Case TS) : Var × VAtom → Var × VAtom → Prop :=
   Relation.ReflTransGen (SDirect 𝒢 V K)
 
-/-- "A computable predicate is taken to depend on each predicate whose atoms its algorithm is given."
+/-- "A computable predicate depends on the predicates whose atoms its algorithm is given."
 The algorithm is given the atoms of the predicates of the contract that declares it. -/
 def Given' (ψ φ : Pred) : Prop :=
   ∃ G ∈ 𝒢, (∃ d ∈ G.decls, d.pred = ψ ∧ d.computable = true) ∧ G.HasPred 𝒢 φ
 
 /-- The conditions at the voter `x`: no delivery, a head atom at a recipient of some implication, is what the
-implication adds, removes or forbids at `x`, or of a predicate that it derives from at `x`. -/
+implication removes or forbids at `x`, or of a predicate that it derives from at `x`. -/
 structure SVoter (V : ImpVoters TS) (K : Case TS) (x : Var) : Prop where
-  adds : ∀ K', IsCase 𝒢 V K' → ∀ d ∈ K'.imp.head, d.neg = false → d.agent ∉ K'.voters →
-    ∀ l ∈ K.imp.head, l.agent = x → l.neg = false →
-      ¬ Meets2 K K' fun _ θ θ' => θ x = θ' d.agent ∧ bsub θ l.atom = bsub θ' d.atom
   removes : ∀ K', IsCase 𝒢 V K' → ∀ d ∈ K'.imp.head, d.neg = false → d.agent ∉ K'.voters →
     ∀ l, l ∈ K.imp.head ∨ l ∈ K.imp.body → l.agent = x → l.neg = true →
       ¬ Meets2 K K' fun _ θ θ' => θ x = θ' d.agent ∧
@@ -500,12 +497,7 @@ theorem implications_suffice (h : SCheck 𝒢 V) :
     have hv := h.voter _ (kase_isCase g) x hx
     have hxa := kase_agents hS (voters_agents hx)
     have hx3 : g.1.val x = Tm.leaf m.1 := by rw [← hxm]; exact hxa.2.2.1
-    refine ⟨fun d hd => ⟨fun h1 => ?_, fun h1 => ?_⟩, fun d hd u hu hi => ?_, fun d hd hder => ?_⟩
-    · obtain ⟨g', l', i1, i2, i3, i4, i5⟩ := hdel m d hd
-      obtain ⟨l, hl, h2, h3, h4⟩ := (kase_adds (V := V) hS).1 h1
-      have := kase_agent_eq (V := V) hS (kase_lit_agent (.inl hl)) (voters_agents hx) (h3.trans hxm.symm)
-      exact hv.adds _ (kase_isCase g') l' i1 i2 i3 l hl this h2
-        ⟨_, g.1.val, g'.1.val, ⟨by rw [hx3, i4], by rw [h4, i5]⟩, kase_dist g, kase_dist g'⟩
+    refine ⟨fun d hd h1 => ?_, fun d hd u hu hi => ?_, fun d hd hder => ?_⟩
     · obtain ⟨g', l', i1, i2, i3, i4, i5⟩ := hdel m d hd
       obtain ⟨l, hl, h2, h3, h4⟩ := (kase_removes (V := V) hS).1 h1
       have := kase_agent_eq (V := V) hS (kase_lit_agent (.inl hl)) (voters_agents hx) (h3.trans hxm.symm)
@@ -644,8 +636,7 @@ theorem sCheck_all (h : impAgents 𝒢 ⊆ V) : SCheck 𝒢 V := by
     refine ⟨h1, fun l hl => h1 ?_⟩
     obtain ⟨y, hy, he⟩ := Imp.merge_agents (C := C) (val := val) (S := sig 𝒢) (.inl ⟨l, hl, rfl⟩)
     exact ⟨y, hy, he⟩
-  refine ⟨fun K _ x _ => ⟨?_, ?_, ?_⟩, fun K hK x hx hv => absurd ((hall K hK).1 hx) hv⟩
-  · exact fun K' hK' d hd _ hn => absurd ((hall K' hK').2 d hd) hn
+  refine ⟨fun K _ x _ => ⟨?_, ?_⟩, fun K hK x hx hv => absurd ((hall K hK).1 hx) hv⟩
   · exact fun K' hK' d hd _ hn => absurd ((hall K' hK').2 d hd) hn
   · exact fun K' hK' d hd _ hn => absurd ((hall K' hK').2 d hd) hn
 

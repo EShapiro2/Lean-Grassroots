@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): a run
 of `𝒢^P` from stages, each a finite sequence of transitions.
-Source: EShapiro2/IVMAT, commit 259839e, sections/cvgi-correct.tex, the proof of Proposition
+Source: EShapiro2/IVMAT, commit 3d5c123, sections/cvgi-correct.tex, the proof of Proposition
 (Completeness).
 -/
 import Grassroots.IVMAT.Rounds
@@ -67,7 +67,17 @@ theorem machs_step (h0 : U 0 = .initial) (hU : ∀ j, Exec S (U j) (segs j) (U (
   obtain ⟨c, L, k⟩ := m
   cases L with
   | nil => simp [Mach.lab]
-  | cons a L => simpa [Mach.lab] using ih.1
+  | cons a L => simpa [Mach.lab] using ih.1.1
+
+/-- No transition of the stages gives up an act. -/
+theorem machs_keeps (h0 : U 0 = .initial) (hU : ∀ j, Exec S (U j) (segs j) (U (j + 1))) (n : ℕ)
+    {l : PLabel Ag Vol A} (h : (machs segs n).lab = some l) : l.Keeps := by
+  have ih := machs_exec h0 hU n
+  generalize machs segs n = m at *
+  obtain ⟨c, L, k⟩ := m
+  cases L with
+  | nil => simp [Mach.lab] at h
+  | cons a L => simp [Mach.lab] at h; exact h ▸ ih.1.2
 
 /-- The rest of a stage is run. -/
 theorem machs_run (n : ℕ) {L L' : Seg Ag Atom Vol A} (h : (machs segs n).rest = L ++ L') :
@@ -251,6 +261,9 @@ theorem stageRun_correct (h0 : U 0 = .initial) (hU : ∀ j, Exec S (U j) (segs j
     (h : ∀ κ J, (∀ j ≥ J, EnabledApart S ∅ κ (U j)) → ∃ j ≥ J, ∃ x ∈ segs j, x.1.cls S = some κ) :
     (stageRun h0 hU).CorrectWith ∅ where
   stops := ⟨0, fun _ _ _ _ _ _ => id⟩
+  given g _ := ⟨0, fun n _ x l hl hg => by
+    have := machs_keeps h0 hU _ (show (machs segs (pos _ n)).lab = _ from hl)
+    cases l <;> simp_all [Rule.GivesUp, PLabel.Keeps]⟩
   fair := by
     rintro ⟨κ, N, h1, h2⟩
     set f := fun n => (machs segs n).lab with hf

@@ -1,9 +1,9 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters):
 Proposition (Liveness in a Run with Stopped Agents) and its two corollaries.
-Source: EShapiro2/IVMAT, commit 259839e, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 3d5c123, sections/cvgi-correct.tex.
 -/
-import Grassroots.IVMAT.Unwilling
+import Grassroots.IVMAT.Unchanged
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -221,25 +221,71 @@ theorem retract_removes (L : Live S M Δ r T) {n : ℕ} {r₁ : Att Ag} {g : A} 
     simp at h'
   | retractDecline _ h2 => exact R.refused_declined _ _ _ _ _ _ h h2
 
+/-- (h) of the proof: an agent that has a vote no or a refusal of `g`, and does not lose it, comes to have no
+`unchanged(e)`.  Otherwise "its local state then stays the same", a transaction of a conflicting act is due at it,
+and the agent takes that transaction. -/
+theorem changed_comes (L : Live S M Δ r T) {r₁ : Att Ag} {g : A} {x : Ag} {N : ℕ} (hx : x ∈ S.voters g)
+    (hd : ∀ r₂ g₂, S.conflict g₂ g x → ¬ Ev fun n => Due (r.state n).conf x r₂ g₂)
+    (he : ∀ n ≥ N, (∀ r₂ g₂, Due (r.state n).conf x r₂ g₂ → x ∈ S.voters g₂ → ¬ S.conflict g₂ g x) →
+      S.cond g x (r.at n x).app) (hr : ∀ n ≥ N, Refuses g r₁ x (r.at n x))
+    (hf : ∀ n ≥ N, .refused g r₁ x ∈ r.at n r₁.by_) :
+    ∃ n ≥ N, ∀ m ≥ n, .unchanged r₁ ∉ r.at m x := by
+  obtain ⟨n, hn, h⟩ : ∃ n ≥ N, .unchanged r₁ ∉ r.at n x := by
+    by_contra hno
+    push Not at hno
+    have h1 := mt (he N le_rfl) (r.unchanged_cond L N (hno N le_rfl) (hr N le_rfl))
+    push Not at h1
+    obtain ⟨r₂, g₂, h2, -, h3⟩ := h1
+    obtain ⟨m, hm, -, hl⟩ := due_then L (hd r₂ g₂ h3) h2
+    exact PRun.TakesAt.changed (.inr hl) r₁ (hno (m + 1) (by omega))
+  refine ⟨n, hn, fun m hm => ?_⟩
+  induction m, hm using Nat.le_induction with
+  | base => exact h
+  | succ m hm ih =>
+    intro h1
+    have R := r.refs L m
+    have h2 := hf m (by omega)
+    rcases r.gained ih h1 id with ⟨μ, y, -, e, -⟩ | ⟨l, D, N', hl, hf', hN⟩
+    · exact absurd e (by simp)
+    · cases hf' <;> simp at hN
+      case voteNo a1 a2 a3 a4 a5 a6 a7 =>
+        subst hN
+        have e := (r.inv L m).atts_fun _ _ _ ((R.refused _ _ _ _ h2).2.2.2.2 a2) ((r.inv L m).rec_att _ _ _ a3).1
+        subst e
+        exact (R.fresh_rec _ _ _ a3 a2).2.2 h2
+      case dropNo a1 a2 a3 a4 a5 => subst hN; exact (R.refused_num _ _ _ _ h2).1 _ _ a1
+
 /-- (h) of the proof, of one refusal: it is removed, if the conditions of the act hold at its
 voters. -/
 theorem refusal_leaves (L : Live S M Δ r T) {r₁ : Att Ag} {g : A} {y : Ag} {N : ℕ}
     (hT : ∀ v ∈ S.voters g, v ∉ T) (hp : r₁.by_ ∈ S.voters g)
-    (hc : ∀ n ≥ N, ∀ q ∈ S.voters g, S.cond g q (r.at n q).app) :
+    (hd : ∀ q ∈ S.voters g, ∀ r₂ g₂, S.conflict g₂ g q → ¬ Ev fun n => Due (r.state n).conf q r₂ g₂)
+    (he : ∀ n ≥ N, ∀ q ∈ S.voters g, (∀ r₂ g₂, Due (r.state n).conf q r₂ g₂ → q ∈ S.voters g₂ →
+      ¬ S.conflict g₂ g q) → S.cond g q (r.at n q).app) :
     ∃ n ≥ N, .refused g r₁ y ∉ r.at n r₁.by_ := by
   by_contra hh
   push Not at hh
+  have hc : ∀ n ≥ N, ∀ q ∈ S.voters g, S.cond g q (r.at n q).app ∨ ¬ Free S g q (r.at n q) := fun n hn q hq =>
+    or_iff_not_imp_right.2 fun h => he n hn q hq (free_due L (not_not.1 h))
   have fin : ∀ n ≥ N, (∀ m ≥ n, y = r₁.by_ ∨ .recd (.retract r₁ y) ∈ r.at m r₁.by_) → False := by
     intro n hn h
+    obtain ⟨n₁, hn₁, hu⟩ : ∃ n₁ ≥ n, y = r₁.by_ → ∀ m ≥ n₁, .unchanged r₁ ∉ r.at m r₁.by_ := by
+      by_cases e : y = r₁.by_
+      · subst e
+        obtain ⟨n₁, h1, h2⟩ := changed_comes L (r₁ := r₁) (N := n) hp (hd _ hp) (fun m hm => he m (by omega) _ hp)
+          (fun m hm => .inr ⟨rfl, hh m (by omega)⟩) fun m hm => hh m (by omega)
+        exact ⟨n₁, h1, fun _ => h2⟩
+      · exact ⟨n, le_rfl, fun h => absurd h e⟩
     obtain ⟨m, hm, -, l, hl, hc'⟩ := L.correct.leads (.retract r₁.by_ r₁) (fun _ => True)
-      (n := n) trivial (fun _ _ _ _ => trivial) (by
+      (n := n₁) trivial (fun _ _ _ _ => trivial) (by
         intro m hm _
         have h2 := hh m (by omega)
         have hj := ((r.jn L m) _ _ h2).1
-        rcases h m hm with e | h3
-        · rw [e] at h2
+        rcases h m (by omega) with e | h3
+        · have hu' := hu e m hm
+          rw [e] at h2
           exact r.enabled_loc (l := .retract r₁) (hT _ hp) hj
-            (.retractOwn rfl h2 (hc m (by omega) _ hp)) rfl
+            (.retractOwn rfl h2 ((hc m (by omega) _ hp).imp_right fun h => ⟨hu', h⟩)) rfl
         · exact r.enabled_loc (l := .retract r₁) (hT _ hp) hj (.retracted rfl h3 h2) rfl)
     cases l <;> simp [PLabel.cls] at hc'
     case loc x l =>
@@ -276,11 +322,13 @@ theorem refusal_leaves (L : Live S M Δ r T) {r₁ : Att Ag} {g : A} {y : Ag} {N
     · exact h
     · exact (sent n hn h).elim
     · exact (stay n hn h).elim
+  obtain ⟨n₁, hn₁, hu⟩ := changed_comes L (r₁ := r₁) (N := N) hyv (hd _ hyv) (fun m hm => he m hm _ hyv)
+    (fun m hm => .inl ⟨hy, kept m hm⟩) hh
   obtain ⟨m, hm, -, l, hl, hc'⟩ := L.correct.leads (.retract y r₁) (fun _ => True)
-    (n := N) trivial (fun _ _ _ _ => trivial) (by
+    (n := n₁) trivial (fun _ _ _ _ => trivial) (by
       intro m hm _
-      exact r.enabled_loc (l := .retract r₁) hyT ((r.jn L m) _ _ (kept m hm)).1
-        (.retract hyv hy (kept m hm) (hc m hm _ hyv)) rfl)
+      exact r.enabled_loc (l := .retract r₁) hyT ((r.jn L m) _ _ (kept m (by omega))).1
+        (.retract hyv hy (kept m (by omega)) ((hc m (by omega) _ hyv).imp_right fun h => ⟨hu m hm, h⟩)) rfl)
   cases l <;> simp [PLabel.cls] at hc'
   case loc x l =>
     cases l <;> simp [Rule.cls] at hc'
@@ -298,33 +346,39 @@ theorem refusal_leaves (L : Live S M Δ r T) {r₁ : Att Ag} {g : A} {y : Ag} {N
 structure Contracts (S : Sys Ag Atom Vol A) (Δ : Ag → Set Atom) : Prop where
   acts : Acts S
   tests : Nonempty (Tests S Δ)
+  inits : Nonempty (Inits S Δ)
   suffice : S.Suffice
 
 /-- Proposition (Liveness in a Run with Stopped Agents), for each set `X` of acts that is as
 `Holding` has it and has each act with a transaction that is due without end: an act that is not of
 `X`, with no voter that stopped, does not stay without being taken where it may be taken. -/
-theorem live_of [Finite Ag] (L : Live S M Δ r T) (C : Contracts S Δ) (hX : Holding r T X)
+theorem live_of [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectWith T) (C : Contracts S Δ) (hX : Holding r T X)
     (hdue : ∀ q ∉ T, ∀ r₁ g, Ev (fun n => Due (r.state n).conf q r₁ g) → g ∈ X) {g : A} (hg : g ∉ X)
+    (hfree : ∀ q ∈ S.voters g, ∀ g', S.conflict g' g q → g' ∉ X)
     (hT : ∀ v ∈ S.voters g, v ∉ T) :
     ¬ Ev fun n => S.MayBeTaken (sigma S (r.state n)) g ∧
       ∀ x r₁, r.label n ≠ some (.loc x (.commit r₁ g)) := by
   rintro ⟨N₀, h0⟩
   obtain ⟨t⟩ := C.tests
+  obtain ⟨I⟩ := C.inits
   have may := fun n hn => (h0 n hn).1
   -- (v)
-  have hd : ∀ q ∈ S.voters g, ∀ r₁ g₁, ¬ Ev fun n => Due (r.state n).conf q r₁ g₁ := by
-    intro q hq r₁ g₁ h
-    obtain ⟨N, h1⟩ := id h
-    exact hg (hX.part _ _ q (hdue q (hT q hq) _ _ h) ((r.inv L N).due (h1 N le_rfl)).2.2.1 hq)
+  have hd : ∀ q ∈ S.voters g, ∀ r₁ g₁, S.conflict g₁ g q → ¬ Ev fun n => Due (r.state n).conf q r₁ g₁ :=
+    fun q hq r₁ g₁ hc h => hfree q hq g₁ hc (hdue q (hT q hq) _ _ h)
+  have hrd : ∀ q ∈ S.voters g, Ev fun n => S.cond g q (sigmaConf S (r.state n).conf q) := fun q hq =>
+    ⟨N₀, fun n hn => (may n hn).ready q (L.wf.voters_parts _ hq)⟩
   -- (e)
-  have he : Ev fun n => ∀ q ∈ S.voters g, S.cond g q (r.at n q).app :=
-    Ev.all (Set.toFinite _) fun q hq => cond_comes (hd q hq) L C.suffice t hq
-      ⟨N₀, fun n hn => (may n hn).ready q (L.wf.voters_parts _ hq)⟩
+  have he' : Ev fun n => ∀ q ∈ S.voters g, (∀ r₂ g₂, Due (r.state n).conf q r₂ g₂ → q ∈ S.voters g₂ →
+      ¬ S.conflict g₂ g q) → S.cond g q (r.at n q).app :=
+    Ev.all (Set.toFinite _) fun q hq => cond_comes (hd q hq) L C.suffice t hq (hrd q hq)
   -- a guard that is free is willing
-  have hw : ∀ n ≥ N₀, ∀ q ∈ S.guards g, Free (r.at n q) → .willing (S.vol g) ∈ r.at n q := by
+  have hw : ∀ n ≥ N₀, ∀ q ∈ S.guards g, Free S g q (r.at n q) → .willing (S.vol g) ∈ r.at n q := by
     intro n hn q hq hf
-    exact ((may n hn).willed q hq).1.resolve_right fun ⟨e, _, h, _⟩ => hf e h
-  obtain ⟨N₁, hN₁, he⟩ := he.from N₀
+    exact ((may n hn).willed q hq).1.resolve_right fun ⟨e, g', h, h', h6, h7⟩ =>
+      hf e g' h h' (L.wf.conflict_vol _ _ _ (L.wf.guards_voters _ h6) h7)
+  obtain ⟨N₁, hN₁, he'⟩ := he'.from N₀
+  have he : ∀ n ≥ N₁, ∀ q ∈ S.voters g, Free S g q (r.at n q) → S.cond g q (r.at n q).app :=
+    fun n hn q hq h => he' n hn q hq (free_due L h)
   -- no vote no or unwilling is cast on an attempt of `g`
   have novote : ∀ r₁, (∃ m, (r₁, g) ∈ (r.hist m).atts) → ∀ n ≥ N₁, ∀ y,
       r.label n ≠ some (.loc y (.voteNo r₁)) ∧ r.label n ≠ some (.loc y (.voteUnwilling r₁)) := by
@@ -335,7 +389,7 @@ theorem live_of [Finite Ag] (L : Live S M Δ r T) (C : Contracts S Δ) (hX : Hol
         ((r.hist_mono (le_max_left _ _)).1 hm)
     constructor <;> intro hl <;> obtain ⟨D, N, hf, -⟩ := r.at_loc hl
     · cases hf with
-      | voteNo h1 _ h2 _ h3 => have e := same _ h2; subst e; exact h3 (he n hn y h1)
+      | voteNo h1 _ h2 _ h3 h4 => have e := same _ h2; subst e; exact h3 (he n hn y h1 h4)
     · cases hf with
       | voteUnwilling h1 _ h2 h3 h4 =>
         have e := same _ h2; subst e; exact h3 (hw n (by omega) y h1 h4)
@@ -410,9 +464,9 @@ theorem live_of [Finite Ag] (L : Live S M Δ r T) (C : Contracts S Δ) (hX : Hol
         obtain ⟨rfl, rfl, rfl⟩ := hN
         subst h1
         exact (hf n hn _ ((r.inv L n).rec_att _ _ _ h2).1 _).1 h3
-      case dropNo h1 _ h2 _ _ =>
+      case dropNo h1 _ h2 h3 _ =>
         obtain ⟨rfl, -, -⟩ := hN
-        exact h2 (he n (by omega) p ((r.inv L n).prop_voter _ _ _ _ h1))
+        exact h2 (he n (by omega) p ((r.inv L n).prop_voter _ _ _ _ h1) h3)
   have nodec : ∀ n ≥ N₂, ∀ p r₁ y, .declined g r₁ y ∉ r.at n p → .declined g r₁ y ∉ r.at (n + 1) p := by
     intro n hn p r₁ y h h'
     rcases r.gained h h' id with ⟨μ, w, -, e, -⟩ | ⟨l, D, N, hl, hf', hN⟩
@@ -437,7 +491,7 @@ theorem live_of [Finite Ag] (L : Live S M Δ r T) (C : Contracts S Δ) (hX : Hol
         by_cases hy : y = r₁.by_
         · exact hy ▸ h4
         · exact (r.inv L N₂).atts_voter _ _ (h5 hy)
-      obtain ⟨n, hn, h1⟩ := refusal_leaves L (y := y) hT hv (N := N₂) fun n hn => he n (by omega)
+      obtain ⟨n, hn, h1⟩ := refusal_leaves L (y := y) hT hv (N := N₂) hd fun n hn => he' n (by omega)
       refine ⟨n, fun m hm => ?_⟩
       induction m, hm using Nat.le_induction with
       | base => exact h1
@@ -451,7 +505,11 @@ theorem live_of [Finite Ag] (L : Live S M Δ r T) (C : Contracts S Δ) (hX : Hol
       induction n, hn' using Nat.le_induction with
       | base => exact hz
       | succ m hm ih => exact noref m (by omega) _ _ _ ih
-  obtain ⟨N₃, hN₃, hh⟩ := hh.from N₂
+  obtain ⟨N₃, hN₃, hh, hgu⟩ : ∃ N₃ ≥ N₂, (∀ n ≥ N₃, ∀ p ∈ (Set.univ : Set Ag), ∀ z : Att Ag × Ag,
+      .refused g z.1 z.2 ∉ r.at n p) ∧ ∀ n ≥ N₃, ∀ x l, r.label n = some (.loc x l) → ¬ l.GivesUp g := by
+    obtain ⟨N, h⟩ := hh.and (L.correct.given g hT)
+    exact ⟨max N N₂, le_max_right _ _, fun n hn => (h n (le_trans (le_max_left _ _) hn)).1,
+      fun n hn => (h n (le_trans (le_max_left _ _) hn)).2⟩
   -- no agent has a proposal of `g`
   have noprop : ∀ n ≥ N₃, ∀ p k a, .prop k a g ∉ r.at n p := by
     intro n hn p k a h
@@ -497,11 +555,11 @@ theorem live_of [Finite Ag] (L : Live S M Δ r T) (C : Contracts S Δ) (hX : Hol
       exact (hf m (by omega) _ (I.rec_att _ _ _ h4).1 _).2 h5
     case abortWithdrawal h3 h4 h5 h6 h7 h8 =>
       obtain ⟨-, -, rfl⟩ := hD
-      have hfree : Free (r.at (m + 1) p) := by
-        intro e h
-        rw [PRun.at, he', mem_upd] at h
-        simp at h
-        exact h.2 (I.busy_unique _ _ _ h.1 h6)
+      have hfree : Free S g p (r.at (m + 1) p) := by
+        intro e g' h h'
+        rw [PRun.at, he', mem_upd] at h h'
+        simp at h h'
+        exact I.busy_apart _ _ _ _ _ h.1 h'.1 h6 h5 h.2
       have := hw (m + 1) (by omega) p h4 hfree
       rw [PRun.at, he', mem_upd] at this
       simp at this
@@ -511,14 +569,20 @@ theorem live_of [Finite Ag] (L : Live S M Δ r T) (C : Contracts S Δ) (hX : Hol
       exact h5 (hw m (by omega) p h4 h6)
     case dropNo h3 h4 h5 h6 h7 =>
       obtain ⟨-, -, rfl⟩ := hD
-      exact h5 (he m (by omega) p hv)
+      exact h5 (he m (by omega) p hv h6)
+    case giveUp =>
+      obtain ⟨-, -, rfl⟩ := hD
+      exact hgu m (by omega) _ _ hl rfl
+    case dropGiveUp =>
+      obtain ⟨-, -, rfl⟩ := hD
+      exact hgu m (by omega) _ _ hl rfl
   -- an agent proposes `g`
   obtain ⟨m, hm, hmay, hdec, hj⟩ : ∃ m, IsProposer S g m ∧ MayPropose r N₃ m g ∧
       (∀ n ≥ N₃, ∀ e y, .declined g e y ∉ r.at n m) ∧ .joined ∈ r.at N₃ m := by
     by_cases hg' : S.guards g = ∅
     · obtain ⟨m, hm', hm⟩ : ∃ m, m = S.proposer g ∧ m ∈ S.initiators g :=
         ⟨_, rfl, L.wf.proposer g hg'⟩
-      have hv : m ∈ S.voters g := by rw [L.wf.unguarded g hg']; exact L.wf.initiators_parts g hm
+      have hv : m ∈ S.voters g := hm' ▸ L.wf.proposer_voter g hg'
       refine ⟨m, .inr ⟨hg', hm'⟩, .inl hm, fun n hn e y h => ?_, ?_⟩
       · -- a decline is of a guard
         obtain ⟨t, h1, h2⟩ := unwilling_vote r n m e y (.inr (.inr ⟨g, h⟩))
@@ -530,8 +594,12 @@ theorem live_of [Finite Ag] (L : Live S M Δ r T) (C : Contracts S Δ) (hX : Hol
             ((r.refs L n).declined _ _ _ _ h).2.2
           subst e
           rw [hg'] at h3; exact h3
-      · obtain ⟨a, ha⟩ := C.acts.undertaken g m _ hg' hm (he N₃ (by omega) m hv)
-        exact ((r.jn L N₃) m _ ha).1
+      · obtain ⟨a, ha⟩ := C.acts.undertaken g m _ hg' hm ((may N₃ (by omega)).ready m (L.wf.voters_parts _ hv))
+        rcases ha with ⟨ha, -⟩ | ⟨r₁, g₁, hd, -⟩
+        · exact ((r.jn L N₃) m _ ha).1
+        · rcases hd with h | ⟨y, h⟩
+          · exact ((r.jn L N₃) m _ h).1
+          · exact ((r.jn L N₃) y _ h).2 m (.inr rfl)
     · obtain ⟨m, hm, h1, h2⟩ := votes_unwilling L C.acts hg' (u := N₃)
         fun x hx => (may N₃ (by omega)).willed x hx
       refine ⟨m, .inl hm, h1, fun n hn e y => ?_, ?_⟩
@@ -542,20 +610,26 @@ theorem live_of [Finite Ag] (L : Live S M Δ r T) (C : Contracts S Δ) (hX : Hol
         · exact ((r.jn L N₃) m _ h).1
         · exact ((r.jn L N₃) m _ h).1
   have hv : m ∈ S.voters g := hm.voter L.wf
-  refine L.correct.fair ⟨.propose m g, N₃, fun n hn => ?_, fun n hn l hl hc => ?_⟩
+  obtain ⟨N₄, hN₄, hin⟩ : ∃ N₄ ≥ N₃, m ∈ S.initiators g → ∀ n ≥ N₄, S.condInit g m (r.at n m).app := by
+    by_cases hi : m ∈ S.initiators g
+    · obtain ⟨N, hN, h⟩ := (init_comes (hd m hv) L C.suffice I hv hi (hrd m hv)).from N₃
+      exact ⟨N, hN, fun _ => h⟩
+    · exact ⟨N₃, le_rfl, fun h => absurd h hi⟩
+  refine hr.fair ⟨.propose m g, N₄, fun n hn' => ?_, fun n hn' l hl hc => ?_⟩ <;>
+    have hn : n ≥ N₃ := hN₄.trans hn'
   · have hcount : ∃ k, .count k ∈ r.at n m ∨ k = 0 ∧ ∀ k', .count k' ∉ r.at n m := by
       by_cases h : ∃ k, .count k ∈ r.at n m
       · obtain ⟨k, h⟩ := h; exact ⟨k, .inl h⟩
       · push Not at h; exact ⟨0, .inr ⟨rfl, h⟩⟩
     obtain ⟨k, hcount⟩ := hcount
     refine r.enabled_loc (l := .propose g) (hT m hv) (joined_stays r hn hj)
-      (.propose hm hcount (fun hmg => ?_) ?_ (noprop n hn m) (fun e y => hh n hn m trivial (e, y))
+      (.propose hm hcount (fun hmg => ?_) ?_ (fun _ => or_iff_not_imp_right.2 fun h => he n (by omega) m hv (not_not.1 h)) (noprop n hn m) (fun e y => hh n hn m trivial (e, y))
         (hdec n hn)) rfl
     · rcases ((may n (by omega)).willed m hmg).1 with h | ⟨e, g', h1, h2, h3, h4⟩
       · exact .inl h
       · exact .inr ⟨e, g', h1, h2, h3, h4⟩
     · by_cases hi : m ∈ S.initiators g
-      · exact .inl ⟨hi, C.acts.init_cond g m _ hi (he n (by omega) m hv)⟩
+      · exact .inl ⟨hi, hin hi n hn'⟩
       · obtain ⟨e, h⟩ := hmay.resolve_left hi
         exact .inr ⟨hi, e, heard_stays r hn h⟩
   · cases l <;> simp [PLabel.cls] at hc
@@ -569,16 +643,17 @@ theorem live_of [Finite Ag] (L : Live S M Δ r T) (C : Contracts S Δ) (hX : Hol
 /-- Proposition (Liveness in a Run with Stopped Agents): "The sequence `σ(r)` is a run of `𝒢` over
 `P` that is correct for the acts that are free in `r`."  This is the second part, of the states of
 `r`; `safety` is the first. -/
-theorem live_freeIn [Finite Ag] (L : Live S M Δ r T) (C : Contracts S Δ) {g : A} (hg : FreeIn r T g) :
+theorem live_freeIn [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectWith T) (C : Contracts S Δ) {g : A} (hg : FreeIn r T g) :
     ¬ Ev fun n => S.MayBeTaken (sigma S (r.state n)) g ∧
       ∀ x r₁, r.label n ≠ some (.loc x (.commit r₁ g)) :=
-  live_of L C (holding_holds (r := r)) (fun _ hq _ _ h => holds_due L hq h) hg.2 hg.1
+  live_of L hr C (holding_holds (r := r)) (fun _ hq _ _ h => holds_due L hq h) (hg.not_holds L.wf)
+    (fun q hq g' hc => hg.2 q hq g' hc) hg.1
 
 /-- Corollary (Liveness): "For each correct run of `𝒢^P` over `P`, the sequence that it induces is a
 correct run of `𝒢` over `P`." -/
-theorem live_correct [Finite Ag] (L : Live S M Δ r ∅) (C : Contracts S Δ) (g : A) :
+theorem live_correct [Finite Ag] (L : Live S M Δ r ∅) (hr : r.CorrectWith ∅) (C : Contracts S Δ) (g : A) :
     ¬ Ev fun n => S.MayBeTaken (sigma S (r.state n)) g ∧
       ∀ x r₁, r.label n ≠ some (.loc x (.commit r₁ g)) :=
-  live_freeIn L C ⟨fun _ _ h => h, not_holds_empty g⟩
+  live_freeIn L hr C ⟨fun _ _ h => h, fun _ _ g' _ => not_holds_empty g'⟩
 
 end Grassroots.IVMAT

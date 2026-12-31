@@ -39,6 +39,9 @@ import Grassroots.Calculus.Destutter
 import Grassroots.Calculus.VolitionGuarded
 import Grassroots.Calculus.NoGuard
 import Grassroots.IVMAT.Contracts
+import Grassroots.IVMAT.Conflict
+import Grassroots.IVMAT.Unchanged
+import Grassroots.IVMAT.Rest
 import Grassroots.IVMAT.Protocol
 import Grassroots.IVMAT.Invariants
 import Grassroots.IVMAT.Safety

@@ -3,7 +3,7 @@ Implementing Volition-Guarded Multiagent Atomic Transactions, Section 9 (The Com
 Correct): a step of the proof of Theorem (Compilation), item 2, that the paper does not state: a
 guard of an attempt that is in its record is a person, or has undertaken a contract, or the
 transaction of the act that created it is due at it.
-Source: EShapiro2/IVMAT, commit 259839e, sections/compilation-correct.tex.
+Source: EShapiro2/IVMAT, commit 3d5c123, sections/compilation-correct.tex.
 -/
 import Grassroots.IVMAT.Induces
 import Grassroots.IVMAT.Phases
@@ -20,12 +20,13 @@ due at it. -/
 def Begun (S : Sys Ag Atom Vol A) (c : PConf Ag Atom Vol A) (z : Ag) : Prop :=
   Present S z (c z) ∨ ∃ e g, Due c z e g ∧ ∀ s, ∃ a ∈ S.add g z s, S.undertaking a
 
-/-- The agents of the act of an atom, of those that the proof needs. -/
+/-- The agents of the act of an atom, of those that the proof needs.  An agent may propose an act with no guard
+before it has an undertaking, by its second implication, so a proposal is here of an act with a guard only. -/
 def Names.ofAct (M : Names S) : PAtom Ag Atom Vol A → Set Ag
   | .app a => M.occ a
   | .willing i => M.names i
   | .met y => {y}
-  | .prop _ _ g => M.names (S.vol g)
+  | .prop _ _ g => {z ∈ M.names (S.vol g) | S.guards g ≠ ∅}
   | .heard _ g => M.names (S.vol g)
   | .recd (.att _ g) => M.names (S.vol g)
   | .send (.att _ g) _ => M.names (S.vol g)
@@ -84,9 +85,45 @@ theorem Begun.loc (wf : S.WF) {x : Ag} {l : Rule Ag Vol A} {D N : PLoc Ag Atom V
         · exact .inl ⟨hy, .inl ⟨hy ▸ h1, hD _ _ _⟩⟩
         · exact .inr ⟨hy, h1⟩
 
+/-- A proposal of an act is by a proposer of the act. -/
+def AllProposers (S : Sys Ag Atom Vol A) (c : PConf Ag Atom Vol A) : Prop :=
+  ∀ x k a g, .prop k a g ∈ c x → IsProposer S g x
+
+theorem PReach.proposers {s : PState Ag Atom Vol A} (h : PReach S s) : AllProposers S s.conf := by
+  induction h with
+  | init => intro x k a g h; exact absurd h id
+  | step _ hs ih =>
+    intro x k a g h
+    cases hs with
+    | will => exact ih _ _ _ _ h
+    | unwill => exact ih _ _ _ _ h
+    | @join c w y =>
+      simp only [Function.update_apply] at h
+      split at h
+      · subst_vars; simp at h; exact ih _ _ _ _ h
+      · exact ih _ _ _ _ h
+    | @meet c w y z =>
+      simp only [Function.update_apply] at h
+      split at h
+      · subst_vars; simp at h; exact ih _ _ _ _ h
+      · exact ih _ _ _ _ h
+    | create => simp at h; exact ih _ _ _ _ h
+    | @communicate c w y μ z hxy =>
+      rw [mem_comm hxy] at h
+      simp at h
+      rcases h with ⟨rfl, h⟩ | ⟨rfl, h⟩ | ⟨-, -, h⟩ <;> exact ih _ _ _ _ h
+    | @loc c w y l D N hx hf =>
+      rw [mem_upd] at h
+      rcases h with ⟨rfl, ⟨h, -⟩ | h⟩ | ⟨-, h⟩
+      · exact ih _ _ _ _ h
+      · cases hf <;> simp at h
+        case propose => obtain ⟨-, -, rfl⟩ := h; assumption
+        case attempt => obtain ⟨-, -, rfl⟩ := h; exact ih _ _ _ _ ‹PAtom.prop _ _ _ ∈ c x›
+      · exact ih _ _ _ _ h
+
 /-- What an act of one agent adds has only agents that have begun, or that its act creates. -/
 theorem AllBegun.fires (wf : S.WF) (F : Firsts S) (hcp : ∀ g, S.created g ⊆ S.parts g)
-    (J : AllBegun M c) {x : Ag} {l : Rule Ag Vol A} {D N : PLoc Ag Atom Vol A}
+    (J : AllBegun M c) (R : AllProposers S c) {x : Ag} {l : Rule Ag Vol A} {D N : PLoc Ag Atom Vol A}
     (hf : Fires S x (c x) l D N) : ∀ b ∈ N, ∀ z ∈ M.ofAct b,
       Begun S (Function.update c x ((c x \ D) ∪ N)) z ∨ z ∈ Creating S b := by
   have mono : ∀ {z}, Begun S c z → Begun S (Function.update c x ((c x \ D) ∪ N)) z :=
@@ -110,34 +147,36 @@ theorem AllBegun.fires (wf : S.WF) (F : Firsts S) (hcp : ∀ g, S.created g ⊆ 
   | withdraw => simp
   | @propose g k hp hc hw hi =>
     rintro b (rfl | rfl) z hz
-    · by_cases hg : x ∈ S.guards g
-      · rcases hw hg with h1 | ⟨r', g', -, h1, -, h2⟩
-        · exact (J _ _ h1 z hz).imp_left mono
-        · have := (J _ _ h1 z (by simpa [Names.ofAct, h2] using hz)).imp_left mono
-          simpa [Creating, h2] using this
-      · have hp' := hp.resolve_left hg
-        left
-        rcases hi with hi | hi
-        · by_cases hzx : z = x
-          · rw [hzx]
-            have hcond := F.init g x _ hp'.1 hi.1 hi.2
-            rcases F.part g x _ (wf.initiators_parts g hi.1) hcond with h | h | ⟨a, h, h'⟩
-            · rw [F.guarded g hp'.1] at h; exact absurd h id
-            · exact absurd h hg
-            · exact mono (.inl (.inr ⟨a, h', h⟩))
-          · obtain ⟨a, h1, h2⟩ := M.init g x _ hp'.1 hi.1 hi.2 z hz hzx
-            exact mono ((J _ _ h1 z h2).resolve_right id)
-        · exact absurd (hp'.2 ▸ wf.proposer _ hp'.1) hi.1
+    · obtain ⟨hz, hne⟩ := hz
+      have hg : x ∈ S.guards g := hp.resolve_right fun h => hne h.1
+      rcases hw hg with h1 | ⟨r', g', -, h1, -, h2⟩
+      · exact (J _ _ h1 z hz).imp_left mono
+      · have := (J _ _ h1 z (by simpa [Names.ofAct, h2] using hz)).imp_left mono
+        simpa [Creating, h2] using this
     · exact absurd hz id
-  | attempt hp =>
-    have := J _ _ hp
+  | @attempt g k a hp _ hcond _ _ =>
+    have this : ∀ z ∈ M.names (S.vol g), Begun S c z ∨ z ∈ {z | ∃ g', S.vol g' = S.vol g ∧ z ∈ S.created g'} := by
+      intro z hz
+      by_cases hu : S.guards g = ∅
+      · have hpr := ((R _ _ _ _ hp).resolve_left fun h => by rw [hu] at h; exact h).2
+        have hi : x ∈ S.initiators g := hpr ▸ wf.proposer g hu
+        left
+        by_cases hzx : z = x
+        · rw [hzx]
+          rcases F.part g x _ (wf.initiators_parts g hi) hcond with h | h | ⟨a, h, h'⟩
+          · rw [F.guarded g hu] at h; exact absurd h id
+          · rw [hu] at h; exact absurd h id
+          · exact .inl (.inr ⟨a, h', h⟩)
+        · obtain ⟨a, h1, h2⟩ := M.init g x _ hu hi (F.init g x _ hcond) z hz hzx
+          exact (J _ _ h1 z h2).resolve_right id
+      · exact J _ _ hp z ⟨hz, hu⟩
     rintro b ((rfl | rfl | rfl) | ⟨y, hy, -, rfl⟩) z hz
     · exact (this z hz).imp_left mono
     · exact absurd hz id
-    · exact (this z hz).imp_left mono
+    · exact (this z hz.1).imp_left mono
     · exact (this z hz).imp_left mono
   | voteYes => rintro b (rfl | rfl | rfl) z hz <;> exact absurd hz id
-  | voteNo => rintro b (rfl | rfl | rfl) z hz <;> exact absurd hz id
+  | voteNo => rintro b (rfl | rfl | rfl | rfl) z hz <;> exact absurd hz id
   | voteUnwilling _ _ h1 =>
     rintro b (rfl | rfl | rfl) z hz
     · exact absurd hz id
@@ -165,6 +204,8 @@ theorem AllBegun.fires (wf : S.WF) (F : Firsts S) (hcp : ∀ g, S.created g ⊆ 
   | abortUnwilling => rintro b (rfl | ⟨y, hy, -, rfl⟩) z hz <;> exact absurd hz id
   | abortWithdrawal => rintro b ⟨y, hy, -, rfl⟩ z hz; exact absurd hz id
   | abortWound => rintro b ⟨y, hy, -, rfl⟩ z hz; exact absurd hz id
+  | giveUp => rintro b ⟨y, hy, -, rfl⟩ z hz; exact absurd hz id
+  | dropGiveUp => simp
   | closeVoter _ _ h1 =>
     rintro b ⟨a, ha, rfl⟩ z hz
     exact .inl (mono ((J _ _ h1 z (M.add _ _ _ _ ha hz)).resolve_right id))
@@ -176,7 +217,7 @@ theorem AllBegun.fires (wf : S.WF) (F : Firsts S) (hcp : ∀ g, S.created g ⊆ 
   | closeAbortVoted => simp
   | wound => rintro b (rfl | ⟨-, rfl⟩) z hz <;> exact absurd hz id
   | dropUnwilling => simp
-  | dropNo => rintro b rfl z hz; exact absurd hz id
+  | dropNo => rintro b (rfl | rfl) z hz <;> exact absurd hz id
   | retract => rintro b rfl z hz; exact absurd hz id
   | retracted => simp
   | retractOwn => simp
@@ -184,7 +225,7 @@ theorem AllBegun.fires (wf : S.WF) (F : Firsts S) (hcp : ∀ g, S.created g ⊆ 
   | clear => simp
 
 theorem AllBegun.step (wf : S.WF) (F : Firsts S) (hcp : ∀ g, S.created g ⊆ S.parts g)
-    {s s' : PState Ag Atom Vol A} {l : PLabel Ag Vol A} (J : AllBegun M s.conf)
+    {s s' : PState Ag Atom Vol A} {l : PLabel Ag Vol A} (J : AllBegun M s.conf) (R : AllProposers S s.conf)
     (hs : PStep S s l s') : AllBegun M s'.conf := by
   -- a transition that keeps the atoms of the contracts and the transactions
   have grow : ∀ {c c' : PConf Ag Atom Vol A}, (∀ x b, b ∈ c x → b ∈ c' x) → ∀ {z}, Begun S c z →
@@ -258,13 +299,13 @@ theorem AllBegun.step (wf : S.WF) (F : Firsts S) (hcp : ∀ g, S.created g ⊆ S
     rw [mem_upd] at hb
     rcases hb with ⟨rfl, ⟨hb, -⟩ | hb⟩ | ⟨-, hb⟩
     · exact (J _ _ hb z hz).imp_left (·.loc wf hf)
-    · exact J.fires wf F hcp hf b hb z hz
+    · exact J.fires wf F hcp R hf b hb z hz
     · exact (J _ _ hb z hz).imp_left (·.loc wf hf)
 
 theorem PReach.begun (wf : S.WF) (F : Firsts S) (hcp : ∀ g, S.created g ⊆ S.parts g) (M : Names S)
     {s : PState Ag Atom Vol A} (h : PReach S s) : AllBegun M s.conf := by
   induction h with
   | init => intro x b hb; exact absurd hb id
-  | step _ hs ih => exact ih.step wf F hcp hs
+  | step h hs ih => exact ih.step wf F hcp h.proposers hs
 
 end Grassroots.IVMAT

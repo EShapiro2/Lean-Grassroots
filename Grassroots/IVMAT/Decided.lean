@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): item (b)
 of the proof of Lemma (Termination): "An attempt that has its votes is decided, and then closed."
-Source: EShapiro2/IVMAT, commit 259839e, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 3d5c123, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Arrive
 
@@ -21,7 +21,7 @@ structure Live (S : Sys Ag Atom Vol A) (M : Names S) (Δ : Ag → Set Atom) (r :
   wf : S.WF
   hΔ : S.HasDeliveries Δ
   heads : Heads S Δ
-  correct : r.CorrectWith T
+  correct : r.NearCorrect T
 
 theorem PRun.inv (L : Live S M Δ r T) (n : ℕ) : Inv S (r.state n).conf (r.hist n) :=
   (r.facts L.wf n).1
@@ -66,7 +66,7 @@ theorem Gone.stays (L : Live S M Δ r T) {n m : ℕ} (hm : n ≤ m) {y : Ag} {r�
 
 /-- After its Close by `y` the attempt is gone from `y`. -/
 theorem gone_of_close (L : Live S M Δ r T) {n : ℕ} {y : Ag} {r₁ : Att Ag} {l : Rule Ag Vol A}
-    (hl : r.label n = some (.loc y l)) (hc : l.cls y = .close y r₁) {g : A}
+    (hl : r.label n = some (.loc y l)) (hc : l.cls y = some (.close y r₁)) {g : A}
     (hat : (r₁, g) ∈ (r.hist n).atts) (hv : y ∈ S.voters g) :
     Gone r (n + 1) y r₁ := by
   obtain ⟨D, N, hf, he, -⟩ := r.at_loc hl
@@ -120,7 +120,7 @@ theorem gone_of_close (L : Live S M Δ r T) {n : ℕ} {y : Ag} {r₁ : Att Ag} {
     have := k2 z g'; have := k4 y g'; grind
 
 theorem cls_close {l : PLabel Ag Vol A} {y : Ag} {r₁ : Att Ag}
-    (h : l.cls S = some (.close y r₁)) : ∃ l', l = .loc y l' ∧ l'.cls y = .close y r₁ := by
+    (h : l.cls S = some (.close y r₁)) : ∃ l', l = .loc y l' ∧ l'.cls y = some (.close y r₁) := by
   cases l <;> simp [PLabel.cls] at h
   case loc x l => cases l <;> simp [Rule.cls] at h <;> obtain ⟨rfl, rfl⟩ := h <;> exact ⟨_, rfl, rfl⟩
 

@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 6 (A Check of the Contracts):
 Definitions (Requires, Forbids, Plain), (Rests On) and (Check of the Voters), Lemmas (Conditions) and
 (Rests), and Proposition (The Check).
-Source: EShapiro2/IVMAT, commit 259839e, sections/check.tex and sections/proofs.tex.
+Source: EShapiro2/IVMAT, commit 3d5c123, sections/check.tex and sections/proofs.tex.
 -/
 import Mathlib.Data.Set.Finite.Lattice
 import Grassroots.IVMAT.OfCalculus
@@ -78,9 +78,10 @@ Each other literal of a body is of a primitive predicate. -/
 def OthersHold (a : Act TS Ag) (m : Ag) (s : LocalState Ag) : Prop :=
   ∀ l ∈ a.body W, l.agent = m → ¬ (sig 𝒢).primitive l.atom.pred → LitAt W 𝒢 m s l
 
-/-- "A computable predicate depends on a predicate `φ` if one of its atoms is true at an agent in one
-of two local states that differ only in atoms of `φ`, and is not true there in the other."
-Difference: widening.  Decision 144. -/
+/-- "A computable predicate depends on the predicates whose atoms its algorithm is given."  Here it depends on `φ` if
+one of its atoms is true at an agent in one of two local states that differ only in atoms of `φ`, and is not true
+there in the other.  Such a `φ` is one of the paper's (`depends_given`).
+Difference: widening.  Decisions 144, 217. -/
 def DependsOn (ψ φ : Pred) : Prop :=
   (sig 𝒢).computable ψ ∧ ∃ (p : Ag) (s s' : LocalState Ag) (b : GAtom Ag), b.pred = ψ ∧
     (∀ d : GAtom Ag, d.pred ≠ φ → (d ∈ s ↔ d ∈ s')) ∧ W.compTrue p s b ∧ ¬ W.compTrue p s' b
@@ -121,8 +122,8 @@ theorem trueWith_person {m : Ag} {s : LocalState Ag} :
   (trueWith_iff hS (u := personAtom) sig_primitive_person).symm
 
 /-- Lemma (Conditions).
-"The act `g` is ready at `m` in `s` if and only if `s` meets the conditions of `g` at `m` and each literal
-of a computable or of a derived predicate of the body of `g` at `m` holds in `s`."
+"An act `g` of `𝒢` over `P` is ready at a participant `m` in a local state `s` if and only if `s` meets the
+conditions of `g` at `m` and each literal of a computable or of a derived predicate of the body of `g` at `m` holds in `s`."
 Difference: none. -/
 theorem conditions {a : Act TS Ag} {m : Ag} (hm : m ∈ a.participants W) {s : LocalState Ag} :
     ReadyAt W 𝒢 a m s ↔ Meets W 𝒢 a m s ∧ OthersHold W 𝒢 a m s := by
@@ -280,12 +281,12 @@ end
 /-! ## The check of the voters -/
 
 variable {W 𝒢 P} in
-/-- "The act `g` passes at a voter `m` of `g` if:" "`g` neither adds nor removes a delivery at `m`;"
+/-- "The act `g` passes at a voter `m` of `g` if:" "`g` removes no delivery at `m`;"
 "no delivery at `m` is an instance of an atom that `g` forbids at `m`; and" "no delivery at `m` is of a
 predicate that `g` derives from at `m`."
 Difference: none. -/
 structure PassesVoter (Δ : P → Set (GAtom Ag)) (g : ActOver W 𝒢 P) (m : P) : Prop where
-  changes : ∀ d ∈ Δ m, ¬ AddsAt W 𝒢 g.1 m d ∧ ¬ RemovesAt W 𝒢 g.1 m d
+  removes : ∀ d ∈ Δ m, ¬ RemovesAt W 𝒢 g.1 m d
   forbids : ∀ d ∈ Δ m, ∀ u, Forbids W 𝒢 g.1 m u → ¬ Atom.IsInstance u d
   derives : ∀ d ∈ Δ m, ¬ DerivesFrom W 𝒢 g.1 m d.pred
 
@@ -475,9 +476,9 @@ structure Deliveries (V : ActOver W 𝒢 P → Set P) (Δ : P → Set (GAtom Ag)
   adds it" -/
   recipient : ∀ (g : ActOver W 𝒢 P) (m : P), m.1 ∈ g.1.participants W → m ∉ V g →
     ∀ s, IsLocalState (sig 𝒢) s → dels W 𝒢 g.1 m s = ∅ ∧ adds W 𝒢 g.1 m s ⊆ Δ m
-  /-- "if `m` is a voter of `g`, then `g` changes no delivery at `m`." -/
+  /-- "if `m` is a voter of `g`, then `g` removes no delivery at `m`." -/
   voter : ∀ g m, m ∈ V g → ∀ s, IsLocalState (sig 𝒢) s → ∀ d ∈ Δ m,
-    d ∉ adds W 𝒢 g.1 m s ∧ d ∉ dels W 𝒢 g.1 m s
+    d ∉ dels W 𝒢 g.1 m s
   /-- "If also `g` is ready at `m` in a local state `s`, then it is ready at `m` in `s ∪ {d}` for each
   delivery `d` at `m`." -/
   keeps : ∀ g m, m ∈ V g → ∀ s, IsLocalState (sig 𝒢) s → ∀ d ∈ Δ m, ReadyAt W 𝒢 g.1 m s →
@@ -589,7 +590,7 @@ theorem Deliveries.has (R : Rules W 𝒢 P) (h : Deliveries R.voters Δ) :
       · exact h1
       · exact ((hrec g m hm hmv s b).1 h1).resolve_left h2
     · exact fun hb => .inl ⟨h.not_counted hS hm hmv _ hb rfl, hb⟩
-  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, ?_, fun g m hm s hs d hd => h.keeps g m hm s hs d hd⟩
+  refine ⟨?_, ?_, ?_, ?_, ?_, ?_, fun g m hm s hs d hd => h.keeps g m hm s hs d hd⟩
   · intro g m s hm hmv
     refine Set.eq_empty_iff_forall_notMem.2 fun b hb => ?_
     rcases hb with ⟨-, l, hl, hn, hag, -⟩ | ⟨-, h1, h2⟩
@@ -603,11 +604,7 @@ theorem Deliveries.has (R : Rules W 𝒢 P) (h : Deliveries R.voters Δ) :
     exact (hadd g m hm hmv s).trans (hadd g m hm hmv s').symm
   · intro g m hm s b hb hd
     rcases hb with ⟨h0, h1⟩ | ⟨h1, -⟩
-    · exact (h.voter g m hm ∅ (.empty _) b hd).1 (.inl ⟨h0, h1⟩)
-    · exact (h.atoms m b hd).2.2 h1
-  · intro g m hm s b hb hd
-    rcases hb with ⟨h0, h1⟩ | ⟨h1, -⟩
-    · exact (h.voter g m hm ∅ (.empty _) b hd).2 (.inl ⟨h0, h1⟩)
+    · exact h.voter g m hm ∅ (.empty _) b hd (.inl ⟨h0, h1⟩)
     · exact (h.atoms m b hd).2.2 h1
   · intro g m hm s D hD
     have h1 : ∀ b : GAtom Ag, (sig 𝒢).counted b.pred → (b ∈ s ∪ D ↔ b ∈ s) := fun b hb =>
@@ -678,8 +675,7 @@ theorem the_check (R : Rules W 𝒢 P) {Δ : P → Set (GAtom Ag)} (h : PassChec
       · exact hp.adds b (((hrec g m hm hmv s b).1 h1).resolve_left h2)
   · intro g m hm s _ d hd
     have hc := (h.deliveries m d hd).2.2
-    exact ⟨fun hb => hb.elim (fun h1 => ((h.voter g m hm).changes d hd).1 h1.2) fun h1 => hc h1.1,
-      fun hb => hb.elim (fun h1 => ((h.voter g m hm).changes d hd).2 h1.2) fun h1 => hc h1.1⟩
+    exact fun hb => hb.elim (fun h1 => (h.voter g m hm).removes d hd h1.2) fun h1 => hc h1.1
   · intro g m hm s _ d hd hr
     exact (h.voter g m hm).keeps hS (fun d hd => (h.deliveries m d hd).2.2) (hv g m hm)
       (Set.singleton_subset_iff.2 hd) hr

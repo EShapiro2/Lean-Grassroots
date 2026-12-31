@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 6 (A Check of the Contracts),
 "Finding the voters".
-Source: EShapiro2/IVMAT, commit 259839e, sections/check.tex.
+Source: EShapiro2/IVMAT, commit 3d5c123, sections/check.tex.
 -/
 import Grassroots.IVMAT.FinitelyMany
 
@@ -40,7 +40,7 @@ def makeAll (V : ImpVoters TS) (g : ActOver W 𝒢 P) : ImpVoters TS :=
 
 /-- The act `g` fails at its voter `m` by the delivery `d`. -/
 def FailsBy (g : ActOver W 𝒢 P) (m : P) (d : GAtom Ag) : Prop :=
-  AddsAt W 𝒢 g.1 m d ∨ RemovesAt W 𝒢 g.1 m d ∨ (∃ u, Forbids W 𝒢 g.1 m u ∧ Atom.IsInstance u d) ∨
+  RemovesAt W 𝒢 g.1 m d ∨ (∃ u, Forbids W 𝒢 g.1 m u ∧ Atom.IsInstance u d) ∨
     DerivesFrom W 𝒢 g.1 m d.pred
 
 variable (W 𝒢 P) in
@@ -145,9 +145,9 @@ theorem reached_pass {V : ImpVoters TS} (h : ∀ V', ¬ Change W 𝒢 P V V') :
     exact h _ (.voter g g' m d hm hd hb h1 h2)
   refine ⟨⟨fun m d hd => hd.1, fun g m hm => ⟨?_, ?_, ?_⟩, fun g m h1 h2 => ?_⟩,
     fun g g' hv => (hsub g' g hv.symm).antisymm (hsub g g' hv)⟩
-  · exact fun d hd => ⟨fun h' => hf g m hm d hd (.inl h'), fun h' => hf g m hm d hd (.inr (.inl h'))⟩
-  · exact fun d hd u hu hi => hf g m hm d hd (.inr (.inr (.inl ⟨u, hu, hi⟩)))
-  · exact fun d hd h' => hf g m hm d hd (.inr (.inr (.inr h')))
+  · exact fun d hd h' => hf g m hm d hd (.inl h')
+  · exact fun d hd u hu hi => hf g m hm d hd (.inr (.inl ⟨u, hu, hi⟩))
+  · exact fun d hd h' => hf g m hm d hd (.inr (.inr h'))
   · by_contra hn; exact h _ (.recipient g m h1 h2 hn)
 
 /-- From any voters, the changes reach voters that pass the check. -/

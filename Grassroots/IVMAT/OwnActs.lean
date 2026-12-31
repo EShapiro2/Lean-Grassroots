@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 9 (The Compilation is
 Correct): Lemma (Own Acts), over the order in which the dispatch takes the own acts (Section 8).
-Source: EShapiro2/IVMAT, commit 259839e, sections/compilation-correct.tex and
+Source: EShapiro2/IVMAT, commit 3d5c123, sections/compilation-correct.tex and
 sections/compilation.tex.
 -/
 import Grassroots.IVMAT.CorrectRun
@@ -16,42 +16,39 @@ variable {Ag Atom Vol A : Type} [LinearOrder Ag] {S : Sys Ag Atom Vol A} {P : Di
 
 /-! ## The dispatch -/
 
-/-- The own act with which the dispatch goes on, for an act of the machine. -/
-inductive GoOn
-  | propose
-  | attempt
-  | commit
+/-- The classes of the own acts: "A class of own acts is a liveness class", and "the acts that give up one act
+are a class too". -/
+abbrev OCls (Ag Vol A : Type) := Cls Ag Vol A ⊕ A
 
-def GoOn.rank : GoOn → ℕ
-  | .propose => 3
-  | .attempt => 2
-  | .commit => 1
+def PLabel.ocls (S : Sys Ag Atom Vol A) : PLabel Ag Vol A → Option (OCls Ag Vol A)
+  | .loc _ (.giveUp _ g) => some (.inr g)
+  | .loc _ (.dropGiveUp _ g) => some (.inr g)
+  | l => (l.cls S).map .inl
 
-/-- The own act `l` is the one of the stage, for the act `g` of the machine. -/
-def GoOn.Of (g : A) : GoOn → Rule Ag Vol A → Prop
-  | .propose, l => l = .propose g
-  | .attempt, l => ∃ k, l = .attempt k
-  | .commit, l => ∃ e, l = .commit e g
+theorem PLabel.ocls_inl {l : PLabel Ag Vol A} {κ : Cls Ag Vol A} : l.ocls S = some (.inl κ) ↔ l.cls S = some κ := by
+  cases l with
+  | loc x l => cases l <;> simp [PLabel.ocls, PLabel.cls, Rule.cls]
+  | _ => simp [PLabel.ocls, PLabel.cls]
 
 /-- `x` takes the own act `l` by the transition from the configuration `n`. -/
 def CRun.Own (r : CRun P) (n : ℕ) (x : Ag) (l : PLabel Ag Vol A) : Prop :=
   r.label n = some l ∧ ((∃ l', l = .loc x l' ∧ l'.vol x = none) ∨ ∃ q, l = .meet x q)
 
 /-- `x` takes an own act of the class. -/
-def CRun.Taken (r : CRun P) (n : ℕ) (x : Ag) (κ : Cls Ag Vol A) : Prop :=
-  ∃ l, r.Own n x l ∧ l.cls S = some κ
+def CRun.Taken (r : CRun P) (n : ℕ) (x : Ag) (κ : OCls Ag Vol A) : Prop :=
+  ∃ l, r.Own n x l ∧ l.ocls S = some κ
 
 /-- "The agent goal reads an answer or a message." -/
 def CRun.Reads (r : CRun P) (n : ℕ) (x : Ag) : Prop :=
   (r.state n x).pend = none ∧ (r.state (n + 1) x).pend ≠ none
 
 /-- "The agent may take an act of the class." -/
-def CRun.May (r : CRun P) (n : ℕ) (x : Ag) (κ : Cls Ag Vol A) : Prop :=
-  ∃ l, OwnAct S (r.state n) x l ∧ l.cls S = some κ
+def CRun.May (r : CRun P) (n : ℕ) (x : Ag) (κ : OCls Ag Vol A) : Prop :=
+  ∃ l, OwnAct S (r.state n) x l ∧ l.ocls S = some κ
 
 /-- The agent goal puts up an act of the class. -/
-def CRun.IsUp (r : CRun P) (n : ℕ) (x : Ag) (κ : Cls Ag Vol A) : Prop :=
-  ∃ l, OwnAct S (r.state n) x l ∧ l.cls S = some κ ∧ Up P (r.state n) x l
+def CRun.IsUp (r : CRun P) (n : ℕ) (x : Ag) (κ : OCls Ag Vol A) : Prop :=
+  ∃ l, r.PutUp n x l ∧ l.ocls S = some κ
 
 /-- What the agent state has for the order of the own acts, over a run, and the answers on the input.
 Difference: representation.  Decision 168. -/
@@ -59,42 +56,17 @@ structure Order (r : CRun P) where
   /-- "the count of the own acts taken" -/
   cnt : ℕ → Ag → ℕ
   /-- "the count at which each class of them that waits began to wait" -/
-  began : ℕ → Ag → Cls Ag Vol A → Option ℕ
+  began : ℕ → Ag → OCls Ag Vol A → Option ℕ
   /-- "the count at the last reading of an input" -/
   last : ℕ → Ag → ℕ
-  /-- "the act of the machine with which the dispatch goes on, if any" -/
-  go : ℕ → Ag → Option (A × GoOn)
-  /-- The atoms of the last report "that no act of the machine added since the last reading of an
-  input". -/
-  fresh : ℕ → Ag → Finset Atom
-  /-- The atoms, that a machine finds, that the head of an act of the machine adds. -/
-  adds : A → Finset Atom
   /-- The answers of the person that are on the input and that the agent goal has not read. -/
   given : ℕ → Ag → Ans Ag Vol A → Prop
-
-/-- The relation that the dispatch goes on with acts of the machine. -/
-def Order.on {r : CRun P} (σ : Order r) (n : ℕ) (x : Ag) : Prop := σ.go n x ≠ none
 
 /-- There is an input on the stream, or the agent goal writes one: "If an own act is put up, and the
 agent goal has read each own input that it wrote, then before it reads an input it writes an own
 input". -/
 def Order.Input {r : CRun P} (σ : Order r) (n : ℕ) (x : Ag) : Prop :=
   (∃ κ, r.IsUp n x κ) ∨ (∃ q m, (m, x) ∈ (r.state n q).out) ∨ ∃ a, σ.given n x a
-
-/-- How the dispatch goes on, by the own act `l` taken from the configuration `n`. -/
-inductive Order.Goes {r : CRun P} (σ : Order r) (n : ℕ) (x : Ag) : Rule Ag Vol A → Prop
-  /-- "it next takes Attempt of the act" -/
-  | attempt {g} : g ∈ P.mach → (σ.go n x = none ∨ σ.go n x = some (g, .propose)) →
-      σ.go (n + 1) x = some (g, .attempt) → σ.fresh (n + 1) x = σ.fresh n x → σ.Goes n x (.propose g)
-  /-- "and then Decide with the commit" -/
-  | commit {g k} : σ.go n x = some (g, .attempt) → σ.go (n + 1) x = some (g, .commit) →
-      σ.fresh (n + 1) x = σ.fresh n x → σ.Goes n x (.attempt k)
-  /-- "After the commit it goes on in the same way with another act of the machine, if there is one
-  with three properties", of which the third is that "it adds an atom of the last report that no act
-  of the machine added since the last reading of an input". -/
-  | again {g g' e} : σ.go n x = some (g, .commit) → σ.go (n + 1) x = some (g', .propose) →
-      (∀ a ∈ σ.fresh (n + 1) x, a ∈ σ.fresh n x ∧ a ∉ σ.adds g) →
-      (∃ a ∈ σ.adds g', a ∈ σ.fresh (n + 1) x) → σ.Goes n x (.commit e g)
 
 /-- The run is correct, and the dispatch takes the own acts in the order of Section 8.
 Difference: representation.  Decision 168. -/
@@ -104,34 +76,26 @@ structure Order.Rules {r : CRun P} (σ : Order r) : Prop where
   cnt_zero : ∀ x, σ.cnt 0 x = 0
   last_zero : ∀ x, σ.last 0 x = 0
   began_zero : ∀ x κ, σ.began 0 x κ = none
-  go_zero : ∀ x, σ.go 0 x = none
   /-- The dispatch "counts it". -/
   cnt_own : ∀ n x l, r.Own n x l → σ.cnt (n + 1) x = σ.cnt n x + 1
   cnt_keep : ∀ n x, (∀ l, ¬ r.Own n x l) → σ.cnt (n + 1) x = σ.cnt n x
   last_reads : ∀ n x, r.Reads n x → σ.last (n + 1) x = σ.cnt n x
   last_keep : ∀ n x, ¬ r.Reads n x → σ.last (n + 1) x = σ.last n x
   /-- "A class begins to wait when an act of it is put up." -/
-  up : ∀ n x κ, r.Step σ.on n x → r.IsUp n x κ → σ.began n x κ ≠ none
+  up : ∀ n x κ, r.Step n x → r.IsUp n x κ → σ.began n x κ ≠ none
   began_new : ∀ n x κ b, σ.began (n + 1) x κ = some b → σ.began n x κ = some b ∧ ¬ r.Taken n x κ ∨
-    b = σ.cnt (n + 1) x ∧ r.Step σ.on (n + 1) x ∧ r.IsUp (n + 1) x κ
+    b = σ.cnt (n + 1) x ∧ r.Step (n + 1) x ∧ r.IsUp (n + 1) x κ
   /-- "It waits until an act of it is taken, or until the agent may take no act of it." -/
   began_keep : ∀ n x κ b, σ.began n x κ = some b → σ.began (n + 1) x κ = some b ∨ r.Taken n x κ ∨
-    r.Step σ.on (n + 1) x ∧ ¬ r.May (n + 1) x κ
+    r.Step (n + 1) x ∧ ¬ r.May (n + 1) x κ
   /-- "The dispatch takes, among the acts put up whose class began to wait no later than the last
   reading of an input, one of the class that has waited longest". -/
-  takes : ∀ n x κ, r.Step σ.on n x → r.Taken n x κ → ∃ b ≤ σ.last n x, σ.began n x κ = some b ∧
+  takes : ∀ n x κ, r.Step n x → r.Taken n x κ → ∃ b ≤ σ.last n x, σ.began n x κ = some b ∧
     ∀ κ' b', r.IsUp n x κ' → σ.began n x κ' = some b' → b ≤ b'
   /-- "If there is none, the agent goal reads its next input." -/
-  reads_none : ∀ n x, r.Reads n x → σ.go n x = none ∧
-    ∀ κ b, r.IsUp n x κ → σ.began n x κ = some b → σ.last n x < b
-  /-- The own act that the dispatch takes when it goes on. -/
-  go_takes : ∀ n x l g s, r.Own n x l → σ.go n x = some (g, s) → ∃ l', l = .loc x l' ∧ s.Of g l'
-  go_next : ∀ n x, σ.go (n + 1) x ≠ none →
-    (∀ l, ¬ r.Own n x l) ∧ σ.go (n + 1) x = σ.go n x ∧ σ.fresh (n + 1) x = σ.fresh n x ∨
-    ∃ l, r.Own n x (.loc x l) ∧ σ.Goes n x l
+  reads_none : ∀ n x, r.Reads n x → ∀ κ b, r.IsUp n x κ → σ.began n x κ = some b → σ.last n x < b
   /-- The reductions of the clauses are enabled until taken. -/
-  go_moves : ∀ n x, σ.go n x ≠ none → ∃ m ≥ n, σ.go (m + 1) x ≠ σ.go m x
-  moves : ∀ n x, r.Step σ.on n x → σ.Input n x → ∃ m ≥ n, (∃ l, r.Own m x l) ∨ r.Reads m x
+  moves : ∀ n x, r.Step n x → σ.Input n x → ∃ m ≥ n, (∃ l, r.Own m x l) ∨ r.Reads m x
   /-- "the merge is fair" -/
   merge_msg : ∀ x, (∀ k, ∃ m ≥ k, r.Reads m x) → ∀ n q m, (m, x) ∈ (r.state n q).out →
     ∃ k ≥ n, (m, x) ∉ (r.state k q).out
@@ -143,7 +107,7 @@ structure Order.Rules {r : CRun P} (σ : Order r) : Prop where
 proves the second from the first, where 𝒢 has what W7 of the Calculus gives. -/
 structure Order.Correct {r : CRun P} (σ : Order r) : Prop extends σ.Rules where
   /-- "its acts that are ready at the agent in an agent state are finitely many" -/
-  finite : ∀ n x, r.Step σ.on n x → {κ | r.IsUp n x κ}.Finite
+  finite : ∀ n x, r.Step n x → {κ | r.IsUp n x κ}.Finite
 
 /-! ## Between two acts of an agent goal -/
 
@@ -215,122 +179,60 @@ section
 variable {r : CRun P} {σ : Order r}
 
 theorem CRun.Own.cls {n : ℕ} {x : Ag} {l : PLabel Ag Vol A} (h : r.Own n x l) : ∃ κ, r.Taken n x κ := by
-  rcases h.2 with ⟨l', rfl, -⟩ | ⟨q, rfl⟩
+  rcases id h with ⟨-, ⟨l', rfl, -⟩ | ⟨q, rfl⟩⟩
+  · cases l' <;> exact ⟨_, _, h, rfl⟩
   · exact ⟨_, _, h, rfl⟩
-  · exact ⟨_, _, h, rfl⟩
-
-theorem Order.Correct.go_pend (C : σ.Correct) (n : ℕ) (x : Ag) (h : σ.go n x ≠ none) :
-    (r.state n x).pend = none := by
-  induction n with
-  | zero => exact absurd (C.go_zero x) h
-  | succ n ih =>
-    rcases C.go_next n x h with ⟨h1, h2, -⟩ | ⟨l, h1, -⟩
-    · rw [h2] at h
-      by_contra h3
-      exact h (C.reads_none n x ⟨ih h, h3⟩).1
-    · have := r.step n
-      rw [h1.1] at this
-      exact (this.own_pend h1.2).2
-
-/-- "After Propose of an act of the machine the dispatch goes on for finitely many acts." -/
-theorem Order.Correct.go_stops (C : σ.Correct) (n : ℕ) (x : Ag) : ∃ m ≥ n, σ.go m x = none := by
-  classical
-  by_contra hno
-  push Not at hno
-  let f : ℕ → ℕ := fun m => match σ.go m x with
-    | none => 0
-    | some (g, s) => 3 * (σ.fresh m x \ σ.adds g).card + s.rank
-  have key : ∀ m ≥ n, σ.go (m + 1) x = σ.go m x ∧ f (m + 1) = f m ∨ f (m + 1) < f m := by
-    intro m hm
-    rcases C.go_next m x (hno (m + 1) (by omega)) with ⟨-, h1, h2⟩ | ⟨l, -, h1⟩
-    · exact .inl ⟨h1, by simp only [f, h1, h2]⟩
-    · right
-      cases h1 with
-      | attempt _ h2 h3 h4 =>
-        rcases h2 with h2 | h2
-        · exact absurd h2 (hno m hm)
-        · simp only [f, h2, h3, h4, GoOn.rank]; omega
-      | commit h2 h3 h4 => simp only [f, h2, h3, h4, GoOn.rank]; omega
-      | @again g g' e h2 h3 h4 h5 =>
-        obtain ⟨a, h5, h6⟩ := h5
-        have : (σ.fresh (m + 1) x \ σ.adds g').card < (σ.fresh m x \ σ.adds g).card := by
-          refine Finset.card_lt_card ⟨fun b hb => ?_, fun hs => ?_⟩
-          · rw [Finset.mem_sdiff] at hb ⊢
-            exact h4 b hb.1
-          · have := hs (Finset.mem_sdiff.2 (h4 a h6))
-            exact (Finset.mem_sdiff.1 this).2 h5
-        simp only [f, h2, h3, GoOn.rank]; omega
-  refine no_descent f n (fun m hm => ?_) fun m hm => ?_
-  · rcases key m hm with h | h
-    · exact h.2.le
-    · exact h.le
-  · obtain ⟨k, hk, h1⟩ := C.go_moves m x (hno m hm)
-    rcases key k (by omega) with h | h
-    · exact absurd h.1 h1
-    · exact ⟨k, hk, h⟩
 
 /-- An agent goal has a step after each configuration. -/
-theorem Order.Correct.steps (C : σ.Correct) (n : ℕ) (x : Ag) : ∃ m ≥ n, r.Step σ.on m x := by
-  obtain ⟨m, hm, h⟩ := C.go_stops n x
-  by_cases hp : (r.state m x).pend = none
-  · exact ⟨m, hm, hp, fun h' => h' h⟩
-  · -- the goal dispatches its input, and does not go on before
-    have hex : ∃ k ≥ m, (r.state k x).pend = none := C.dispatched m x hp
-    classical
-    have h1 := Nat.find_spec hex
-    have h2 : ∀ j, m ≤ j → j < Nat.find hex → (r.state j x).pend ≠ none := fun j hj hj' h3 =>
-      Nat.find_min hex hj' ⟨hj, h3⟩
-    have h3 : ∀ j, m ≤ j → j ≤ Nat.find hex → σ.go j x = none := by
-      intro j hj
-      induction j, hj using Nat.le_induction with
-      | base => exact fun _ => h
-      | succ j hj ih =>
-        intro hj'
-        by_contra h4
-        rcases C.go_next j x h4 with ⟨-, h5, -⟩ | ⟨l, h5, -⟩
-        · exact h4 (h5.trans (ih (by omega)))
-        · have := r.step j
-          rw [h5.1] at this
-          exact h2 j hj (by omega) (this.own_pend h5.2).1
-    exact ⟨_, hm.trans h1.1, h1.2, fun h' => h' (h3 _ h1.1 le_rfl)⟩
+theorem Order.Correct.steps (C : σ.Correct) (n : ℕ) (x : Ag) : ∃ m ≥ n, r.Step m x := by
+  by_cases hp : (r.state n x).pend = none
+  · exact ⟨n, le_rfl, hp⟩
+  · exact C.dispatched n x hp
 
 /-- `x` takes an own act or reads. -/
 def CRun.Acts (r : CRun P) (n : ℕ) (x : Ag) : Prop := (∃ l, r.Own n x l) ∨ r.Reads n x
 
 /-- The first own act or reading after a step, with the agent state of the step. -/
-theorem Order.Correct.first (C : σ.Correct) {n : ℕ} {x : Ag} (hs : r.Step σ.on n x) (hi : σ.Input n x) :
-    ∃ m ≥ n, r.Step σ.on m x ∧ r.Acts m x ∧ (∀ κ, r.IsUp n x κ → r.IsUp m x κ) := by
+theorem Order.Correct.first (C : σ.Correct) {n : ℕ} {x : Ag} (hs : r.Step n x) (hi : σ.Input n x) :
+    ∃ m ≥ n, r.Step m x ∧ r.Acts m x ∧ (∀ κ, r.IsUp n x κ → r.IsUp m x κ) := by
   classical
   have hex : ∃ m ≥ n, r.Acts m x := C.moves n x hs hi
   obtain ⟨h1, h2⟩ := Nat.find_spec hex
   have h3 : ∀ j, n ≤ j → j < Nat.find hex → ¬ r.Acts j x := fun j hj hj' h4 =>
     Nat.find_min hex hj' ⟨hj, h4⟩
-  have h4 : ∀ j, n ≤ j → j ≤ Nat.find hex → r.Step σ.on j x ∧ (∀ κ, r.IsUp n x κ → r.IsUp j x κ) := by
+  have h4 : ∀ j, n ≤ j → j ≤ Nat.find hex → r.Step j x ∧ (∀ κ, r.IsUp n x κ → r.IsUp j x κ) := by
     intro j hj
     induction j, hj using Nat.le_induction with
     | base => exact fun _ => ⟨hs, fun _ h => h⟩
     | succ j hj ih =>
       intro hj'
-      obtain ⟨⟨h5, h6⟩, h7⟩ := ih (by omega)
+      obtain ⟨h5, h7⟩ := ih (by omega)
       have h8 := h3 j hj (by omega)
       have hp : (r.state (j + 1) x).pend = none := by
         by_contra h9; exact h8 (.inr ⟨h5, h9⟩)
       obtain ⟨e1, e2, e3, e4, e5⟩ := (r.step j).idle h5 hp
         (fun l hl ho => h8 (.inl ⟨l, hl, ho⟩))
-      refine ⟨⟨hp, fun h9 => ?_⟩, fun κ hκ => ?_⟩
-      · rcases C.go_next j x h9 with ⟨-, h10, -⟩ | ⟨l, h10, -⟩
-        · exact h6 (show σ.go j x ≠ none from h10 ▸ h9)
-        · exact h8 (.inl ⟨_, h10⟩)
-      · obtain ⟨l, h9, h10, h11⟩ := h7 κ hκ
-        refine ⟨l, ?_, h10, ?_⟩
-        · cases h9 with
-          | loc a b c => exact .loc (e1 ▸ a) b (e1 ▸ c)
-          | meet a b c => exact .meet (e2 ▸ a) (e3 ▸ b) (e1 ▸ c)
-        · cases l with
-          | loc y l =>
-            simp only [Up] at h11 ⊢
-            cases l <;> simp only [PutsUp, e1, e4, e5] at h11 ⊢ <;> exact h11
-          | _ => trivial
+      refine ⟨hp, fun κ hκ => ?_⟩
+      obtain ⟨l, ⟨h9, h11, h12⟩, h10⟩ := h7 κ hκ
+      refine ⟨l, ⟨?_, ?_, ?_⟩, h10⟩
+      · cases h9 with
+        | loc a b c => exact .loc (e1 ▸ a) b (e1 ▸ c)
+        | meet a b c => exact .meet (e2 ▸ a) (e3 ▸ b) (e1 ▸ c)
+      · cases l with
+        | loc y l =>
+          simp only [Up] at h11 ⊢
+          cases l <;> simp only [PutsUp, e1, e4, e5] at h11 ⊢ <;> exact h11
+        | _ => trivial
+      · -- it waits for nothing: Propose is ready since the same step
+        rintro g rfl ⟨m, hs, b, h13, h14⟩
+        have hle : m ≤ j := by
+          by_contra hle
+          have : m = j + 1 := by have := hs.le; omega
+          subst this
+          obtain ⟨k, h15, h16, -, h17⟩ := hs.new j (by omega) h5
+          have : k = j := by omega
+          subst this; exact h17 h9
+        refine h12 g rfl ⟨m, ⟨hle, hs.step, fun k hk hk' => hs.can k hk (by omega), hs.new⟩, b, h13, e1 ▸ h14⟩
   exact ⟨_, h1, (h4 _ h1 le_rfl).1, h2, (h4 _ h1 le_rfl).2⟩
 
 /-! ## The counts -/
@@ -359,7 +261,7 @@ theorem Order.Correct.last_mono (C : σ.Correct) (x : Ag) : Monotone fun n => σ
       rw [C.last_reads n x h]; exact C.last_le n x
     · exact (C.last_keep n x h).ge
 
-theorem Order.Correct.began_le (C : σ.Correct) (n : ℕ) {x : Ag} {κ : Cls Ag Vol A} {b : ℕ}
+theorem Order.Correct.began_le (C : σ.Correct) (n : ℕ) {x : Ag} {κ : OCls Ag Vol A} {b : ℕ}
     (h : σ.began n x κ = some b) : b ≤ σ.cnt n x := by
   induction n with
   | zero => rw [C.began_zero] at h; cases h
@@ -375,7 +277,7 @@ theorem Order.Correct.waiting_finite (C : σ.Correct) (n : ℕ) (x : Ag) :
   induction n with
   | zero => simp [C.began_zero]
   | succ n ih =>
-    by_cases hs : r.Step σ.on (n + 1) x
+    by_cases hs : r.Step (n + 1) x
     · refine (ih.union (C.finite (n + 1) x hs)).subset fun κ hκ => ?_
       obtain ⟨b, hb⟩ := Option.ne_none_iff_exists'.1 hκ
       rcases C.began_new n x κ b hb with ⟨h1, -⟩ | ⟨-, -, h1⟩
@@ -417,7 +319,7 @@ theorem Order.Correct.taken_finite (C : σ.Correct) {x : Ag} {b M : ℕ} (hM : b
 /-- "The agent goal takes own acts by finitely many reductions before it reads the next input, if the
 stream has one." -/
 theorem Order.Correct.reads_on (C : σ.Correct) {x : Ag}
-    (h : ∀ n, ∃ m ≥ n, r.Step σ.on m x ∧ σ.Input m x) (k : ℕ) : ∃ m ≥ k, r.Reads m x := by
+    (h : ∀ n, ∃ m ≥ n, r.Step m x ∧ σ.Input m x) (k : ℕ) : ∃ m ≥ k, r.Reads m x := by
   by_contra hno
   push Not at hno
   have hl : ∀ m ≥ k, σ.last m x = σ.last k x := by
@@ -425,7 +327,7 @@ theorem Order.Correct.reads_on (C : σ.Correct) {x : Ag}
     induction m, hm using Nat.le_induction with
     | base => rfl
     | succ m hm ih => rw [C.last_keep m x (hno m hm), ih]
-  have own : ∀ m ≥ k, ∃ n ≥ m, r.Step σ.on n x ∧ ∃ κ, r.Taken n x κ := by
+  have own : ∀ m ≥ k, ∃ n ≥ m, r.Step n x ∧ ∃ κ, r.Taken n x κ := by
     intro m hm
     obtain ⟨n, hn, h1, h2⟩ := h m
     obtain ⟨n', hn', h3, h4, -⟩ := C.first h1 h2
@@ -475,9 +377,9 @@ theorem Order.Correct.reads_ans (C : σ.Correct) {n : ℕ} {x : Ag} {a : Ans Ag 
 class of own acts, and let the agent goal put up an act of the class at infinitely many steps.  Then it
 takes an act of the class at infinitely many steps."
 Difference: none. -/
-theorem Order.Correct.own_acts (C : σ.Correct) (x : Ag) (κ : Cls Ag Vol A) (N : ℕ)
-    (hm : ∀ n ≥ N, r.Step σ.on n x → r.May n x κ)
-    (hu : ∀ m, ∃ n ≥ m, r.Step σ.on n x ∧ r.IsUp n x κ) : ∀ k, ∃ n ≥ k, r.Taken n x κ := by
+theorem Order.Correct.own_acts (C : σ.Correct) (x : Ag) (κ : OCls Ag Vol A) (N : ℕ)
+    (hm : ∀ n ≥ N, r.Step n x → r.May n x κ)
+    (hu : ∀ m, ∃ n ≥ m, r.Step n x ∧ r.IsUp n x κ) : ∀ k, ∃ n ≥ k, r.Taken n x κ := by
   intro k
   by_contra hno
   push Not at hno
@@ -508,7 +410,7 @@ theorem Order.Correct.own_acts (C : σ.Correct) (x : Ag) (κ : Cls Ag Vol A) (N 
     · obtain ⟨κ', h9⟩ := h7.cls
       obtain ⟨c, -, h10, h11⟩ := C.takes n' x κ' h6 h9
       exact ⟨n', by omega, κ', c, h11 κ b (h8 κ h5) (wait n' (by omega)), h10, h9⟩
-    · have := (C.reads_none n' x h7).2 κ b (h8 κ h5) (wait n' (by omega))
+    · have := C.reads_none n' x h7 κ b (h8 κ h5) (wait n' (by omega))
       have := hl n' (by omega)
       omega
   obtain ⟨n₂, hn₂, κ₂, -, -, -, l₂, h4, -⟩ := own (n₁ + 1) le_rfl
@@ -519,44 +421,29 @@ theorem Order.Correct.own_acts (C : σ.Correct) (x : Ag) (κ : Cls Ag Vol A) (N 
 
 /-! ## What item 2 of Theorem (Compilation) uses -/
 
-theorem Order.Correct.correct (C : σ.Correct) : r.Correct σ.on where
-  goes := by
-    intro n x l hl hv hon
-    obtain ⟨⟨g, s⟩, h1⟩ := Option.ne_none_iff_exists'.1 hon
-    obtain ⟨l', h2, h3⟩ := C.go_takes n x _ g s ⟨hl, .inl ⟨l, rfl, hv⟩⟩ h1
-    cases h2
-    cases s <;> simp only [GoOn.Of] at h3
-    · subst h3; trivial
-    · obtain ⟨_, rfl⟩ := h3; trivial
-    · obtain ⟨_, rfl⟩ := h3; trivial
-  goes_on := by
-    intro n x hon
-    rcases C.go_next n x hon with ⟨h1, h2, -⟩ | ⟨l, h1, h2⟩
-    · have h3 : σ.go n x ≠ none := h2 ▸ hon
-      obtain ⟨e1, -, -, e2, -⟩ := (r.step n).idle (C.go_pend n x h3) (C.go_pend (n + 1) x hon)
-        (fun l hl ho => h1 l ⟨hl, ho⟩)
-      exact .inr ⟨h3, e1, e2⟩
-    · exact .inl ⟨l, h1.1, by cases h2 <;> trivial⟩
+theorem Order.Correct.correct (C : σ.Correct) : r.Correct where
   steps := C.steps
   reads := fun _ _ _ _ h => C.reads_msg h
   own := by
     intro x κ N h1 h2
-    obtain ⟨n, hn, l, h3, h4⟩ := C.own_acts x κ N h1 h2 N
-    exact ⟨n, hn, l, h3.1, h4⟩
+    obtain ⟨n, hn, l, h3, h4⟩ := C.own_acts x (.inl κ) N
+      (fun n hn hp => (h1 n hn hp).imp fun l h => ⟨h.1, PLabel.ocls_inl.2 h.2⟩)
+      (fun m => (h2 m).imp fun n h => ⟨h.1, h.2.1, h.2.2.imp fun l h => ⟨h.1, PLabel.ocls_inl.2 h.2⟩⟩) N
+    exact ⟨n, hn, l, h3.1, PLabel.ocls_inl.1 h4⟩
 
 /-- "each approval question of an attempt in `r` is answered or decided".  "The
 Willing of that volition by its implication with the attempt is ready at the agent", when the question is
 asked.
 Difference: none.  Decision 165. -/
 def Order.Answered (σ : Order r) : Prop :=
-  ∀ n x e g D N, r.Step σ.on n x → S.Willer x → x ∈ S.guards g →
+  ∀ n x e g D N, r.Step n x → S.Willer x → x ∈ S.guards g →
     .joined ∈ (r.state n x).st → .recd (.att e g) ∈ (r.state n x).st →
     .willing (S.vol g) ∉ (r.state n x).st → (e, g) ∉ (r.state n x).refd →
     Fires S x (r.state n x).st (.willing (S.vol g)) D N →
     r.Decided e ∨ ∃ m ≥ n, σ.given m x (.yes e g) ∨ σ.given m x (.no e g) ∨
       .recd (.att e g) ∉ (r.state m x).st ∨ .willing (S.vol g) ∈ (r.state m x).st
 
-theorem Order.Correct.answered (C : σ.Correct) (h : σ.Answered) : r.Answered σ.on := by
+theorem Order.Correct.answered (C : σ.Correct) (h : σ.Answered) : r.Answered := by
   intro n x e g D N h1 h2 h3 h4 h5 h6 h7 h8
   rcases h n x e g D N h1 h2 h3 h4 h5 h6 h7 h8 with h | ⟨m, hm, h | h | h | h⟩
   · exact .inl h

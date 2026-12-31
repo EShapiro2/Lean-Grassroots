@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): the
 facts of the votes no, the refusals and the declines, from which the proof of Proposition (Liveness
 in a Run with Stopped Agents) has its items (f) and (h).
-Source: EShapiro2/IVMAT, commit 259839e, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 3d5c123, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Messages
 
@@ -94,21 +94,21 @@ set_option maxHeartbeats 0 in
 theorem Refs.willing (R : Refs S c H) (K : Msgs S c H) (wf : S.WF) (h : Inv S c H) {x : Ag} (i : Vol)
     {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) (.willing i) D N) :
     Refs S (Function.update c x ((c x \ D) ∪ N)) (H.next N (.willing i)) := by
-  have w1 := wf.guards_voters; have w2 := wf.voters_parts; clear wf
+  have w1 := wf.guards_voters; have w2 := wf.voters_parts; have w5 := fun g x => wf.conflict_refl (g := g) (x := x); clear wf
   cases hf <;> (try simp only [Free, First] at *) <;> ref_tac h K R x
 
 set_option maxHeartbeats 0 in
 theorem Refs.withdraw (R : Refs S c H) (K : Msgs S c H) (wf : S.WF) (h : Inv S c H) {x : Ag} (i : Vol)
     {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) (.withdraw i) D N) :
     Refs S (Function.update c x ((c x \ D) ∪ N)) (H.next N (.withdraw i)) := by
-  have w1 := wf.guards_voters; have w2 := wf.voters_parts; clear wf
+  have w1 := wf.guards_voters; have w2 := wf.voters_parts; have w5 := fun g x => wf.conflict_refl (g := g) (x := x); clear wf
   cases hf <;> (try simp only [Free, First] at *) <;> ref_tac h K R x
 
 set_option maxHeartbeats 0 in
 theorem Refs.propose (R : Refs S c H) (K : Msgs S c H) (wf : S.WF) (h : Inv S c H) {x : Ag} (g : A)
     {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) (.propose g) D N) :
     Refs S (Function.update c x ((c x \ D) ∪ N)) (H.next N (.propose g)) := by
-  have w1 := wf.guards_voters; have w2 := wf.voters_parts; clear wf
+  have w1 := wf.guards_voters; have w2 := wf.voters_parts; have w5 := fun g x => wf.conflict_refl (g := g) (x := x); clear wf
   cases hf with
   | @propose _ k₀ hp hc hw hi h1 h2 h3 =>
   have num : ∀ r g y, .refused g r y ∈ c x → r.num ≤ k₀ := by
@@ -140,7 +140,7 @@ set_option maxHeartbeats 0 in
 theorem Refs.attempt (R : Refs S c H) (K : Msgs S c H) (wf : S.WF) (h : Inv S c H) {x : Ag} (k : ℕ)
     {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) (.attempt k) D N) :
     Refs S (Function.update c x ((c x \ D) ∪ N)) (H.next N (.attempt k)) := by
-  have w1 := wf.guards_voters; have w2 := wf.voters_parts; clear wf
+  have w1 := wf.guards_voters; have w2 := wf.voters_parts; have w5 := fun g x => wf.conflict_refl (g := g) (x := x); clear wf
   cases hf with
   | attempt hp hw hc hfr hfi =>
   rename_i g a
@@ -148,7 +148,7 @@ theorem Refs.attempt (R : Refs S c H) (K : Msgs S c H) (wf : S.WF) (h : Inv S c 
     have := (h.atts_prop _ _ _ _ hh hp).1
     simp only at this
     omega
-  have hfr : ∀ r, .busy r ∉ c x := hfr
+  simp only [Free] at hfr
   clear hfi hc hw
   ref_tac h K R x
 
@@ -156,63 +156,82 @@ set_option maxHeartbeats 0 in
 theorem Refs.voteYes (R : Refs S c H) (K : Msgs S c H) (wf : S.WF) (h : Inv S c H) {x : Ag} (r : Att Ag)
     {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) (.voteYes r) D N) :
     Refs S (Function.update c x ((c x \ D) ∪ N)) (H.next N (.voteYes r)) := by
-  have w1 := wf.guards_voters; have w2 := wf.voters_parts; clear wf
+  have w1 := wf.guards_voters; have w2 := wf.voters_parts; have w5 := fun g x => wf.conflict_refl (g := g) (x := x); clear wf
   cases hf <;> (try simp only [Free, First] at *) <;> ref_tac h K R x
 
 set_option maxHeartbeats 0 in
 theorem Refs.voteNo (R : Refs S c H) (K : Msgs S c H) (wf : S.WF) (h : Inv S c H) {x : Ag} (r : Att Ag)
     {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) (.voteNo r) D N) :
     Refs S (Function.update c x ((c x \ D) ∪ N)) (H.next N (.voteNo r)) := by
-  have w1 := wf.guards_voters; have w2 := wf.voters_parts; clear wf
+  have w1 := wf.guards_voters; have w2 := wf.voters_parts; have w5 := fun g x => wf.conflict_refl (g := g) (x := x); clear wf
   cases hf <;> (try simp only [Free, First] at *) <;> ref_tac h K R x
 
 set_option maxHeartbeats 0 in
 theorem Refs.voteUnwilling (R : Refs S c H) (K : Msgs S c H) (wf : S.WF) (h : Inv S c H) {x : Ag} (r : Att Ag)
     {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) (.voteUnwilling r) D N) :
     Refs S (Function.update c x ((c x \ D) ∪ N)) (H.next N (.voteUnwilling r)) := by
-  have w1 := wf.guards_voters; have w2 := wf.voters_parts; clear wf
+  have w1 := wf.guards_voters; have w2 := wf.voters_parts; have w5 := fun g x => wf.conflict_refl (g := g) (x := x); clear wf
   cases hf <;> (try simp only [Free, First] at *) <;> ref_tac h K R x
 
 set_option maxHeartbeats 0 in
 theorem Refs.commit (R : Refs S c H) (K : Msgs S c H) (wf : S.WF) (h : Inv S c H) {x : Ag} (r : Att Ag) (g : A)
     {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) (.commit r g) D N) :
     Refs S (Function.update c x ((c x \ D) ∪ N)) (H.next N (.commit r g)) := by
-  have w1 := wf.guards_voters; have w2 := wf.voters_parts; clear wf
+  have w1 := wf.guards_voters; have w2 := wf.voters_parts; have w5 := fun g x => wf.conflict_refl (g := g) (x := x); clear wf
   cases hf <;> (try simp only [Free, First] at *) <;> ref_tac h K R x
 
 set_option maxHeartbeats 0 in
 theorem Refs.abort (R : Refs S c H) (K : Msgs S c H) (wf : S.WF) (h : Inv S c H) {x : Ag} (r : Att Ag) (g : A)
     {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) (.abort r g) D N) :
     Refs S (Function.update c x ((c x \ D) ∪ N)) (H.next N (.abort r g)) := by
-  have w1 := wf.guards_voters; have w2 := wf.voters_parts; clear wf
+  have w1 := wf.guards_voters; have w2 := wf.voters_parts; have w5 := fun g x => wf.conflict_refl (g := g) (x := x); clear wf
+  cases hf <;> (try simp only [Free, First] at *) <;> ref_tac h K R x
+
+set_option maxHeartbeats 0 in
+theorem Refs.giveUp (R : Refs S c H) (K : Msgs S c H) (wf : S.WF) (h : Inv S c H) {x : Ag} (r : Att Ag) (g : A)
+    {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) (.giveUp r g) D N) :
+    Refs S (Function.update c x ((c x \ D) ∪ N)) (H.next N (.giveUp r g)) := by
+  have w1 := wf.guards_voters; have w2 := wf.voters_parts; have w5 := fun g x => wf.conflict_refl (g := g) (x := x); clear wf
   cases hf <;> (try simp only [Free, First] at *) <;> ref_tac h K R x
 
 set_option maxHeartbeats 0 in
 theorem Refs.closeCommit (R : Refs S c H) (K : Msgs S c H) (wf : S.WF) (h : Inv S c H) {x : Ag} (r : Att Ag) (g : A)
     {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) (.closeCommit r g) D N) :
     Refs S (Function.update c x ((c x \ D) ∪ N)) (H.next N (.closeCommit r g)) := by
-  have w1 := wf.guards_voters; have w2 := wf.voters_parts; clear wf
+  have w1 := wf.guards_voters; have w2 := wf.voters_parts; have w5 := fun g x => wf.conflict_refl (g := g) (x := x); clear wf
   cases hf <;> (try simp only [Free, First] at *) <;> ref_tac h K R x
 
 set_option maxHeartbeats 0 in
 theorem Refs.closeAbort (R : Refs S c H) (K : Msgs S c H) (wf : S.WF) (h : Inv S c H) {x : Ag} (r : Att Ag)
     {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) (.closeAbort r) D N) :
     Refs S (Function.update c x ((c x \ D) ∪ N)) (H.next N (.closeAbort r)) := by
-  have w1 := wf.guards_voters; have w2 := wf.voters_parts; clear wf
+  have w1 := wf.guards_voters; have w2 := wf.voters_parts; have w5 := fun g x => wf.conflict_refl (g := g) (x := x); clear wf
   cases hf <;> (try simp only [Free, First] at *) <;> ref_tac h K R x
 
 set_option maxHeartbeats 0 in
 theorem Refs.woundR (R : Refs S c H) (K : Msgs S c H) (wf : S.WF) (h : Inv S c H) {x : Ag} (r : Att Ag)
     {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) (.wound r) D N) :
     Refs S (Function.update c x ((c x \ D) ∪ N)) (H.next N (.wound r)) := by
-  have w1 := wf.guards_voters; have w2 := wf.voters_parts; clear wf
+  have w1 := wf.guards_voters; have w2 := wf.voters_parts; have w5 := fun g x => wf.conflict_refl (g := g) (x := x); clear wf
   cases hf <;> (try simp only [Free, First] at *) <;> ref_tac h K R x
 
 set_option maxHeartbeats 0 in
 theorem Refs.drop (R : Refs S c H) (K : Msgs S c H) (wf : S.WF) (h : Inv S c H) {x : Ag} (k : ℕ)
     {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) (.drop k) D N) :
     Refs S (Function.update c x ((c x \ D) ∪ N)) (H.next N (.drop k)) := by
-  have w1 := wf.guards_voters; have w2 := wf.voters_parts; clear wf
+  have w1 := wf.guards_voters; have w2 := wf.voters_parts; have w5 := fun g x => wf.conflict_refl (g := g) (x := x); clear wf
+  have new : ∀ a g g', .prop k a g ∈ c x → ((⟨x, k, a + 1⟩ : Att Ag), g') ∉ H.atts := by
+    intro a g g' hp hh
+    have := (h.atts_prop _ _ _ _ hh hp).1
+    simp only at this
+    omega
+  cases hf <;> (try simp only [Free, First] at *) <;> ref_tac h K R x
+
+set_option maxHeartbeats 0 in
+theorem Refs.dropGiveUp (R : Refs S c H) (K : Msgs S c H) (wf : S.WF) (h : Inv S c H) {x : Ag} (k : ℕ) (g : A)
+    {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) (.dropGiveUp k g) D N) :
+    Refs S (Function.update c x ((c x \ D) ∪ N)) (H.next N (.dropGiveUp k g)) := by
+  have w1 := wf.guards_voters; have w2 := wf.voters_parts; have w5 := fun g x => wf.conflict_refl (g := g) (x := x); clear wf
   have new : ∀ a g g', .prop k a g ∈ c x → ((⟨x, k, a + 1⟩ : Att Ag), g') ∉ H.atts := by
     intro a g g' hp hh
     have := (h.atts_prop _ _ _ _ hh hp).1
@@ -224,14 +243,14 @@ set_option maxHeartbeats 0 in
 theorem Refs.retract (R : Refs S c H) (K : Msgs S c H) (wf : S.WF) (h : Inv S c H) {x : Ag} (r : Att Ag)
     {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) (.retract r) D N) :
     Refs S (Function.update c x ((c x \ D) ∪ N)) (H.next N (.retract r)) := by
-  have w1 := wf.guards_voters; have w2 := wf.voters_parts; clear wf
+  have w1 := wf.guards_voters; have w2 := wf.voters_parts; have w5 := fun g x => wf.conflict_refl (g := g) (x := x); clear wf
   cases hf <;> (try simp only [Free, First] at *) <;> ref_tac h K R x
 
 set_option maxHeartbeats 0 in
 theorem Refs.clear (R : Refs S c H) (K : Msgs S c H) (wf : S.WF) (h : Inv S c H) {x : Ag} (μ : Msg Ag A)
     {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) (.clear μ) D N) :
     Refs S (Function.update c x ((c x \ D) ∪ N)) (H.next N (.clear μ)) := by
-  have w1 := wf.guards_voters; have w2 := wf.voters_parts; clear wf
+  have w1 := wf.guards_voters; have w2 := wf.voters_parts; have w5 := fun g x => wf.conflict_refl (g := g) (x := x); clear wf
   cases hf <;> (try simp only [Free, First] at *) <;> ref_tac h K R x
 
 theorem kept_comm {x y : Ag} (hxy : x ≠ y) {μ : Msg Ag A} {r : Att Ag} {g : A} {y₁ : Ag}
@@ -350,6 +369,8 @@ theorem Refs.loc (wf : S.WF) (h : Inv S c H) (K : Msgs S c H) (R : Refs S c H) {
   case voteUnwilling => exact R.voteUnwilling K wf h _ hf
   case commit => exact R.commit K wf h _ _ hf
   case abort => exact R.abort K wf h _ _ hf
+  case giveUp => exact R.giveUp K wf h _ _ hf
+  case dropGiveUp => exact R.dropGiveUp K wf h _ _ hf
   case closeCommit => exact R.closeCommit K wf h _ _ hf
   case closeAbort => exact R.closeAbort K wf h _ hf
   case wound => exact R.woundR K wf h _ hf

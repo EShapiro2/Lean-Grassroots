@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 8 (Compiling the Protocol
 into vGLP), and the function `τ` of Section 9.
-Source: EShapiro2/IVMAT, commit 259839e, sections/compilation.tex and
+Source: EShapiro2/IVMAT, commit 3d5c123, sections/compilation.tex and
 sections/compilation-correct.tex.
 -/
 import Grassroots.IVMAT.Once
@@ -67,6 +67,9 @@ inductive Take (Ag Atom Vol A : Type)
 section
 variable [LinearOrder Ag] (S : Sys Ag Atom Vol A)
 
+/-- The act has two voters or more. -/
+def Sys.Shared (g : A) : Prop := ∃ y ∈ S.voters g, ∃ z ∈ S.voters g, y ≠ z
+
 /-- "It takes an act with a guard only at an agent that is a person or is operated." -/
 def Sys.Willer (x : Ag) : Prop := S.person x ∨ S.operated x
 
@@ -93,16 +96,19 @@ inductive MayTake (x : Ag) (s : PLoc Ag Atom Vol A) (sent : Set Ag) :
 /-- The dispatch: "The acts that the dispatch of an input takes are computed from the input and
 that agent state" (Lemma Inputs). -/
 structure Dispatch where
-  /-- The acts of the machine: no guard, one agent, and an atom that a machine finds. -/
+  /-- The acts of the machine: no guard, one agent, and an atom that a machine finds.  "An act with no guard and
+  with two voters or more is of the machine too." -/
   mach : Set A
+  shared : ∀ g, S.guards g = ∅ → S.Shared g → g ∈ mach
   take : Ag → PLoc Ag Atom Vol A → Set Ag → Ans Ag Vol A → Option (Take Ag Atom Vol A)
   may : ∀ x s h a t, take x s h a = some t → MayTake S x s h a t
   drops : ∀ x s h a, take x s h a = none → ∀ t, ¬ MayTake S x s h a t
 
 open Classical in
 /-- There is a dispatch. -/
-theorem Dispatch.exists (mach : Set A) : ∃ P : Dispatch S, P.mach = mach :=
+theorem Dispatch.exists (mach : Set A) (h : ∀ g, S.guards g = ∅ → S.Shared g → g ∈ mach) : ∃ P : Dispatch S, P.mach = mach :=
   ⟨{ mach := mach
+     shared := h
      take := fun x s h a => if e : ∃ t, MayTake S x s h a t then some e.choose else none
      may := by
        intro x s h a t ht
@@ -145,11 +151,15 @@ def AGoal.make (a : AGoal Ag Atom Vol A) (D N : PLoc Ag Atom Vol A) (L : List (N
 
 /-- The own acts that the agent goal puts up: "If the agent is a person or is operated,
 it puts up a vote unwilling only on an attempt that its person refused.  It puts up Propose of an act of the
-machine only if the act is found."
-Difference: none.  Decision 165. -/
+machine, and Attempt of one with two voters or more, only if the act is found.  It gives up only an act with two
+voters or more that is not found".
+Difference: none.  Decisions 165, 220. -/
 def PutsUp (P : Dispatch S) (x : Ag) (a : AGoal Ag Atom Vol A) : Rule Ag Vol A → Prop
   | .voteUnwilling r => ¬ S.Willer x ∨ ∃ g, (r, g) ∈ a.refd ∧ .recd (.att r g) ∈ a.st
   | .propose g => g ∈ P.mach → g ∈ a.found
+  | .attempt k => ∀ a' g, .prop k a' g ∈ a.st → S.guards g = ∅ → S.Shared g → g ∈ a.found
+  | .giveUp _ g => S.Shared g ∧ g ∉ a.found
+  | .dropGiveUp _ g => S.Shared g ∧ g ∉ a.found
   | _ => True
 
 /-- The transitions of the compiled program that read an input or take an act, by the agent goal

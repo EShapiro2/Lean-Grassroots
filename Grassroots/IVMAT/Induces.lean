@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 9 (The Compilation is
 Correct): Theorem (Compilation), item 1.
-Source: EShapiro2/IVMAT, commit 259839e, sections/compilation-correct.tex.
+Source: EShapiro2/IVMAT, commit 3d5c123, sections/compilation-correct.tex.
 -/
 import Grassroots.IVMAT.Compiled
 
@@ -33,9 +33,10 @@ theorem Fires.congr {x : Ag} {s s' D N : PLoc Ag Atom Vol A} {l : Rule Ag Vol A}
   have e9 : ∀ i, PAtom.willing i ∈ s ↔ PAtom.willing i ∈ s' := fun i => (e (.willing i) id).symm
   have e10 : ∀ i, PAtom.met i ∈ s ↔ PAtom.met i ∈ s' := fun i => (e (.met i) id).symm
   have e11 : ∀ i, PAtom.started i ∈ s ↔ PAtom.started i ∈ s' := fun i => (e (.started i) id).symm
+  have e12 : ∀ r, PAtom.unchanged r ∈ s ↔ PAtom.unchanged r ∈ s' := fun r => (e (.unchanged r) id).symm
   have ea : s.app = s'.app := by ext a; exact e0 a
   clear e
-  cases h <;> simp only [First, Free, Present, Knows, e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, ea] at * <;>
+  cases h <;> simp only [First, Free, Present, Knows, e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, ea] at * <;>
     first
     | (apply Fires.willing <;> assumption)
     | (apply Fires.willingAtt <;> assumption)
@@ -52,6 +53,8 @@ theorem Fires.congr {x : Ag} {s s' D N : PLoc Ag Atom Vol A} {l : Rule Ag Vol A}
     | (apply Fires.abortUnwilling <;> assumption)
     | (apply Fires.abortWithdrawal <;> assumption)
     | (apply Fires.abortWound <;> assumption)
+    | (apply Fires.giveUp <;> assumption)
+    | (apply Fires.dropGiveUp <;> assumption)
     | (apply Fires.closeVoter <;> assumption)
     | (apply Fires.closeRecipient <;> assumption)
     | (apply Fires.closeAbort <;> assumption)
