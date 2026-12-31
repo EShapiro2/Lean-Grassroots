@@ -16,7 +16,7 @@ I ran them again at GLP 2d77fdc36, the code of GLP T25 that follows the papers. 
 
 | Cause | Program | Outcome | Rule |
 |---|---|---|---|
-| 1. A writer occurs twice in a head | `repeated_writer`, `repeated_writer_2`, `repeated_writer_parameters` | `r(0.5)`, `0.5`, `0.5` | only the reader of a ground-guarded writer may be repeated (Udi has the question) |
+| 1. A writer occurs twice in a head | `repeated_writer`, `repeated_writer_2`, `repeated_writer_parameters` | `r(0.5)`, `0.5`, `0.5` | only the reader of a ground-guarded writer may be repeated (Udi approved it, 2026-12-31 07:43 UTC) |
 | 2. `MutualRef` says nothing of the type of its stream | `mutual_ref`, `mutual_ref_mwm_main` | `[0.5]` for a `Stream(Integer)` | `MutualRef(X)` (Udi has the question) |
 | 3. The wildcard hides a writer, and `run` posts the term that has it | `run2`, `run3_type_as_argument`, `run2_type_parameter` | `0.5` for an `Integer` | q8 |
 | 4. A defined guard narrows a type, and the value may have another type (found by GLP #24) | GLP #24's `p(X, Y?) :- id(X?, Y) \| true.` | well-typed by the paper; it does not load | a defined guard is replaced by its unit clause before the type check |
