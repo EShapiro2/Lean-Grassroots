@@ -144,8 +144,8 @@ Source: `EShapiro2/IVMAT`, commit `3d5c123` of its branch `revision` (2026-12-31
 | Lemma (Acts that do not Conflict) | `Conflict.lean`: `ready_iff_of_not_concerns`, `not_changes_of_not_conflicts`; `Sys.WF.indiff`, `Sys.WF.apart` | proved, over the Calculus |
 | Lemma (Invariants), items 1, 2 and 6 | `Invariants.lean`: `Inv`, `PReach.inv` | proved |
 | Definition (The Function sigma) | `Safety.lean`: `sigma` | defined |
-| Lemma (Invariants), item 3 | `sigma_local` | proved from Safety |
-| Lemma (Invariants), item 4 | `Conditions.lean`: `agreed_ready`; `Holds4`, `PReach.good` | proved; the first sentence has the hypothesis that the atoms of the agent are a local state (decision 220) |
+| Lemma (Invariants), item 3 | `Safety.lean`: `sigma_local`, `sigma_puts`; `Exchange.lean`: `Sys.WF.puts_perm` | proved, with no assumption that the voters suffice (decision 222) |
+| Lemma (Invariants), item 4 | `Conditions.lean`: `agreed_ready`; `Safety.lean`: `agreed_ready_sigma` | proved, with no assumption that the voters suffice (decision 222) |
 | Proposition (Safety) | `safety`, `induced_isRun` | proved, of each transition and of the sequence `sigma(r)` |
 | Definition (Stops, Correct with Stopped Agents), the liveness classes | `Runs.lean`: `PRun`, `Cls`, `PRun.CorrectWith` | defined |
 | Lemma (Invariants), item 5 | `PRun.joined` | proved |
@@ -154,7 +154,7 @@ Source: `EShapiro2/IVMAT`, commit `3d5c123` of its branch `revision` (2026-12-31
 | Definition (Holds, Free) | `Holds`, `FreeIn` | defined |
 | Lemma (Delivery) | `delivery` | proved |
 | Lemma (Votes Unwilling) | `votes_unwilling` | proved |
-| Proposition (Liveness in a Run with Stopped Agents) | `liveness_in_run` | proved |
+| Proposition (Liveness in a Run with Stopped Agents) | `liveness_in_run`; the exchanges: `Exchange.lean`: `Sys.Skips`, `Sys.Along.take`; `Conditions.lean`: `Lined.step`, `atom_comes` | proved, with the assumption of "The proposer" of the next commit (decision 223) |
 | Corollary (Liveness) | `liveness` | proved |
 | Proposition (Rest) | `Rest.lean`: `rest`; `Cascade.lean`: `rest_contracts` | proved (decision 219) |
 | Proposition (Completeness) | `completeness` | proved |
@@ -174,7 +174,7 @@ Source: `EShapiro2/IVMAT`, commit `3d5c123` of its branch `revision` (2026-12-31
 | Theorem (Sufficient Voters), items 1 and 2, of the contracts of the Calculus | `sufficient_voters_contracts`, `insufficient_voters_contracts` | proved |
 | Corollary (Strong Consistency), of the contracts of the Calculus | `strong_consistency_contracts` | proved |
 | Section 6, the sentence after Proposition (The Check) | `check_contracts` | proved |
-| The paragraph "Finding the voters" | `Find.lean`: `changes_finite`, `reached_pass`, `find_voters` | proved, of the check of the acts (decision 170) |
+| The paragraph "Finding the voters" | `Find.lean`: `changes_finite`, `reached_pass`, `find_voters` | proved, of the check of the acts, with step 3 of the next commit (decisions 170, 224) |
 | The paragraph "The check on the implications" | `OnImplications.lean`: `SDirect`, `SCheck`, `implications_suffice` | proved, for every `P` (decisions 171, 172) |
 | Proposition (Eventual Consistency) | `Eventual.lean`: `eventual_consistency_taken`, `eventual_consistency_state` | proved |
 | "An agent has a message to send to an agent at most once", in the proof of Lemma (Termination) | `Once.lean`: `PReach.send_new` | proved |

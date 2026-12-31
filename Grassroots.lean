@@ -44,6 +44,7 @@ import Grassroots.IVMAT.Unchanged
 import Grassroots.IVMAT.Rest
 import Grassroots.IVMAT.Protocol
 import Grassroots.IVMAT.Invariants
+import Grassroots.IVMAT.Exchange
 import Grassroots.IVMAT.Safety
 import Grassroots.IVMAT.Messages
 import Grassroots.IVMAT.Refusals

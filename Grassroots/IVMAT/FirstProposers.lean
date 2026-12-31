@@ -72,7 +72,7 @@ theorem exists_choice_gives (hS : ContractSet.WellFormed 𝒢) (V : ActOver W �
   choose pr hpr using hp
   exact ⟨⟨V, st, pr, h1, h2, h3, fun g h => (h7 g h).2, h8, h4, hst, fun g h => (hpr g h).2,
     fun g h => (hpr g h).1, B, h5, h9, h6, fun _ _ _ => True, fun _ _ _ _ => trivial, fun _ _ _ _ => trivial,
-    fun _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ => trivial, fun _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ => trivial⟩, rfl, rfl⟩
+    fun _ _ _ _ _ _ _ _ h => absurd trivial h⟩, rfl, rfl⟩
 
 /-- For voters as Definition (Voters, Recipient) has them the mapping has its choices: by W7 an initiator has
 each variable by the literals of the body. -/

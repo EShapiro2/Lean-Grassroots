@@ -200,8 +200,8 @@ def inits : Inits sys del where
     exact ⟨h.1, h.2.1⟩
   prim_conflict _ _ _ _ _ _ _ _ _ _ _ := trivial
   comp_conflict _ _ _ _ h := absurd h id
-  prim_apart _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ := trivial
-  comp_apart _ _ _ _ h := absurd h id
+  prim_skips _ _ _ _ _ _ _ _ _ _ h := absurd trivial h
+  comp_skips _ _ _ _ h := absurd h id
   comp_only _ _ _ h := absurd h id
   comp_delivery _ _ _ _ h := absurd h id
 

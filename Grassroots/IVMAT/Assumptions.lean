@@ -323,15 +323,14 @@ structure Choice where
   conflict : ActOver W 𝒢 P → ActOver W 𝒢 P → P → Prop
   conflict_symm : ∀ g g' x, conflict g g' x → conflict g' g x
   conflict_of : ∀ g g' x, Conflicts W 𝒢 g.1 g'.1 x.1 → conflict g g' x
-  /-- "We assume that two acts conflict at `p` if one removes an instance of a primitive atom among these and the
-  other changes one" -/
-  prim_apart : ∀ g x l, gives g x l → (sig 𝒢).primitive l.atom.pred → ∀ g₁ g₂, x ∈ voters g₁ → x ∈ voters g₂ →
-    ∀ b b', InstOne 𝒢 (g.1.bodyLit W l).atom b → RemovesAt W 𝒢 g₁.1 x.1 b →
-      InstOne 𝒢 (g.1.bodyLit W l).atom b' → ChangesAt W 𝒢 g₂.1 x.1 b' → conflict g₂ g₁ x
-  /-- "or if each changes an atom of a predicate that one computable atom among these depends on" -/
-  comp_apart : ∀ g x l, gives g x l → (sig 𝒢).computable l.atom.pred → ∀ g₁ g₂, x ∈ voters g₁ → x ∈ voters g₂ →
-    ∀ b b' : GAtom Ag, DependsOn W 𝒢 l.atom.pred b.pred → ChangesAt W 𝒢 g₁.1 x.1 b →
-      DependsOn W 𝒢 l.atom.pred b'.pred → ChangesAt W 𝒢 g₂.1 x.1 b' → conflict g₂ g₁ x
+  /-- "Let `a` be one of these atoms, and let two acts that change the state of `p` not conflict at `p`.  We assume that
+  `a` is true at `p` after the second alone, if it is true before the two, after the first, and after both."  Lean assumes
+  it only of two acts that `p` is a voter of, and in a local state in which both are ready at `p`. -/
+  skips : ∀ g x l, gives g x l → ∀ g₁ g₂, x ∈ voters g₁ → x ∈ voters g₂ → ¬ conflict g₂ g₁ x →
+    ∀ s, IsLocalState (sig 𝒢) s → ReadyAt W 𝒢 g₁.1 x.1 s → ReadyAt W 𝒢 g₂.1 x.1 s →
+      LitAt W 𝒢 x.1 s (g.1.bodyLit W l) → LitAt W 𝒢 x.1 (newState W 𝒢 g₁.1 x.1 s) (g.1.bodyLit W l) →
+        LitAt W 𝒢 x.1 (newState W 𝒢 g₂.1 x.1 (newState W 𝒢 g₁.1 x.1 s)) (g.1.bodyLit W l) →
+          LitAt W 𝒢 x.1 (newState W 𝒢 g₂.1 x.1 s) (g.1.bodyLit W l)
 
 /-- A literal of `B_x` that W2 or W3 of the Calculus requires for `H_x`: `x:s` for a literal `¬x:s` of
 `H` with no anonymous variable, and `¬x:φ(t₁, …, tₖ, _)` for an atom `x:φ(t₁, …, tₖ, v)` of a functional
@@ -807,24 +806,29 @@ def contracts_inits (Ch : Choice W 𝒢 P) {Δ : P → Set (GAtom Ag)} (hD : Del
     rintro _ ⟨l, hl, hc, rfl⟩ g₁ s hq d hd h
     exact Ch.conflict_of g₁ g p (conflicts_of_derives (Ch.parts g p hp) hq
       ⟨_, Act.mem_body_merged.2 ⟨l, Ch.gives_body g p l hl, rfl⟩, (Ch.gives_atom g p l hl).2.1, .inl hd⟩ h)
-  prim_apart g p hp := by
-    rintro _ ⟨l, hl, hpr, -, rfl⟩ g₁ g₂ s s' h1 h2 ⟨d, h3, h4⟩ h5 d' h6 h7
-    have hcnt : (sig 𝒢).counted (g.1.bodyLit W l).atom.pred → ∃ ts y, (g.1.bodyLit W l).atom.args = ts ++ [y] := by
-      intro hk
-      obtain ⟨b, hb, he⟩ := Act.mem_body.1 (Act.mem_body_merged.2 ⟨l, Ch.gives_body g p l hl, rfl⟩)
-      obtain ⟨ts, y, h, -⟩ := Act.lit_counted (W := W) hS.wf g.2.1 (Or.inr hb) (by rw [← he] at hk; exact hk)
-      exact ⟨ts, y, by rw [← he]; exact h⟩
-    obtain ⟨b, h8, h9⟩ := removes_of_lost hS g₁.2.1 (x := p.1) hcnt h4 h3 fun e he => by
-      rw [← newState_eq] at he
-      exact fun ht => h5 e ht he
-    obtain ⟨b', h10, h11⟩ := changes_at h7
-    obtain ⟨c, h12, h13⟩ := instOne_of_trueIn h6
-    exact Ch.prim_apart g p l hl hpr g₁ g₂ h1 h2 b b' h8 h9 ⟨c, h10.symm.trans h12, h13⟩ h11
-  comp_apart g p hp := by
-    rintro _ ⟨l, hl, hc, rfl⟩ g₁ g₂ s s' h1 h2 d h3 h4 d' h5 h6
-    obtain ⟨b, h7, h8⟩ := changes_at h4
-    obtain ⟨b', h9, h10⟩ := changes_at h6
-    exact Ch.comp_apart g p l hl hc g₁ g₂ h1 h2 b b' (h7.pred ▸ h3) h8 (h9.pred ▸ h5) h10
+  prim_skips g p hp := by
+    rintro _ ⟨l, hl, hpr, hno, rfl⟩ g₁ g₂ s h1 h2 h3 hs hr₁ hr₂ h4 h5 h6
+    have lit : ∀ t, LitAt W 𝒢 p.1 t (g.1.bodyLit W l) ↔ ∃ d ∈ {b | TrueIn (sig 𝒢) {b} (g.1.bodyLit W l).atom}, d ∈ t := by
+      intro t
+      have hn := (Ch.gives_atom g p l hl).1
+      have e : LitAt W 𝒢 p.1 t (g.1.bodyLit W l) ↔ TrueAt W (sig 𝒢) (fun _ => t) p.1 (g.1.bodyLit W l).atom :=
+        ⟨fun h => h.1 hn, fun h => ⟨fun _ => h, fun hn' => absurd (hn.symm.trans hn') (by simp)⟩⟩
+      rw [e, trueWith_iff hS.wf (u := (g.1.bodyLit W l).atom) hpr, trueWith_iff_exists, or_iff_right hno]
+      exact exists_congr fun d => and_comm
+    have e : ∀ (k : ActOver W 𝒢 P) t, (sysOf W 𝒢 P Ch.rules).put p t k = newState W 𝒢 k.1 p.1 t := fun k t =>
+      newState_eq k.1 p.1 t
+    rw [e] at h5 h6
+    rw [e] at h6
+    rw [e]
+    exact (lit _).1 (Ch.skips g p l hl g₁ g₂ h1 h2 h3 s hs hr₁ hr₂ ((lit _).2 h4) ((lit _).2 h5) ((lit _).2 h6))
+  comp_skips g p hp := by
+    rintro _ ⟨l, hl, hc, rfl⟩ g₁ g₂ s h1 h2 h3 hs hr₁ hr₂ h4 h5 h6
+    have e : ∀ (k : ActOver W 𝒢 P) t, (sysOf W 𝒢 P Ch.rules).put p t k = newState W 𝒢 k.1 p.1 t := fun k t =>
+      newState_eq k.1 p.1 t
+    rw [e] at h5 h6
+    rw [e] at h6
+    rw [e]
+    exact Ch.skips g p l hl g₁ g₂ h1 h2 h3 s hs hr₁ hr₂ h4 h5 h6
   comp_only g p := by
     rintro _ ⟨l, hl, hc, rfl⟩ s s' h
     exact litAt_congr_comp hS (l := g.1.bodyLit W l) hc h

@@ -3,7 +3,8 @@ Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Suffici
 the proof of Proposition (Liveness in a Run with Stopped Agents): "The run `r₀` has a suffix `r₁` in which `B_q`
 holds in the local state of each voter `q` of `g`, with the values of `g`, in each state in which `q` is free for
 `g`", and that the atoms by which a proposer has the variables of its act come to be true at it.
-Source: EShapiro2/IVMAT, commit 3d5c123, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 3d5c123, sections/cvgi-correct.tex; and its next commit for the last step of the proof, by
+the mail of Distributed #21 of 2026-12-31 12:11 UTC (decision 223).
 -/
 import Grassroots.IVMAT.Delivery
 
@@ -58,58 +59,6 @@ structure Inits (S : Sys Ag Atom Vol A) (Δ : Ag → Set Atom) where
   comp_delivery : ∀ g p, p ∈ S.voters g → ∀ c ∈ comps g p, ∀ s, S.isLocal s → ∀ d ∈ Δ p,
     (c.2 (s ∪ {d}) ↔ c.2 s)
 
-/-! ## Finitely many attempts -/
-
-theorem finite_step {α : Type} {s s' : Set α} (hs : s.Finite)
-    (h : ∀ a ∈ s', ∀ b ∈ s', a ∉ s → b ∉ s → a = b) : s'.Finite := by
-  by_cases hex : ∃ a ∈ s', a ∉ s
-  · obtain ⟨a, h1, h2⟩ := hex
-    refine (hs.insert a).subset fun b hb => ?_
-    by_cases h3 : b ∈ s
-    · exact .inr h3
-    · exact .inl (h b hb a h1 h3 h2)
-  · push Not at hex
-    exact hs.subset hex
-
-theorem atts_label (L : Live S M Δ r T) {n : ℕ} {r₁ : Att Ag} {g : A}
-    (h : (r₁, g) ∈ (r.hist (n + 1)).atts) (h0 : (r₁, g) ∉ (r.hist n).atts) :
-    r.label n = some (.loc r₁.by_ (.attempt r₁.num)) := by
-  have I := r.inv L n
-  cases hl : r.label n with
-  | none => simp only [PRun.hist, hl, Hist.after] at h; exact absurd h h0
-  | some l =>
-    cases l with
-    | loc x l =>
-      cases l with
-      | attempt k =>
-        simp only [PRun.hist, hl, Hist.after] at h
-        rcases h with h | ⟨h1, h2⟩
-        · exact absurd h h0
-        · obtain ⟨D, N, hf, he, -⟩ := r.at_loc hl
-          rw [he, mem_upd] at h2
-          cases hf with
-          | attempt hp _ _ hfr _ =>
-            rcases h2 with ⟨-, ⟨h2, -⟩ | h2⟩ | ⟨h2, -⟩
-            · exact absurd (I.rec_att _ _ _ h2).1 h0
-            · simp at h2; obtain ⟨rfl, rfl⟩ := h2; rfl
-            · exact absurd rfl h2
-      | _ => simp only [PRun.hist, hl, Hist.after] at h; exact absurd h h0
-    | _ => simp only [PRun.hist, hl, Hist.after] at h; exact absurd h h0
-
-theorem atts_finite (L : Live S M Δ r T) (n : ℕ) : (r.hist n).atts.Finite := by
-  induction n with
-  | zero => exact Set.finite_empty
-  | succ n ih =>
-    refine finite_step ih ?_
-    rintro ⟨r₁, g⟩ h ⟨r₂, g'⟩ h' h0 h0'
-    have e := (atts_label L h h0).symm.trans (atts_label L h' h0')
-    simp only [Option.some.injEq, PLabel.loc.injEq, Rule.attempt.injEq] at e
-    obtain ⟨a, h1, h2, -⟩ := (r.atts_new L h).resolve_left h0
-    obtain ⟨a', h1', h2', -⟩ := (r.atts_new L h').resolve_left h0'
-    rw [← e.1, ← e.2] at h2'
-    obtain ⟨rfl, rfl⟩ := (r.inv L n).prop_unique _ _ _ _ _ _ h2 h2'
-    exact Prod.ext (Att.ext e.1 e.2 (h1.trans h1'.symm)) rfl
-
 /-! ## What a transition does at an agent -/
 
 /-- The atoms of the contracts at an agent change by Decide and by Close, each with the commit. -/
@@ -140,7 +89,7 @@ theorem app_rule {n : ℕ} {q : Ag} (happ : (r.at (n + 1) q).app ≠ (r.at n q).
   · exact .inr ⟨r₁, g, hl⟩
 
 /-- What a transition does to the atoms of the contracts at an agent. -/
-theorem app_step (L : Live S M Δ r T) (n : ℕ) (q : Ag) :
+theorem app_step (wf : S.WF) (n : ℕ) (q : Ag) :
     (r.at (n + 1) q).app = (r.at n q).app ∨
     ∃ r₁ g, (r.at (n + 1) q).app = ((r.at n q).app \ S.del g q (r.at n q).app) ∪
         S.add g q (r.at n q).app ∧
@@ -152,7 +101,7 @@ theorem app_step (L : Live S M Δ r T) (n : ℕ) (q : Ag) :
   · exact .inl happ
   right
   have hrule := app_rule happ
-  have I := r.inv L n
+  have I := (r.facts wf n).1
   rcases hrule with ⟨r₁, g, hl⟩ | ⟨r₁, g, hl⟩ <;> obtain ⟨D, N, hf, he, -⟩ := r.at_loc hl
   · cases hf with
     | commit h1 h2 h3 =>
@@ -178,7 +127,7 @@ theorem app_step (L : Live S M Δ r T) (n : ℕ) (q : Ag) :
 
 /-- The atoms of the contracts at an agent are a local state in each state of a run, and the act of each attempt that
 the agent agreed to is ready there. -/
-theorem agreed_sound (L : Live S M Δ r T) (x : Ag) (n : ℕ) : S.Sound (r.at n x).app ∧
+theorem agreed_sound (wf : S.WF) (hΔ : S.HasDeliveries Δ) (r : PRun S) (x : Ag) (n : ℕ) : S.Sound (r.at n x).app ∧
     ∀ r₁ g, .busy r₁ ∈ r.at n x → .recd (.att r₁ g) ∈ r.at n x → S.cond g x (r.at n x).app := by
   induction n with
   | zero =>
@@ -186,10 +135,10 @@ theorem agreed_sound (L : Live S M Δ r T) (x : Ag) (n : ℕ) : S.Sound (r.at n 
     have h1 : (r.at 0 x).app = ∅ := by rw [h0]; rfl
     refine ⟨?_, fun r₁ g h => absurd h (by simp [h0])⟩
     rw [h1]
-    exact ⟨L.wf.local_reach _ .init x, fun _ a h => absurd h id⟩
+    exact ⟨wf.local_reach _ .init x, fun _ a h => absurd h id⟩
   | succ n ih =>
     obtain ⟨hso, ih⟩ := ih
-    have I := r.inv L n
+    have I := (r.facts wf n).1
     -- the agreement was there, or came by Attempt or by the vote yes
     have back : ∀ r₁ g, .busy r₁ ∈ r.at (n + 1) x → .recd (.att r₁ g) ∈ r.at (n + 1) x →
         .busy r₁ ∈ r.at n x ∧ .recd (.att r₁ g) ∈ r.at n x ∨
@@ -210,7 +159,7 @@ theorem agreed_sound (L : Live S M Δ r T) (x : Ag) (n : ℕ) : S.Sound (r.at n 
       · rcases r.gained h3 h1 id with ⟨μ, y, -, e, -⟩ | ⟨l, D, N, hl, hf, hN⟩
         · exact absurd e (by simp)
         · obtain ⟨D', N', hf', he, -⟩ := r.at_loc hl
-          have J := r.inv L (n + 1)
+          have J := (r.facts wf (n + 1)).1
           have hu : ∀ g', .recd (.att r₁ g') ∈ r.at (n + 1) x → g = g' := fun g' h' =>
             J.atts_fun _ _ _ (J.rec_att _ _ _ h2).1 (J.rec_att _ _ _ h').1
           have key : ∀ g', S.cond g' x (r.at n x).app → .recd (.att r₁ g') ∈ r.at (n + 1) x →
@@ -236,41 +185,41 @@ theorem agreed_sound (L : Live S M Δ r T) (x : Ag) (n : ℕ) : S.Sound (r.at n 
           case inr.voteYes g₁ b1 b2 b3 b4 b5 b6 b7 =>
             refine key g₁ ‹S.cond g₁ x _› (by rw [hat]; exact .inl ⟨by assumption, by simp⟩) ?_
             ext b; simp only [hat, mem_app, Set.mem_union, Set.mem_sdiff]; simp
-    rcases app_step L n x with e | ⟨r₂, g₂, e, ⟨hv, h1, h2, h3, h4⟩ | ⟨hv, hp⟩⟩
+    rcases app_step (r := r) wf n x with e | ⟨r₂, g₂, e, ⟨hv, h1, h2, h3, h4⟩ | ⟨hv, hp⟩⟩
     · refine ⟨by rw [e]; exact hso, ?_⟩
       intro r₁ g h h'
       rcases back r₁ g h h' with ⟨h5, h6⟩ | ⟨h5, -⟩
       · rw [e]; exact ih _ _ h5 h6
       · rw [e]; exact h5
-    · refine ⟨by rw [e]; exact hso.put L.wf hv (ih _ _ h1 h2), ?_⟩
+    · refine ⟨by rw [e]; exact hso.put wf hv (ih _ _ h1 h2), ?_⟩
       intro r₁ g h h'
       obtain ⟨h5, h6⟩ := h4 _ _ h h'
       have hne : r₂ ≠ r₁ := fun e => h3 (e ▸ h)
       have hv' := (I.rec_att _ _ _ h6).2.1
-      refine (L.wf.indiff g x hv' _ _ fun a ha => ⟨g₂, (r.at n x).app, hv, I.busy_apart _ _ _ _ _ h1 h2 h5 h6 hne, ?_⟩).1.1
+      refine (wf.indiff g x hv' _ _ fun a ha => ⟨g₂, (r.at n x).app, hv, I.busy_apart _ _ _ _ _ h1 h2 h5 h6 hne, ?_⟩).1.1
         (ih _ _ h5 h6)
       rw [e] at ha
       simp only [Sys.changes, Set.mem_union, Set.mem_sdiff] at ha ⊢
       by_contra h7
       grind
-    · have hd := L.hΔ.recipient_del g₂ x (r.at n x).app hp hv
-      have ha := L.hΔ.recipient_add g₂ x (r.at n x).app hp hv
+    · have hd := hΔ.recipient_del g₂ x (r.at n x).app hp hv
+      have ha := hΔ.recipient_add g₂ x (r.at n x).app hp hv
       rw [hd, Set.sdiff_empty] at e
       have hso' : S.Sound (r.at (n + 1) x).app := by
-        rw [e]; exact hso.union L.hΔ L.wf (L.wf.add_finite _ _ _ (L.wf.local_finite _ hso.1)) ha
+        rw [e]; exact hso.union hΔ wf (wf.add_finite _ _ _ (wf.local_finite _ hso.1)) ha
       refine ⟨hso', ?_⟩
       have hl' := hso'.1
       intro r₁ g h h'
       rcases back r₁ g h h' with ⟨h5, h6⟩ | ⟨h5, e'⟩
-      · rw [e] at hl' ⊢; exact L.hΔ.keeps_union L.wf (I.rec_att _ _ _ h6).2.1 hl' ha (ih _ _ h5 h6)
+      · rw [e] at hl' ⊢; exact hΔ.keeps_union wf (I.rec_att _ _ _ h6).2.1 hl' ha (ih _ _ h5 h6)
       · rw [e']; exact h5
 
 /-- Lemma (Invariants), the first sentence of item 4: "If `x` agreed to `e`, then the act of `e` is ready at `x`
 in the local state of `x`."
 Difference: none. -/
-theorem agreed_ready (L : Live S M Δ r T) (x : Ag) (n : ℕ) :
+theorem agreed_ready (wf : S.WF) (hΔ : S.HasDeliveries Δ) (r : PRun S) (x : Ag) (n : ℕ) :
     ∀ r₁ g, .busy r₁ ∈ r.at n x → .recd (.att r₁ g) ∈ r.at n x → S.cond g x (r.at n x).app :=
-  (agreed_sound L x n).2
+  (agreed_sound wf hΔ r x n).2
 
 /-- An act adds deliveries at its recipients and removes no delivery at its voters, so a delivery
 stays. -/
@@ -279,7 +228,7 @@ theorem delivery_stays (L : Live S M Δ r T) {n m : ℕ} (hm : n ≤ m) {q : Ag}
   induction m, hm using Nat.le_induction with
   | base => exact h
   | succ m _ ih =>
-    rcases app_step L m q with e | ⟨r₁, g, e, ⟨hv, -⟩ | ⟨hv, hp⟩⟩
+    rcases app_step L.wf m q with e | ⟨r₁, g, e, ⟨hv, -⟩ | ⟨hv, hp⟩⟩
     · rw [e]; exact ih
     · rw [e]; exact .inl ⟨ih, fun hd => L.hΔ.voter_del g q hv _ a hd ha⟩
     · rw [e, L.hΔ.recipient_del g q _ hp hv]; exact .inl ⟨ih, id⟩
@@ -295,7 +244,7 @@ theorem due_changes (L : Live S M Δ r T) {n m : ℕ} (hm : n ≤ m) {q : Ag} {r
     rw [← h1, ← h2]
     have b := (r.inv L m).due_rec (hd m hm (by omega)) hv
     have b' := (r.inv L (m + 1)).due_rec (hd (m + 1) (by omega) le_rfl) hv
-    rcases app_step L m q with e | ⟨r₂, g₂, e, ⟨hv₂, h3, h4, h5, -⟩ | ⟨hv₂, hp⟩⟩
+    rcases app_step L.wf m q with e | ⟨r₂, g₂, e, ⟨hv₂, h3, h4, h5, -⟩ | ⟨hv₂, hp⟩⟩
     · rw [e]; exact ⟨rfl, rfl⟩
     · have hne : r₂ ≠ r₁ := fun e => h5 (e ▸ b'.1)
       have hc := (r.inv L m).busy_apart _ _ _ _ _ h3 h4 b.1 b.2 hne
@@ -381,6 +330,31 @@ theorem due_new {n : ℕ} {q : Ag} {r₁ : Att Ag} {g : A} (h : ¬ Due (r.state 
         obtain ⟨-, -, rfl, rfl⟩ := hN
         rw [h3]; exact hl
 
+theorem finite_step {α : Type} {s s' : Set α} (hs : s.Finite)
+    (h : ∀ a ∈ s', ∀ b ∈ s', a ∉ s → b ∉ s → a = b) : s'.Finite := by
+  by_cases hex : ∃ a ∈ s', a ∉ s
+  · obtain ⟨a, h1, h2⟩ := hex
+    refine (hs.insert a).subset fun b hb => ?_
+    by_cases h3 : b ∈ s
+    · exact .inr h3
+    · exact .inl (h b hb a h1 h3 h2)
+  · push Not at hex
+    exact hs.subset hex
+
+/-- Finitely many transactions are due in a state of a run. -/
+theorem due_finite (r : PRun S) (n : ℕ) : {y : Att Ag × A | ∃ q, Due (r.state n).conf q y.1 y.2}.Finite := by
+  induction n with
+  | zero =>
+    refine Set.finite_empty.subset ?_
+    rintro y ⟨q, h⟩
+    simp [r.init, PState.initial, Due] at h
+  | succ n ih =>
+    refine finite_step ih ?_
+    rintro y ⟨q, h⟩ z ⟨q', h'⟩ h0 h0'
+    have e := (due_new (fun h => h0 ⟨_, h⟩) h).symm.trans (due_new (fun h => h0' ⟨_, h⟩) h')
+    simp only [Option.some.injEq, PLabel.loc.injEq, Rule.commit.injEq] at e
+    exact Prod.ext e.2.1 e.2.2
+
 /-- What a transition does at an agent `q`, to the atoms of the contracts and to the transactions that are due: nothing; or
 one more is due; or `q` takes one, that of an act `y` that it is a voter of, or a recipient of. -/
 theorem due_step (L : Live S M Δ r T) (n : ℕ) (q : Ag) :
@@ -451,7 +425,7 @@ theorem agreed_rdy (L : Live S M Δ r T) (n : ℕ) (q : Ag) {l : List (Att Ag ×
     (h : ∀ y ∈ l, .busy y.1 ∈ r.at n q ∧ .recd (.att y.1 y.2) ∈ r.at n q) :
     S.Rdy q (r.at n q).app (l.map Prod.snd) := by
   have I := r.inv L n
-  obtain ⟨h1, h2⟩ := agreed_sound L q n
+  obtain ⟨h1, h2⟩ := agreed_sound L.wf L.hΔ r q n
   refine ⟨h1, ?_, ?_, ?_⟩
   · intro g hg
     obtain ⟨y, hy, rfl⟩ := List.mem_map.1 hg
@@ -494,7 +468,7 @@ theorem sigma_puts_voters (L : Live S M Δ r T) (n : ℕ) (q : Ag) {l : List (At
       · exact .inr ⟨r₁, g, h1.1, h2⟩
       · exact .inr ⟨r₁, g, h1, h2⟩
 
-/-- "By Invariants (3) and the exchanges, `a` is true after each act": the transactions that are due at `q`, and that `q` is a
+/-- "From `c′_m` in `u₀`, `a` is true at `m` after each of them": the transactions that are due at `q`, and that `q` is a
 voter of, in two lists.  The first has those that were due in state `N` too, and `F` is true after them, and after each of the
 second list. -/
 structure Lined (r : PRun S) (q : Ag) (F : Set Atom → Prop) (N n : ℕ) (old new : List (Att Ag × A)) : Prop where
@@ -695,7 +669,7 @@ theorem atom_comes (L : Live S M Δ r T) {K : Set Atom} {F : Set Atom → Prop}
     (down : ∀ n ≥ N, ∀ s D, D ⊆ Δ q → sigmaConf S (r.state n).conf q = s ∪ D → F s) :
     Ev fun n => F (r.at n q).app := by
   have hfin : {y : Att Ag × A | Due (r.state N).conf q y.1 y.2 ∧ q ∈ S.voters y.2}.Finite :=
-    (atts_finite L N).subset fun y hy => ((r.inv L N).due hy.1).1
+    (due_finite r N).subset fun y hy => ⟨q, hy.1⟩
   -- the lists, in each state from `N` on
   have key : ∀ n ≥ N, ∃ old new, Lined r q F N n old new := by
     intro n hn

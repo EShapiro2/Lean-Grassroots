@@ -107,6 +107,7 @@ The Digital contract of each of these contracts failed in the same way.  With co
 | The assumptions of the Calculus on a set of contracts (`Setting`) | above | as above |
 | The set of contracts is finite | R | holds |
 | The acts have voters, a proposer and a first proposer (`Choice`) | proved | `exists_choice`, by W7 |
+| An atom of `B_p` by which `p` has the variables of `t` is true at `p` after the second of two acts that do not conflict at `p`, if it is true before the two, after the first, and after both (`Choice.skips`) | the assumption of "The proposer" in Section 3 of IVMAT, on which acts conflict | a premise; it holds if each two acts conflict (`exists_choice`); IVMAT T4 has it of the compiler |
 | The voters have deliveries and suffice (`Deliveries`, `Suffice`) | proved in the paper | holds if each participant votes |
 | The merge of the input of an agent goal is fair: it reads each message and each answer of its person that is on it (`Order.Rules.merge_msg`, `merge_ans`) | IVMAT, Section 8, "The agent goal": "the fair multiway merge", which it takes from the GLP paper | a premise; IVMAT T4 tests the code |
 | No guard of an act is possibly one with an agent that undertakes by it (`UndertakersApart`) | S, by C4 | holds |

@@ -127,7 +127,7 @@ theorem sigma_indiff (wf : S.WF) (hΔ : S.HasDeliveries Δ) (h : Inv S c H) {x :
 
 /-- Lemma (Invariants), item 4: "If `x` agreed to `e`, then the act of `e` is ready at `x` in
 the local state of `x`.  If also the transaction of `e` is not due at `x`, then the act is ready at `x` in
-`c′_x`."  This is the second; the first is `agreed_ready`. -/
+`c′_x`."  This is the second; the theorems are `agreed_ready` and `agreed_ready_sigma`. -/
 def Holds4 (S : Sys Ag Atom Vol A) (c : PConf Ag Atom Vol A) : Prop :=
   ∀ x r g, .busy r ∈ c x → .recd (.att r g) ∈ c x → ¬ Due c x r g → S.cond g x (sigmaConf S c x)
 
@@ -1054,9 +1054,7 @@ theorem Good.initial (wf : S.WF) : Good S (.initial : PState Ag Atom Vol A) := b
     rw [this]
     exact ⟨wf.local_reach _ .init y, fun _ a h => absurd h id⟩
 
-/-- Lemma (Invariants), the second sentence of item 4, which is `Good.holds4`: "If also the transaction of `e` is not
-due at `x`, then the act is ready at `x` in `c′_x`."
-Difference: none. -/
+/-- The state of each run of `𝒢^P` has these.  Of the voters they assume no more than their deliveries. -/
 theorem PReach.good (wf : S.WF) (hΔ : S.HasDeliveries Δ) {s : PState Ag Atom Vol A} (h : PReach S s) : Good S s := by
   induction h with
   | init => exact Good.initial wf
@@ -1086,6 +1084,14 @@ Difference: none. -/
 theorem sigma_local (wf : S.WF) (hΔ : S.HasDeliveries Δ) {s : PState Ag Atom Vol A} (h : PReach S s) (x : Ag) :
     S.isLocal (sigmaConf S s.conf x) :=
   ((h.good wf hΔ).sound x).1
+
+/-- Lemma (Invariants), item 4, the second sentence: "If also the transaction of `e` is not due at `x`, then the act is
+ready at `x` in `c′_x`."
+Difference: none. -/
+theorem agreed_ready_sigma (wf : S.WF) (hΔ : S.HasDeliveries Δ) {s : PState Ag Atom Vol A} (h : PReach S s) {x : Ag}
+    {r : Att Ag} {g : A} (h1 : .busy r ∈ s.conf x) (h2 : .recd (.att r g) ∈ s.conf x) (h3 : ¬ Due s.conf x r g) :
+    S.cond g x (sigmaConf S s.conf x) :=
+  (h.good wf hΔ).holds4 x r g h1 h2 h3
 
 section Due
 variable {c : PConf Ag Atom Vol A} {H : Hist Ag A}
@@ -1187,7 +1193,7 @@ theorem due_puts (wf : S.WF) (hΔ : S.HasDeliveries Δ) (h : Inv S c H) (x : Ag)
 end Due
 
 /-- Lemma (Invariants), item 3, the second sentence: "The transactions due at `x` produce it from the local state of `x`
-also one after the other, in each order."
+also one after the other, in each order."  The list `l` has them in any order; they are finitely many (`due_finite`).
 Difference: none. -/
 theorem sigma_puts (wf : S.WF) (hΔ : S.HasDeliveries Δ) {s : PState Ag Atom Vol A} (h : PReach S s) (x : Ag)
     {l : List (Att Ag × A)} (hn : l.Nodup) (hl : ∀ r g, (r, g) ∈ l ↔ Due s.conf x r g) :

@@ -237,6 +237,10 @@ open Grassroots.IVMAT
 #print axioms Grassroots.IVMAT.rest
 #print axioms Grassroots.IVMAT.rest_contracts
 #print axioms Grassroots.IVMAT.agreed_ready
+#print axioms Grassroots.IVMAT.agreed_ready_sigma
+#print axioms Grassroots.IVMAT.sigma_puts
+#print axioms Grassroots.IVMAT.due_finite
+#print axioms Grassroots.IVMAT.atom_comes
 #print axioms Grassroots.IVMAT.PRun.not_busy
 #print axioms Grassroots.IVMAT.contracts_inits
 #print axioms Grassroots.IVMAT.ready_iff_of_not_concerns

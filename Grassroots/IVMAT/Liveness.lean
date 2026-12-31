@@ -14,7 +14,46 @@ namespace Grassroots.IVMAT
 variable {Ag Atom Vol A : Type} {S : Sys Ag Atom Vol A} [LinearOrder Ag] {M : Names S}
   {Δ : Ag → Set Atom} {r : PRun S} {T : Set Ag} {X : Set A}
 
-/-! ## Finitely many refusals -/
+/-! ## Finitely many attempts and refusals -/
+
+theorem atts_label (L : Live S M Δ r T) {n : ℕ} {r₁ : Att Ag} {g : A}
+    (h : (r₁, g) ∈ (r.hist (n + 1)).atts) (h0 : (r₁, g) ∉ (r.hist n).atts) :
+    r.label n = some (.loc r₁.by_ (.attempt r₁.num)) := by
+  have I := r.inv L n
+  cases hl : r.label n with
+  | none => simp only [PRun.hist, hl, Hist.after] at h; exact absurd h h0
+  | some l =>
+    cases l with
+    | loc x l =>
+      cases l with
+      | attempt k =>
+        simp only [PRun.hist, hl, Hist.after] at h
+        rcases h with h | ⟨h1, h2⟩
+        · exact absurd h h0
+        · obtain ⟨D, N, hf, he, -⟩ := r.at_loc hl
+          rw [he, mem_upd] at h2
+          cases hf with
+          | attempt hp _ _ hfr _ =>
+            rcases h2 with ⟨-, ⟨h2, -⟩ | h2⟩ | ⟨h2, -⟩
+            · exact absurd (I.rec_att _ _ _ h2).1 h0
+            · simp at h2; obtain ⟨rfl, rfl⟩ := h2; rfl
+            · exact absurd rfl h2
+      | _ => simp only [PRun.hist, hl, Hist.after] at h; exact absurd h h0
+    | _ => simp only [PRun.hist, hl, Hist.after] at h; exact absurd h h0
+
+theorem atts_finite (L : Live S M Δ r T) (n : ℕ) : (r.hist n).atts.Finite := by
+  induction n with
+  | zero => exact Set.finite_empty
+  | succ n ih =>
+    refine finite_step ih ?_
+    rintro ⟨r₁, g⟩ h ⟨r₂, g'⟩ h' h0 h0'
+    have e := (atts_label L h h0).symm.trans (atts_label L h' h0')
+    simp only [Option.some.injEq, PLabel.loc.injEq, Rule.attempt.injEq] at e
+    obtain ⟨a, h1, h2, -⟩ := (r.atts_new L h).resolve_left h0
+    obtain ⟨a', h1', h2', -⟩ := (r.atts_new L h').resolve_left h0'
+    rw [← e.1, ← e.2] at h2'
+    obtain ⟨rfl, rfl⟩ := (r.inv L n).prop_unique _ _ _ _ _ _ h2 h2'
+    exact Prod.ext (Att.ext e.1 e.2 (h1.trans h1'.symm)) rfl
 
 theorem refused_finite (L : Live S M Δ r T) (g : A) (p : Ag) (n : ℕ) :
     ({z | .refused g z.1 z.2 ∈ r.at n p} : Set (Att Ag × Ag)).Finite := by
@@ -320,7 +359,7 @@ theorem live_of [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectWith T) (C : Co
   -- (e)
   have he' : Ev fun n => ∀ q ∈ S.voters g, (∀ r₂ g₂, Due (r.state n).conf q r₂ g₂ → q ∈ S.voters g₂ →
       ¬ S.conflict g₂ g q) → S.cond g q (r.at n q).app :=
-    Ev.all (Set.toFinite _) fun q hq => cond_comes (hd q hq) L C.suffice t hq (hrd q hq)
+    Ev.all (Set.toFinite _) fun q hq => cond_comes (hd q hq) L t hq (hrd q hq)
   -- a guard that is free is willing
   have hw : ∀ n ≥ N₀, ∀ q ∈ S.guards g, Free S g q (r.at n q) → .willing (S.vol g) ∈ r.at n q := by
     intro n hn q hq hf
@@ -562,7 +601,7 @@ theorem live_of [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectWith T) (C : Co
   have hv : m ∈ S.voters g := hm.voter L.wf
   obtain ⟨N₄, hN₄, hin⟩ : ∃ N₄ ≥ N₃, m ∈ S.initiators g → ∀ n ≥ N₄, S.condInit g m (r.at n m).app := by
     by_cases hi : m ∈ S.initiators g
-    · obtain ⟨N, hN, h⟩ := (init_comes (hd m hv) L C.suffice I hv hi (hrd m hv)).from N₃
+    · obtain ⟨N, hN, h⟩ := (init_comes (hd m hv) L I hv hi (hrd m hv)).from N₃
       exact ⟨N, hN, fun _ => h⟩
     · exact ⟨N₃, le_rfl, fun h => absurd h hi⟩
   refine hr.fair ⟨.propose m g, N₄, fun n hn' => ?_, fun n hn' l hl hc => ?_⟩ <;>

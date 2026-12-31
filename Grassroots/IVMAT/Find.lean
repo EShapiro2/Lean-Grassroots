@@ -1,7 +1,8 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 6 (A Check of the Contracts),
 "Finding the voters".
-Source: EShapiro2/IVMAT, commit 3d5c123, sections/check.tex.
+Source: EShapiro2/IVMAT, commit 3d5c123, sections/check.tex; and its next commit for step 3, by the mail of Distributed #21
+of 2026-12-31 12:40 UTC (decision 224).
 -/
 import Grassroots.IVMAT.FinitelyMany
 
@@ -34,10 +35,6 @@ this participant as its value" -/
 def makeVoter (V : ImpVoters TS) (g : ActOver W 𝒢 P) (m : P) : ImpVoters TS :=
   V ∪ {k | k.1 = impOf g ∧ k.2 ∈ g.1.imp.agents ∧ W.agentOf (g.1.val k.2) = m.1}
 
-/-- "we make each participant of the act a voter" -/
-def makeAll (V : ImpVoters TS) (g : ActOver W 𝒢 P) : ImpVoters TS :=
-  V ∪ {k | k.1 = impOf g ∧ k.2 ∈ g.1.imp.agents}
-
 /-- The act `g` fails at its voter `m` by the delivery `d`. -/
 def FailsBy (g : ActOver W 𝒢 P) (m : P) (d : GAtom Ag) : Prop :=
   RemovesAt W 𝒢 g.1 m d ∨ (∃ u, Forbids W 𝒢 g.1 m u ∧ Atom.IsInstance u d) ∨
@@ -46,19 +43,18 @@ def FailsBy (g : ActOver W 𝒢 P) (m : P) (d : GAtom Ag) : Prop :=
 variable (W 𝒢 P) in
 /-- A change of the voters by steps 1 and 3.
 "We make a voter of each participant that is a voter of another act with the same volition"
-"If an act fails at one of its recipients, then we make each participant of the act a voter.  If an act
-fails at one of its voters by a delivery there, then we do the same to each act that adds that delivery at
-a recipient."
+"If an act fails at one of its recipients, then we make this recipient a voter.  If an act fails at one of its voters by
+a delivery there, then we make this agent a voter of each act that adds the delivery at it."
 A change is of one act, and the changes are taken in any order.
 Difference: representation.  Decision 170. -/
 inductive Change (V : ImpVoters TS) : ImpVoters TS → Prop
   | same (g g' : ActOver W 𝒢 P) (m : P) : g.1.volition W (sig 𝒢) = g'.1.volition W (sig 𝒢) →
       m ∈ votersOf V g' → m ∉ votersOf V g → Change V (makeVoter V g m)
   | recipient (g : ActOver W 𝒢 P) (m : P) : m.1 ∈ g.1.participants W → m ∉ votersOf V g →
-      ¬ PassesRecipient (votersOf V) (deliveriesOf (W := W) (𝒢 := 𝒢) V) g m → Change V (makeAll V g)
+      ¬ PassesRecipient (votersOf V) (deliveriesOf (W := W) (𝒢 := 𝒢) V) g m → Change V (makeVoter V g m)
   | voter (g g' : ActOver W 𝒢 P) (m : P) (d : GAtom Ag) : m ∈ votersOf V g →
       d ∈ deliveriesOf (W := W) (𝒢 := 𝒢) V m → FailsBy g m d →
-      m ∉ votersOf V g' → AddsAt W 𝒢 g'.1 m d → Change V (makeAll V g')
+      m ∉ votersOf V g' → AddsAt W 𝒢 g'.1 m d → Change V (makeVoter V g' m)
 
 /-- The agents of the implications of the contracts. -/
 def impAgents (𝒢 : Set (Contract TS)) : ImpVoters TS :=
@@ -92,30 +88,23 @@ theorem Change.ssubset {V V' : ImpVoters TS} (h : Change W 𝒢 P V V') : V ⊂ 
       rw [show g.1.participants W = g'.1.participants W from this]
       exact ⟨v, hv1, hv2⟩
     exact key g m _ this h2 Set.subset_union_left fun v h h' => .inr ⟨rfl, h, h'⟩
-  | recipient g m h1 h2 _ => exact key g m _ h1 h2 Set.subset_union_left fun v h _ => .inr ⟨rfl, h⟩
+  | recipient g m h1 h2 _ => exact key g m _ h1 h2 Set.subset_union_left fun v h h' => .inr ⟨rfl, h, h'⟩
   | voter g g' m d _ _ _ h1 h2 =>
-    exact key g' m _ (Act.head_agent_mem h2) h1 Set.subset_union_left fun v h _ => .inr ⟨rfl, h⟩
+    exact key g' m _ (Act.head_agent_mem h2) h1 Set.subset_union_left fun v h h' => .inr ⟨rfl, h, h'⟩
 
 theorem Change.agents {V V' : ImpVoters TS} (h : Change W 𝒢 P V V') (hV : V ⊆ impAgents 𝒢) :
     V' ⊆ impAgents 𝒢 := by
   have key : ∀ (g : ActOver W 𝒢 P) v, v ∈ g.1.imp.agents → (impOf g, v) ∈ impAgents 𝒢 :=
     fun g v hv => ⟨g.2.1.mem, g.2.1.impIn, hv⟩
+  have mk : ∀ (g : ActOver W 𝒢 P) (m : P), makeVoter V g m ⊆ impAgents 𝒢 := by
+    rintro g m ⟨k, v⟩ (h | ⟨h, h', -⟩)
+    · exact hV h
+    · obtain rfl : k = impOf g := h
+      exact key g v h'
   cases h with
-  | same g =>
-    rintro ⟨k, v⟩ (h | ⟨h, h', -⟩)
-    · exact hV h
-    · obtain rfl : k = impOf g := h
-      exact key g v h'
-  | recipient g =>
-    rintro ⟨k, v⟩ (h | ⟨h, h'⟩)
-    · exact hV h
-    · obtain rfl : k = impOf g := h
-      exact key g v h'
-  | voter _ g =>
-    rintro ⟨k, v⟩ (h | ⟨h, h'⟩)
-    · exact hV h
-    · obtain rfl : k = impOf g := h
-      exact key g v h'
+  | same g _ m => exact mk g m
+  | recipient g m => exact mk g m
+  | voter _ g m => exact mk g m
 
 /-- "The implications are finitely many, and each change makes a voter of another of their agents, so the
 changes are finitely many." -/

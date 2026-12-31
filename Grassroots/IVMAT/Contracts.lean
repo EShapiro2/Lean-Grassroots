@@ -156,7 +156,8 @@ structure WF (S : Sys Ag Atom Vol A) : Prop where
   local_finite : ∀ s, S.isLocal s → s.Finite
   /-- "of predicates that are neither functional nor counted": a local state with such an atom is a local state. -/
   local_loose : ∀ s, S.isLocal s → ∀ d, S.loose d → S.isLocal (s ∪ {d})
-  /-- An act that is ready at a voter `x` in a local state `s` produces a local state there, by W3 of the Calculus.  If
+  /-- An act that is ready at a voter `x` in a local state `s` produces a local state there, by W3 of the Calculus
+  (`Act.produce_isLocalState`).  If
   the act creates `x`, then `x` has no undertaking in `s`, and an agent with no undertaking has only deliveries. -/
   local_put : ∀ g x s, x ∈ S.voters g → S.isLocal s → ((∀ a ∈ s, ¬ S.undertaking a) → ∀ a ∈ s, S.loose a) →
     S.cond g x s → S.isLocal (S.put x s g)

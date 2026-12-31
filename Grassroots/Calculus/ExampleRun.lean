@@ -650,6 +650,13 @@ theorem i2_eq : (acqAct 0 2).volition W (sig 𝒢) =
   unfold Act.volition
   rw [acqAct_parts, acqAct_head (by decide)]
 
+/-- Two implications with the same head, body and guards have the same agents. -/
+theorem agents_of_parts {C D : Imp TS} (h : C.parts = D.parts) : C.agents = D.agents := by
+  have e1 := Set.ext_iff.1 (congrArg Parts.head h)
+  have e2 := Set.ext_iff.1 (congrArg Parts.body h)
+  simp only [Imp.parts, Set.mem_setOf_eq] at e1 e2
+  simp only [Imp.agents, e1, e2]
+
 /-- "`p` wills `i₂`.  No act with the volition `i₂` may be taken, since `q` does not will it": the
 state is `s9`, after step 4. -/
 theorem i2_not_may {a : Act TS ℕ} (hv : a.volition W (sig 𝒢) = (acqAct 0 2).volition W (sig 𝒢)) :
@@ -664,14 +671,10 @@ theorem i2_not_may {a : Act TS ℕ} (hv : a.volition W (sig 𝒢) = (acqAct 0 2)
   obtain ⟨x, hx, h2⟩ : (2 : ℕ) ∈ a.participants W := by rw [hp]; simp
   have hi : a.imp.parts = acquaintI.parts := congrArg Volition.imp hv
   have hgs : x ∈ a.imp.guards := by
-    have e1 := Set.ext_iff.1 (congrArg Parts.head hi)
-    have e2 := Set.ext_iff.1 (congrArg Parts.body hi)
-    have e3 := Set.ext_iff.1 (congrArg Parts.guards hi)
-    simp only [Imp.parts, Set.mem_setOf_eq] at e1 e2 e3
-    rw [e3]
-    have hx' : x ∈ acquaintI.agents := by simpa only [Imp.agents, e1, e2, Set.mem_setOf_eq] using hx
+    refine (Set.ext_iff.1 (congrArg Parts.guards hi) x).2 ?_
+    have hx' : x ∈ acquaintI.agents := agents_of_parts hi ▸ hx
     rw [agents_acquaintI] at hx'
-    simpa [acquaintI, acquaint, knImp] using hx'
+    simpa [Imp.parts, acquaintI, acquaint, knImp] using hx'
   exact absurd (hg 2 ⟨x, hgs, h2⟩) (by decide)
 
 /-! ## A run that is not correct -/
