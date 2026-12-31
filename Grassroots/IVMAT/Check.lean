@@ -617,20 +617,7 @@ theorem Deliveries.has (R : Rules W 𝒢 P) (h : Deliveries R.voters Δ) :
       exact or_congr Iff.rfl (and_congr_right fun hb => by rw [h1 b hb, h2 b hb])
     · ext b
       exact or_congr Iff.rfl (and_congr_right fun hb => by rw [h1 b hb, h2 b hb])
-  · intro m s hs d hd
-    obtain ⟨h1, h2, h3⟩ := h.atoms m d hd
-    refine ⟨hs.finite.union (Set.finite_singleton _), ?_, ?_, ?_⟩
-    · rintro a (ha | rfl)
-      · exact hs.primitive a ha
-      · exact h1
-    · rintro a (ha | rfl) b (hb | rfl) hf he
-      · exact hs.functional a ha b hb hf he
-      · rw [he] at hf; exact absurd hf (not_or.2 ⟨h2, h3⟩)
-      · exact absurd hf (not_or.2 ⟨h2, h3⟩)
-      · exact absurd hf (not_or.2 ⟨h2, h3⟩)
-    · rintro a (ha | rfl) hc
-      · exact hs.counted a ha hc
-      · exact absurd hc h3
+  · exact fun m d hd => h.atoms m d hd
 
 /-- Proposition (The Check).
 "Let the voters pass the check with the deliveries."  "The voters have the deliveries, and they

@@ -208,6 +208,7 @@ noncomputable def sysOf (R : Rules W 𝒢 P) : Sys P (GAtom Ag) (Volition TS Ag)
   operated x := W.operated x.1
   undertaking b := ∃ T, b = undertakeAtom T
   isLocal := IsLocalState (sig 𝒢)
+  loose b := (sig 𝒢).primitive b.pred ∧ ¬ (sig 𝒢).functional b.pred ∧ ¬ (sig 𝒢).counted b.pred
   parts g := {x | x.1 ∈ g.1.participants W}
   guards g := {x | x.1 ∈ g.1.guards W}
   voters := R.voters

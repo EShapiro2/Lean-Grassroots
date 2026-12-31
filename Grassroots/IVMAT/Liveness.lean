@@ -14,57 +14,7 @@ namespace Grassroots.IVMAT
 variable {Ag Atom Vol A : Type} {S : Sys Ag Atom Vol A} [LinearOrder Ag] {M : Names S}
   {Δ : Ag → Set Atom} {r : PRun S} {T : Set Ag} {X : Set A}
 
-/-! ## Finitely many attempts and refusals -/
-
-theorem finite_step {α : Type} {s s' : Set α} (hs : s.Finite)
-    (h : ∀ a ∈ s', ∀ b ∈ s', a ∉ s → b ∉ s → a = b) : s'.Finite := by
-  by_cases hex : ∃ a ∈ s', a ∉ s
-  · obtain ⟨a, h1, h2⟩ := hex
-    refine (hs.insert a).subset fun b hb => ?_
-    by_cases h3 : b ∈ s
-    · exact .inr h3
-    · exact .inl (h b hb a h1 h3 h2)
-  · push Not at hex
-    exact hs.subset hex
-
-theorem atts_label (L : Live S M Δ r T) {n : ℕ} {r₁ : Att Ag} {g : A}
-    (h : (r₁, g) ∈ (r.hist (n + 1)).atts) (h0 : (r₁, g) ∉ (r.hist n).atts) :
-    r.label n = some (.loc r₁.by_ (.attempt r₁.num)) := by
-  have I := r.inv L n
-  cases hl : r.label n with
-  | none => simp only [PRun.hist, hl, Hist.after] at h; exact absurd h h0
-  | some l =>
-    cases l with
-    | loc x l =>
-      cases l with
-      | attempt k =>
-        simp only [PRun.hist, hl, Hist.after] at h
-        rcases h with h | ⟨h1, h2⟩
-        · exact absurd h h0
-        · obtain ⟨D, N, hf, he, -⟩ := r.at_loc hl
-          rw [he, mem_upd] at h2
-          cases hf with
-          | attempt hp _ _ hfr _ =>
-            rcases h2 with ⟨-, ⟨h2, -⟩ | h2⟩ | ⟨h2, -⟩
-            · exact absurd (I.rec_att _ _ _ h2).1 h0
-            · simp at h2; obtain ⟨rfl, rfl⟩ := h2; rfl
-            · exact absurd rfl h2
-      | _ => simp only [PRun.hist, hl, Hist.after] at h; exact absurd h h0
-    | _ => simp only [PRun.hist, hl, Hist.after] at h; exact absurd h h0
-
-theorem atts_finite (L : Live S M Δ r T) (n : ℕ) : (r.hist n).atts.Finite := by
-  induction n with
-  | zero => exact Set.finite_empty
-  | succ n ih =>
-    refine finite_step ih ?_
-    rintro ⟨r₁, g⟩ h ⟨r₂, g'⟩ h' h0 h0'
-    have e := (atts_label L h h0).symm.trans (atts_label L h' h0')
-    simp only [Option.some.injEq, PLabel.loc.injEq, Rule.attempt.injEq] at e
-    obtain ⟨a, h1, h2, -⟩ := (r.atts_new L h).resolve_left h0
-    obtain ⟨a', h1', h2', -⟩ := (r.atts_new L h').resolve_left h0'
-    rw [← e.1, ← e.2] at h2'
-    obtain ⟨rfl, rfl⟩ := (r.inv L n).prop_unique _ _ _ _ _ _ h2 h2'
-    exact Prod.ext (Att.ext e.1 e.2 (h1.trans h1'.symm)) rfl
+/-! ## Finitely many refusals -/
 
 theorem refused_finite (L : Live S M Δ r T) (g : A) (p : Ag) (n : ℕ) :
     ({z | .refused g z.1 z.2 ∈ r.at n p} : Set (Att Ag × Ag)).Finite := by

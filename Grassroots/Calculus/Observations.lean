@@ -200,18 +200,20 @@ section Functional
 variable (hS : ContractSet.WellFormed 𝒢)
 include hS
 
-/-- The case of a functional predicate of which the act adds the atom `A`. -/
-theorem MayBeTaken.produce_functional_aux {s : State TS Ag} {a : Act TS Ag}
-    (h : MayBeTaken W 𝒢 P s a) {p : Ag} {A B : GAtom Ag}
+/-- The case of a functional predicate of which the act adds the atom `A`.  Of the body only the conditions on `p` hold,
+and an agent that the act creates has no atom of a functional predicate. -/
+theorem Act.produce_functional_aux {c : Config Ag} {a : Act TS Ag} (h : a.IsAct W 𝒢) {p : Ag}
+    (hcond : ∀ l ∈ a.body W, l.agent = p → l.neg = true → ¬ TrueAt W (sig 𝒢) c p l.atom)
+    (hcr : p ∈ a.created W → ∀ b ∈ c p, ¬ (sig 𝒢).functional b.pred) {A B : GAtom Ag}
     (hA : (⟨false, p, A.up⟩ : GLit Ag) ∈ a.head W (sig 𝒢))
-    (hB : B ∈ produce (sig 𝒢) s.conf (a.head W (sig 𝒢)) p)
+    (hB : B ∈ produce (sig 𝒢) c (a.head W (sig 𝒢)) p)
     (hf : (sig 𝒢).functional A.pred) (hpred : A.pred = B.pred) {ts : List (Tm Ag)} {v w : Tm Ag}
     (hAa : A.args = ts ++ [v]) (hBa : B.args = ts ++ [w]) : v = w := by
   have hncA : ¬ (sig 𝒢).counted A.pred := fun hc => sig_counted_not_functional hS hc hf
-  have hG := h.isAct.mem
-  have hform := h.isAct.impIn.form hS hG
-  obtain ⟨l0, hl0, e0⟩ := Act.mem_head_merged hform h.isAct.wellTyped hA
-  have hwf := h.isAct.wf
+  have hG := h.mem
+  have hform := h.impIn.form hS hG
+  obtain ⟨l0, hl0, e0⟩ := Act.mem_head_merged hform h.wellTyped hA
+  have hwf := h.wf
   have e_neg : l0.neg = false := congrArg (fun l : GLit Ag => l.neg) e0
   have e_ag : W.agentOf (a.val l0.agent) = p := congrArg (fun l : GLit Ag => l.agent) e0
   have e_pred : l0.atom.pred = A.pred := congrArg (fun l : GLit Ag => l.atom.pred) e0
@@ -234,17 +236,12 @@ theorem MayBeTaken.produce_functional_aux {s : State TS Ag} {a : Act TS Ag}
   · exfalso
     rcases hB1 with ⟨hB1, hB2⟩ | ⟨l, -, -, -, D, -, n, m, hc, -, rfl⟩
     · by_cases hc : (a.merged (sig 𝒢)).Creates l0.agent
-      · have hcr : p ∈ a.created W := e_ag ▸ Act.created_merged h.isAct.creates hc
-        rw [(h.ready.r3 p hcr).2] at hB1
-        exact hB1
+      · have hcr' : p ∈ a.created W := e_ag ▸ Act.created_merged h.creates hc
+        exact hcr hcr' B hB1 (hpred ▸ hf)
       · rcases hbody hc with hb | hb
         · have hb' : a.bodyLit W ⟨true, l0.agent, ⟨l0.atom.pred, ts0 ++ [Tm.leaf none]⟩⟩ ∈
               a.body W := Act.mem_body_merged.2 ⟨_, hb, rfl⟩
-          refine (h.ready.body _ hb').2 rfl (trueAt_of_mem (A := B) ?_ ?_ (hpat B hpred hBa))
-          · show (sig 𝒢).primitive l0.atom.pred
-            exact hwf.w1.1 l0 hl0
-          · show B ∈ s.conf (W.agentOf (a.val l0.agent))
-            rw [e_ag]; exact hB1
+          exact hcond _ hb' e_ag rfl (trueAt_of_mem (A := B) (hwf.w1.1 l0 hl0) hB1 (hpat B hpred hBa))
         · obtain ⟨g, hg, hg', -⟩ := Imp.mem_merge_head.1 hb
           have hb' : a.bodyLit W ⟨true, l0.agent, ⟨l0.atom.pred, ts0 ++ [Tm.leaf none]⟩⟩ ∈
               a.head W (sig 𝒢) := by
@@ -255,11 +252,11 @@ theorem MayBeTaken.produce_functional_aux {s : State TS Ag} {a : Act TS Ag}
   · obtain ⟨n, q, s'⟩ := l
     simp only at h2 h3 h4
     subst h2 h3 h4
-    obtain ⟨l1, hl1, e1⟩ := Act.mem_head_merged hform h.isAct.wellTyped h1
+    obtain ⟨l1, hl1, e1⟩ := Act.mem_head_merged hform h.wellTyped h1
     have e1_neg : l1.neg = false := congrArg (fun l : GLit Ag => l.neg) e1
     have e1_ag : W.agentOf (a.val l1.agent) = q := congrArg (fun l : GLit Ag => l.agent) e1
     have e1_pred : l1.atom.pred = B.pred := congrArg (fun l : GLit Ag => l.atom.pred) e1
-    have hag : l1.agent = l0.agent := Act.agent_inj hform h.isAct.wellTyped
+    have hag : l1.agent = l0.agent := Act.agent_inj hform h.wellTyped
       (Or.inl ⟨l1, hl1, rfl⟩) (Or.inl ⟨l0, hl0, rfl⟩) (e1_ag.trans e_ag.symm)
     have e10 : l1 = l0 := huniq l1 hl1 e1_neg hag (by rw [e1_pred, e_pred, hpred])
     subst e10
@@ -506,6 +503,34 @@ theorem produce_finite {S : Sig TS} {c : Config Ag} {h : List (GLit Ag)} {p : Ag
   · exact Or.inr ⟨l, h2, h3⟩
   · exact Or.inl (Or.inr ⟨l, h2, b, hb, n, m, h3, h4⟩)
 
+/-- The head of an act produces a local state at `p` from a local state, if the conditions of the body on `p` hold, and an
+agent that the act creates has no atom of a functional predicate. -/
+theorem Act.produce_isLocalState {c : Config Ag} {a : Act TS Ag} (h : a.IsAct W 𝒢) {p : Ag}
+    (hb : ∀ l ∈ a.body W, l.agent = p → l.neg = true → ¬ TrueAt W (sig 𝒢) c p l.atom)
+    (hcr : p ∈ a.created W → ∀ b ∈ c p, ¬ (sig 𝒢).functional b.pred) (hl : IsLocalState (sig 𝒢) (c p)) :
+    IsLocalState (sig 𝒢) (produce (sig 𝒢) c (a.head W (sig 𝒢)) p) := by
+  refine ⟨produce_finite hl.finite, ?_, ?_, ?_⟩
+  · intro x hx
+    rcases mem_produce hx with ⟨B, hB, rfl | ⟨-, m, rfl⟩⟩ | h2
+    · exact hl.primitive _ hB
+    · exact hl.primitive B hB
+    · exact Act.head_primitive hS h h2
+  · intro A hA B hB hf hpred ts v w hAa hBa
+    rcases hf with hf | hf
+    · rcases mem_produce hA with ⟨D, hD, rfl | ⟨hc, m, rfl⟩⟩ | hA2
+      · rcases mem_produce hB with ⟨E, hE, rfl | ⟨hc, m, rfl⟩⟩ | hB2
+        · exact hl.functional _ hD _ hE (Or.inl hf) hpred ts v w hAa hBa
+        · exact absurd (hpred ▸ hf) (sig_counted_not_functional hS hc)
+        · exact (Act.produce_functional_aux hS h hb hcr hB2 hA (hpred ▸ hf) hpred.symm hBa hAa).symm
+      · exact absurd hf (sig_counted_not_functional hS hc)
+      · exact Act.produce_functional_aux hS h hb hcr hA2 hB hf hpred hAa hBa
+    · have := (Act.produce_counted hS h hl hA hf).2 B hB hpred (by simp [hAa, hBa])
+      subst this
+      exact (append_singleton_inj (hAa.symm.trans hBa)).2
+  · intro A hA hc
+    obtain ⟨m, hm, h1⟩ := (Act.produce_counted hS h hl hA hc).1
+    exact ⟨_, m, hm, h1⟩
+
 /-- Lemma (Functional predicates).  "Let an act be taken in a state with configuration `c`, and
 let its head produce `c'` from `c`.  Let `φ` be a functional primitive predicate.  Each local
 state of `c'` has at most one atom `φ(t₁, …, tₖ, v)` for each `t₁, …, tₖ`."  Here `c'` has
@@ -519,28 +544,9 @@ statement has also that the local state of `c'` is finite and of primitive atoms
 holds of each counted predicate. -/
 theorem MayBeTaken.produce_isLocalState {s : State TS Ag} {a : Act TS Ag}
     (h : MayBeTaken W 𝒢 P s a) {p : Ag} (hl : IsLocalState (sig 𝒢) (s.conf p)) :
-    IsLocalState (sig 𝒢) (produce (sig 𝒢) s.conf (a.head W (sig 𝒢)) p) := by
-  refine ⟨produce_finite hl.finite, ?_, ?_, ?_⟩
-  · intro x hx
-    rcases mem_produce hx with ⟨B, hB, rfl | ⟨-, m, rfl⟩⟩ | h2
-    · exact hl.primitive _ hB
-    · exact hl.primitive B hB
-    · exact Act.head_primitive hS h.isAct h2
-  · intro A hA B hB hf hpred ts v w hAa hBa
-    rcases hf with hf | hf
-    · rcases mem_produce hA with ⟨D, hD, rfl | ⟨hc, m, rfl⟩⟩ | hA2
-      · rcases mem_produce hB with ⟨E, hE, rfl | ⟨hc, m, rfl⟩⟩ | hB2
-        · exact hl.functional _ hD _ hE (Or.inl hf) hpred ts v w hAa hBa
-        · exact absurd (hpred ▸ hf) (sig_counted_not_functional hS hc)
-        · exact (h.produce_functional_aux hS hB2 hA (hpred ▸ hf) hpred.symm hBa hAa).symm
-      · exact absurd hf (sig_counted_not_functional hS hc)
-      · exact h.produce_functional_aux hS hA2 hB hf hpred hAa hBa
-    · have := (Act.produce_counted hS h.isAct hl hA hf).2 B hB hpred (by simp [hAa, hBa])
-      subst this
-      exact (append_singleton_inj (hAa.symm.trans hBa)).2
-  · intro A hA hc
-    obtain ⟨m, hm, h1⟩ := (Act.produce_counted hS h.isAct hl hA hc).1
-    exact ⟨_, m, hm, h1⟩
+    IsLocalState (sig 𝒢) (produce (sig 𝒢) s.conf (a.head W (sig 𝒢)) p) :=
+  Act.produce_isLocalState hS h.isAct (fun l hl hag hn ht => (h.ready.body l hl).2 hn (hag ▸ ht))
+    (fun hc b hb => by rw [(h.ready.r3 p hc).2] at hb; exact absurd hb id) hl
 
 /-- A transition of `𝒢` over `P` is between two states of `𝒢` over `P`. -/
 theorem Step.isOver {s s' : State TS Ag} {l : Label TS Ag} (h : Step W 𝒢 P s l s')

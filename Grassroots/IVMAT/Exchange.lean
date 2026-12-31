@@ -117,6 +117,43 @@ theorem Rdy.puts (wf : S.WF) {s : Set Atom} {l : List A} (h : S.Rdy x s l) : S.S
   | nil => exact h.sound
   | cons g l ih => exact ih (h.tail wf)
 
+/-- Of a list in two parts, the first is ready, and the second is ready in what the first produces. -/
+theorem Rdy.append (wf : S.WF) {s : Set Atom} {l l' : List A} (h : S.Rdy x s (l ++ l')) :
+    S.Rdy x s l ∧ S.Rdy x (S.puts x s l) l' := by
+  refine ⟨⟨h.sound, fun g hg => h.cond g (List.mem_append_left _ hg),
+    fun g hg => h.apart.1 g (List.mem_append_left _ hg), (List.pairwise_append.1 h.apart.2).1⟩, ?_⟩
+  induction l generalizing s with
+  | nil => exact h
+  | cons g l ih => exact ih (h.tail wf)
+
+/-- Deliveries are the same before and after acts that `x` is a voter of. -/
+theorem puts_union (hΔ : S.HasDeliveries Δ) {l : List A} (hl : ∀ g ∈ l, x ∈ S.voters g) {D : Set Atom} (hD : D ⊆ Δ x)
+    (s : Set Atom) : S.puts x (s ∪ D) l = S.puts x s l ∪ D := by
+  induction l generalizing s with
+  | nil => rfl
+  | cons g l ih =>
+    have hv := hl g (.head _)
+    obtain ⟨h1, h2⟩ := hΔ.voter_same g x hv s D hD
+    have e : S.put x (s ∪ D) g = S.put x s g ∪ D := by
+      rw [put, h1, h2]
+      ext a
+      have := fun ha hd => hΔ.voter_del g x hv s a ha (hD hd)
+      simp only [put, Set.mem_union, Set.mem_sdiff]
+      tauto
+    rw [puts_cons, e, ih fun k hk => hl k (.tail _ hk), puts_cons]
+
+/-- Acts that change no atom of `K` at `x` keep each atom of `K` as it was. -/
+theorem puts_keeps {K : Set Atom} {l : List A} (hl : ∀ g ∈ l, ∀ s, ∀ d ∈ K, d ∉ S.changes g x s) (s : Set Atom) :
+    ∀ d ∈ K, d ∈ S.puts x s l ↔ d ∈ s := by
+  induction l generalizing s with
+  | nil => exact fun _ _ => Iff.rfl
+  | cons g l ih =>
+    intro d hd
+    rw [puts_cons, ih (fun k hk => hl k (.tail _ hk)) _ d hd]
+    have := hl g (.head _) s d hd
+    simp only [changes, put, Set.mem_union, Set.mem_sdiff] at this ⊢
+    tauto
+
 theorem Apart.perm (wf : S.WF) {l l' : List A} (hp : l.Perm l') (h : S.Apart x l) : S.Apart x l' :=
   ⟨fun g hg => h.1 g (hp.mem_iff.2 hg), h.2.perm hp fun hc hc' => hc (wf.conflict_symm _ _ _ hc')⟩
 
@@ -150,10 +187,12 @@ theorem along_snoc {F : Set Atom → Prop} {s : Set Atom} {g : A} {l : List A} (
     exact h l₁ l₂ e
 
 /-- "Let `a` be one of these atoms, and let two acts that change the state of `p` not conflict at `p`.  We assume that `a`
-is true at `p` after the second alone, if it is true before the two, after the first, and after both." -/
+is true at `p` after the second alone, if it is true before the two, after the first, and after both."  Here `F s` is that
+`a` is true in the local state `s`.
+Difference: narrower.  Lean assumes it only of two acts that `x` is a voter of, and that are ready at `x`. -/
 def Skips (S : Sys Ag Atom Vol A) (x : Ag) (F : Set Atom → Prop) : Prop :=
-  ∀ g h s, x ∈ S.voters g → x ∈ S.voters h → ¬ S.conflict h g x → S.isLocal s → F s → F (S.put x s g) →
-    F (S.put x (S.put x s g) h) → F (S.put x s h)
+  ∀ g h s, x ∈ S.voters g → x ∈ S.voters h → ¬ S.conflict h g x → S.isLocal s → S.cond g x s → S.cond h x s →
+    F s → F (S.put x s g) → F (S.put x (S.put x s g) h) → F (S.put x s h)
 
 /-- "So we exchange neighbours until the acts whose transactions `m` took come first.  After each exchange `a` is still
 true after each act, by the assumption": of one act `h` that is taken before those before it. -/
@@ -168,7 +207,8 @@ theorem Along.take (wf : S.WF) {F : Set Atom → Prop} (hF : S.Skips x F) {h : A
     have hv' := hr.apart.1 h (.tail _ (List.mem_append_right _ (.head _)))
     have hn := (List.pairwise_cons.1 hr.apart.2).1 h (List.mem_append_right _ (.head _))
     have hn' : ¬ S.conflict h g x := fun hc => hn (wf.conflict_symm _ _ _ hc)
-    refine along_cons.2 ⟨hF g h s hv hv' hn' hr.sound.1 h1 (h2 [] _ rfl) (ih [] _ rfl), ?_⟩
+    refine along_cons.2 ⟨hF g h s hv hv' hn' hr.sound.1 (hr.cond g (.head _))
+      (hr.cond h (.tail _ (List.mem_append_right _ (.head _)))) h1 (h2 [] _ rfl) (ih [] _ rfl), ?_⟩
     rw [← wf.put_comm hv hv' hn']
     exact ih
 

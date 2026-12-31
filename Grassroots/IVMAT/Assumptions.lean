@@ -468,6 +468,40 @@ theorem contracts_wf (Ch : Choice W 𝒢 P) : (sysOf W 𝒢 P Ch.rules).WF where
     exact (r.isOver hS.wf n).local_ x.1
   local_subset _ _ h hts := h.subset hts
   local_finite _ h := h.finite
+  local_loose s hs d h := by
+    obtain ⟨h1, h2, h3⟩ := h
+    refine ⟨hs.finite.union (Set.finite_singleton _), ?_, ?_, ?_⟩
+    · rintro a (ha | rfl)
+      · exact hs.primitive a ha
+      · exact h1
+    · rintro a (ha | rfl) b (hb | rfl) hf he
+      · exact hs.functional a ha b hb hf he
+      · rw [he] at hf; exact absurd hf (not_or.2 ⟨h2, h3⟩)
+      · exact absurd hf (not_or.2 ⟨h2, h3⟩)
+      · exact absurd hf (not_or.2 ⟨h2, h3⟩)
+    · rintro a (ha | rfl) hc
+      · exact hs.counted a ha hc
+      · exact absurd hc h3
+  local_put g x s _ hs hd hc := by
+    have hc : ReadyAt W 𝒢 g.1 x.1 s := hc
+    show IsLocalState (sig 𝒢) ((s \ dels W 𝒢 g.1 x.1 s) ∪ adds W 𝒢 g.1 x.1 s)
+    rw [newState_eq]
+    exact Act.produce_isLocalState hS.wf g.2.1 (c := fun _ => s) (fun l hl hag hn => (hc.body l hl hag).2 hn)
+      (fun hcr b hb => (hd (fun a ha ⟨T, hT⟩ => (hc.r3 hcr).2 T (hT ▸ ha)) b hb).2.1) hs
+  undertaken_put g x s hx hc := by
+    have hc : ReadyAt W 𝒢 g.1 x.1 s := hc
+    have hn := sig_not_counted_undertake hS.wf
+    refine ⟨undertakeAtom g.1.contract.text, ?_, _, rfl⟩
+    show _ ∈ (s \ dels W 𝒢 g.1 x.1 s) ∪ adds W 𝒢 g.1 x.1 s
+    rw [newState_eq]
+    refine (mem_produce_iff (fun _ _ _ _ => hn)).2 ?_
+    rcases hc.r2 with h | h
+    · refine .inl ⟨h, fun l hl hneg _ hi => ?_⟩
+      obtain ⟨l0, hl0, rfl⟩ := Act.mem_head_merged (g.2.1.impIn.form hS.wf g.2.1.mem) g.2.1.wellTyped hl
+      refine g.2.1.wf.w1.2.2 l0 hl0 hneg ?_
+      rw [show l0.atom.pred = Pred.undertake from hi.1]
+      exact Or.inl rfl
+    · exact .inr (by simpa [Act.Undertakes, Atom.up, undertakeAtom, textTm, Tm.map] using h)
   add_finite g x s hs := by
     refine ((((List.finite_toSet (g.1.head W (sig 𝒢))).image fun l : GLit Ag => l.atom).preimage
       (f := Atom.up) Atom.up_injective.injOn).union
