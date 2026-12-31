@@ -138,3 +138,5 @@ open Grassroots.Digital
 #print axioms Grassroots.GLP.FReachG.succeeds
 #print axioms Grassroots.GLP.Faults.f_run
 #print axioms Grassroots.GLP.Faults.fact_necessary
+#print axioms Grassroots.GLP.guarded_maglp_so_preservation
+#print axioms Grassroots.GLP.maglp_deduction_with_guards

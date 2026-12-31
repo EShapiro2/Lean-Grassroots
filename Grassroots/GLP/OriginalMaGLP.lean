@@ -512,12 +512,16 @@ def Term.dual (T : Term) : Term := T.bind fun v => .var v.mate
 def hand (q : String) (x : Nat) (T : Term) (G : List (String × MGoal)) : List (String × MGoal) :=
   G.map fun g => if g.1 = q then (g.1, g.2.bind (put (.r x) T)) else g
 
+/-- "`X` is `U` or the tail of the list `U`". -/
+inductive TailOf (x : Nat) : Term → Prop where
+  | here : TailOf x (.var (.w x))
+  | there (t : Term) {u : Term} : TailOf x u → TailOf x (cell t u)
+
 /-- Definition (Multiagent GLP), the transactions.  In Start, "`U` is the person-to-machine stream of
 `p`, and `V` is its machine-to-person stream."  Reduce is stated of the one goal, so the agent is
 that of the goal.  A new variable is of no goal and no assignment of the run so far.  Input has not
-the two conditions on the form of `T`, that it is of the type of `X`, and that it is a list cell if
-`X` is the tail of the person-to-machine stream.
-Difference: widening.  Decisions 136 and 138. -/
+the condition of a typed `M`, that `T` is of the type of `X`.
+Difference: widening.  Decisions 136, 138 and 142. -/
 inductive AStep (M : List Clause) : MA → MA → Prop where
   | start (p : String) (G₁ G₂ : List (String × MGoal)) (σ : List (String × (Nat × Term)))
       (past : Asg) (U V N O : Nat) :
@@ -540,6 +544,7 @@ inductive AStep (M : List Clause) : MA → MA → Prop where
       (σ : List (String × (Nat × Term))) (past : Asg) (S S' T N R : Term) (n n' : Nat) :
       Take q T S S' →
       G₁ ++ (p, .network S' N) :: G₂ = H₁ ++ (q, .network R (.var (.w n))) :: H₂ →
+      T.occ (.r n) = 0 →
       New (MA.seen ⟨G₁ ++ (p, .network S N) :: G₂, σ, past⟩) n' →
       AStep M ⟨G₁ ++ (p, .network S N) :: G₂, σ, past⟩
         ⟨H₁ ++ (q, .network R (.var (.w n'))) :: H₂,
@@ -549,6 +554,7 @@ inductive AStep (M : List Clause) : MA → MA → Prop where
       (past : Asg) (s u : Term) (x : Nat) (T : Term) :
       occs (.w x) [s, u] ≠ 0 → T.NotWriter → (∀ v, T.occ v + T.occ v.mate ≤ 1) →
       (∀ v, T.occ v ≠ 0 → New (MA.seen ⟨G₁ ++ (p, .person s u) :: G₂, σ, past⟩) v.name) →
+      (TailOf x u → ∃ T' y, T = cell T' (.var (.r y))) →
       AStep M ⟨G₁ ++ (p, .person s u) :: G₂, σ, past⟩
         ⟨G₁ ++ (p, .person (s.bind (put (.w x) T.dual)) (u.bind (put (.w x) T.dual))) :: G₂,
           σ ++ [(p, (x, T))], past ++ [(x, T)]⟩
@@ -605,7 +611,9 @@ theorem New.seen {m : MA} {v : Var} (h : New m.seen v.name) :
 
 /-- The claims of the proof: "every variable occurs at most once in `E`, and that for every assignment
 `{X? := T}` added so far, `X` does not occur in `E`, nor does `X?` if the assignment is not pending."
-`E` is the goals of all agents and the terms of the pending assignments, `live`.
+`E` is the goals of all agents and the terms of the pending assignments.  `live` is the list of the
+pending assignments of the paper: each is in the `σ_p` of an agent (`pending`), and the reader of
+each assignment of the run that is not in the list does not occur in `E` (`reader`).
 Difference: none.  Decision 136. -/
 structure AInv (m : MA) (live : Asg) : Prop where
   pending : ∀ p ∈ live, ∃ a, (a, p) ∈ m.sub
@@ -837,7 +845,7 @@ theorem AInv.step {M : List Clause} (hM : ∀ C ∈ M, C.SO) {m m' : MA} {live :
       · have hx : ¬ x = n := fun e => q' e.symm
         have := i.reader n hn (by simp only [doms_append, doms, hx, ite_false] at h ⊢; omega)
         simp only at *; omega
-  | coldCall p q G₁ G₂ H₁ H₂ σ past S S' T N R n n' ht e hf =>
+  | coldCall p q G₁ G₂ H₁ H₂ σ past S S' T N R n n' ht e _ hf =>
     have f : ∀ v : Var, v.name = n' → _ := fun v h => i.fresh (v := v) (by rw [h]; exact hf)
     have tot : ∀ v, occs v (gterms (G₁ ++ (p, .network S N) :: G₂)) =
         occs v (gterms (H₁ ++ (q, .network R (.var (.w n))) :: H₂)) + T.occ v := by
@@ -888,7 +896,7 @@ theorem AInv.step {M : List Clause} (hM : ∀ C ∈ M, C.SO) {m m' : MA} {live :
         reduceCtorEq, ite_false] at *
       refine ⟨by omega, by omega, fun h => ?_⟩
       simp [doms] at h
-  | input p G₁ G₂ σ past s u x T hx hw hT hf =>
+  | input p G₁ G₂ σ past s u x T hx hw hT hf _ =>
     have xT : ∀ v : Var, v.name = x → T.occ v = 0 := by
       intro v h
       refine Classical.byContradiction fun e => ?_
@@ -948,7 +956,7 @@ once in the goals of all agents and the terms of their pending assignments, take
 Difference: none.  Decision 136. -/
 theorem original_maglp_so_preservation {M : List Clause} (hM : ∀ C ∈ M, C.SO) {P : List String}
     {m : MA} (r : AReach M (.start P) m) :
-    (∃ live, AInv m live) ∧ GoalSO (gterms m.goals) := by
+    (∃ pending, AInv m pending) ∧ GoalSO (gterms m.goals) := by
   obtain ⟨live, i⟩ := r.inv hM
   exact ⟨⟨live, i⟩, fun v => by have := i.count v; omega⟩
 
@@ -997,9 +1005,13 @@ theorem AReach.past_mono {M : List Clause} {m m' : MA} (r : AReach M m m') :
   | init => exact fun _ h => h
   | step _ s ih => exact fun p h => s.past_mono p (ih p h)
 
+theorem OReduce.ne {comp : Bool} {P : List Clause} {F : List Term} {c c' : Config}
+    (s : OReduce comp P F c c') : P ≠ [] := by
+  obtain ⟨_, _, _, _, _, _, _, _, _, _, eP, _⟩ := s; simp [eP]
+
 /-- One transaction: each goal of `p` follows from the goals of `p` after it, by clauses of `M`. -/
-theorem AStep.proves {M : List Clause} (hM : ∀ C ∈ M, C.SO) {m m' : MA} {live : Asg}
-    (i : AInv m live) (s : AStep M m m') {θ : Nat → Term} (hθ : Solves θ m'.past) (a : String) :
+theorem AStep.proves {M : List Clause} (hM : ∀ C ∈ M, C.SO) {m m' : MA}
+    (added : ∀ e ∈ m.sub, e.2 ∈ m.past) (so : M ≠ [] → GoalSO (gterms m.goals)) (s : AStep M m m') {θ : Nat → Term} (hθ : Solves θ m'.past) (a : String) :
     ∀ t ∈ goalsOf a m.goals, Proves M ((goalsOf a m'.goals).map (Term.inst θ)) (t.inst θ) := by
   have keep : ∀ {G : List Term} {t : Term}, t ∈ G → Proves M (G.map (Term.inst θ)) (t.inst θ) :=
     fun h => .hyp (List.mem_map.2 ⟨_, h, rfl⟩)
@@ -1013,7 +1025,7 @@ theorem AStep.proves {M : List Clause} (hM : ∀ C ∈ M, C.SO) {m m' : MA} {liv
     · right; split <;> simp [h]
   | reduce p G₁ G₂ A B σ past new s =>
     have sA : ∀ v, A.occ v ≤ 1 := fun v => by
-      have := i.count v
+      have := so s.ne v
       simp only [gterms_append, gterms_cons, occs_append, MGoal.terms, occs] at this; omega
     obtain ⟨new', nl, e, _, _, _, _, _, l⟩ := s.count hM sA
     cases List.append_cancel_left e
@@ -1035,18 +1047,18 @@ theorem AStep.proves {M : List Clause} (hM : ∀ C ∈ M, C.SO) {m m' : MA} {liv
         exact keep (List.mem_append_right _ (List.mem_append_right _ h))
   | communicate p q G σ₁ σ₂ past x T _ =>
     have hT : Solves θ [(x, T)] := by
-      intro r hr; simp at hr; subst hr; exact hθ _ (i.added (p, (x, T)) (by simp))
+      intro r hr; simp at hr; subst hr; exact hθ _ (added (p, (x, T)) (by simp))
     have eq : ∀ t : Term, (t.bind (put (.r x) T)).inst θ = t.inst θ := fun t => by
       rw [← onR_put]; exact inst_bind hT t
     intro t ht
     simp only [goalsOf_hand a q x T eq G]; exact keep ht
-  | coldCall p q G₁ G₂ H₁ H₂ σ past S S' T N R n n' _ e _ =>
+  | coldCall p q G₁ G₂ H₁ H₂ σ past S S' T N R n n' _ e _ _ =>
     intro t ht
     refine keep ?_
     have e := congrArg (goalsOf a) e
     simp only [goalsOf, List.filterMap_append, List.filterMap_cons] at e ht ⊢
     rw [← e]; exact ht
-  | input p G₁ G₂ σ past s u x T _ _ _ _ =>
+  | input p G₁ G₂ σ past s u x T _ _ _ _ _ =>
     intro t ht
     refine keep ?_
     simpa only [goalsOf, List.filterMap_append, List.filterMap_cons] using ht
@@ -1070,7 +1082,7 @@ theorem original_maglp_deduction {M : List Clause} (hM : ∀ C ∈ M, C.SO) {P :
       obtain ⟨_, i⟩ := r'.inv hM
       refine ⟨r'.step s, fun t ht => (h t ht).trans fun u hu => ?_⟩
       obtain ⟨w, hw, rfl⟩ := List.mem_map.1 hu
-      exact s.proves hM i hθ p w hw
+      exact s.proves hM i.added (fun _ v => by have := i.count v; omega) hθ p w hw
   exact key.2
 
 /-- "`r` is acyclic if `σ_r` is": then its assignments have a solution, "a fixed point".

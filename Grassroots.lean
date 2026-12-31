@@ -58,3 +58,4 @@ import Grassroots.GLP.GuardsFaults
 import Grassroots.GLP.GuardsFacts
 import Grassroots.GLP.OriginalDGLP
 import Grassroots.GLP.OriginalMaGLP
+import Grassroots.GLP.GuardsMaGLP
