@@ -24,6 +24,8 @@ structure Sys (Ag Atom Vol A : Type) where
   undertaking : Atom → Prop
   /-- "A local state is a finite set of ground primitive atoms", as the Calculus has it. -/
   isLocal : Set Atom → Prop
+  /-- The atoms of the predicates that are neither functional nor counted. -/
+  loose : Atom → Prop
   parts : A → Set Ag
   guards : A → Set Ag
   /-- "Each implication `C` of a contract of `𝒢` has voters". -/
@@ -76,6 +78,10 @@ inductive SLabel (Ag Vol A : Type)
 subtract the number." -/
 def Sys.produce (S : Sys Ag Atom Vol A) (c : Ag → Set Atom) (g : A) : Ag → Set Atom :=
   fun x => (c x \ S.del g x (c x)) ∪ S.add g x (c x)
+
+/-- What the transaction of `g` produces at `x` from the local state `s`. -/
+def Sys.put (S : Sys Ag Atom Vol A) (x : Ag) (s : Set Atom) (g : A) : Set Atom :=
+  (s \ S.del g x s) ∪ S.add g x s
 
 /-- An act is ready in a configuration of a run "if and only if it is ready at each of its
 participants" (Lemma Locality).
@@ -148,6 +154,14 @@ structure WF (S : Sys Ag Atom Vol A) : Prop where
   local_reach : ∀ s, S.Reach s → ∀ x, S.isLocal (s.conf x)
   local_subset : ∀ s t, S.isLocal s → t ⊆ s → S.isLocal t
   local_finite : ∀ s, S.isLocal s → s.Finite
+  /-- "of predicates that are neither functional nor counted": a local state with such an atom is a local state. -/
+  local_loose : ∀ s, S.isLocal s → ∀ d, S.loose d → S.isLocal (s ∪ {d})
+  /-- An act that is ready at a voter `x` in a local state `s` produces a local state there, by W3 of the Calculus.  If
+  the act creates `x`, then `x` has no undertaking in `s`, and an agent with no undertaking has only deliveries. -/
+  local_put : ∀ g x s, x ∈ S.voters g → S.isLocal s → ((∀ a ∈ s, ¬ S.undertaking a) → ∀ a ∈ s, S.loose a) →
+    S.cond g x s → S.isLocal (S.put x s g)
+  /-- "By R2 of the Calculus each participant of an act has undertaken" its contract, "or undertakes it by the act." -/
+  undertaken_put : ∀ g x s, x ∈ S.voters g → S.cond g x s → ∃ a ∈ S.put x s g, S.undertaking a
   add_finite : ∀ g x s, s.Finite → (S.add g x s).Finite
   conflict_symm : ∀ g g' x, S.conflict g g' x → S.conflict g' g x
   /-- "Two acts conflict at a participant `x` of both if they have the same volition". -/
@@ -185,9 +199,8 @@ structure HasDeliveries (S : Sys Ag Atom Vol A) (Δ : Ag → Set Atom) : Prop wh
   the deliveries. -/
   voter_same : ∀ g m, m ∈ S.voters g → ∀ s D, D ⊆ Δ m →
     S.add g m (s ∪ D) = S.add g m s ∧ S.del g m (s ∪ D) = S.del g m s
-  /-- "of predicates that are neither functional nor counted": a local state with a delivery is a local
-  state. -/
-  local_add : ∀ m s, S.isLocal s → ∀ d ∈ Δ m, S.isLocal (s ∪ {d})
+  /-- "atoms of predicates that are neither functional nor counted" -/
+  loose : ∀ m, ∀ d ∈ Δ m, S.loose d
   /-- "If also `g` is ready at `m` in a local state `s`, then it is ready at `m` in `s ∪ {d}` for each
   delivery `d` at `m`." -/
   keeps : ∀ g m, m ∈ S.voters g → ∀ s, S.isLocal s → ∀ d ∈ Δ m, S.cond g m s → S.cond g m (s ∪ {d})
@@ -209,9 +222,9 @@ theorem _root_.Set.Finite.union_induct {α : Type} {I : Set α → Prop} {D : Se
 variable {S : Sys Ag Atom Vol A} {Δ : Ag → Set Atom}
 
 /-- A local state with finitely many deliveries is a local state. -/
-theorem HasDeliveries.local_union (h : S.HasDeliveries Δ) {m : Ag} {s D : Set Atom} (hs : S.isLocal s)
+theorem HasDeliveries.local_union (h : S.HasDeliveries Δ) (wf : S.WF) {m : Ag} {s D : Set Atom} (hs : S.isLocal s)
     (hf : D.Finite) (hD : D ⊆ Δ m) : S.isLocal (s ∪ D) :=
-  hf.union_induct (fun t _ _ ht d hd => h.local_add m t ht d (hD hd)) hs
+  hf.union_induct (fun t _ _ ht d hd => wf.local_loose t ht d (h.loose m d (hD hd))) hs
 
 /-- An act that is ready at a voter stays ready with the deliveries of a local state. -/
 theorem HasDeliveries.keeps_union (h : S.HasDeliveries Δ) (wf : S.WF) {g : A} {m : Ag}

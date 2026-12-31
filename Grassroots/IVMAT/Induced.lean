@@ -176,7 +176,7 @@ theorem strong_deliveries (wf : S.WF) (hv : ∀ g, S.voters g = S.parts g) :
   recipient_same g m _ _ hm hm' := absurd (hv g ▸ hm) hm'
   voter_del _ _ _ _ _ _ := id
   voter_same g m _ s D hD := by simp [Set.subset_empty_iff.1 hD]
-  local_add _ _ _ _ hd := absurd hd id
+  loose _ _ hd := absurd hd id
   keeps _ _ _ _ _ _ hd := absurd hd id
 
 /-- "The voters of `g` are its participants, so `g` is ready in `c`, by Lemma (Locality).  So the

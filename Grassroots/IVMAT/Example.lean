@@ -30,6 +30,7 @@ def sys : Sys (Fin 2) At Act Act where
   operated _ := False
   undertaking a := a = und
   isLocal s := s.Finite
+  loose _ := True
   parts | undertake x => {x} | _ => Set.univ
   guards | undertake x => {x} | befriend => Set.univ | tell => {0} | greet => ∅
   voters | undertake x => {x} | befriend => Set.univ | tell => {0} | greet => Set.univ
@@ -69,6 +70,15 @@ theorem wf : sys.WF where
   local_reach _ _ _ := Set.toFinite _
   local_subset _ _ _ _ := Set.toFinite _
   local_finite _ h := h
+  local_loose _ _ _ _ := Set.toFinite _
+  local_put _ _ _ _ _ _ _ := Set.toFinite _
+  undertaken_put g x s hx h := by
+    refine ⟨und, ?_, rfl⟩
+    cases g with
+    | undertake y => exact .inr ⟨hx, rfl⟩
+    | befriend => exact .inl ⟨h.1, id⟩
+    | tell => exact .inl ⟨h.1, id⟩
+    | greet => exact .inl ⟨h.1, id⟩
   add_finite _ _ _ _ := Set.toFinite _
   conflict_symm _ _ _ _ := trivial
   conflict_vol _ _ _ _ _ := trivial
@@ -86,7 +96,7 @@ theorem deliveries : sys.HasDeliveries del where
   recipient_add g m _ h h' := by cases g <;> simp [sys, del] at h h' ⊢; exact absurd h h'
   voter_same g m _ _ _ _ := by cases g <;> exact ⟨rfl, rfl⟩
   voter_del _ _ _ _ _ ha := absurd ha id
-  local_add _ _ _ _ _ := Set.toFinite _
+  loose _ _ _ := trivial
   keeps g m h s _ d hd hc := by
     obtain rfl : d = note := hd
     cases g <;> simpa [sys] using hc
