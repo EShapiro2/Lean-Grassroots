@@ -678,7 +678,7 @@ index 7c8b9e9..df14006 100644
      exact (h.voter g m hm).keeps hS (fun d hd => (h.deliveries m d hd).2.2) (hv g m hm)
        (Set.singleton_subset_iff.2 hd) hr
 diff --git a/Grassroots/IVMAT/Complete.lean b/Grassroots/IVMAT/Complete.lean
-index b351cea..26941f8 100644
+index b351cea..5a60745 100644
 --- a/Grassroots/IVMAT/Complete.lean
 +++ b/Grassroots/IVMAT/Complete.lean
 @@ -255,18 +255,19 @@ def classes (S : Sys Ag Atom Vol A) (q : PConf Ag Atom Vol A) (c : Ag → Set At
@@ -741,7 +741,7 @@ index b351cea..26941f8 100644
 -      refine ⟨g, r, x, (h.nos _ _ _ _ h3).2, ?_, hl.symm⟩
 -      rw [← h.app]; exact h4
 +      refine ⟨g, r, x, (h.nos _ _ _ _ h3).2, ?_, (Option.some.inj hl).symm⟩
-+      rw [← h.app]; exact h4.resolve_right (not_not.2 (free_of fun r h5 => Q _ h5))
++      rw [← h.app]; exact h4.resolve_right (fun k => k.2 (free_of fun r h5 => Q _ h5))
      | retracted _ h1 => exact absurd (Q _ h1) id
      | retractOwn _ h1 => exact absurd rfl (h.refused _ _ _ _ h1).2.2.2.1
      | retractDecline _ h1 => exact absurd (Q _ h1) id
@@ -2995,7 +2995,7 @@ index f764675..f34544e 100644
    obtain ⟨o1, o2, o3, o4, o5, o6⟩ := O
    cases hf
 diff --git a/Grassroots/IVMAT/Phases.lean b/Grassroots/IVMAT/Phases.lean
-index 94598ce..5b2b14c 100644
+index 94598ce..747ac63 100644
 --- a/Grassroots/IVMAT/Phases.lean
 +++ b/Grassroots/IVMAT/Phases.lean
 @@ -26,8 +26,6 @@ structure Firsts (S : Sys Ag Atom Vol A) : Prop where
@@ -3048,9 +3048,12 @@ index 94598ce..5b2b14c 100644
    refine ((Does.one s1).trans (.of ?_)).mono (K' := {.retract y r}) (by
      rintro κ rfl; exact .inl rfl)
    generalize hc1 : Function.update (without q Y) y _ = c1
-@@ -288,16 +288,17 @@ theorem mem_refuse {g : A} {p : Ag} {e : Att Ag} {x w : Ag} {b : PAtom Ag Atom V
+@@ -286,18 +286,19 @@ theorem retracts (wf : S.WF) (h : Stage S q c) :
+ omit M in
+ theorem mem_refuse {g : A} {p : Ag} {e : Att Ag} {x w : Ag} {b : PAtom Ag Atom Vol A} :
      b ∈ refuse q g p e x w ↔
-       b ∈ q w ∨ w = p ∧ b = .refused g e x ∨ w = x ∧ b = .recd (.no e g x) := Iff.rfl
+-      b ∈ q w ∨ w = p ∧ b = .refused g e x ∨ w = x ∧ b = .recd (.no e g x) := Iff.rfl
++      b ∈ q w ∨ w = p ∧ b = .refused g e x ∨ w = x ∧ (b = .recd (.no e g x) ∨ b = .unchanged e) := Iff.rfl
  
 -theorem fail_stage [Finite Ag] (wf : S.WF) (ha : Acts S) (F : Firsts S) (h : Stage S q c)
 -    (hs : Still S q c) {p : Ag} {g : A} (hm : MayNow S q p g) (hn : ¬ S.Ready c g) :
@@ -3072,7 +3075,29 @@ index 94598ce..5b2b14c 100644
    rw [← h.app] at hcx
    have J := h.reach.joined wf M
    have hj : ∀ x ∈ S.voters g, .joined ∈ q x := by
-@@ -373,8 +374,8 @@ theorem fail_stage [Finite Ag] (wf : S.WF) (ha : Acts S) (F : Firsts S) (h : Sta
+@@ -323,10 +324,11 @@ theorem fail_stage [Finite Ag] (wf : S.WF) (ha : Acts S) (F : Firsts S) (h : Sta
+   have hne : ∀ w, .joined ∈ q w → ¬ (¬ S.person w ∧ c w = ∅) := by
+     rintro w hw ⟨h6, h7⟩; rw [h.empty w h6 h7] at hw; exact hw
+   refine ⟨_, ⟨hd.reach h.reach, ?_, happ, ?_, ?_, ?_, ?_, ?_⟩, ?_, ?_, hd⟩
+-  · rintro w b (hb | ⟨rfl, rfl⟩ | ⟨rfl, rfl⟩)
++  · rintro w b (hb | ⟨rfl, rfl⟩ | ⟨rfl, rfl | rfl⟩)
+     · exact h1 w b hb
+     · trivial
+     · exact rfl
++    · trivial
+   · intro w hw; exact .inl ((same w .joined trivial).2 (h.person w hw))
+   · intro w h6 h7
+     have h8 : w ≠ p := by rintro rfl; exact hne _ (hj _ (by
+@@ -340,7 +342,7 @@ theorem fail_stage [Finite Ag] (wf : S.WF) (ha : Acts S) (F : Firsts S) (h : Sta
+     · obtain ⟨a1, a2, a3, a4, a5⟩ := h.refused _ _ _ _ hh
+       exact ⟨a1, a2, a3, a4, .inl ((same _ (.recd _) trivial).2 a5)⟩
+     · simp at hh; obtain ⟨rfl, rfl, rfl⟩ := hh
+-      exact ⟨hu, rfl, hx, hxp, .inr (.inr ⟨rfl, rfl⟩)⟩
++      exact ⟨hu, rfl, hx, hxp, .inr (.inr ⟨rfl, .inl rfl⟩)⟩
+     · simp at hh
+   · intro w g' r y hh
+     simp only [mem_refuse, same w (.recd _) trivial] at hh
+@@ -373,8 +375,8 @@ theorem fail_stage [Finite Ag] (wf : S.WF) (ha : Acts S) (F : Firsts S) (h : Sta
  
  /-- "Second, `r` has the failing round of each pair `(p, g)` of number at most `j` such that `g` has
  no guard, `p` may now propose `g`, and `g` is not ready in `c^j`." -/
@@ -3083,7 +3108,7 @@ index 94598ce..5b2b14c 100644
      ∃ q', Stage S q' c ∧ Still S q' c ∧
        Does S {κ | ∃ p g, (p, g) ∈ V ∧ MayNow S q p g ∧ ¬ S.Ready c g ∧ κ = .propose p g}
          ⟨q, ∅⟩ [] ⟨q', ∅⟩ := by
-@@ -390,12 +391,13 @@ theorem fails [Finite Ag] (wf : S.WF) (ha : Acts S) (F : Firsts S) (h : Stage S
+@@ -390,12 +392,13 @@ theorem fails [Finite Ag] (wf : S.WF) (ha : Acts S) (F : Firsts S) (h : Stage S
      obtain ⟨q', h1, h2, h3, h4⟩ := ih
      obtain ⟨p, g⟩ := a
      by_cases hm : MayNow S q p g ∧ ¬ S.Ready c g
@@ -3100,6 +3125,41 @@ index 94598ce..5b2b14c 100644
        refine ⟨q'', k1, k2, ?_, (h4.trans k4).mono ?_⟩
        · intro p' g' r y hh
          rcases k3 _ _ _ _ hh with hh | ⟨rfl, rfl⟩
+@@ -412,13 +415,14 @@ theorem fails [Finite Ag] (wf : S.WF) (ha : Acts S) (F : Firsts S) (h : Stage S
+ /-! ## The third part: the round of an act -/
+ 
+ omit M in
+-theorem made_other {g : A} {x : Ag} {b : PAtom Ag Atom Vol A} (hb : ∀ a, b ≠ .app a) :
++theorem made_other {g : A} {x : Ag} {b : PAtom Ag Atom Vol A} (hb : ∀ a, b ≠ .app a) (hb' : ∀ r, b ≠ .unchanged r) :
+     b ∈ made S q g x ↔ b ∈ q x := by
+   unfold made
+   split
+   · have h1 : b ∉ PAtom.app '' S.del g x (q x).app := by rintro ⟨a, -, rfl⟩; exact hb a rfl
+     have h2 : b ∉ PAtom.app '' S.add g x (q x).app := by rintro ⟨a, -, rfl⟩; exact hb a rfl
+-    simp only [Set.mem_union, Set.mem_sdiff, h1, h2, not_false_eq_true, and_true, or_false]
++    have h3 : b ∉ Set.range (PAtom.unchanged : Att Ag → PAtom Ag Atom Vol A) := by rintro ⟨r, rfl⟩; exact hb' r rfl
++    simp only [Set.mem_union, Set.mem_sdiff, h1, h2, h3, or_false, not_false_eq_true, and_true]
+   · rfl
+ 
+ omit M in
+@@ -609,7 +613,7 @@ theorem act_stage [Finite Ag] (wf : S.WF) (hh : ∀ g x s, S.cond g x s → S.co
+   have hmade : ∀ x b, (match b with | .refused _ _ _ | .recd _ => True | _ => False) →
+       (b ∈ made S q' g x ↔ b ∈ q x) := by
+     intro x b hb
+-    rw [made_other (by rintro a rfl; exact hb), same x b (by cases b <;> simp at hb ⊢),
++    rw [made_other (by rintro a rfl; exact hb) (by rintro a rfl; exact hb), same x b (by cases b <;> simp at hb ⊢),
+       h4 x b (by cases b <;> simp at hb ⊢)]
+   have hd := h8.trans ((Goes.one k0).trans k4)
+   refine ⟨made S q' g, ⟨hd.reach h.reach, k1.made g, ?_, ?_, ?_, ?_, ?_, ?_⟩, ?_, ((Does.of h8).trans ((Does.one k0).trans (.of k4))).mono ?_⟩
+@@ -617,7 +621,7 @@ theorem act_stage [Finite Ag] (wf : S.WF) (hh : ∀ g x s, S.cond g x s → S.co
+     rw [made_app wf, show (q' x).app = c x by
+       rw [← happ]; ext a; exact same x (.app a) trivial]; rfl
+   · intro x hx
+-    rw [made_other (by simp), same x .joined trivial]
++    rw [made_other (by simp) (by simp), same x .joined trivial]
+     exact h5 x (h.person x hx)
+   · intro x hx hx'
+     by_cases hxp : x ∈ S.parts g
 diff --git a/Grassroots/IVMAT/Proposals.lean b/Grassroots/IVMAT/Proposals.lean
 index d61e9f3..9cbf752 100644
 --- a/Grassroots/IVMAT/Proposals.lean
@@ -3497,7 +3557,7 @@ index 34b34f7..bdff862 100644
    case closeAbort => exact R.closeAbort K wf h _ hf
    case wound => exact R.woundR K wf h _ hf
 diff --git a/Grassroots/IVMAT/Rounds.lean b/Grassroots/IVMAT/Rounds.lean
-index 4fb0d80..98ff035 100644
+index 4fb0d80..6f4ae66 100644
 --- a/Grassroots/IVMAT/Rounds.lean
 +++ b/Grassroots/IVMAT/Rounds.lean
 @@ -20,11 +20,17 @@ def PLabel.takes : PLabel Ag Vol A → List A
@@ -3531,6 +3591,22 @@ index 4fb0d80..98ff035 100644
  
  theorem Goes.quietly {s t u : PState Ag Atom Vol A} {as : List A} (h : Goes S s [] t)
      (h' : Goes S t as u) : Goes S s as u := h.trans h'
+@@ -66,12 +72,12 @@ theorem Goes.each [Finite Ag] {s : Set Ag → PState Ag Atom Vol A} (V : Set Ag)
+ 
+ /-- The atoms that an agent `x` may have in a quiet state. -/
+ def QAtom (x : Ag) : PAtom Ag Atom Vol A → Prop
+-  | .app _ | .joined | .count _ | .met _ | .started _ | .maker _ | .refused _ _ _ => True
++  | .app _ | .joined | .count _ | .met _ | .started _ | .maker _ | .refused _ _ _ | .unchanged _ => True
+   | .recd (.no _ _ y) => y = x
+   | _ => False
+ 
+-/-- "Each atom of the protocol at an agent is of `count`, `rec`, `refused`, `met`, `started` or
+-`maker`.  Each message in the record of an agent is a vote no of that agent."
++/-- "each atom of the protocol at an agent is of `count`, `rec`, `refused`, `unchanged`, `met`, `started` or
++`maker`, and each message in the record of an agent is a vote no of that agent"
+ Difference: none. -/
+ def Quiet (c : PConf Ag Atom Vol A) : Prop := ∀ x b, b ∈ c x → QAtom x b
+ 
 @@ -163,14 +169,14 @@ theorem yes_step {q : PConf Ag Atom Vol A} (hq : Quiet q) {g : A} {p : Ag} {e :
        (by
          have : (c2 y).app = (q y).app := by ext a; rw [e2]; simp [PLoc.app, wAt]
@@ -3549,6 +3625,15 @@ index 4fb0d80..98ff035 100644
    refine h3.quietly ?_
    -- the vote arrives
    generalize hc3 : Function.update c2 y _ = c3
+@@ -214,7 +220,7 @@ theorem yes_step {q : PConf Ag Atom Vol A} (hq : Quiet q) {g : A} {p : Ag} {e :
+ variable (S) in
+ /-- The local states that the head of `g` produces. -/
+ noncomputable def made (q : PConf Ag Atom Vol A) (g : A) : PConf Ag Atom Vol A := fun x =>
+-  if x ∈ S.parts g then (q x \ .app '' S.del g x (q x).app) ∪ .app '' S.add g x (q x).app else q x
++  if x ∈ S.parts g then (q x \ (.app '' S.del g x (q x).app ∪ Set.range .unchanged)) ∪ .app '' S.add g x (q x).app else q x
+ 
+ theorem Quiet.made {q : PConf Ag Atom Vol A} (hq : Quiet q) (g : A) : Quiet (made S q g) := by
+   intro x b hb
 @@ -357,6 +363,7 @@ theorem attempt_go {q : PConf Ag Atom Vol A} (hq : Quiet q) {g : A} {p : Ag} (hp
      (by simp [hjp])
      (.propose (g := g) (k := k) hp (by simpa [wAt] using hk) (fun h => .inl (by simp [wAt, h]))
@@ -3572,7 +3657,16 @@ index 4fb0d80..98ff035 100644
              rcases h with ⟨rfl, -⟩ | h
              · simp [Att.Older]
              · exact absurd (Q _ h) id)) rfl
-@@ -532,14 +539,14 @@ theorem fail_first {q : PConf Ag Atom Vol A} (hq : Quiet q) {g : A} {p x : Ag} {
+@@ -503,7 +510,7 @@ noncomputable def fConf (S : Sys Ag Atom Vol A) (q : PConf Ag Atom Vol A) (g : A
+   if w = p then q p ∪ {.refused g e x} ∪
+       {b | ∃ z ∈ S.voters g, z ≠ p ∧ z ≠ x ∧ z ∉ Z ∧ b = .send (.att e g) z} ∪
+       {b | ∃ z ∈ S.voters g, z ≠ p ∧ z ∉ Z ∧ b = .send (.abort e) z}
+-  else if w = x then q x ∪ {.recd (.no e g x)} ∪ {b | x ∉ Z ∧ b = .voted e}
++  else if w = x then q x ∪ {.recd (.no e g x), .unchanged e} ∪ {b | x ∉ Z ∧ b = .voted e}
+   else q w
+ 
+ theorem fail_first {q : PConf Ag Atom Vol A} (hq : Quiet q) {g : A} {p x : Ag} {K : ℕ}
+@@ -532,17 +539,18 @@ theorem fail_first {q : PConf Ag Atom Vol A} (hq : Quiet q) {g : A} {p x : Ag} {
        (by
          have : (c1 x).app = (q x).app := by ext a; rw [ey]; simp [PLoc.app]
          rw [this]; exact hc)
@@ -3589,7 +3683,48 @@ index 4fb0d80..98ff035 100644
 +        · intro k a g' h _; rw [ey] at h; simp at h; exact absurd (Q _ h) id)) rfl
    refine (Goes.one h2).quietly ?_
    generalize hc2 : Function.update c1 x _ = c2
-   have ey2 : c2 x = q x ∪ {.recd (.no ⟨p, K, 1⟩ g x), .voted ⟨p, K, 1⟩, .send (.no ⟨p, K, 1⟩ g x) p} := by
+-  have ey2 : c2 x = q x ∪ {.recd (.no ⟨p, K, 1⟩ g x), .voted ⟨p, K, 1⟩, .send (.no ⟨p, K, 1⟩ g x) p} := by
++  have ey2 : c2 x = q x ∪ {.recd (.no ⟨p, K, 1⟩ g x), .voted ⟨p, K, 1⟩, .unchanged ⟨p, K, 1⟩,
++      .send (.no ⟨p, K, 1⟩ g x) p} := by
+     rw [← hc2]; simp only [Function.update_self, ey]
+     ext b
+     have h5 : ∀ r g, .recd (.att r g) ∉ q x := fun _ _ h => Q _ h
+@@ -552,7 +560,7 @@ theorem fail_first {q : PConf Ag Atom Vol A} (hq : Quiet q) {g : A} {p x : Ag} {
+     (by rw [ey2]; simp [hjx]) (by rw [ez2 p hxp.symm, ep]; simp [hjp]) (by rw [ey2]; simp)
+   refine h3.quietly ?_
+   generalize hc3 : Function.update (Function.update c2 x _) p _ = c3
+-  have ey3 : c3 x = q x ∪ {.recd (.no ⟨p, K, 1⟩ g x), .voted ⟨p, K, 1⟩} := by
++  have ey3 : c3 x = q x ∪ {.recd (.no ⟨p, K, 1⟩ g x), .voted ⟨p, K, 1⟩, .unchanged ⟨p, K, 1⟩} := by
+     rw [← hc3]; simp only [Function.update_apply, hxp, ite_false, ite_true, ey2]
+     ext b
+     have h5 : ∀ μ z, .send μ z ∉ q x := fun _ _ h => Q _ h
+@@ -594,7 +602,7 @@ theorem fail_close {q : PConf Ag Atom Vol A} (hq : Quiet q) {g : A} {p x : Ag} {
+       (by simp [fConf, hjp]) (by simp [fConf, hzp, hjz]) (by simp [fConf, hz, hzp, hzZ])
+     refine h1.quietly ?_
+     generalize hc1 : Function.update (Function.update (fConf S q g p e z Z) p _) z _ = c1
+-    have ez : c1 z = q z ∪ {.recd (.no e g z), .voted e, .recd (.abort e)} := by
++    have ez : c1 z = q z ∪ {.recd (.no e g z), .voted e, .unchanged e, .recd (.abort e)} := by
+       rw [← hc1]; simp only [Function.update_self, fConf, hzp, ite_false, ite_true]
+       ext b; simp [hzZ]; grind
+     have h2 := loc_go (S := S) (c := c1) (x := z) (l := .closeAbort e) (by rw [ez]; simp [hjz])
+@@ -649,7 +657,7 @@ theorem fail_close {q : PConf Ag Atom Vol A} (hq : Quiet q) {g : A} {p x : Ag} {
+ 
+ /-- The local states after the failing round. -/
+ def refuse (q : PConf Ag Atom Vol A) (g : A) (p : Ag) (e : Att Ag) (x : Ag) : PConf Ag Atom Vol A :=
+-  fun w => q w ∪ {b | w = p ∧ b = .refused g e x ∨ w = x ∧ b = .recd (.no e g x)}
++  fun w => q w ∪ {b | w = p ∧ b = .refused g e x ∨ w = x ∧ (b = .recd (.no e g x) ∨ b = .unchanged e)}
+ 
+ /-- "The failing round of `p` and `g`."  Its first transition is Propose of `g` by `p`. -/
+ theorem fail_go [Finite Ag] (wf : S.WF) {q : PConf Ag Atom Vol A} (hq : Quiet q) {g : A} {p x : Ag}
+@@ -683,7 +691,7 @@ theorem fail_go [Finite Ag] (wf : S.WF) {q : PConf Ag Atom Vol A} (hq : Quiet q)
+     split
+     · subst_vars; simp [hxp.symm]; grind
+     · split
+-      · subst_vars; simp [hxp, hx]
++      · subst_vars; simp [hxp, hx]; tauto
+       · simp [*]
+   rwa [hfin] at g3
+ 
 diff --git a/Grassroots/IVMAT/Runs.lean b/Grassroots/IVMAT/Runs.lean
 index b3afdf2..74e2df9 100644
 --- a/Grassroots/IVMAT/Runs.lean
