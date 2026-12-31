@@ -1,6 +1,6 @@
 /-
 The grassroots contracts calculus, Definition (Syntax), W5: what the condition gives.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit b0fd3ecf, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 8fec415b, sections/01b-contract-object.tex.
 An act with no guard that is ready changes the configuration.  The paper does not state it.
 -/
 import Grassroots.Calculus.Observations

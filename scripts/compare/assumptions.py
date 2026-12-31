@@ -131,8 +131,10 @@ for sphere in ('abstract', 'digital'):
                     ph, a = it.rsplit(' = ', 1)
                     c.voc.append((ph.strip(), a.strip()))
             elif m and m[1] in KINDS:
+                own = {ph for ph, _ in c.voc}
                 for s in split_top(m[2].rstrip().rstrip('.'), ';'):
-                    c.kinds[m[1]].add(s)
+                    parts = s.split(', ')     # the paper has `Functional: s, ...', and the contracts have a semicolon too
+                    c.kinds[m[1]] |= set(parts) if s not in own and set(parts) <= own else {s}
         ln = re.sub(r'\s*\([^()]*\)', '', c.line).rstrip('.')
         c.inh, c.sub = [], []
         for part in re.split(r',? and (?=inherits|is a subcontract)|; ', ln[len(c.name):] if ln.startswith(c.name) else ''):
@@ -608,7 +610,7 @@ def under(kind, top):
 
 # the acts of a person that a ward takes too, by its own will: it leaves a group, removes a member of its group
 # (Groups:3), and leaves an organisation (Enrolment:2)
-BY_A_WARD = re.compile(r'(Digital )?(Groups:3\S*( .*)? (Leave|Remove)|Organisation:3\S*( .*)? Leave)$')
+BY_A_WARD = re.compile(r'(Digital )?(Groups:3\S*( .*)? (Leave|Remove)|Organisation:3\S*( .*)? Leave)$|Rendezvous:4 Tell of server$')    # by a guardian too
 
 
 def sayer(says, acts):
@@ -755,6 +757,7 @@ NOT_OF_THE_ACT = {
     'Making Together:1 Bob friend': 'the friend is of Add maker',
     'Mute:1 Bob member': 'Unmute ends a mute',
     'Mute:1 Carol member': 'Unmute ends a mute, and Leader mute is of a member that the leader lists',
+    'Rendezvous:4 Bob ward': 'Tell of server, Show permission and Guardian withdraw are of a ward, and in the others Bob is a party',
     'Roll Call:3 Alice member': 'Alice has posted in the group',
     'Safe Places:1 Alice guardian': 'the guardian is of Declare safe',
     'Groups:3 Alice leader': 'Leave: Bob is a member of the group of Alice',

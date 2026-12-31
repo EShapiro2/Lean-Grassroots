@@ -7,9 +7,9 @@ def:digital-contracts	Its terms of the type contract have the canonical text of 
 def:digital-contracts	The set $\mathcal{G}^D$ has the contracts Digital $G$ for $G \in \mathcal{G}$, no two of them with the same canonical text.
 def:mu	The map $\mu$ carries the canonical text of Digital $G$ to that of $G$, for each $G \in \mathcal{G}$, as a value of the type contract, also inside a compound term, and as the text of a predicate.
 def:mu	A predicate that Digital $G$ declares, other than $\mathit{person}$, is the pair of its canonical text and a name (S3 of the Calculus).
-def:mu	So $\mu$ is applied to atoms, local states, configurations, volitions, states, transitions and runs.
-def:mu	An act of Digital $G$ is carried to an act taken with $G$.
-def:transaction	The \emph{transaction} of an act is its contract and its ground instance.
+def:mu	So $\mu$ is applied to atoms, implications, local states, configurations, volitions, states, transitions and runs, with $\mu(\langle C, A \vdash h \rangle) = \langle \mu(C), A \vdash \mu(h) \rangle$.
+def:mu	An act of $C$ and of Digital $G$ is carried to an act of $\mu(C)$ and of $G$.
+def:transaction	The \emph{transaction} of an act is its contract, its implication and its ground instance.
 def:transaction	If the term of the act is attested, or has an attested phrase, its transaction is \emph{signed} by each guard of the act, with the private key of the guard.
 def:correct	Let $\mathcal{H}$ be a set of contracts as in Definition Set of contracts of the Calculus.
 def:correct	For each finite nonempty $P \subset \Pi$, let $\nu$ map the transitions of $\mathcal{H}$ over $P$ to transitions of $\mathcal{G}$ over $P$, such that a transition and its image:

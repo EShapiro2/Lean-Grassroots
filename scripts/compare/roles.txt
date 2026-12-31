@@ -856,6 +856,17 @@ Provenance Groups:1 Agent message: Bob
 Rendezvous:2 Sign link: Dave, of the kind service
 Rendezvous:4 Permit: Dave, of the kind service
 Rendezvous:4 Withdraw: Dave, of the kind service
+Rendezvous:4 Guardian withdraw: Bob
+Rendezvous:4 Guardian withdraw: Dave, of the kind service
+Rendezvous:4 Permit: Alice
+Rendezvous:4 Permit: Bob
+Rendezvous:4 Reach: Alice
+Rendezvous:4 Reach: Bob
+Rendezvous:4 Show permission: Bob
+Rendezvous:4 Show permission: Carol
+Rendezvous:4 Show permission: Dave, of the kind service
+Rendezvous:4 Tell of server: Bob
+Rendezvous:4 Withdraw: Bob
 Roll Call:1 Show leaving: Carol
 Roll Call:1 Show member: Carol
 Roll Call:3 Clear: Carol

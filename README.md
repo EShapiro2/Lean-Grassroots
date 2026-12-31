@@ -6,7 +6,7 @@ Check: `sh scripts/check.sh`.
 
 ## Grassroots Contracts Calculus
 
-Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `b0fd3ecf` of its branch `revision` (2026-12-31), the whole paper compared, which Udi has not yet approved.  Lean: `Grassroots/Calculus/`.  A row says where Lean has less than the paper, and the rows with "not in Lean" are not proved.
+Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `8fec415b` of its branch `revision` (2026-12-31), the whole paper compared, which Udi has not yet approved.  Lean: `Grassroots/Calculus/`.  A row says where Lean has less than the paper, and the rows with "not in Lean" are not proved.
 
 Lean is wider than the paper in one thing that each theorem has: a declaration of a predicate has no number and no types of its arguments, so an atom is not checked against it (`Decl`, decision 110).
 
@@ -74,7 +74,7 @@ The examples of the paper, as theorems (`Examples.lean`, `ExampleRun.lean`), for
 
 ## Digital Realisation of Grassroots Contracts
 
-Source: `EShapiro2/DigitalRealisation-of-Grassroots-Contracts`, commit `c8431502` of its branch `revision` (2026-12-31), which Udi has not yet approved.  Lean: `Grassroots/Digital/`.
+Source: `EShapiro2/DigitalRealisation-of-Grassroots-Contracts`, commit `bc921ad` of its branch `revision` (2026-12-31), which Udi has not yet approved.  Lean: `Grassroots/Digital/`.
 
 | Statement of the paper | Lean | State |
 |---|---|---|
@@ -195,7 +195,7 @@ Source: `EShapiro2/IVMAT`, commit `3d5c123` of its branch `revision` (2026-12-31
 
 ## Child-Safe Social Networking (CSSN)
 
-Source: `EShapiro2/SGLP`, commit `0f7c5ba` of its branch `revision` (2026-12-31), and the contracts Children and Child Browsing of `EShapiro2/Children`, commit `bf6abfd`.  Udi has not yet approved it.  Lean: `Grassroots/CSSN/`.  The statements are proved of the contracts, in the runs of the Calculus (decisions 193 to 200).
+Source: `EShapiro2/SGLP`, commit `2f74a82` of its branch `revision` (2026-12-31), and the contracts Children and Child Browsing of `EShapiro2/Children`, commit `bf6abfd`.  Udi has not yet approved it.  Lean: `Grassroots/CSSN/`.  The statements are proved of the contracts, in the runs of the Calculus (decisions 193 to 200).
 
 | Statement of the paper | Lean | State |
 |---|---|---|

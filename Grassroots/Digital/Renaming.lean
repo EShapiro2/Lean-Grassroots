@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts: The Digital Sphere, Section 3: Definition (Correct digital realisation),
 Theorem (Digital realisation) and Corollary (Atomic transactions).
-Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit bd862e09, main.tex.
+Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit bc921ad, main.tex.
 -/
 import Grassroots.Digital.RetextSetting
 import Grassroots.Calculus.VolitionGuarded
@@ -81,7 +81,8 @@ theorem Label.retext_cancel {f g ν ν' : String → String} (h : ∀ s, g (f s)
 variable (μ ν : String ≃ String) {W : World TS Ag} {𝒢 : Set (Contract TS)} {P : Set Ag}
 
 /-- `μ` of a transition.
-"So `μ` is applied to atoms, local states, configurations, volitions, states, transitions and runs."
+"So `μ` is applied to atoms, implications, local states, configurations, volitions, states, transitions and
+runs, with `μ(⟨C, A ⊢ h⟩) = ⟨μ(C), A ⊢ μ(h)⟩`."
 Difference: none. -/
 def mu (P : Set Ag) (t : Trans (W.pull μ) (digitalSet μ ν 𝒢) P) : Trans W 𝒢 P where
   src := t.src.retext μ

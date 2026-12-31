@@ -2,8 +2,8 @@
 An implication with other canonical texts is well-formed if the implication is.  Grassroots
 Contracts: The Digital Sphere, Section 3, Definition (Digital contracts): "For each `G ∈ 𝒢`,
 Digital `G` is `G` with Digital `G′` in place of each contract `G′`".
-Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit bd862e09, main.tex; and
-EShapiro2/GCC-Grassroots-Contracts-Calculus, commit b0fd3ecf, sections/01b-contract-object.tex.
+Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit bc921ad, main.tex; and
+EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 8fec415b, sections/01b-contract-object.tex.
 -/
 import Grassroots.Digital.Retext
 

@@ -5,7 +5,7 @@ predicates such that a computable atom `s` is true of an agent in a local state 
 is true of the agent in `μ` of that local state."  Here the map is a one-to-one map `e` of the
 strings onto the strings, and a run of a set of contracts is carried to a run of the set of the
 contracts with `e(T)` for each canonical text `T`.
-Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit bd862e09, main.tex.
+Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit bc921ad, main.tex.
 -/
 import Grassroots.Digital.RetextImp
 
@@ -72,7 +72,7 @@ theorem World.pull_pull (W : World TS Ag) (e : String ≃ String) :
 /-! ## Acts -/
 
 /-- An act with `f(T)` for each canonical text `T`.
-"An act of Digital `G` is carried to an act taken with `G`."
+"An act of `C` and of Digital `G` is carried to an act of `μ(C)` and of `G`."
 Difference: representation.  Decision 40. -/
 def Act.retext (f ν : String → String) (a : Act TS Ag) : Act TS Ag :=
   ⟨a.contract.retext f ν, a.imp.retext f, fun x => (a.val x).retext f⟩
@@ -161,8 +161,9 @@ end ActFacts
 
 /-! ## Configurations, volitions and states -/
 
-/-- A configuration with `f(T)` for each canonical text `T`: "So `μ` is applied to atoms, local
-states, configurations, volitions, states, transitions and runs."
+/-- A configuration with `f(T)` for each canonical text `T`: "So `μ` is applied to atoms,
+implications, local states, configurations, volitions, states, transitions and runs, with
+`μ(⟨C, A ⊢ h⟩) = ⟨μ(C), A ⊢ μ(h)⟩`."
 Difference: none. -/
 def retextConf (f : String → String) (c : Config Ag) : Config Ag := fun p => Atom.retext f '' c p
 

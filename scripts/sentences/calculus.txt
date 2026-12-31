@@ -137,7 +137,7 @@ def:ground-act	Its literals are $p{:}s$ and $\neg p{:}s$, with $p$ an agent and 
 def:ground-act	Let $C'$ be $C$ with one variable in place of each set of variables over agents with the same value, and without its head atoms $x{:}\varphi(x)$ of reflexive predicates.
 def:ground-act	The ground instance is \emph{proper} if each two variables over agents with the same value are possibly one, and $C'$ is well-formed and creates the agents that $C$ creates.
 def:ground-act	A proper ground instance of an implication $C$ of $G$ in $\mathcal{G}$, taken with $C$ and $G$, is an \emph{act} of $C$ and of $G$.
-def:ground-act	Two proper ground instances of one implication with the same head, body, guards, participants and created agents are one act.
+def:ground-act	Two acts of $C$ and of $G$ with the same head, body, guards, participants and created agents are one.
 def:computable	A computable predicate has an algorithm that determines, for each agent $p$, each local state of $p$ and each of its ground atoms, whether the atom is true of $p$ in that local state.
 def:computable	This depends only on the atoms in the local state of the predicates of the contract that declares the computable predicate.
 def:computable	If the predicate is functional, at most one of its ground atoms $\varphi(t_1, \ldots, t_k, v)$ is true of $p$ in a local state for each $t_1, \ldots, t_k$.

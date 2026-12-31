@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 3.2, Definition (Operational semantics).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit b0fd3ecf, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 8fec415b, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Syntax
 
@@ -203,8 +203,7 @@ each universally quantified variable.  By decision 137. -/
 def Agree (a b : Act TS Ag) : Prop :=
   a.contract = b.contract ∧ a.imp = b.imp ∧ ∀ x ∈ a.imp.vars, a.val x = b.val x
 
-/-- "Two proper ground instances of one implication with the same head, body, guards, participants and created
-agents are one act."  The implication is of one contract.
+/-- "Two acts of `C` and of `G` with the same head, body, guards, participants and created agents are one."
 Difference: none.  Decisions 157, 215. -/
 structure Same (S : Sig TS) (a b : Act TS Ag) : Prop where
   contract : a.contract = b.contract
