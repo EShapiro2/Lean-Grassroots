@@ -1,425 +1,107 @@
 % The rows of the Lean formalisation of Grassroots Contracts: The Digital Sphere.
 % Made by scripts/tables.py of EShapiro2/Lean-Grassroots; do not edit.
-% The paper: EShapiro2/DigitalRealisation-of-Grassroots-Contracts at 3d22ca37732a536dea0c97b8db05e8c5462bc9d1.
-% The formalisation: EShapiro2/Lean-Grassroots at 589fe6a1e14d4532fd534f704e212fc27b526a94.
+% The paper: EShapiro2/DigitalRealisation-of-Grassroots-Contracts at c843150250c6b02a47d1691fd0acf296be0d5811.
+% The formalisation: EShapiro2/Lean-Grassroots at 63b5e47eaf50166c6f0c1565dee12e2daa6bb742 (with changes not committed).
 % The file that inputs this one defines \LeanTable, \LeanRow, \LeanNotFormalised, LeanSentences, LeanDecl
 % (a verbatim environment) and \LeanArgument, and the macros of the paper.
-\LeanTable{digital}{EShapiro2/DigitalRealisation-of-Grassroots-Contracts}{3d22ca37732a536dea0c97b8db05e8c5462bc9d1}{EShapiro2/Lean-Grassroots}{589fe6a1e14d4532fd534f704e212fc27b526a94}
+\LeanTable{digital}{EShapiro2/DigitalRealisation-of-Grassroots-Contracts}{c843150250c6b02a47d1691fd0acf296be0d5811}{EShapiro2/Lean-Grassroots}{63b5e47eaf50166c6f0c1565dee12e2daa6bb742}
 
-\LeanRow{Grassroots.Digital.Sphere.Represented}{def}{Grassroots/Digital/Acts.lean}{68}{none}{}
+\LeanRow{Grassroots.Digital.SameRule}{def}{Grassroots/Digital/Renaming.lean}{29}{none}{}
 \begin{LeanSentences}
-\LeanSource{Definition}{Digital configurations, projection}{def:projection}
-A person $p$ of $P$ is \emph{represented} in $c$ if $\mathit{proxy}(h(p)) \in c_p$.
+\LeanSource{Definition}{Correct digital realisation}{def:correct}
+For each finite nonempty $P \subset \Pi$, let $\nu$ map the transitions of $\mathcal{H}$ over $P$ to transitions of $\mathcal{G}$ over $P$, such that a transition and its image:
+are by the same rule;
+are of the same agent, if the rule is Will or Unwill;
+take acts with the same participants and the same guards, if the rule is Act.
 \end{LeanSentences}
 \begin{LeanDecl}
-def Represented (c : Config Ag) (p : Ag) : Prop := X.proxyAtom (X.h p) ∈ c p
+def SameRule (W' W : World TS Ag) : Label TS Ag → Label TS Ag → Prop
+  | .will p _, .will q _ => p = q
+  | .unwill p _, .unwill q _ => p = q
+  | .act a, .act b => a.participants W' = b.participants W ∧ a.guards W' = b.guards W
+  | _, _ => False
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Digital.Sphere.read}{def}{Grassroots/Digital/Acts.lean}{78}{representation}{28}
+\LeanRow{Grassroots.Digital.Carries}{def}{Grassroots/Digital/Renaming.lean}{45}{representation}{14}
 \begin{LeanSentences}
-\LeanSource{Definition}{Digital configurations, projection}{def:projection}
-Let $c$ be a configuration over $P^h$.
-The \emph{reading} of $c$ is the configuration $\tilde{c}$ over $P$ with $\tilde{c}_p = c_{h(p)} \setminus \{\mathit{proxy\_of}(p), \mathit{undertake}(T_P)\}$ for each person $p$, with $T_P$ the canonical text of Digital Proxy, and $\tilde{c}_p = c_p$ for each other $p$.
-The \emph{projection} $\alpha(c)$ of $c$ is the configuration $\mu(\tilde{c})$ over $P$.
+\LeanSource{Definition}{Correct digital realisation}{def:correct}
+The map $\nu$ is applied to a run at each transition.
 \end{LeanSentences}
 \begin{LeanDecl}
-noncomputable def read (c : Config Ag) : Config Ag := fun p =>
-  if p ∈ X.P then
-    if W.person p then c (X.h p) \ {X.proxyOfAtom p, undertakeAtom X.proxyText} else c p
-  else ∅
+def Carries (ν : Trans W' ℋ P → Trans W 𝒢 P) (r : Run W' ℋ P) (r' : Run W 𝒢 P) : Prop :=
+  ∀ n, (r.label n = none → r'.label n = none) ∧
+    ∀ l (h : r.label n = some l), ∃ l' h', r'.trans n l' h' = ν (r.trans n l h)
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Digital.Sphere.place}{def}{Grassroots/Digital/Acts.lean}{86}{none}{}
+\LeanRow{Grassroots.Digital.CorrectRealisation}{structure}{Grassroots/Digital/Renaming.lean}{57}{representation}{142}
 \begin{LeanSentences}
-The \emph{place} of an agent $p$ of $P$ is $h(p)$ if $p$ is a person, and $p$ otherwise.
+\LeanSource{Definition}{Correct digital realisation}{def:correct}
+Let $\mathcal{H}$ be a set of contracts as in Definition Set of contracts of the Calculus.
+For each finite nonempty $P \subset \Pi$, let $\nu$ map the transitions of $\mathcal{H}$ over $P$ to transitions of $\mathcal{G}$ over $P$, such that a transition and its image:
+The set $\mathcal{H}$ is a \emph{correct digital realisation} of $\mathcal{G}$ by $\nu$ if, for each $P$, $\nu$ maps the runs of $\mathcal{H}$ over $P$ one-to-one onto the runs of $\mathcal{G}$ over $P$, and the correct runs onto the correct runs.
 \end{LeanSentences}
 \begin{LeanDecl}
-noncomputable def place (p : Ag) : Ag := if W.person p then X.h p else p
+structure CorrectRealisation (ν : ∀ P : Set Ag, Trans W' ℋ P → Trans W 𝒢 P) : Prop where
+  setting : Setting W' ℋ
+  rule : ∀ P : Set Ag, P.Finite → P.Nonempty → ∀ t, SameRule W' W t.label (ν P t).label
+  maps : ∀ P : Set Ag, P.Finite → P.Nonempty → ∀ r, ∃! r', Carries (ν P) r r'
+  onto : ∀ P : Set Ag, P.Finite → P.Nonempty → ∀ r', ∃! r, Carries (ν P) r r'
+  correct : ∀ P : Set Ag, P.Finite → P.Nonempty → ∀ r r', Carries (ν P) r r' →
+    (r.Correct ↔ r'.Correct)
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Digital.Sphere.Appoints}{structure}{Grassroots/Digital/Acts.lean}{94}{none}{}
-\begin{LeanSentences}
-\LeanSource{Definition}{Digital acts}{def:digital-acts}
-An act $g$ of a contract of the digital sphere \emph{appoints} a person $p$ of $P$ if it creates $h(p)$ and its head has $p{:}\mathit{proxy}(h(p))$ and $h(p){:}\mathit{proxy\_of}(p)$, and also $h(p){:}\mathit{undertake}(T)$, for the canonical text $T$ of Digital Identity.
-\end{LeanSentences}
-\begin{LeanDecl}
-structure Appoints (a : Act TS Ag) (p : Ag) : Prop where
-  mem : p ∈ X.P
-  person : W.person p
-  creates : X.h p ∈ a.created W
-  proxy : (⟨false, p, X.proxyAtom (X.h p)⟩ : GLit Ag) ∈ a.head W
-  proxyOf : (⟨false, X.h p, X.proxyOfAtom p⟩ : GLit Ag) ∈ a.head W
-  undertake : (⟨false, X.h p, undertakeAtom X.ident.text⟩ : GLit Ag) ∈ a.head W
-\end{LeanDecl}
-
-\LeanRow{Grassroots.Digital.Sphere.readHead}{def}{Grassroots/Digital/Acts.lean}{110}{representation}{29}
-\begin{LeanSentences}
-\LeanSource{Definition}{Digital acts}{def:digital-acts}
-The \emph{reading} $\tilde{g}$ of $g$ is $g$ without its literals of $\mathit{proxy}$ and $\mathit{proxy\_of}$, and with $p$ in place of $h(p)$ in each other literal, for each $p$ that it appoints.
-\end{LeanSentences}
-\begin{LeanDecl}
-def readHead (a : Act TS Ag) : Set (GLit Ag) :=
-  {l' | ∃ l ∈ a.head W, ¬ X.IsProxyPred l.atom.pred ∧ l' = mapLit (X.back W a) l}
-\end{LeanDecl}
-
-\LeanRow{Grassroots.Digital.Sphere.D1}{def}{Grassroots/Digital/Acts.lean}{120}{none}{}
-\begin{LeanSentences}
-\LeanSource{Definition}{Digital acts}{def:digital-acts}
-Each person among its participants is represented in $c$ or appointed by $g$, and no person that $g$ appoints is represented in $c$.
-\end{LeanSentences}
-\begin{LeanDecl}
-def D1 (c : Config Ag) (a : Act TS Ag) : Prop :=
-  (∀ q ∈ a.participants W, W.person q → X.Represented c q ∨ X.Appoints W a q) ∧
-  ∀ q, X.Appoints W a q → ¬ X.Represented c q
-\end{LeanDecl}
-
-\LeanRow{Grassroots.Digital.Sphere.DReady}{structure}{Grassroots/Digital/Acts.lean}{129}{reading}{30, 31}
-\begin{LeanSentences}
-\LeanSource{Definition}{Digital acts}{def:digital-acts}
-Let the participants of $g$ be agents of $P$ and the agents $h(p)$ of the persons $p$ that it appoints.
-The act $g$ is \emph{ready} in a configuration $c$ over $P^h$ if:
-R1 to R4 hold of $\tilde{g}$ in $\tilde{c}$, with the contract and the implication of $g$, and R3 of the agents of $P$ that $g$ creates.
-\end{LeanSentences}
-\begin{LeanDecl}
-structure DReady (c : Config Ag) (a : Act TS Ag) : Prop where
-  /-- "Let the participants of `g` be agents of `P` and the agents `h(p)` of the persons `p`
-  that it appoints." -/
-  parts : ∀ q ∈ a.participants W, q ∈ X.P ∨ ∃ p, X.Appoints W a p ∧ q = X.h p
-  /-- (D1) -/
-  d1 : X.D1 W c a
-  /-- (D2) "R1 to R4 hold of `g̃` in `c̃`, with the contract and the implication of `g`, and R3
-  of the agents of `P` that `g` creates." -/
-  d2 : ReadyOf W (X.digital 𝒢) (X.read W c) a.contract.text (X.readHead W a) (X.readBody W a)
-    (X.back W a '' a.participants W) (X.back W a '' a.guards W) (a.created W ∩ X.P)
-\end{LeanDecl}
-
-\LeanRow{Grassroots.Digital.Sphere.dproduce}{def}{Grassroots/Digital/Acts.lean}{144}{none}{}
-\begin{LeanSentences}
-\LeanSource{Definition}{Digital acts}{def:digital-acts}
-Then $c \odot g$ is $c$ with two changes.
-For each $p$ that $g$ appoints, $\mathit{proxy}(h(p))$ is added to $c_p$ and $\mathit{proxy\_of}(p)$ to $c_{h(p)}$.
-For each $p{:}s$ of the head of $\tilde{g}$, $s$ is added to the local state of the place of $p$, and for each $\neg p{:}s$ it is removed from it.
-\end{LeanSentences}
-\begin{LeanDecl}
-def dproduce (c : Config Ag) (a : Act TS Ag) : Config Ag := fun q =>
-  {s | (s ∈ c q ∧ ¬ ∃ l ∈ X.readHead W a, l.neg = true ∧ X.place W l.agent = q ∧ l.atom = s) ∨
-    (∃ l ∈ X.readHead W a, l.neg = false ∧ X.place W l.agent = q ∧ l.atom = s) ∨
-    ∃ p, X.Appoints W a p ∧
-      ((q = p ∧ s = X.proxyAtom (X.h p)) ∨ (q = X.h p ∧ s = X.proxyOfAtom p))}
-\end{LeanDecl}
-
-\LeanRow{Grassroots.Digital.Sphere.signers}{def}{Grassroots/Digital/Acts.lean}{153}{none}{}
-\begin{LeanSentences}
-\LeanSource{Definition}{Digital acts}{def:digital-acts}
-The \emph{signers} of $g$ are the places of its participants in $P$ and the persons that it appoints.
-\end{LeanSentences}
-\begin{LeanDecl}
-def signers (a : Act TS Ag) : Set Ag :=
-  {q | (∃ p ∈ a.participants W, p ∈ X.P ∧ q = X.place W p) ∨ X.Appoints W a q}
-\end{LeanDecl}
-
-\LeanRow{Grassroots.Digital.Sphere.IsAppointOf}{structure}{Grassroots/Digital/Acts.lean}{161}{reading}{32}
-\begin{LeanSentences}
-The \emph{Appoint of} a person $p$ of $P$ is the act of Appoint with $p$ for $x$ and $h(p)$ for $m$.
-\end{LeanSentences}
-\begin{LeanDecl}
-structure IsAppointOf (a : Act TS Ag) (p : Ag) : Prop where
-  contract : a.contract = X.proxyContract
-  imp : a.imp = X.appointIn
-  valX : a.val Contract.undertaker = Tm.leaf p
-  valM : a.val proxyVar = Tm.leaf (X.h p)
-  wellTyped : a.WellTyped W
-\end{LeanDecl}
-
-\LeanRow{Grassroots.Digital.Sphere.DAct}{def}{Grassroots/Digital/Acts.lean}{176}{none}{}
-\begin{LeanSentences}
-The \emph{acts of} $\mathcal{G}^D$ \emph{over} $P^h$ are the Appoint of each person of $P$, and the acts of the contracts Digital $G$ whose volition is over $P$, other than the implied undertakings of Digital Identity.
-\end{LeanSentences}
-\begin{LeanDecl}
-def DAct (a : Act TS Ag) : Prop :=
-  (∃ p ∈ X.P, W.person p ∧ X.IsAppointOf W a p) ∨
-  (a.IsAct W 𝒢 ∧ (a.volition W).Over X.P ∧ ¬ X.IsIdentityUndertaking a)
-\end{LeanDecl}
-
-\LeanRow{Grassroots.Digital.Sphere.bar}{def}{Grassroots/Digital/Acts.lean}{186}{reading}{33}
-\begin{LeanSentences}
-An act of Digital $G$ whose volition is over $P$ and the act of $G$ whose ground instance has the atoms that $\mu$ carries its atoms to \emph{correspond}.
-The Appoint of $p$ and the implied undertaking of Identity with $p$ for $x$ correspond: the Appoint of a person records their undertaking of Digital Identity and of Digital Proxy at their digital proxy.
-\end{LeanSentences}
-\begin{LeanDecl}
-noncomputable def bar (a : Act TS Ag) : Act TS Ag :=
-  if a.contract = X.proxyContract then ⟨X.ident, X.ident.impliedUndertaking, a.val⟩ else a
-\end{LeanDecl}
-
-\LeanRow{Grassroots.Digital.Sphere.mu}{def}{Grassroots/Digital/Acts.lean}{203}{reading}{34}
-\begin{LeanSentences}
-For a volition $i = \langle A \vdash \eta \rangle$ other than the volition of the Appoint of a person, $\mu(i) = \langle A \vdash \mu(\eta) \rangle$.
-The map $\mu$ carries the volition of the Appoint of $p$, with participants $p$ and $h(p)$, to the volition of the implied undertaking of Identity that corresponds to it, with the participant $p$.
-\end{LeanSentences}
-\begin{LeanDecl}
-noncomputable def mu (i : Volition Ag) : Volition Ag :=
-  if h : ∃ p, p ∈ X.P ∧ W.person p ∧ i = X.appointVol p then X.undVol (Classical.choose h) else i
-\end{LeanDecl}
-
-\LeanRow{Grassroots.Digital.Sphere.DStep}{inductive}{Grassroots/Digital/Acts.lean}{221}{reading}{35}
-\begin{LeanSentences}
-The \emph{runs} of $\mathcal{G}^D$ over $P^h$ are from it by the rules Will, Unwill and Act of the Calculus.
-Act is of the acts of $\mathcal{G}^D$ over $P^h$; in it, ready is as in Definition~\ref{def:digital-acts}, and $c \odot g$ is in place of $c \oplus h$.
-Will is of the volition $i$ of an act of $\mathcal{G}^D$ over $P^h$.
-So Will of $i$ for a person $p$ in a state $(c, W)$ has a further premise: $p$ is represented in $c$, or an act of $\mathcal{G}^D$ over $P^h$ with the volition $i$ appoints $p$.
-\end{LeanSentences}
-\begin{LeanDecl}
-inductive DStep : State Ag → Label TS Ag → State Ag → Prop
-  | will {c : Config Ag} {w : Set (Ag × Volition Ag)} {p : Ag} {i : Volition Ag} :
-      (∃ a, X.DAct W 𝒢 a ∧ a.volition W = i) → p ∈ i.parts → W.person p → (p, i) ∉ w →
-      (X.Represented c p ∨ ∃ a, X.DAct W 𝒢 a ∧ a.volition W = i ∧ X.Appoints W a p) →
-      DStep ⟨c, w⟩ (.will p i) ⟨c, insert (p, i) w⟩
-  | unwill {c : Config Ag} {w : Set (Ag × Volition Ag)} {p : Ag} {i : Volition Ag} :
-      (p, i) ∈ w → DStep ⟨c, w⟩ (.unwill p i) ⟨c, w \ {(p, i)}⟩
-  | act {s : State Ag} {a : Act TS Ag} : X.DMayBeTaken W 𝒢 s a →
-      DStep s (.act a) ⟨X.dproduce W s.conf a, {x ∈ s.wills | x.2 ≠ a.volition W}⟩
-\end{LeanDecl}
-
-\LeanRow{Grassroots.Digital.Sphere.DRun}{structure}{Grassroots/Digital/Acts.lean}{238}{representation}{36}
-\begin{LeanSentences}
-In the \emph{initial state} over $P^h$ each local state is empty and $W$ is empty.
-\end{LeanSentences}
-\begin{LeanDecl}
-structure DRun where
-  state : ℕ → State Ag
-  label : ℕ → Option (Label TS Ag)
-  init : state 0 = State.initial
-  step : ∀ n l, label n = some l → X.DStep W 𝒢 (state n) l (state (n + 1))
-  stop : ∀ n, label n = none → state (n + 1) = state n ∧ label (n + 1) = none
-\end{LeanDecl}
-
-\LeanRow{Grassroots.Digital.Sphere.projState}{def}{Grassroots/Digital/Acts.lean}{257}{none}{}
-\begin{LeanSentences}
-The \emph{projection} of such a run is the sequence of the states $(\alpha(c), \mu(W))$ of its states $(c, W)$, each act taken as the act that corresponds to it.
-\end{LeanSentences}
-\begin{LeanDecl}
-noncomputable def projState (s : State Ag) : State Ag :=
-  ⟨X.read W s.conf, (fun x : Ag × Volition Ag => (x.1, X.mu W x.2)) '' s.wills⟩
-\end{LeanDecl}
-
-\LeanRow{Grassroots.Digital.Sphere.projLabel}{def}{Grassroots/Digital/Acts.lean}{262}{none}{}
-\begin{LeanSentences}
-The \emph{projection} of such a run is the sequence of the states $(\alpha(c), \mu(W))$ of its states $(c, W)$, each act taken as the act that corresponds to it.
-\end{LeanSentences}
-\begin{LeanDecl}
-noncomputable def projLabel : Label TS Ag → Label TS Ag
-  | .will p i => .will p (X.mu W i)
-  | .unwill p i => .unwill p (X.mu W i)
-  | .act a => .act (X.bar a)
-\end{LeanDecl}
-
-\LeanRow{Grassroots.Digital.Sphere.proxyPred}{def}{Grassroots/Digital/Contracts.lean}{36}{representation}{27}
+\LeanRow{Grassroots.Digital.digitalSet}{def}{Grassroots/Digital/Renaming.lean}{73}{representation}{39, 40, 41}
 \begin{LeanSentences}
 \LeanSource{Definition}{Digital contracts}{def:digital-contracts}
-\emph{Digital Proxy} declares the primitive predicates $\mathit{proxy}$ and $\mathit{proxy\_of}$, the second functional: $x$ has $m$ as a digital proxy $= \mathit{proxy}(x,m)$, and $m$ is the digital proxy of $x$ $= \mathit{proxy\_of}(m,x)$.
+The set $\mathcal{G}^D$ has the contracts Digital $G$ for $G \in \mathcal{G}$, no two of them with the same canonical text.
 \end{LeanSentences}
 \begin{LeanDecl}
-def proxyPred : Pred := Pred.decl X.proxyText "proxy"
+def digitalSet (μ ν : String ≃ String) (𝒢 : Set (Contract TS)) : Set (Contract TS) :=
+  Contract.retext μ.symm ν.symm '' 𝒢
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Digital.Sphere.proxyOfPred}{def}{Grassroots/Digital/Contracts.lean}{40}{representation}{27}
+\LeanRow{Grassroots.Digital.mu}{def}{Grassroots/Digital/Renaming.lean}{86}{none}{}
 \begin{LeanSentences}
-\LeanSource{Definition}{Digital contracts}{def:digital-contracts}
-\emph{Digital Proxy} declares the primitive predicates $\mathit{proxy}$ and $\mathit{proxy\_of}$, the second functional: $x$ has $m$ as a digital proxy $= \mathit{proxy}(x,m)$, and $m$ is the digital proxy of $x$ $= \mathit{proxy\_of}(m,x)$.
+\LeanSource{Definition}{The map $\mu$}{def:mu}
+So $\mu$ is applied to atoms, local states, configurations, volitions, states, transitions and runs.
 \end{LeanSentences}
 \begin{LeanDecl}
-def proxyOfPred : Pred := Pred.decl X.proxyText "proxy_of"
+def mu (P : Set Ag) (t : Trans (W.pull μ) (digitalSet μ ν 𝒢) P) : Trans W 𝒢 P where
+  src := t.src.retext μ
+  label := t.label.retext μ ν
+  dst := t.dst.retext μ
+  step := by
+    have := t.step.retext μ ν
+    rwa [show Contract.retext μ ν '' digitalSet μ ν 𝒢 = 𝒢 from
+      Contract.image_retext_cancel (e_cancel' μ) (e_cancel' ν) 𝒢] at this
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Digital.Sphere.appointImp}{def}{Grassroots/Digital/Contracts.lean}{51}{representation}{27}
+\LeanRow{Grassroots.Digital.digital\_realisation}{theorem}{Grassroots/Digital/Renaming.lean}{163}{representation}{39, 40, 41, 42}
 \begin{LeanSentences}
-\LeanSource{Definition}{Digital contracts}{def:digital-contracts}
-Its supercontract is Digital Identity, and it has the one implication of \emph{Appoint}, Digital Proxy:1, which creates $m$:
-\[x{:}\mathit{proxy}(m),\; m{:}\mathit{proxy\_of}(x) \;\leftarrow\; x{:}\mathit{person} \textit{ guarded by } x.\]
-$\mathcal{G}^D$ is the set of Digital Proxy and the contracts Digital $G$ for $G \in \mathcal{G}$.
-\end{LeanSentences}
-\begin{LeanDecl}
-def appointImp : Imp TS where
-  head := [⟨false, Contract.undertaker, ⟨X.proxyPred, [Tm.leaf proxyVar]⟩⟩,
-    ⟨false, proxyVar, ⟨X.proxyOfPred, [Tm.leaf Contract.undertaker]⟩⟩]
-  body := [Imp.personLit Contract.undertaker]
-  guards := [Contract.undertaker]
-  ty := fun _ => TS.agent
-\end{LeanDecl}
-
-\LeanRow{Grassroots.Digital.Sphere.proxyContract}{def}{Grassroots/Digital/Contracts.lean}{61}{none}{}
-\begin{LeanSentences}
-\LeanSource{Definition}{Digital contracts}{def:digital-contracts}
-\emph{Digital Proxy} declares the primitive predicates $\mathit{proxy}$ and $\mathit{proxy\_of}$, the second functional: $x$ has $m$ as a digital proxy $= \mathit{proxy}(x,m)$, and $m$ is the digital proxy of $x$ $= \mathit{proxy\_of}(m,x)$.
-Its supercontract is Digital Identity, and it has the one implication of \emph{Appoint}, Digital Proxy:1, which creates $m$:
-\[x{:}\mathit{proxy}(m),\; m{:}\mathit{proxy\_of}(x) \;\leftarrow\; x{:}\mathit{person} \textit{ guarded by } x.\]
-$\mathcal{G}^D$ is the set of Digital Proxy and the contracts Digital $G$ for $G \in \mathcal{G}$.
-\end{LeanSentences}
-\begin{LeanDecl}
-def proxyContract : Contract TS where
-  name := "Digital Proxy"
-  text := X.proxyText
-  decls := [⟨X.proxyPred, false, false, false, false, X.proxyText⟩,
-    ⟨X.proxyOfPred, false, false, false, true, X.proxyText⟩]
-  imps := [⟨"Appoint", X.appointImp, "Digital Proxy", X.appointImp⟩]
-  supers := [X.ident.text]
-\end{LeanDecl}
-
-\LeanRow{Grassroots.Digital.Sphere.digital}{def}{Grassroots/Digital/Contracts.lean}{71}{representation}{25}
-\begin{LeanSentences}
-\LeanSource{Definition}{Digital contracts}{def:digital-contracts}
-Its supercontract is Digital Identity, and it has the one implication of \emph{Appoint}, Digital Proxy:1, which creates $m$:
-\[x{:}\mathit{proxy}(m),\; m{:}\mathit{proxy\_of}(x) \;\leftarrow\; x{:}\mathit{person} \textit{ guarded by } x.\]
-$\mathcal{G}^D$ is the set of Digital Proxy and the contracts Digital $G$ for $G \in \mathcal{G}$.
-\end{LeanSentences}
-\begin{LeanDecl}
-def digital (𝒢 : Set (Contract TS)) : Set (Contract TS) := insert X.proxyContract 𝒢
-\end{LeanDecl}
-
-\LeanRow{Grassroots.Digital.Sphere.Valid}{structure}{Grassroots/Digital/Contracts.lean}{79}{reading}{26}
-\begin{LeanSentences}
-Let $\mathcal{G}$ be a set of contracts of the abstract sphere, as in Definition Syntax of the Calculus, with Identity in $\mathcal{G}$.
-Let $D \subset \Pi$ be a countably infinite set of agents that are not persons, the \emph{proxy agents}, such that $\Pi \setminus D$ has countably many agents that are not persons.
-\LeanSource{Definition}{Digital contracts}{def:digital-contracts}
-The canonical text of Digital Proxy is a term of the head of Appoint only.
-Let $P \subset \Pi \setminus D$ be finite and nonempty, $h$ a one-to-one map from the persons of $P$ to $D$, and $P^h = P \cup h(P)$ the \emph{digital agents} over $P$.
-\end{LeanSentences}
-\begin{LeanDecl}
-structure Valid (W : World TS Ag) (𝒢 : Set (Contract TS)) : Prop where
-  /-- "Let `𝒢` be a set of contracts of the abstract sphere, as in Definition Syntax of the
-  Calculus." -/
-  setting : Setting W 𝒢
-  /-- "With Identity in `𝒢`." -/
-  ident_mem : X.ident ∈ 𝒢
-  /-- Identity declares `person`. -/
-  ident_person : X.ident.Declares Pred.person
-  /-- "The canonical text of Digital Proxy is a term of the head of Appoint only." -/
-  text_new : ∀ G ∈ 𝒢, G.text ≠ X.proxyText
-  /-- The proxy agents "are not persons". -/
-  proxy_not_person : ∀ d ∈ X.D, ¬ W.person d
-  /-- "`P ⊂ Π \ D`." -/
-  disjoint : ∀ p ∈ X.P, p ∉ X.D
-  /-- `h` is "from the persons of `P` to `D`". -/
-  h_mem : ∀ p ∈ X.P, W.person p → X.h p ∈ X.D
-  /-- `h` is "one-to-one". -/
-  h_inj : ∀ p ∈ X.P, W.person p → ∀ q ∈ X.P, W.person q → X.h p = X.h q → p = q
-\end{LeanDecl}
-
-\LeanRow{Grassroots.Digital.digitalOf}{def}{Grassroots/Digital/DigitalG.lean}{27}{representation}{39, 40, 41}
-\begin{LeanSentences}
-\LeanSource{Definition}{Digital contracts}{def:digital-contracts}
-For each $G \in \mathcal{G}$, \emph{Digital} $G$ has the predicate declarations and the implications of $G$, and its supercontracts are Digital $G'$ for each supercontract $G'$ of $G$.
-The origin of a predicate or of an implication of Digital $G$ is its origin in $G$, with Digital $G'$ for each contract $G'$.
-Let $T$ be the canonical text of Digital $G$ and $T'$ the canonical text of $G$, for $G \in \mathcal{G}$.
-\end{LeanSentences}
-\begin{LeanDecl}
-def digitalOf (μ ν : String ≃ String) (G : Contract TS) : Contract TS := G.retext μ.symm ν.symm
-\end{LeanDecl}
-
-\LeanRow{Grassroots.Digital.digitalWorld}{def}{Grassroots/Digital/DigitalG.lean}{38}{reading}{42}
-\begin{LeanSentences}
-\LeanSource{Definition}{Digital contracts}{def:digital-contracts}
-In $\mathcal{G}^D$ the values of the type contract are the canonical texts of the contracts Digital $G$, for $G \in \mathcal{G}$.
-We consider computable predicates such that a computable atom $s$ is true of an agent if and only if $\mu(s)$ is.
-\end{LeanSentences}
-\begin{LeanDecl}
-def digitalWorld (W : World TS Ag) (μ : String ≃ String) : World TS Ag := W.pull μ
-\end{LeanDecl}
-
-\LeanRow{Grassroots.Digital.Sphere.ValidOf}{structure}{Grassroots/Digital/DigitalG.lean}{50}{reading}{43}
-\begin{LeanSentences}
-Let $\mathcal{G}$ be a set of contracts of the abstract sphere, as in Definition Syntax of the Calculus, with Identity in $\mathcal{G}$.
-Let $D \subset \Pi$ be a countably infinite set of agents that are not persons, the \emph{proxy agents}, such that $\Pi \setminus D$ has countably many agents that are not persons.
-\LeanSource{Definition}{Digital contracts}{def:digital-contracts}
-The canonical text of Digital Proxy is a term of the head of Appoint only.
-Let $P \subset \Pi \setminus D$ be finite and nonempty, $h$ a one-to-one map from the persons of $P$ to $D$, and $P^h = P \cup h(P)$ the \emph{digital agents} over $P$.
-\end{LeanSentences}
-\begin{LeanDecl}
-structure ValidOf (W : World TS Ag) (𝒢 : Set (Contract TS)) (μ ν : String ≃ String) : Prop where
-  /-- "Let `𝒢` be a set of contracts of the abstract sphere, as in Definition Syntax of the
-  Calculus." -/
-  setting : Setting W 𝒢
-  /-- "With Identity in `𝒢`"; Identity declares `person`. -/
-  ident : ∃ I ∈ 𝒢, I.Declares Pred.person ∧ X.ident = digitalOf μ ν I
-  /-- "The canonical text of Digital Proxy is a term of the head of Appoint only." -/
-  text_new : ∀ G ∈ 𝒢, (digitalOf μ ν G).text ≠ X.proxyText
-  /-- The proxy agents "are not persons". -/
-  proxy_not_person : ∀ d ∈ X.D, ¬ W.person d
-  /-- "`P ⊂ Π \ D`." -/
-  disjoint : ∀ p ∈ X.P, p ∉ X.D
-  /-- `h` is "from the persons of `P` to `D`". -/
-  h_mem : ∀ p ∈ X.P, W.person p → X.h p ∈ X.D
-  /-- `h` is "one-to-one". -/
-  h_inj : ∀ p ∈ X.P, W.person p → ∀ q ∈ X.P, W.person q → X.h p = X.h q → p = q
-\end{LeanDecl}
-
-\LeanRow{Grassroots.Digital.Sphere.projection\_represented\_mu}{theorem}{Grassroots/Digital/DigitalG.lean}{97}{reading}{36, 43}
-\begin{LeanSentences}
-\LeanSource{Lemma}{Projection}{lem:projection}
-A person $p$ of $P$ is represented in $c$ if and only if $\mathit{undertake}(T) \in \tilde{c}_p$, and $\tilde{c}_p$ is empty otherwise.
-\end{LeanSentences}
-\begin{LeanDecl}
-theorem projection_represented_mu (hX : X.ValidOf W 𝒢 μ ν)
-    (r : X.DRun (digitalWorld W μ) (digitalSet μ ν 𝒢)) (n : ℕ) {p : Ag} (hp : p ∈ X.P)
-    (pers : W.person p) :
-    (X.Represented (r.state n).conf p ↔
-      undertakeAtom X.ident.text ∈ X.read (digitalWorld W μ) (r.state n).conf p) ∧
-    (¬ X.Represented (r.state n).conf p → X.read (digitalWorld W μ) (r.state n).conf p = ∅)
-\end{LeanDecl}
-\LeanArgument{`hX` is what Section 3 assumes, by decision 43.  `r` is a run of `𝒢\^{}D` over `P\^{}h`, by
-decision 36, and `(r.state n).conf` is a configuration `c` of it.  `X.read (digitalWorld W μ) c`
-is the reading `c̃`, and `X.ident.text` is the canonical text of Digital Identity.  The second
-part is that `c̃\_p` is empty if `p` is not represented in `c`.}
-
-\LeanRow{Grassroots.Digital.Sphere.projection\_ready\_mu}{theorem}{Grassroots/Digital/DigitalG.lean}{116}{reading}{30, 33, 36, 43}
-\begin{LeanSentences}
-\LeanSource{Lemma}{Projection}{lem:projection}
-Let $c$ be a configuration of a run of $\mathcal{G}^D$ over $P^h$, $T$ the canonical text of Digital Identity, $g$ an act of $\mathcal{G}^D$ over $P^h$, and $\bar{g}$ the act that corresponds to it, with head $\bar{h}$.
-The act $g$ is ready in $c$ if and only if D1 holds of it in $c$ and $\bar{g}$ is ready in $\alpha(c)$, and then $\alpha(c \odot g) = \alpha(c) \oplus \bar{h}$.
-\end{LeanSentences}
-\begin{LeanDecl}
-theorem projection_ready_mu (hX : X.ValidOf W 𝒢 μ ν)
-    (r : X.DRun (digitalWorld W μ) (digitalSet μ ν 𝒢)) (n : ℕ) {g : Act TS Ag}
-    (hg : X.DAct (digitalWorld W μ) (digitalSet μ ν 𝒢) g) :
-    (X.DReady (digitalWorld W μ) (digitalSet μ ν 𝒢) (r.state n).conf g ↔
-      X.D1 (digitalWorld W μ) (r.state n).conf g ∧
-        Ready W 𝒢 (retextConf μ (X.read (digitalWorld W μ) (r.state n).conf))
-          ((X.bar g).retext μ ν)) ∧
-    (X.DReady (digitalWorld W μ) (digitalSet μ ν 𝒢) (r.state n).conf g →
-      retextConf μ (X.read (digitalWorld W μ) (X.dproduce (digitalWorld W μ) (r.state n).conf g)) =
-        produce (retextConf μ (X.read (digitalWorld W μ) (r.state n).conf))
-          (((X.bar g).retext μ ν).head W))
-\end{LeanDecl}
-\LeanArgument{`hX` is what Section 3 assumes, by decision 43.  `(r.state n).conf` is a configuration
-`c` of the run `r` of `𝒢\^{}D` over `P\^{}h`, and `hg` is that `g` is an act of `𝒢\^{}D` over `P\^{}h`. 
-`X.DReady … c g` is that `g` is ready in `c`, and `X.D1 … c g` that D1 holds of it in `c`. 
-`retextConf μ (X.read … c)` is `α(c)`, and `(X.bar g).retext μ ν` is `ḡ`, an act of `𝒢`; `Ready W
-𝒢` is ready of the Calculus.  `X.dproduce … c g` is `c ⊙ g`, and `produce` is `⊕`.}
-
-\LeanRow{Grassroots.Digital.Sphere.digital\_realisation\_mu}{theorem}{Grassroots/Digital/DigitalG.lean}{147}{reading}{34, 36, 43}
-\begin{LeanSentences}
-The \emph{projection} of such a run is the sequence of the states $(\alpha(c), \mu(W))$ of its states $(c, W)$, each act taken as the act that corresponds to it.
 \LeanSource{Theorem}{Digital realisation}{thm:realisation}
-The projection of a run of $\mathcal{G}^D$ over $P^h$ is a run of $\mathcal{G}$ over $P$, and the projection of a correct run is correct.
+The set $\mathcal{G}^D$ is a correct digital realisation of $\mathcal{G}$ by $\mu$.
 \end{LeanSentences}
 \begin{LeanDecl}
-theorem digital_realisation_mu (hX : X.ValidOf W 𝒢 μ ν)
-    (r : X.DRun (digitalWorld W μ) (digitalSet μ ν 𝒢)) :
-    ∃ r' : Run W 𝒢 X.P,
-      (∀ n, r'.state n = (X.projState (digitalWorld W μ) (r.state n)).retext μ) ∧
-      (∀ n, r'.label n =
-        (r.label n).map (fun l => (X.projLabel (digitalWorld W μ) l).retext μ ν)) ∧
-      (r.Correct → r'.Correct)
+theorem digital_realisation (h𝒢 : Setting W 𝒢) :
+    CorrectRealisation (W.pull μ) W (digitalSet μ ν 𝒢) 𝒢 (mu μ ν)
 \end{LeanDecl}
-\LeanArgument{`hX` is what Section 3 assumes, by decision 43, and `r` is a run of `𝒢\^{}D` over `P\^{}h`, by
-decision 36.  `r'` is a run of `𝒢` over `P`.  Its states are the states `(α(c), μ(W))` of the
-states `(c, W)` of `r`, and its labels are those of `r` with each act taken as the act that
-corresponds to it.  So `r'` is the projection of `r`, and it is correct if `r` is.}
 
-\LeanRow{Grassroots.Calculus.Tm.retext}{def}{Grassroots/Digital/Retext.lean}{39}{representation}{38}
+\LeanRow{Grassroots.Digital.atomic\_transactions}{theorem}{Grassroots/Digital/Renaming.lean}{210}{representation}{39, 40, 41, 42, 77}
 \begin{LeanSentences}
-\LeanSource{Definition}{Digital contracts}{def:digital-contracts}
-The map $\mu$ carries $T$ to $T'$ in each term of the type contract of each atom, also inside a compound term.
+\LeanSource{Corollary}{Atomic transactions}{cor:atomic}
+The agent configurations of each run of $\mathcal{G}^D$ over $P$ are a safe run of a protocol of volition-guarded multiagent atomic transactions~\cite{lewis2026volitional}.
+\end{LeanSentences}
+\begin{LeanDecl}
+theorem atomic_transactions (h𝒢 : Setting W 𝒢)
+    (r : Run (W.pull μ) (digitalSet μ ν 𝒢) P) :
+    ((vgProtocol (W.pull μ) (digitalSet μ ν 𝒢)).sys P).IsRun r.agentConfigs ∧
+      ((vgProtocol (W.pull μ) (digitalSet μ ν 𝒢)).sys P).Safe r.agentConfigs
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Tm.retext}{def}{Grassroots/Digital/Retext.lean}{38}{representation}{38}
+\begin{LeanSentences}
+\LeanSource{Definition}{The map $\mu$}{def:mu}
+The map $\mu$ carries the canonical text of Digital $G$ to that of $G$, for each $G \in \mathcal{G}$, as a value of the type contract, also inside a compound term, and as the text of a predicate.
 \end{LeanSentences}
 \begin{LeanDecl}
 def retext (f : String → String) : Tm α → Tm α
@@ -430,29 +112,20 @@ def retext (f : String → String) : Tm α → Tm α
 
 \LeanRow{Grassroots.Calculus.Atom.retext}{def}{Grassroots/Digital/Retext.lean}{135}{representation}{38}
 \begin{LeanSentences}
-\LeanSource{Definition}{Digital contracts}{def:digital-contracts}
-A predicate that Digital $G$ declares, other than $\mathit{person}$, is the pair of $T$ and a name (S3 of the Calculus), and $\mu$ carries each atom of it to the atom of the pair of $T'$ and that name.
+\LeanSource{Definition}{The map $\mu$}{def:mu}
+A predicate that Digital $G$ declares, other than $\mathit{person}$, is the pair of its canonical text and a name (S3 of the Calculus).
+So $\mu$ is applied to atoms, local states, configurations, volitions, states, transitions and runs.
 \end{LeanSentences}
 \begin{LeanDecl}
 def Atom.retext (f : String → String) (a : Atom (Tm α)) : Atom (Tm α) :=
   ⟨a.pred.retext f, a.args.map (Tm.retext f)⟩
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Lit.retext}{def}{Grassroots/Digital/Retext.lean}{148}{none}{}
+\LeanRow{Grassroots.Calculus.Contract.retext}{def}{Grassroots/Digital/Retext.lean}{248}{representation}{39, 41}
 \begin{LeanSentences}
 \LeanSource{Definition}{Digital contracts}{def:digital-contracts}
-It is applied to local states and heads atom by atom.
-\end{LeanSentences}
-\begin{LeanDecl}
-def Lit.retext {A : Type} (f : String → String) (l : Lit A (Tm α)) : Lit A (Tm α) :=
-  ⟨l.neg, l.agent, l.atom.retext f⟩
-\end{LeanDecl}
-
-\LeanRow{Grassroots.Calculus.Contract.retext}{def}{Grassroots/Digital/Retext.lean}{238}{representation}{39, 41}
-\begin{LeanSentences}
-\LeanSource{Definition}{Digital contracts}{def:digital-contracts}
-For each $G \in \mathcal{G}$, \emph{Digital} $G$ has the predicate declarations and the implications of $G$, and its supercontracts are Digital $G'$ for each supercontract $G'$ of $G$.
-The origin of a predicate or of an implication of Digital $G$ is its origin in $G$, with Digital $G'$ for each contract $G'$.
+For each $G \in \mathcal{G}$, \emph{Digital} $G$ is $G$ with Digital $G'$ in place of each contract $G'$ among its supercontracts and in the origins of its predicates and implications.
+Its terms of the type contract have the canonical text of Digital $G'$ in place of that of $G'$.
 \end{LeanSentences}
 \begin{LeanDecl}
 def Contract.retext (f ν : String → String) (G : Contract TS) : Contract TS where
@@ -463,17 +136,55 @@ def Contract.retext (f ν : String → String) (G : Contract TS) : Contract TS w
   supers := G.supers.map f
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.retextConf}{def}{Grassroots/Digital/RetextSemantics.lean}{124}{none}{}
+\LeanRow{Grassroots.Calculus.World.pull}{def}{Grassroots/Digital/RetextSemantics.lean}{23}{representation}{42}
 \begin{LeanSentences}
-\LeanSource{Definition}{Digital contracts}{def:digital-contracts}
-It is applied to local states and heads atom by atom.
+We consider computable predicates such that a computable atom $s$ is true of an agent in a local state if and only if $\mu(s)$ is true of the agent in $\mu$ of that local state.
+\end{LeanSentences}
+\begin{LeanDecl}
+def World.pull (W : World TS Ag) (e : String ≃ String) : World TS Ag :=
+  { W with
+    hasType := fun t τ => W.hasType (t.retext e) τ
+    over_iff := by
+      intro τ h t
+      rw [W.over_iff τ h]
+      simp only [Tm.retext_eq_leaf]
+    no_agent := fun τ h t ht p hp => W.no_agent τ h _ ht p (Tm.occurs_retext.2 hp)
+    inhabited := fun τ => by
+      obtain ⟨t, ht⟩ := W.inhabited τ
+      refine ⟨t.retext e.symm, ?_⟩
+      rw [Tm.retext_cancel (fun s => e.apply_symm_apply s)]
+      exact ht
+    count_val := fun τ h t ht => by
+      obtain ⟨n, hn, hq⟩ := W.count_val τ h _ ht
+      refine ⟨n, hn, ?_⟩
+      have := congrArg (Tm.retext e.symm) hq
+      rw [Tm.retext_cancel (fun s => e.symm_apply_apply s)] at this
+      rw [this]
+      simp [Const.retext]
+    compTrue := fun p s a => W.compTrue p (Atom.retext e '' s) (a.retext e) }
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.Act.retext}{def}{Grassroots/Digital/RetextSemantics.lean}{77}{representation}{40}
+\begin{LeanSentences}
+\LeanSource{Definition}{The map $\mu$}{def:mu}
+An act of Digital $G$ is carried to an act taken with $G$.
+\end{LeanSentences}
+\begin{LeanDecl}
+def Act.retext (f ν : String → String) (a : Act TS Ag) : Act TS Ag :=
+  ⟨a.contract.retext f ν, a.imp.retext f, fun x => (a.val x).retext f⟩
+\end{LeanDecl}
+
+\LeanRow{Grassroots.Calculus.retextConf}{def}{Grassroots/Digital/RetextSemantics.lean}{167}{none}{}
+\begin{LeanSentences}
+\LeanSource{Definition}{The map $\mu$}{def:mu}
+So $\mu$ is applied to atoms, local states, configurations, volitions, states, transitions and runs.
 \end{LeanSentences}
 \begin{LeanDecl}
 def retextConf (f : String → String) (c : Config Ag) : Config Ag := fun p => Atom.retext f '' c p
 \end{LeanDecl}
 
-\LeanNotFormalised{The transaction of an act, with its signatures, and the keys are not in Lean (decision 37).}
+\LeanNotFormalised{It names the argument of the corollary.}
 \begin{LeanSentences}
-\LeanSource{Definition}{Digital acts}{def:digital-acts}
-The \emph{transaction} of $g$ has its contract and its ground instance, and its signers sign it, each with its private key.
+\LeanSource{Corollary}{Atomic transactions}{cor:atomic}
+Let $P \subset \Pi$ be finite and nonempty.
 \end{LeanSentences}
