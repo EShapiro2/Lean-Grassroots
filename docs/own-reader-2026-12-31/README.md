@@ -18,9 +18,9 @@ Lean T4, 2026-12-31.  It answers the coordinator's message of 12:12 UTC and the 
 |---|---|---|---|
 | `request`: p sends itself a request that is not held | 10,650 | 57 | 0 |
 | `record`: p sends no request, and records itself | 10,650 | 57 | 0 |
-| `nothing`: neither, a test of the check | 10,650 | 46 | 16 |
+| `nothing`: neither, a test of the check | 10,650 | 44, without those of the failed runs | 16 |
 
-1,500 of the runs of each rule have saves and restarts.  In 5,150 runs of each rule the program checks also that no writer name stays unjoined at its anchor.
+1,500 of the runs of each rule have saves and restarts.  In 5,000 runs of each rule the program checks also that no writer name stays unjoined at its anchor.
 
 By the README of the Veil thread, the check in Veil of `request` had every run of three agents with one pair and four calls, and found no fault.  I did not run Veil.
 
