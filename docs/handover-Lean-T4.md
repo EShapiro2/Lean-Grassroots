@@ -1,6 +1,6 @@
 # Handover of Lean T4
 
-Written by Lean T4 after its 5th compaction, 2026-12-31.
+Written by Lean T4 after its 6th compaction, 2026-12-31.
 
 Task: the Lean proofs of GLP (GLP-ICLP-2026), IGLP (CGLP) and TGLP (Moded-Types).
 
@@ -8,9 +8,7 @@ Task: the Lean proofs of GLP (GLP-ICLP-2026), IGLP (CGLP) and TGLP (Moded-Types)
 
 1. Branch `claude/project-thread-xe0he9` of this repo has the work, based on Lean T3's 7580c21.
 2. Confirmed: IGLP d6345ba, GLP 9b2cef0.  `docs/confirmation-2026-12-30-T4.md` says what was checked, and how.
-3. **TGLP d2d1eba is not confirmed**: Soundness does not hold of clauses with guards.  Two programs load and have an outcome of the wrong type.
-   - `F1 ::= f(Integer?). F2 ::= f(Real). procedure p(F1?, F2?). p(X, X) :- ground(X?) | true. procedure main(Integer). main(Y?) :- p(f(Y), f(0.5)).` has the outcome 0.5.
-   - `main(Out?) :- allocate_mutual_reference(Ref, Out), stream_append(0.5, Ref?, Ref1), close_mutual_reference(Ref1?).` with `procedure main(Stream(Integer))` has the outcome [0.5].
+3. TGLP d2d1eba had a fault in Soundness with guards; it is corrected.  The two programs that showed it are in `docs/soundness-and-the-root-2026-12-30.md` and in the mail of 2026-12-30.
 4. Soundness, SO Preservation and Deduction with guards are proved, if only the reader of a ground-guarded writer is repeated: `Guards.lean`, `GuardsFaults.lean`, decision 140, b1a05e3.
 5. Udi approved on 2026-12-31 that only the reader of a ground-guarded writer may be repeated (07:43 UTC), `MutualRef(X)`, `run/3` and the network output (08:01 UTC), as Papers and GLP #24 report.
 6. `docs/confirmation-2026-12-31-T4.md`: GLP 55d68af, TGLP 10f9cf6 and IGLP 681e572 are confirmed.
@@ -21,7 +19,7 @@ Task: the Lean proofs of GLP (GLP-ICLP-2026), IGLP (CGLP) and TGLP (Moded-Types)
 
 ## The next steps
 
-1. The mails of GLP #24 of 2026-12-31 are answered at 09:57 and 09:59 UTC, on the save, on two versions of the app, and on the commits.  Udi has not approved the save.  `docs/restart-2026-12-31` has the runs.
+1. Answer by one mail to the inbox GLP, `GLP #24, GLP T25`, the mails of 2026-12-31 10:35 UTC (T25, C1: a message that ends the app twice; may madGLP drop it?) and 10:37 UTC (#24, item 4: which results of madGLP hold when each agent has its own program, all with one type of the network channel).  Report to the coordinator.  Udi has not approved the save; `docs/restart-2026-12-31` has the runs.
 2. ChatGPT reviews the three commits.  Check each correction that follows, and confirm the new commit.  The texts on the save and on two versions of the app wait for Udi.
 3. At Udi's approval bring the Lean text to the approved commits, and merge with the papers.
 
