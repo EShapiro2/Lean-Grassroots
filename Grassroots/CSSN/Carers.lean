@@ -1,11 +1,11 @@
 /-
-The contract Carers of EShapiro2/Children, whose clause 3 is "A guardian who is gone": the guardians in the local
+The contract Carers of EShapiro2/Children, whose clause 3 is "A guardian out of reach": the guardians in the local
 state of a child, and the wards in the local states of its guardians.
 Remove guardian changes the local state of the child only, and Removed guardian then changes that of the guardian who
 was removed.  So Lemma (Mutuality) of Child-Safe Social Networking holds in one direction, and in the other but for one
 whom the child has removed.
 `Late C` is a condition on an implication, decided by computation.  It holds of each implication of Carers.
-Source: EShapiro2/Children, commit 9f777c0, contracts/Carers.
+Source: EShapiro2/Children, commit a85f156, contracts/Carers.
 -/
 import Grassroots.CSSN.Contracts
 import Grassroots.CSSN.CarersData
