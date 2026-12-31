@@ -230,6 +230,8 @@ open Grassroots.IVMAT
 #print axioms Grassroots.CSSN.withWardAdd_not_bound
 #print axioms Grassroots.CSSN.children_apart
 #print axioms Grassroots.CSSN.browsing_apart
+#print axioms Grassroots.CSSN.carers_wards
+#print axioms Grassroots.CSSN.carers_guardian
 #print axioms Grassroots.Calculus.IsFullText.fresh
 #print axioms Grassroots.IVMAT.exists_choice_gives
 #print axioms Grassroots.IVMAT.given_by_volition

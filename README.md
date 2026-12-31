@@ -239,6 +239,8 @@ Each prohibition of a clause of `contracts/Children/full-contract.txt`, as a the
 | Guardians, "A ward is not a guardian of itself, directly or through other wards" | | `ward_not_guardian`, `child_guards_no_one` |
 | Child Browsing:1, Children:4 | a site with no consent of a guardian, or its end by another | `Contracts.lean`: `site_added`, `site_ended`, `site_not_retired` |
 
+Of Carers, which is of Childhood and not of CSSN, `Carers.lean` has the guardians of a child at Children `9f777c0`, clause 3, "A guardian who is gone" (decision 225): `carers_wards`, `carers_guardian`.
+
 Of these no theorem on a run is in Lean:
 
 1. Ward:3, Undertake: a guardian has a child undertake a contract.  Lean decides that each such implication is guarded by a guardian (`Forbids.undertake`), and has no theorem on a run.

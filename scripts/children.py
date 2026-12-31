@@ -1,9 +1,9 @@
 #!/usr/bin/env python3
-"""children.py CHILDREN CALCULUS SPHERES [--check] --- prints the implications of Children and of Child Browsing as Lean data.
+"""children.py CHILDREN CALCULUS SPHERES [--check] --- prints the implications of Children, of Child Browsing and of Carers as Lean data.
 
-CHILDREN is a clone of EShapiro2/Children at the commit that is confirmed (COMMIT, below).  CALCULUS is calculus/ of GLP at the
+CHILDREN is a clone of EShapiro2/Children, read at COMMIT, which is confirmed, and for Carers at CARERS, below.  CALCULUS is calculus/ of GLP at the
 commit of CHILDREN/contracts/MASTER.txt, and SPHERES a tree of its tools, calculus/tools/spheres.py --tree SPHERES, and then
-tools/gcsas.py in SPHERES/abstract.  It writes Grassroots/CSSN/Children.lean, or with --check compares it.
+tools/gcsas.py in SPHERES/abstract.  It writes Children.lean and CarersData.lean of Grassroots/CSSN, or with --check compares them.
 
 Each implication is a line of contracts/<name>/full-schemas.txt.  Its origin is of the contract of its first label, as
 'Guardians:3' of 'Guardians:3+Children:2', and is the act of that clause in abstract/sasx that it augments.  An act that
@@ -13,8 +13,9 @@ a child, is its origin with its additions: Make child guardian.
 import os, re, subprocess, sys
 
 COMMIT = 'bf6abfd'
+CARERS = '9f777c0'                               # of the branch whereabouts-rest: Carers:3 is not yet on revision
 CH, CALC, SPH = sys.argv[1:4]
-OUT = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'Grassroots', 'CSSN', 'Children.lean')
+DIR = os.path.join(os.path.dirname(os.path.dirname(os.path.abspath(__file__))), 'Grassroots', 'CSSN')
 DATA = {'Grupo', 'Text', 'Act', 'Site'}         # the names that are no agent, from the names line of each contract
 CONTRACTS = {'Con'}
 CONSTANTS = {'WardEnd'}                           # 'a constant is itself': an act, in 'Wendy is allowed the act WardEnd'
@@ -118,10 +119,10 @@ def imp(a):
 def declarations(name):
     """The predicates of the pragmas Vocabulary of the contracts that it inherits from, each with its first contract."""
     out, comp, refl = [], set(), set()
-    chain = ['Acquaintance', 'Friendship', 'Groups', 'Ward', 'Guardians', 'Warded Groups', 'Children'] + (['Child Browsing'] if name == 'Child Browsing' else [])
+    chain = ['Acquaintance', 'Friendship', 'Groups', 'Ward', 'Guardians', 'Warded Groups', 'Children'] + ([name] if name != 'Children' else [])
     for c in chain:
         d = c.replace(' ', '-')
-        t = show(d + '/logic-pragmas.txt') if c in ('Children', 'Child Browsing') else \
+        t = show(d + '/logic-pragmas.txt') if c in ('Children', name) else \
             open(os.path.join(CALC, 'abstract', d, 'logic-pragmas.txt'), encoding='utf-8').read()
         phrase = {}
         for l in t.split('\n'):
@@ -166,21 +167,31 @@ def lean(name, ident):
     return '\n'.join(out)
 
 
-text = '''/-
-The implications of Children and of Child Browsing, printed by scripts/children.py.  Do not edit.
-Source: EShapiro2/Children, commit %s, contracts/Children and contracts/Child-Browsing.
+def module(names_, import_, body):
+    text = '''/-
+The implications of %s, printed by scripts/children.py.  Do not edit.
+Source: EShapiro2/Children, commit %s, %s.
 -/
-import Grassroots.CSSN.Flat
+import Grassroots.CSSN.%s
 
 namespace Grassroots.CSSN
 
 %s
-%s
 end Grassroots.CSSN
-''' % (COMMIT, lean('Children', 'children'), lean('Child Browsing', 'browsing'))
-text = text.replace('[at "', '[at_ "').replace('      at "', '      at_ "')
-if '--check' in sys.argv:
-    ok = open(OUT, encoding='utf-8').read() == text
-    print('OK: Children.lean is what the script prints' if ok else 'FAILED: Children.lean differs')
-    sys.exit(not ok)
-open(OUT, 'w', encoding='utf-8').write(text)
+''' % (names_, COMMIT, ' and '.join('contracts/' + n.replace(' ', '-') for n in names_.split(' and of ')), import_, body)
+    return text.replace('[at "', '[at_ "').replace('      at "', '      at_ "')
+
+
+files = {'Children': module('Children and of Child Browsing', 'Flat', lean('Children', 'children') + '\n' + lean('Child Browsing', 'browsing'))}
+COMMIT = CARERS
+files['CarersData'] = module('Carers', 'Children', lean('Carers', 'carers'))
+bad = 0
+for f, text in files.items():
+    out = os.path.join(DIR, f + '.lean')
+    if '--check' in sys.argv:
+        ok = open(out, encoding='utf-8').read() == text
+        print('OK: %s.lean is what the script prints' % f if ok else 'FAILED: %s.lean differs' % f)
+        bad += not ok
+    else:
+        open(out, 'w', encoding='utf-8').write(text)
+sys.exit(bad)
