@@ -1,10 +1,10 @@
 % The rows of the Lean formalisation of Grassroots Contracts Calculus.
 % Made by scripts/tables.py of EShapiro2/Lean-Grassroots; do not edit.
 % The paper: EShapiro2/GCC-Grassroots-Contracts-Calculus at b0fd3ecf6096831bc8432c64c924acfd95200dbf.
-% The formalisation: EShapiro2/Lean-Grassroots at 2421986fe1d8b34bd329d34e53cc6052a9cdac8a.
+% The formalisation: EShapiro2/Lean-Grassroots at ff71a7e46b147b73ca5febe3e31906788a3ddbcd.
 % The file that inputs this one defines \LeanTable, \LeanRow, \LeanNotFormalised, LeanSentences, LeanDecl
 % (a verbatim environment) and \LeanArgument, and the macros of the paper.
-\LeanTable{calculus}{EShapiro2/GCC-Grassroots-Contracts-Calculus}{b0fd3ecf6096831bc8432c64c924acfd95200dbf}{EShapiro2/Lean-Grassroots}{2421986fe1d8b34bd329d34e53cc6052a9cdac8a}
+\LeanTable{calculus}{EShapiro2/GCC-Grassroots-Contracts-Calculus}{b0fd3ecf6096831bc8432c64c924acfd95200dbf}{EShapiro2/Lean-Grassroots}{ff71a7e46b147b73ca5febe3e31906788a3ddbcd}
 
 \LeanRow{Grassroots.Calculus.Run.speechActs}{def}{Grassroots/Calculus/Activity.lean}{24}{representation}{19}
 \begin{LeanSentences}
@@ -206,7 +206,7 @@ theorem extension (hS : ContractSet.WellFormed 𝒢) (r : Run W 𝒢 P) (hfin : 
 \LeanArgument{By decision 14 a finite run is a run with `r.Finite`.  `r.IsPrefix r'` is that `r'` has
 the states and the transitions of `r` first.  `hS` is that `𝒢` is a well-formed set of contracts.}
 
-\LeanRow{Grassroots.Calculus.Citation}{structure}{Grassroots/Calculus/FullText.lean}{105}{representation}{160}
+\LeanRow{Grassroots.Calculus.Citation}{structure}{Grassroots/Calculus/FullText.lean}{94}{representation}{160}
 \begin{LeanSentences}
 \LeanSource{Definition}{Acts and citations of a contract}{def:english-sentences}
 A sentence `$N$: $T'{:}n$ $N'$, only if $K$, with the consent of $A$, and then $E$.' of $T$ \emph{cites} the one act of clause $n$ of $T'$ named $N'$, or the one act of the clause if $N'$ is left out.
@@ -222,7 +222,7 @@ structure Citation (ι : Type) where
   adds : Additions
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Lang}{structure}{Grassroots/Calculus/FullText.lean}{119}{representation}{160}
+\LeanRow{Grassroots.Calculus.Lang}{structure}{Grassroots/Calculus/FullText.lean}{108}{representation}{160}
 \begin{LeanSentences}
 \LeanSource{Definition}{Full text}{def:full-text}
 Let $T$ be a contract in the grassroots language that inherits from $T_1, \ldots, T_k$, $k \ge 0$.
@@ -241,7 +241,7 @@ structure Lang (TS : TypeSystem) (ι : Type) where
   new : ι → ι → Phrase → List (ℕ × TS.Ty)
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Texts}{structure}{Grassroots/Calculus/FullText.lean}{149}{representation}{159}
+\LeanRow{Grassroots.Calculus.Texts}{structure}{Grassroots/Calculus/FullText.lean}{138}{representation}{159}
 \begin{LeanSentences}
 \LeanSource{Definition}{Full text}{def:full-text}
 Acts of one origin are one act, with the conditions, the agents and the effects of all of them.
@@ -254,7 +254,7 @@ structure Texts (TS : TypeSystem) (ι : Type) where
   new : ι → ι → Key → Phrase → List (ℕ × Var)
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Lang.Inh}{def}{Grassroots/Calculus/FullText.lean}{160}{none}{}
+\LeanRow{Grassroots.Calculus.Lang.Inh}{def}{Grassroots/Calculus/FullText.lean}{149}{none}{}
 \begin{LeanSentences}
 \LeanSource{Definition}{Contract in the grassroots language}{def:contract-language}
 $T$ \emph{inherits} from the contracts that its first line names after `inherits from', and from each contract that one of them inherits from.
@@ -263,7 +263,7 @@ $T$ \emph{inherits} from the contracts that its first line names after `inherits
 def Lang.Inh : ι → ι → Prop := Relation.TransGen fun T S => S ∈ Λ.parents T
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Lang.Cited}{inductive}{Grassroots/Calculus/FullText.lean}{178}{none}{}
+\LeanRow{Grassroots.Calculus.Lang.Cited}{inductive}{Grassroots/Calculus/FullText.lean}{167}{none}{}
 \begin{LeanSentences}
 \LeanSource{Definition}{Acts and citations of a contract}{def:english-sentences}
 A sentence `$N$: $T'{:}n$ $N'$, only if $K$, with the consent of $A$, and then $E$.' of $T$ \emph{cites} the one act of clause $n$ of $T'$ named $N'$, or the one act of the clause if $N'$ is left out.
@@ -277,7 +277,7 @@ inductive Lang.Cited : Citation ι → Key → Prop
       Lang.Cited c' k → Lang.Cited c k
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Lang.fromCites}{def}{Grassroots/Calculus/FullText.lean}{191}{representation}{159}
+\LeanRow{Grassroots.Calculus.Lang.fromCites}{def}{Grassroots/Calculus/FullText.lean}{180}{representation}{159}
 \begin{LeanSentences}
 \LeanSource{Definition}{Full text}{def:full-text}
 The additions of each citation of $T$, added to the act it cites.
@@ -288,7 +288,7 @@ def Lang.fromCites (T : ι) (k : Key) : Set (Parts Effect Condition) :=
     (p = c.adds.parts ∨ c.target ∈ Λ.sub T ∧ p = (X.act c.target k).parts)}
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Lang.fromOwn}{def}{Grassroots/Calculus/FullText.lean}{200}{representation}{45}
+\LeanRow{Grassroots.Calculus.Lang.fromOwn}{def}{Grassroots/Calculus/FullText.lean}{189}{representation}{45}
 \begin{LeanSentences}
 \LeanSource{Definition}{Acts and citations of a contract}{def:english-sentences}
 A sentence `$N$: $A$ may jointly $f$, with the consent of $A'$, provided $K$.' of $T$ is the parametric act named $N$ that $A$ and $A'$ guard, with the effects $E_f$ and the conditions $K_f$ and $K$.
@@ -301,7 +301,7 @@ def Lang.fromOwn (T : ι) (k : Key) : Set (Parts Effect Condition) :=
   {p | ∃ a ∈ Λ.own T, k = (Λ.name T, a.name) ∧ p = a.body.parts}
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Lang.nameOf}{def}{Grassroots/Calculus/FullText.lean}{207}{none}{}
+\LeanRow{Grassroots.Calculus.Lang.nameOf}{def}{Grassroots/Calculus/FullText.lean}{196}{none}{}
 \begin{LeanSentences}
 \LeanSource{Definition}{Full text}{def:full-text}
 If $T$ cites the act, its name is that of its first citation in $T$.
@@ -317,7 +317,7 @@ noncomputable def Lang.nameOf (T : ι) (k : Key) : String :=
     | none => k.2
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.IsFullText}{structure}{Grassroots/Calculus/FullText.lean}{217}{representation}{159, 160}
+\LeanRow{Grassroots.Calculus.IsFullText}{structure}{Grassroots/Calculus/FullText.lean}{206}{representation}{159, 160}
 \begin{LeanSentences}
 \LeanSource{Definition}{Full text}{def:full-text}
 The \emph{full text} of $T$ has:
@@ -354,7 +354,7 @@ structure IsFullText : Prop where
       (X.act T k).ty x = (X.act S k).ty x
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Lang.Wf}{structure}{Grassroots/Calculus/FullText.lean}{292}{representation, narrowing}{160, 182}
+\LeanRow{Grassroots.Calculus.Lang.Wf}{structure}{Grassroots/Calculus/FullText.lean}{281}{representation, narrowing}{160, 182}
 \begin{LeanSentences}
 \LeanSource{Definition}{Contract in the grassroots language}{def:contract-language}
 Let $T$ not inherit from $S$.
@@ -417,7 +417,7 @@ structure Lang.Wf : Prop where
   pred : ∀ S s, (Λ.lex S).Has s → ∀ U n, (Λ.lex S).pred s = .decl U n → ∃ K, U = Λ.text K
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.NewPlaces}{structure}{Grassroots/Calculus/FullText.lean}{346}{representation}{160}
+\LeanRow{Grassroots.Calculus.NewPlaces}{structure}{Grassroots/Calculus/FullText.lean}{335}{representation}{160}
 \begin{LeanSentences}
 \LeanSource{Definition}{Full text}{def:full-text}
 For each type of a new place of these phrases, one name $w$ is in each new place of that type, in the act and in its origin.
@@ -1445,7 +1445,7 @@ structure IsAct (𝒢 : Set (Contract TS)) : Prop where
     ∃ x, a.imp.Creates x ∧ a.val x = t
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Act.Same}{structure}{Grassroots/Calculus/Semantics.lean}{209}{none}{157}
+\LeanRow{Grassroots.Calculus.Act.Same}{structure}{Grassroots/Calculus/Semantics.lean}{209}{none}{157, 215}
 \begin{LeanSentences}
 \LeanSource{Definition}{Act}{def:ground-act}
 Two proper ground instances of one implication with the same head, body, guards, participants and created agents are one act.
@@ -1453,7 +1453,7 @@ Two proper ground instances of one implication with the same head, body, guards,
 \begin{LeanDecl}
 structure Same (S : Sig TS) (a b : Act TS Ag) : Prop where
   contract : a.contract = b.contract
-  imp : a.imp = b.imp
+  imp : a.imp.parts = b.imp.parts
   head : ∀ l, l ∈ a.head W S ↔ l ∈ b.head W S
   body : ∀ l, l ∈ a.body W ↔ l ∈ b.body W
   guards : a.guards W = b.guards W
@@ -1615,14 +1615,14 @@ structure Ready (W : World TS Ag) (𝒢 : Set (Contract TS)) (c : Config Ag) (a 
     (p ∉ a.guards W → p ∉ a.created W → ¬ W.person p ∧ Undertaken c p a.contract.text)
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Volition}{structure}{Grassroots/Calculus/Semantics.lean}{366}{representation}{3, 214}
+\LeanRow{Grassroots.Calculus.Volition}{structure}{Grassroots/Calculus/Semantics.lean}{366}{representation}{3, 214, 215}
 \begin{LeanSentences}
 \LeanSource{Definition}{Volition and state}{def:state}
 The triple $\langle C, A \vdash h \rangle$ is the \emph{volition} of an act of $C$ with participants $A$ and head $h$.
 \end{LeanSentences}
 \begin{LeanDecl}
 @[ext] structure Volition (TS : TypeSystem) (Ag : Type) where
-  imp : Imp TS
+  imp : Parts BLit BLit
   parts : Set Ag
   head : Set (GLit Ag)
 \end{LeanDecl}
@@ -2280,7 +2280,7 @@ structure Terms (C' : Imp TS) (σ : Var → Tm Var) (ρ : Var → Var) : Prop wh
     ρ x = ρ y ∨ (ρ x, ρ y) ∈ C'.one ∨ (ρ y, ρ x) ∈ C'.one → (x, y) ∈ C.one ∨ (y, x) ∈ C.one
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Decl}{structure}{Grassroots/Calculus/Syntax.lean}{392}{representation, widening}{10, 110}
+\LeanRow{Grassroots.Calculus.Decl}{structure}{Grassroots/Calculus/Syntax.lean}{410}{representation, widening}{10, 110}
 \begin{LeanSentences}
 \LeanSource{Definition}{Predicates and types}{def:predicates}
 With $\varphi$ the name of a predicate and $\tau_i$ a type:
@@ -2308,7 +2308,7 @@ structure Decl (TS : TypeSystem) where
   clause : Option (Clause TS) := none
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.NamedImp}{structure}{Grassroots/Calculus/Syntax.lean}{409}{none}{}
+\LeanRow{Grassroots.Calculus.NamedImp}{structure}{Grassroots/Calculus/Syntax.lean}{427}{none}{}
 \begin{LeanSentences}
 \LeanSource{Definition}{Well-formed contract}{def:contract}
 It has a name and each of its implications has a name, a name being a string.
@@ -2323,7 +2323,7 @@ structure NamedImp (TS : TypeSystem) where
   originImp : Imp TS
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Contract}{structure}{Grassroots/Calculus/Syntax.lean}{422}{representation}{3, 7}
+\LeanRow{Grassroots.Calculus.Contract}{structure}{Grassroots/Calculus/Syntax.lean}{440}{representation}{3, 7}
 \begin{LeanSentences}
 \LeanSource{Definition}{Well-formed contract}{def:contract}
 A finite set of predicate declarations with a finite set of well-formed implications is a \emph{well-formed contract} $G$, a \emph{subcontract} of well-formed contracts $G_1, \ldots, G_k$, $k \ge 0$, if:
@@ -2339,7 +2339,7 @@ structure Contract (TS : TypeSystem) where
   supers : List String
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.sig}{def}{Grassroots/Calculus/Syntax.lean}{441}{reading}{94}
+\LeanRow{Grassroots.Calculus.sig}{def}{Grassroots/Calculus/Syntax.lean}{459}{reading}{94}
 \begin{LeanSentences}
 \LeanSource{Definition}{Well-formed contract}{def:contract}
 A head atom of $\mathit{undertake}$, a persistent primitive predicate that no contract declares, is $x{:}\mathit{undertake}(t)$ with $t$ of the type contract and $x$ neither a guard nor possibly one with a guard, in an implication with guards.
@@ -2356,7 +2356,7 @@ def sig (𝒢 : Set (Contract TS)) : Sig TS where
   clause φ cl := ∃ G ∈ 𝒢, ∃ d ∈ G.decls, d.pred = φ ∧ d.clause = some cl
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Contract.IsSuper}{def}{Grassroots/Calculus/Syntax.lean}{460}{representation}{7}
+\LeanRow{Grassroots.Calculus.Contract.IsSuper}{def}{Grassroots/Calculus/Syntax.lean}{478}{representation}{7}
 \begin{LeanSentences}
 \LeanSource{Definition}{Well-formed contract}{def:contract}
 The contracts that $G$ is a subcontract of are its \emph{supercontracts}, and its \emph{predicates} are those that it declares and those of its supercontracts.
@@ -2365,7 +2365,7 @@ The contracts that $G$ is a subcontract of are its \emph{supercontracts}, and it
 def IsSuper (𝒢 : Set (Contract TS)) (K : Contract TS) : Prop := K ∈ 𝒢 ∧ K.text ∈ G.supers
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Contract.HasPred}{def}{Grassroots/Calculus/Syntax.lean}{464}{none}{}
+\LeanRow{Grassroots.Calculus.Contract.HasPred}{def}{Grassroots/Calculus/Syntax.lean}{482}{none}{}
 \begin{LeanSentences}
 \LeanSource{Definition}{Well-formed contract}{def:contract}
 The contracts that $G$ is a subcontract of are its \emph{supercontracts}, and its \emph{predicates} are those that it declares and those of its supercontracts.
@@ -2375,7 +2375,7 @@ def HasPred (𝒢 : Set (Contract TS)) (φ : Pred) : Prop :=
   G.Declares φ ∨ ∃ K, G.IsSuper 𝒢 K ∧ K.Declares φ
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Contract.C1}{def}{Grassroots/Calculus/Syntax.lean}{474}{widening, reading}{111, 189}
+\LeanRow{Grassroots.Calculus.Contract.C1}{def}{Grassroots/Calculus/Syntax.lean}{492}{widening, reading}{111, 189}
 \begin{LeanSentences}
 \LeanSource{Definition}{Well-formed contract}{def:contract}
 Its implications and the clauses of its declarations are of the predicates that it declares, of the predicates of $G_1, \ldots, G_k$ and of $\mathit{undertake}$.
@@ -2397,7 +2397,7 @@ def C1 (𝒢 : Set (Contract TS)) : Prop :=
         l ∈ (m.imp.inst σ ρ n.imp.ty).head)
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Contract.C2}{def}{Grassroots/Calculus/Syntax.lean}{490}{reading}{96}
+\LeanRow{Grassroots.Calculus.Contract.C2}{def}{Grassroots/Calculus/Syntax.lean}{508}{reading}{96}
 \begin{LeanSentences}
 \LeanSource{Definition}{Well-formed contract}{def:contract}
 It declares $\mathit{person}$, a primitive predicate with no arguments, and $k = 0$; or it does not declare $\mathit{person}$, and $k \ge 1$.
@@ -2410,7 +2410,7 @@ def C2 : Prop :=
   ((G.Declares Pred.person ∧ G.supers = []) ∨ (¬ G.Declares Pred.person ∧ G.supers ≠ []))
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Contract.C3}{def}{Grassroots/Calculus/Syntax.lean}{504}{reading}{10, 97}
+\LeanRow{Grassroots.Calculus.Contract.C3}{def}{Grassroots/Calculus/Syntax.lean}{522}{reading}{10, 97}
 \begin{LeanSentences}
 \LeanSource{Definition}{Well-formed contract}{def:contract}
 Each implication $C$ of $G$ has an \emph{origin}, the name of $G$ or of another contract and an implication $C'$ that $C$ augments, with the name of $C'$.
@@ -2428,7 +2428,7 @@ def C3 (𝒢 : Set (Contract TS)) : Prop :=
   (∀ T T' name, G.HasPred 𝒢 (Pred.decl T name) → G.HasPred 𝒢 (Pred.decl T' name) → T = T')
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Contract.C4}{def}{Grassroots/Calculus/Syntax.lean}{516}{reading}{4, 98}
+\LeanRow{Grassroots.Calculus.Contract.C4}{def}{Grassroots/Calculus/Syntax.lean}{534}{reading}{4, 98}
 \begin{LeanSentences}
 \LeanSource{Definition}{Well-formed contract}{def:contract}
 No head of its implications has a literal of $\mathit{person}$.
@@ -2444,7 +2444,7 @@ def C4 (𝒢 : Set (Contract TS)) : Prop :=
       n.imp.guards ≠ [])
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Contract.DeclForm}{def}{Grassroots/Calculus/Syntax.lean}{531}{narrowing}{8, 94}
+\LeanRow{Grassroots.Calculus.Contract.DeclForm}{def}{Grassroots/Calculus/Syntax.lean}{549}{narrowing}{8, 94}
 \begin{LeanSentences}
 \LeanSource{Definition}{Predicates and types}{def:predicates}
 A contract \emph{declares} the predicates of its declarations.
@@ -2462,7 +2462,7 @@ def DeclForm : Prop :=
   ∀ d ∈ G.decls, ∀ d' ∈ G.decls, d.pred = d'.pred → d = d'
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Contract.WellFormed}{structure}{Grassroots/Calculus/Syntax.lean}{544}{representation}{7}
+\LeanRow{Grassroots.Calculus.Contract.WellFormed}{structure}{Grassroots/Calculus/Syntax.lean}{562}{representation}{7}
 \begin{LeanSentences}
 \LeanSource{Definition}{Well-formed contract}{def:contract}
 A finite set of predicate declarations with a finite set of well-formed implications is a \emph{well-formed contract} $G$, a \emph{subcontract} of well-formed contracts $G_1, \ldots, G_k$, $k \ge 0$, if:
@@ -2479,7 +2479,7 @@ structure WellFormed (𝒢 : Set (Contract TS)) : Prop where
   c4 : G.C4 𝒢
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Contract.SyntacticallyGrassroots}{def}{Grassroots/Calculus/Syntax.lean}{556}{widening}{99}
+\LeanRow{Grassroots.Calculus.Contract.SyntacticallyGrassroots}{def}{Grassroots/Calculus/Syntax.lean}{574}{widening}{99}
 \begin{LeanSentences}
 \LeanSource{Definition}{Well-formed contract}{def:contract}
 A well-formed contract is \emph{syntactically grassroots} if it or one of its supercontracts has an introductory implication.
@@ -2489,7 +2489,7 @@ def SyntacticallyGrassroots (𝒢 : Set (Contract TS)) : Prop :=
   ∃ K ∈ 𝒢, (K = G ∨ K.text ∈ G.supers) ∧ ∃ n ∈ K.imps, n.imp.Introductory
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Contract.impliedUndertaking}{def}{Grassroots/Calculus/Syntax.lean}{569}{representation}{100}
+\LeanRow{Grassroots.Calculus.Contract.impliedUndertaking}{def}{Grassroots/Calculus/Syntax.lean}{587}{representation}{100}
 \begin{LeanSentences}
 \LeanSource{Definition}{Set of contracts}{def:sets}
 The \emph{implied undertaking} of a contract $G$ of $\mathcal{G}$, with canonical text $T$, is the implication\[x{:}\mathit{undertake}(T) \leftarrow x{:}\mathit{person}, x{:}\mathit{undertake}(T_1), \ldots, x{:}\mathit{undertake}(T_k)\ \textit{guarded by}\ x.\]Here $T_1, \ldots, T_k$ are the canonical texts of the supercontracts of $G$.
@@ -2502,7 +2502,7 @@ def impliedUndertaking : Imp TS where
   ty := fun _ => TS.agent
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Contract.withUndertakings}{def}{Grassroots/Calculus/Syntax.lean}{583}{representation}{100}
+\LeanRow{Grassroots.Calculus.Contract.withUndertakings}{def}{Grassroots/Calculus/Syntax.lean}{601}{representation}{100}
 \begin{LeanSentences}
 \LeanSource{Definition}{Set of contracts}{def:sets}
 The head of an implication of $G$ has also $x{:}\mathit{undertake}(T), x{:}\mathit{undertake}(T_1), \ldots, x{:}\mathit{undertake}(T_k)$ for each agent $x$ that the implication creates.
@@ -2516,7 +2516,7 @@ noncomputable def withUndertakings (C : Imp TS) : Imp TS where
   one := C.one
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.Contract.ImpIn}{def}{Grassroots/Calculus/Syntax.lean}{593}{representation}{100}
+\LeanRow{Grassroots.Calculus.Contract.ImpIn}{def}{Grassroots/Calculus/Syntax.lean}{611}{representation}{100}
 \begin{LeanSentences}
 \LeanSource{Definition}{Set of contracts}{def:sets}
 The \emph{implications of} $G$ \emph{in} $\mathcal{G}$ are the implied undertaking $C$ of $G$, with the name of $G$ and $C$ as its origin, and the implications of $G$.
@@ -2526,7 +2526,7 @@ def ImpIn (C : Imp TS) : Prop :=
   C = G.impliedUndertaking ∨ ∃ n ∈ G.imps, C = G.withUndertakings n.imp
 \end{LeanDecl}
 
-\LeanRow{Grassroots.Calculus.ContractSet.WellFormed}{structure}{Grassroots/Calculus/Syntax.lean}{605}{narrowing}{7, 8}
+\LeanRow{Grassroots.Calculus.ContractSet.WellFormed}{structure}{Grassroots/Calculus/Syntax.lean}{623}{narrowing}{7, 8}
 \begin{LeanSentences}
 \LeanSource{Definition}{Well-formed contract}{def:contract}
 A subcontract of a subcontract of a contract $G'$ is a subcontract of $G'$.
