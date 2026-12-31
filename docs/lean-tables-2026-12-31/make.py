@@ -1,12 +1,22 @@
 """Prints the tables of docs/lean-tables-2026-12-31: python3 -I make.py <root of Lean-Grassroots>.
+With the public repo: python3 -I make.py <root> <clone of the public repo> <its address> <folder>
+prints them to the folder, with the files and the lines of its commit, each a link to the commit.
 It finds the file of each Lean name, fails if there is none, and checks each label in the papers if
 they are cloned beside the root."""
-import re, sys, os, glob
+import re, sys, os, glob, subprocess
 root = sys.argv[1]; here = os.path.join(root, 'docs/lean-tables-2026-12-31')
+src, url = root, None
+if len(sys.argv) > 2:
+    src, url, here = sys.argv[2:]
+    os.makedirs(here, exist_ok=True)
+    url += '/blob/' + subprocess.check_output(['git', '-C', src, 'rev-parse', 'HEAD'], text=True).strip() + '/'
+def place(n):
+    a = f'{files[n]}:{lines[n]}'
+    return f'[`{a}`]({url}{files[n]}#L{lines[n]})' if url else f'`{a}`'
 G, V = 'Grassroots.GLP.', 'Grassroots.VMAT.'
 W, P, N, D = 'whole', 'in part', 'no', 'defined'
 files, lines = {}, {}
-for f in glob.glob(root + '/Grassroots/GLP/*.lean') + glob.glob(root + '/Grassroots/VMAT/*.lean') :
+for f in glob.glob(src + '/Grassroots/GLP/*.lean') + glob.glob(src + '/Grassroots/VMAT/*.lean') :
     s = open(f).read(); ns = re.search(r'^namespace (\S+)', s, re.M)[1]
     for m in re.finditer(r'^(?:@\[[^\]]*\] *)?(?:noncomputable )?(?:theorem|def|structure|inductive|abbrev) ([^\s:({\[]+)', s, re.M):
         # the namespace opened inside the file
@@ -16,7 +26,7 @@ for f in glob.glob(root + '/Grassroots/GLP/*.lean') + glob.glob(root + '/Grassro
             if k == 'namespace': st.append(n)
             elif st and st[-1] == n: st.pop()
         n = '.'.join(st + [m[1]])
-        files[n] = os.path.relpath(f, root); lines[n] = s.count('\n', 0, m.start(1)) + 1
+        files[n] = os.path.relpath(f, src); lines[n] = s.count('\n', 0, m.start(1)) + 1
 
 SO = 'Clauses have no guards; the clauses and the initial goal satisfy SO.'
 glp_defs = [
@@ -113,7 +123,7 @@ TGLP = same('def:glp-variables','def:so-invariant','def:glp-program','def:writer
  ('def:well-typed-clause-subtyping', D, [G+'HasT', G+'ClauseT', G+'GClauseT'], '`GClauseT` has the guards that are not defined.'),
  ('def:well-typed-program', D, [G+'ClauseT'], 'Each clause is well-typed.'), ('def:well-typed-program-subtyping', D, [G+'ClauseT'], 'Each clause is well-typed.'),
  ('def:output-conformance', D, [G+'Conf'], 'Of the functors and the constants of a term.'),
- ('thm:soundness', P, [G+'original_soundness_subtyping', G+'guarded_soundness'], 'The first: clauses have no guards.  The second: guards that are not defined.  By hand: defined guards, the wildcard, `MutualRef(X)`, and that the automaton and `<:` satisfy `TypeSys`.  Condition 4 is assumed; `Grassroots.GLP.Faults.subtyping_unsound` is the example without it.'),
+ ('thm:soundness', P, [G+'original_soundness_subtyping', G+'guarded_soundness'], 'The first: clauses have no guards.  The second: guards that are not defined.  By hand: defined guards, the wildcard, `MutualRef(X)`, and that the automaton and `<:` satisfy `TypeSys`.  Condition 4 is assumed.'),
  ('prop:input-coverage', N, [], 'By hand.'),
  ('lem:parametricity', N, [], 'By hand.'), ('prop:opaque-activation', N, [], 'By hand.'),
  by['prop:lp-deduction'],
@@ -141,12 +151,12 @@ for t, repo, commit, clone, rows in [('GLP','GLP-ICLP-2026','55d68af','glp-iclp-
         for n in ns:
             names.add(n)
             if n not in files: print('no Lean name', n); bad = 1
-            else: fs.append(f'{files[n]}:{lines[n]}')
-        out.append('| ' + ' | '.join([f'`{l}`', w, '<br>'.join(f'`{n}`' for n in ns), '<br>'.join(f'`{f}`' for f in fs), note]) + ' |')
+            else: fs.append(place(n))
+        out.append('| ' + ' | '.join([f'`{l}`', w, '<br>'.join(f'`{n}`' for n in ns), '<br>'.join(fs), note]) + ' |')
     out += ['', '## The line at the end of each textual proof', '']
     for l, w, ns, note in order:
         if not l.startswith('def') and ns:
-            out.append(f'- `{l}`: Lean: ' + ', '.join(f'`{n}`' for n in ns) + (f' ({LINE[l]})' if l in LINE else '') + '.')
+            out.append(f'- `{l}`: Lean: ' + ', '.join(f'[`{n}`]({url}{files[n]}#L{lines[n]})' if url and n in files else f'`{n}`' for n in ns) + (f' ({LINE[l]})' if l in LINE else '') + '.')
     if tex:
         for l in re.findall(r'\\label\{((?:thm|theorem|prop|proposition|lem|lemma|cor|corollary):[^}]*)\}', tex):
             if l not in seen: print('not in the table', t, l); bad = 1
