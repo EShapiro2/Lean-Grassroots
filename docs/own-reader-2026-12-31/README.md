@@ -37,13 +37,13 @@ It has no effect in madGLP, as the Veil thread says: a request that is not deliv
 5. Implementation notes, Held links: "A link end whose other end is at another agent, with which the runtime did not exchange the name, is held and reported".
 6. Cases 1 to 4 of Held Links and the Send stay as they are.
 
-## A shorter rule: Localize joins the reader with its value (2026-12-31, 12:50 UTC)
+## A shorter rule: Localize joins the reader with its value (2026-12-31, 12:48 UTC)
 
 GLP T25 proposed it, 12:27 UTC, and the Veil thread corrected it.  I recommend it in place of the text above: no link of an agent with itself is made, so Held Links, the requests and the Send stay as they are.
 
 1. As GLP T25 wrote it (`pending`) it has a fault, which the Veil thread found.  A value that is pending may have a reader name of p whose goal `global_send` has a value and is not yet reduced.  Then p makes a pair with no request, and its reader waits for ever.
 2. My random runs of `pending`, 24,650, did not find it.  `case.py` replays the run of the Veil thread: `pending` fails, and `text`, `request`, `record` and `join` do not.
-3. The corrected rule is `join`.  24,650 runs, 1,500 of them with saves and restarts, and 10,000 with slow goals `global_send`: none fails.  In them 43 to 80 readers joined a value in a message or a goal, the names in the value among them.  In each run the program checks that no link of an agent with itself is made, and that Globalize never forwards a name of the agent itself.
+3. The corrected rule is `join`.  24,650 runs, 1,500 of them with saves and restarts, and 10,000 with slow goals `global_send`: none fails.  In them at least 72 readers joined a pending value, and 68 the term of a goal.  No random run has the two together, as the run of the Veil thread has; `case.py` and Veil have it.  In each run the program checks that no link of an agent with itself is made, and that Globalize never forwards a name of the agent itself.
 4. So the two sentences of Globalize, item 3, that begin with "If o = p" can go.
 
 ### The text
