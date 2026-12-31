@@ -97,11 +97,16 @@ variable {S}
 /-- "correct with `S` stopped" (Definition Stops, Correct with Stopped Agents). -/
 structure PRun.CorrectWith (r : PRun S) (T : Set Ag) : Prop where
   stops : ∃ N, ∀ n ≥ N, ∀ l, r.label n = some l → ∀ x ∈ l.agents S, x ∉ T
-  fair : ¬ ∃ κ N, (∀ n ≥ N, EnabledApart S T κ (r.state n)) ∧
-    ∀ n ≥ N, ∀ l, r.label n = some l → l.cls S ≠ some κ
+  /-- "it has no suffix in every state of which some liveness class is enabled apart from `S` and in which no
+  transition of that class is taken", of a class other than of Propose of an act with a voter in `S` -/
+  fair : ¬ ∃ κ N, (∀ x g, κ = .propose x g → ∀ v ∈ S.voters g, v ∉ T) ∧
+    (∀ n ≥ N, EnabledApart S T κ (r.state n)) ∧ ∀ n ≥ N, ∀ l, r.label n = some l → l.cls S ≠ some κ
   /-- "each act with no voter in `S` is given up in it finitely many times" -/
   given : ∀ g, (∀ x ∈ S.voters g, x ∉ T) →
     ∃ N, ∀ n ≥ N, ∀ x l, r.label n = some (.loc x l) → ¬ l.GivesUp g
+  /-- Each proposal of an act with no guard and with a voter in `S`, by an agent that is not in `S`, ends. -/
+  ends : ∀ p, p ∉ T → ∀ g, S.guards g = ∅ → (∃ v ∈ S.voters g, v ∈ T) → ∀ n k a,
+    .prop k a g ∈ (r.state n).conf p → ∃ m ≥ n, ∀ a', .prop k a' g ∉ (r.state m).conf p
 
 /-- What the proof of Lemma (Termination) uses of a run that is correct with `T` stopped: it "uses no class of
 Propose" (Section 9). -/
@@ -113,7 +118,7 @@ structure PRun.NearCorrect (r : PRun S) (T : Set Ag) : Prop where
     ∃ N, ∀ n ≥ N, ∀ x l, r.label n = some (.loc x l) → ¬ l.GivesUp g
 
 theorem PRun.CorrectWith.near {r : PRun S} {T : Set Ag} (h : r.CorrectWith T) : r.NearCorrect T :=
-  ⟨h.stops, fun ⟨κ, N, _, h1, h2⟩ => h.fair ⟨κ, N, h1, h2⟩, h.given⟩
+  ⟨h.stops, fun ⟨κ, N, h0, h1, h2⟩ => h.fair ⟨κ, N, fun x g e => (h0 x g e).elim, h1, h2⟩, h.given⟩
 
 /-- The local state of an agent in a state of a run. -/
 abbrev PRun.at (r : PRun S) (n : ℕ) (x : Ag) : PLoc Ag Atom Vol A := (r.state n).conf x

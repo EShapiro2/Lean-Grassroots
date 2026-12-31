@@ -54,6 +54,7 @@ import Grassroots.IVMAT.Decided
 import Grassroots.IVMAT.Proposals
 import Grassroots.IVMAT.Stay
 import Grassroots.IVMAT.Delivery
+import Grassroots.IVMAT.StoppedVoter
 import Grassroots.IVMAT.Conditions
 import Grassroots.IVMAT.Unwilling
 import Grassroots.IVMAT.Liveness

@@ -264,8 +264,9 @@ theorem stageRun_correct (h0 : U 0 = .initial) (hU : ∀ j, Exec S (U j) (segs j
   given g _ := ⟨0, fun n _ x l hl hg => by
     have := machs_keeps h0 hU _ (show (machs segs (pos _ n)).lab = _ from hl)
     cases l <;> simp_all [Rule.GivesUp, PLabel.Keeps]⟩
+  ends _ _ _ _ h := by obtain ⟨_, _, h⟩ := h; exact h.elim
   fair := by
-    rintro ⟨κ, N, h1, h2⟩
+    rintro ⟨κ, N, -, h1, h2⟩
     set f := fun n => (machs segs n).lab with hf
     have hs := fun n (h : f n = none) => (machs_step h0 hU n).2 h
     -- from the step of `N` on

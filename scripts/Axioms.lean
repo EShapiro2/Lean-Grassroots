@@ -248,3 +248,5 @@ open Grassroots.IVMAT
 #print axioms Grassroots.IVMAT.ready_iff_of_not_concerns
 #print axioms Grassroots.IVMAT.not_changes_of_not_conflicts
 #print axioms Grassroots.IVMAT.depends_given
+#print axioms Grassroots.IVMAT.gives_up
+#print axioms Grassroots.IVMAT.attempt_gone

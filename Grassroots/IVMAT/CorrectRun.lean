@@ -1175,8 +1175,8 @@ theorem compilation_correct [Finite Ag] (wf : S.WF) (hΔ : S.HasDeliveries Δ) (
     (r : CRun P) (hn : r.CreatesNew) (hc : r.Correct) (hA : r.Answered) (hf : r.FindsEach) :
     (r.induces wf M hn).CorrectWith ∅ := by
   have C : Ctx S M Δ r := ⟨wf, hΔ, hH, F, hcp, hn, hc⟩
-  refine ⟨⟨0, fun _ _ _ _ _ _ => id⟩, ?_, fun g _ => C.given_once hf g⟩
-  rintro ⟨κ, N, h1, h2⟩
+  refine ⟨⟨0, fun _ _ _ _ _ _ => id⟩, ?_, fun g _ => C.given_once hf g, fun _ _ _ _ ⟨_, _, h⟩ => h.elim⟩
+  rintro ⟨κ, N, -, h1, h2⟩
   refine C.fair_of (Q := fun _ => True) (fun κ N _ h => ?_) trivial h1 h2
   by_cases hκ : ∀ x g, κ ≠ .propose x g
   · exact C.other_class hA hf hg hκ h

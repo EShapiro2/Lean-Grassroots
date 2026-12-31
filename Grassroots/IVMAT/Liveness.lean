@@ -604,7 +604,7 @@ theorem live_of [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectWith T) (C : Co
     · obtain ⟨N, hN, h⟩ := (init_comes (hd m hv) L I hv hi (hrd m hv)).from N₃
       exact ⟨N, hN, fun _ => h⟩
     · exact ⟨N₃, le_rfl, fun h => absurd h hi⟩
-  refine hr.fair ⟨.propose m g, N₄, fun n hn' => ?_, fun n hn' l hl hc => ?_⟩ <;>
+  refine hr.fair ⟨.propose m g, N₄, fun _ _ e => by cases e; exact hT, fun n hn' => ?_, fun n hn' l hl hc => ?_⟩ <;>
     have hn : n ≥ N₃ := hN₄.trans hn'
   · have hcount : ∃ k, .count k ∈ r.at n m ∨ k = 0 ∧ ∀ k', .count k' ∉ r.at n m := by
       by_cases h : ∃ k, .count k ∈ r.at n m

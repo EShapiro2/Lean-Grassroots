@@ -147,7 +147,8 @@ Source: `EShapiro2/IVMAT`, commit `3547faa` of its branch `revision` (2026-12-31
 | Lemma (Invariants), item 3 | `Safety.lean`: `sigma_local`, `sigma_puts`; `Exchange.lean`: `Sys.WF.puts_perm` | proved, with no assumption that the voters suffice (decision 222) |
 | Lemma (Invariants), item 4 | `Conditions.lean`: `agreed_ready`; `Safety.lean`: `agreed_ready_sigma` | proved, with no assumption that the voters suffice (decision 222) |
 | Proposition (Safety) | `safety`, `induced_isRun` | proved, of each transition and of the sequence `sigma(r)` |
-| Definition (Stops, Correct with Stopped Agents), the liveness classes | `Runs.lean`: `PRun`, `Cls`, `PRun.CorrectWith` | defined |
+| Definition (Stops, Correct with Stopped Agents), the liveness classes | `Runs.lean`: `PRun`, `Cls`, `PRun.CorrectWith` | defined (decision 228) |
+| Such a run exists from each state: a proposal of an act with no guard and with a voter that stopped can end; its attempt then holds no act | `StoppedVoter.lean`: `gives_up`, `attempt_gone` | proved, not in the paper |
 | Lemma (Invariants), item 5 | `PRun.joined` | proved |
 | Lemma (Termination), (a) and (b) of its proof | `PRun.CorrectWith.arrives`, `decided`, `decided_gone` | proved |
 | Lemma (Termination) | `Stay.lean`: `Holding`, `Stays`, `stays`, `ends`; `Delivery.lean`: `termination` | proved |
