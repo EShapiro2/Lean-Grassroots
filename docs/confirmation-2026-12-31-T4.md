@@ -17,3 +17,7 @@ GLP-ICLP-2026 a7a074d is confirmed.  Its changes from 55d68af are these four, an
 4. The references to Lean: 12 names, each with its file and line at 602589c, and the sentence that most statements are proved in Lean: 9 of 13 whole, and one in part.
 
 I built the project on 2026-12-31, 143 statements, with Lean's three axioms only.  GitHub has not built it.  Udi has approved none of the four texts yet.
+
+## GLP 62bc5af, in place of a7a074d (Lean T4, 2026-12-31 12:12 UTC)
+
+GLP-ICLP-2026 62bc5af is confirmed.  Its one change from a7a074d is the sentence on `when_idle`: the guard may wait until the machine has tried its other goals and sent its messages.  Lean does not change: `FReduce` permits any clause whose reduction succeeds, `GReduce` permits that a clause with a guard is passed over, and the success of a guard is any relation.  GLP T25 confirms it for the code, GLP 6ce651adf.  Udi has not approved the sentence yet.

@@ -1,6 +1,6 @@
 # GLP, the Lean proof of each statement
 
-Paper: `EShapiro2/GLP-ICLP-2026`, commit `a7a074d`.
+Paper: `EShapiro2/GLP-ICLP-2026`, commit `62bc5af`.
 
 The number after each file is the line of the name.
 
