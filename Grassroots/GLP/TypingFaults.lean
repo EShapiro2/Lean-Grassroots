@@ -5,7 +5,7 @@ Source: EShapiro2/Moded-Types, branch revision, commit 0426178, sections/well-ty
 Corollary (Extension to Subtyping), which it refutes, is of commit 95fb7ab.
 -/
 import Grassroots.GLP.Typing
-import Grassroots.GLP.Faults
+import Grassroots.GLP.Decide
 
 namespace Grassroots.GLP.Faults
 
@@ -112,14 +112,6 @@ abbrev rHalf : Term := app "r" [app "0.5" []]
 
 /-- The last configuration of the run: the goal is empty. -/
 def exEnd : Config := ⟨[], [(0, R 7), (6, rHalf), (7, rHalf)]⟩
-
-/-- A clause of the example renamed by `n ↦ n + j` is apart from what has its variables below `j`. -/
-theorem fresh_dec (C : Clause) (c : Config) (l : List Var)
-    (h : ∀ v, C.occ v ≠ 0 → v ∈ l)
-    (h' : ∀ v ∈ l, doms v.name c.sub = 0 ∧
-      occs (.w v.name) c.goals = 0 ∧ occs (.r v.name) c.goals = 0 ∧
-      occA (.w v.name) c.sub = 0 ∧ occA (.r v.name) c.sub = 0) : Fresh C c :=
-  fun v hv => h' v (h v hv)
 
 /-- The run of `main(Z)`: `main` is reduced, then `q`, then `r(0.5)` is communicated, then `c` is
 reduced. -/

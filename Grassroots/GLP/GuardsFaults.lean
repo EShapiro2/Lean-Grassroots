@@ -5,38 +5,10 @@ Source: EShapiro2/Moded-Types, branch revision, commit d2d1eba, sections/well-ty
 condition 4 of Definition (Well-Typed Clause); the program is GLP #24's, of 2026-12-30.  Since
 commit 8fbcbaf the paper has that only the reader may be repeated (Udi, 2026-12-31, 07:43 UTC).
 -/
-import Grassroots.GLP.Guards
+import Grassroots.GLP.TypingGuards
 import Grassroots.GLP.TypingFaults
 
 namespace Grassroots.GLP.Faults
-
-/-- The variables of a term. -/
-def vars : Term → List Var
-  | .var v => [v]
-  | .nil => []
-  | .fn _ a => vars a
-  | .pair t u => vars t ++ vars u
-
-theorem mem_vars {t : Term} {v : Var} (h : t.occ v ≠ 0) : v ∈ vars t := by
-  induction t with
-  | var u =>
-    simp only [Term.occ] at h; split at h
-    · rename_i e; simp [vars, e]
-    · exact absurd rfl h
-  | nil => exact absurd rfl h
-  | fn f a ih => exact ih h
-  | pair t u i₁ i₂ =>
-    simp only [Term.occ] at h; simp only [vars, List.mem_append]
-    by_cases e : t.occ v = 0
-    · exact .inr (i₂ (by omega))
-    · exact .inl (i₁ e)
-
-theorem acyclic_dec {s : Asg} (rank : Nat → Nat)
-    (h : ∀ p ∈ s, ∀ v ∈ vars p.2, rank v.name < rank p.1) : AcyclicV s :=
-  ⟨rank, fun p hp _ hv => h p hp _ (mem_vars hv)⟩
-
-theorem done_dec {s : Asg} {t : Term} (h : ∀ v ∈ vars t, look s v.name = none) : Done s t :=
-  fun _ hv => h _ (mem_vars hv)
 
 /-- The declarations `procedure p(Number?, Q).` and `procedure main(R).` -/
 def gProcs (p : String) : Option (Ty × Bool) :=

@@ -4,7 +4,7 @@ Preservation), Theorem (Soundness of Well-Typing), and Corollary (Extension to S
 needs one more condition.
 Source: EShapiro2/Moded-Types, commit 95fb7ab, sections/well-typing.tex and glp-semantics.tex.
 -/
-import Grassroots.GLP.Semantics
+import Grassroots.GLP.Runs
 
 namespace Grassroots.GLP
 
@@ -253,53 +253,7 @@ theorem HasT.ren {Γ' : Nat → S} {ρ : Nat → Nat} {t : Term} {b : Bool} {d :
   | fn f a ih => obtain ⟨v, c, x, hx, ha⟩ := h; exact ⟨v, c, x, hx, ih ha⟩
   | pair t u i₁ i₂ => obtain ⟨e₁, e₂, he, h₁, h₂⟩ := h; exact ⟨e₁, e₂, he, i₁ h₁, i₂ h₂⟩
 
-theorem occs_pos {v : Var} {t : Term} : ∀ {B : List Term}, t ∈ B → t.occ v ≠ 0 → occs v B ≠ 0
-  | t' :: B, h, h' => by
-    simp only [occs]
-    rcases List.mem_cons.1 h with rfl | h
-    · omega
-    · have := occs_pos h h'; omega
-
-theorem occA_pos {v : Var} {p : Nat × Term} : ∀ {s : Asg}, p ∈ s → p.2.occ v ≠ 0 → occA v s ≠ 0
-  | (n, t) :: s, h, h' => by
-    simp only [occA]
-    rcases List.mem_cons.1 h with rfl | h
-    · simp only at h'; omega
-    · have := occA_pos h h'; omega
-
 /-! ### Runs -/
-
-/-- Reduce in a proper run: the clause is renamed apart also from the initial goal.
-Difference: reading.  Decision 126. -/
-inductive PReduce (P : List Clause) (G₀ : List Term) : Config → Config → Prop where
-  | mk (G₁ G₂ : List Term) (A : Term) (σ : Asg) (P₁ P₂ : List Clause) (C : Clause)
-      (ρ : Nat → Nat) (m : MGU) :
-      P = P₁ ++ C :: P₂ →
-      (∀ C' ∈ P₁, C'.guarded = false → ∀ ρ', tmatch A (C'.ren ρ').head = none) →
-      (∀ i j, ρ i = ρ j → i = j) →
-      Fresh (C.ren ρ) ⟨G₁ ++ A :: G₂, σ⟩ →
-      Fresh (C.ren ρ) ⟨G₀, []⟩ →
-      tmatch A (C.ren ρ).head = some m →
-      PReduce P G₀ ⟨G₁ ++ A :: G₂, σ⟩
-        ⟨G₁ ++ ((C.ren ρ).body.map (Term.bind m.head.onR) ++ G₂), σ ++ m.goal.close m.head⟩
-
-theorem PReduce.reduce {P : List Clause} {G₀ : List Term} {c c' : Config}
-    (s : PReduce P G₀ c c') : Reduce P c c' := by
-  obtain ⟨G₁, G₂, A, σ, P₁, P₂, C, ρ, m, a, b, c, d, _, e⟩ := s
-  exact .mk G₁ G₂ A σ P₁ P₂ C ρ m a b c d e
-
-/-- The configurations of the proper runs from `(G₀, ∅)`. -/
-inductive PReach (P : List Clause) (G₀ : List Term) : Config → Prop where
-  | init : PReach P G₀ ⟨G₀, []⟩
-  | reduce {c c'} : PReach P G₀ c → PReduce P G₀ c c' → PReach P G₀ c'
-  | communicate {c c'} : PReach P G₀ c → Communicate c c' → PReach P G₀ c'
-
-theorem PReach.reach {P : List Clause} {G₀ : List Term} {c : Config} (r : PReach P G₀ c) :
-    Reach P ⟨G₀, []⟩ c := by
-  induction r with
-  | init => exact .init
-  | reduce _ s ih => exact .reduce ih s.reduce
-  | communicate _ s ih => exact .communicate ih s
 
 /-- Lemma (Well-Typing Preservation), items 2 and 3: in a proper run from a well-typed initial goal
 each goal is well-typed, and the term assigned to a reader has the type of the reader.  It holds
@@ -435,11 +389,6 @@ theorem Conf.of_dual {t : Term} {d : S} (h : Conf D (D.dual d) t) : Conf D d t :
     have := D.pair_dual (D.dual d); rw [D.dual_dual, he] at this
     exact ⟨D.dual e₁, D.dual e₂, this, i₁ (by rwa [D.dual_dual]), i₂ (by rwa [D.dual_dual])⟩
 
-/-- A substitution applied `n` times. -/
-def Term.binds (s : Var → Term) : Nat → Term → Term
-  | 0, t => t
-  | n + 1, t => (t.binds s n).bind s
-
 /-- Theorem (Soundness of Well-Typing), of the value of a writer: in a proper run from a well-typed
 initial goal, the term that the run assigns to a writer of the initial goal, with the values of its
 readers in it however many times, conforms to the type of the writer.  It holds with exact types,
@@ -458,9 +407,6 @@ theorem value_soundness (hk : Cond D k) {procs : String → Option S} {P : List 
   have ex : Γ x = Γ₀ x := e (.w x) hx
   rw [← ex]
   exact this.conf.of_dual
-
-/-- `σ` as a substitution for the writers and for the readers: "`σ⋆`". -/
-def Asg.full (s : Asg) (v : Var) : Term := (look s v.name).getD (.var v)
 
 /-- Each variable of the term is at a position of its type or of the dual. -/
 def Loose (D : TypeSys S) (Γ : Nat → S) : S → Term → Prop

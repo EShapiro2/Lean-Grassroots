@@ -4,7 +4,8 @@ the clauses.  Each guard that succeeds in the run is a unit clause of the logic 
 guards assign writers, as in Definition (GLP Reduction of a Guarded Clause).
 Source: EShapiro2/GLP-ICLP-2026, branch revision, commit 55d68af, sections/glp.tex.
 -/
-import Grassroots.GLP.GuardsFaults
+import Grassroots.GLP.Guards
+import Grassroots.GLP.Decide
 
 namespace Grassroots.GLP
 
