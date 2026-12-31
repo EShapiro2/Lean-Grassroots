@@ -134,7 +134,7 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 
 ## Implementing Volition-Guarded Multiagent Atomic Transactions (IVMAT)
 
-Source: `EShapiro2/IVMAT`, commit `3d5c123` of its branch `revision` (2026-12-31), which the Lean files name.  From `d09b717` it differs in the conflicts of acts, in `unchanged(e)`, in Proposition (Rest), in the acts with no guard that wait for the machine of another agent, and in the check of the voters (decisions 217 to 220).  The Lean files are of its Sections 2 to 9 and its Appendix A of proofs.  Udi has not yet approved it.  Lean: `Grassroots/IVMAT/`.
+Source: `EShapiro2/IVMAT`, commit `3547faa` of its branch `revision` (2026-12-31), which the Lean files name.  From `d09b717` it differs in the conflicts of acts, in `unchanged(e)`, in Proposition (Rest), in the acts with no guard that wait for the machine of another agent, and in the check of the voters (decisions 217 to 220).  The Lean files are of its Sections 2 to 9 and its Appendix A of proofs.  Udi has not yet approved it.  Lean: `Grassroots/IVMAT/`.
 
 | Statement of the paper | Lean | State |
 |---|---|---|
@@ -154,7 +154,7 @@ Source: `EShapiro2/IVMAT`, commit `3d5c123` of its branch `revision` (2026-12-31
 | Definition (Holds, Free) | `Holds`, `FreeIn` | defined |
 | Lemma (Delivery) | `delivery` | proved |
 | Lemma (Votes Unwilling) | `votes_unwilling` | proved |
-| Proposition (Liveness in a Run with Stopped Agents) | `liveness_in_run`; the exchanges: `Exchange.lean`: `Sys.Skips`, `Sys.Along.take`; `Conditions.lean`: `Lined.step`, `atom_comes` | proved, with the assumption of "The proposer" of the next commit (decision 223) |
+| Proposition (Liveness in a Run with Stopped Agents) | `liveness_in_run`; the exchanges: `Exchange.lean`: `Sys.Skips`, `Sys.Along.take`; `Conditions.lean`: `Lined.step`, `atom_comes` | proved, with the assumption of "The proposer" (decision 223) |
 | Corollary (Liveness) | `liveness` | proved |
 | Proposition (Rest) | `Rest.lean`: `rest`; `Cascade.lean`: `rest_contracts` | proved (decision 219) |
 | Proposition (Completeness) | `completeness` | proved |
@@ -174,7 +174,7 @@ Source: `EShapiro2/IVMAT`, commit `3d5c123` of its branch `revision` (2026-12-31
 | Theorem (Sufficient Voters), items 1 and 2, of the contracts of the Calculus | `sufficient_voters_contracts`, `insufficient_voters_contracts` | proved |
 | Corollary (Strong Consistency), of the contracts of the Calculus | `strong_consistency_contracts` | proved |
 | Section 6, the sentence after Proposition (The Check) | `check_contracts` | proved |
-| The paragraph "Finding the voters" | `Find.lean`: `changes_finite`, `reached_pass`, `find_voters` | proved, of the check of the acts, with step 3 of the next commit (decisions 170, 224) |
+| The paragraph "Finding the voters" | `Find.lean`: `changes_finite`, `reached_pass`, `find_voters` | proved, of the check of the acts (decisions 170, 224) |
 | The paragraph "The check on the implications" | `OnImplications.lean`: `SDirect`, `SCheck`, `implications_suffice` | proved, for every `P` (decisions 171, 172) |
 | Proposition (Eventual Consistency) | `Eventual.lean`: `eventual_consistency_taken`, `eventual_consistency_state` | proved |
 | "An agent has a message to send to an agent at most once", in the proof of Lemma (Termination) | `Once.lean`: `PReach.send_new` | proved |

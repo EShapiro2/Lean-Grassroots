@@ -3,8 +3,8 @@ Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Suffici
 the proof of Proposition (Liveness in a Run with Stopped Agents): "The run `r₀` has a suffix `r₁` in which `B_q`
 holds in the local state of each voter `q` of `g`, with the values of `g`, in each state in which `q` is free for
 `g`", and that the atoms by which a proposer has the variables of its act come to be true at it.
-Source: EShapiro2/IVMAT, commit 3d5c123, sections/cvgi-correct.tex; and its next commit for the last step of the proof, by
-the mail of Distributed #21 of 2026-12-31 12:11 UTC (decision 223).
+Source: EShapiro2/IVMAT, commit 3547faa, sections/cvgi-correct.tex
+(decision 223).
 -/
 import Grassroots.IVMAT.Delivery
 

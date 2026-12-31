@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 9 (The Compilation is
 Correct): Theorem (Compilation), item 2, and Corollary (Cascade).
-Source: EShapiro2/IVMAT, commit 3d5c123, sections/compilation-correct.tex.
+Source: EShapiro2/IVMAT, commit 3547faa, sections/compilation-correct.tex.
 -/
 import Grassroots.IVMAT.InducedRun
 import Grassroots.IVMAT.Kept
@@ -51,8 +51,8 @@ def Held (S : Sys Ag Atom Vol A) (s : PLoc Ag Atom Vol A) (x : Ag) (g : A) : ℕ
   | .inr e => ∃ g', .recd (.att e g') ∈ s ∧ S.conflict g' g x
 
 /-- "When Propose of an act `g` becomes ready, the agent may have proposals and attempts of acts that conflict
-with `g` at it.  The agent goal puts up the Propose only once the agent has none of these."  The agent has one
-of them. -/
+with `g` at it.  The agent goal puts up the Propose only once each of these has ended."  One of them
+has not. -/
 def CRun.Waits (r : CRun P) (n : ℕ) (x : Ag) (g : A) : Prop :=
   ∃ m, r.Since m n x g ∧ ∃ b, Held S (r.state m x).st x g b ∧ Held S (r.state n x).st x g b
 

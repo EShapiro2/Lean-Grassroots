@@ -3,7 +3,7 @@ Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Suffici
 (Termination), Lemma (Delivery), and that the conditions of an act come
 to hold in the local state of each voter ((e) of the proof of Proposition Liveness in a Run with
 Stopped Agents).
-Source: EShapiro2/IVMAT, commit 3d5c123, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 3547faa, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Stay
 import Grassroots.IVMAT.Refusals

@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 9 (The Compilation is
 Correct): Theorem (Compilation) and Corollary (Cascade), of the contracts of the Calculus.
-Source: EShapiro2/IVMAT, commit 3d5c123, sections/compilation-correct.tex.
+Source: EShapiro2/IVMAT, commit 3547faa, sections/compilation-correct.tex.
 -/
 import Grassroots.IVMAT.FinitelyMany
 import Grassroots.IVMAT.PutUp

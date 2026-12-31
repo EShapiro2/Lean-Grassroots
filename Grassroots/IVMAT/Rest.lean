@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4, Rest: "The agents must not send messages
 for ever while no act is taken."
-Source: EShapiro2/IVMAT, commit 3d5c123, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 3547faa, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Liveness
 import Mathlib.Data.Set.Card
@@ -638,8 +638,8 @@ theorem heard_finite [Finite Ag] (L : Live S M Δ r ∅) (n : ℕ) : (Heard r n)
     rintro g ⟨x, r₁, h⟩; exact ⟨(x, r₁, g), h, rfl⟩
   exact h1.union (h2.union h3)
 
-/-- "By Propose, `p` has the values of `t` by `i` and by its local state": in a state of the agent an initiator has
-finitely many acts, of finitely many volitions, by the atoms by which it has their values. -/
+/-- "By W7 of the Calculus each value of `t` is in the local state of `p`, is in `i` if `g` has a guard, or is computed from
+such values": in a state of the agent an initiator has finitely many acts, of finitely many volitions, by the atoms by which it has their values. -/
 def Sys.Finitary (S : Sys Ag Atom Vol A) : Prop :=
   ∀ (p : Ag) (s : Set Atom) (I : Set Vol), s.Finite → I.Finite →
     {g | p ∈ S.initiators g ∧ S.condInit g p s ∧ (S.guards g ≠ ∅ → S.vol g ∈ I)}.Finite

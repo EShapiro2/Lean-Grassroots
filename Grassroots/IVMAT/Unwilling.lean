@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): Lemma
 (Votes Unwilling).
-Source: EShapiro2/IVMAT, commit 3d5c123, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 3547faa, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Conditions
 

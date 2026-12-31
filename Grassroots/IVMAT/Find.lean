@@ -1,8 +1,8 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 6 (A Check of the Contracts),
 "Finding the voters".
-Source: EShapiro2/IVMAT, commit 3d5c123, sections/check.tex; and its next commit for step 3, by the mail of Distributed #21
-of 2026-12-31 12:40 UTC (decision 224).
+Source: EShapiro2/IVMAT, commit 3547faa, sections/check.tex, the paragraph "Finding the voters"
+(decisions 170, 224).
 -/
 import Grassroots.IVMAT.FinitelyMany
 

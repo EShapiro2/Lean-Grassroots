@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): the
 facts of the votes no, the refusals and the declines, from which the proof of Proposition (Liveness
 in a Run with Stopped Agents) has its items (f) and (h).
-Source: EShapiro2/IVMAT, commit 3d5c123, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 3547faa, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Messages
 
