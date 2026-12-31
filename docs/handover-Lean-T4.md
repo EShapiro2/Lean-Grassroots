@@ -1,6 +1,6 @@
 # Handover of Lean T4
 
-Written by Lean T4 after its 4th compaction, 2026-12-31.
+Written by Lean T4 after its 5th compaction, 2026-12-31.
 
 Task: the Lean proofs of GLP (GLP-ICLP-2026), IGLP (CGLP) and TGLP (Moded-Types).
 
@@ -12,17 +12,19 @@ Task: the Lean proofs of GLP (GLP-ICLP-2026), IGLP (CGLP) and TGLP (Moded-Types)
    - `F1 ::= f(Integer?). F2 ::= f(Real). procedure p(F1?, F2?). p(X, X) :- ground(X?) | true. procedure main(Integer). main(Y?) :- p(f(Y), f(0.5)).` has the outcome 0.5.
    - `main(Out?) :- allocate_mutual_reference(Ref, Out), stream_append(0.5, Ref?, Ref1), close_mutual_reference(Ref1?).` with `procedure main(Stream(Integer))` has the outcome [0.5].
 4. Soundness, SO Preservation and Deduction with guards are proved, if only the reader of a ground-guarded writer is repeated: `Guards.lean`, `GuardsFaults.lean`, decision 140, b1a05e3.
-5. Mails with GLP #24: 13:55 UTC, its five texts; 14:00 UTC, my answer: they are right, with small changes.
-6. Udi approved on 2026-12-31, 07:43 UTC, "ok", that only the reader of a ground-guarded writer may be repeated (reported by the coordinator of Papers).  He still has `MutualRef(X)`, q8 and q10.
+5. Udi approved on 2026-12-31 that only the reader of a ground-guarded writer may be repeated (07:43 UTC), `MutualRef(X)`, `run/3` and the network output (08:01 UTC), as Papers and GLP #24 report.
+6. The new commits to check are GLP 55d68af, TGLP cd66dd7 and IGLP 64ab44d, or later ones.
 7. Of the 894 programs that load, one file repeats a writer: `programs/tests/srsw/ground_writer_multi_ok.glp` of GLP.
 8. GLP 9b2cef0 is confirmed (15:27 UTC).
-9. `docs/soundness-and-the-root-2026-12-30.md`: every declaration of the root and every kernel against Soundness, with the programs.  The rule for `run` is GLP #24's q8: only `run/3`, with the `find_type` in its clause.  My rule, `Term` in place of the wildcard (q9), is not needed with it.  For peers: a program has no goal of `send_to_net` or `global_send`, the type of the network output is a subtype of that of the input, and the input type has `pending_link(GlobalName, Key)`.  This is q10, agreed by GLP #24, GLP T25 and me at 16:06 UTC.  Both go to Udi through Papers.
-10. GLP #24's new sentence on the facts of the guards (mail of 2026-12-31 07:33 UTC) holds, and is proved with the guards in the clauses: `GuardsFacts.lean`, `deduction_with_guards`, decision 141.  `GuardsMaGLP.lean`, decision 142, has it for maGLP too, and Cold-call and Input as the paper has them, after the audit of 9b2cef0 (answered by mail).  By hand stay the defined guards in SO Preservation and Soundness.  My answer has a shorter text and a fault of `when_idle`: its definition counts its own Reduce.  GLP #24 commits it with Udi's answers.
+9. `docs/soundness-and-the-root-2026-12-30.md`: every declaration of the root and every kernel against Soundness, with the programs, and the rules for `run` and for peers.
+10. GLP #24's new sentence on the facts of the guards (mail of 2026-12-31 07:33 UTC) holds, and is proved with the guards in the clauses: `GuardsFacts.lean`, `deduction_with_guards`, decision 141.  `GuardsMaGLP.lean`, decision 142, has it for maGLP too, and Cold-call and Input as the paper has them, after the audit of 9b2cef0 (answered by mail).  By hand stay the defined guards in SO Preservation and Soundness.
 
 ## The next steps
 
-1. After Udi's answers GLP #24 commits.  Check the commit, bring the quotations of the Lean files to it, and confirm it, or send each fault.
-2. At Udi's approval bring the Lean text to the approved commits, and merge with the papers.
+1. Answer GLP #24's mails of 2026-12-31, 08:25, 09:04 and 09:13 UTC: a run of madGLP across a restart, and two versions of the app.  Udi has not approved the save.
+   A gap that I check: a request that comes while the value is undelivered to an earlier holder, since `req` looks only for a pending value.
+2. Answer its blocking mail of 08:03 UTC: confirm the commits above, or send the faults.  Then bring the quotations of the Lean files to them.
+3. At Udi's approval bring the Lean text to the approved commits, and merge with the papers.
 
 ## How to work
 
