@@ -1,6 +1,6 @@
 /-
 Child-Safe Social Networking, Section 4.6 (The App): Corollary (Cascade) of the protocol paper, of Children.
-Source: EShapiro2/SGLP, commit 95acf3d, sections/implementation.tex, over EShapiro2/Children, commit 86545f2, and
+Source: EShapiro2/SGLP, commit 0f7c5ba, sections/implementation.tex, over EShapiro2/Children, commit bf6abfd, and
 EShapiro2/IVMAT, commit bf70e92, sections/compilation-correct.tex.
 -/
 import Grassroots.CSSN.Contracts

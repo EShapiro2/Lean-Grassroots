@@ -220,7 +220,7 @@ index 3330602..afba258 100644
          exact hH.keeps g x (h.rec_att _ _ _ hatt0).2.1 _ _ hD h0
      · rcases r.gained hb0 hb id with ⟨_, _, _, e, _⟩ | ⟨l, D, N, h3, hf, h5⟩
 diff --git a/Grassroots/IVMAT/Assumptions.lean b/Grassroots/IVMAT/Assumptions.lean
-index c55bca8..a64937a 100644
+index c55bca8..5dc3b9f 100644
 --- a/Grassroots/IVMAT/Assumptions.lean
 +++ b/Grassroots/IVMAT/Assumptions.lean
 @@ -6,7 +6,7 @@ Source: EShapiro2/IVMAT, commit 259839e, sections/cvgi.tex and sections/cvgi-cor
@@ -242,20 +242,33 @@ index c55bca8..a64937a 100644
  "So Propose has also in its body the atoms of `B_p` by which `p` has the variables of `t` that are not in `i`
  (W7 of the Calculus)."
  Difference: reading.  Decision 209. -/
-@@ -266,6 +267,7 @@ inductive GivenVia (S : Sig TS) (C : Imp TS) (x : Var) (B : BLit → Prop) : Var
+@@ -266,40 +267,71 @@ inductive GivenVia (S : Sig TS) (C : Imp TS) (x : Var) (B : BLit → Prop) : Var
    | comp {l : BLit} {ts : List (Tm (Option Var))} {u : Tm (Option Var)} {v : Var} : B l →
        l ∈ C.body → l.neg = false → l.agent = x → S.computable l.atom.pred →
        S.functional l.atom.pred → l.atom.args = ts ++ [u] →
 +      (∀ w, u.Occurs (some w) → ¬ TS.includesAgent (C.ty w)) →
        (∀ t ∈ ts, ∀ w, t.Occurs (some w) → GivenVia S C x B w) → u.Occurs (some v) → GivenVia S C x B v
  
- /-- By W7 an initiator has each variable by the literals of the body. -/
-@@ -274,32 +276,53 @@ theorem _root_.Grassroots.Calculus.Imp.GivenBy.via {S : Sig TS} {C : Imp TS} {x
+-/-- By W7 an initiator has each variable by the literals of the body. -/
++/-- By W7 an initiator has each variable by the primitive and the computable atoms of the body at it. -/
+ theorem _root_.Grassroots.Calculus.Imp.GivenBy.via {S : Sig TS} {C : Imp TS} {x v : Var}
+-    (h : C.GivenBy S x v) : GivenVia S C x (· ∈ C.body) v := by
++    (h : C.GivenBy S x v) : GivenVia S C x (fun l => l ∈ C.body ∧ l.neg = false ∧ l.agent = x ∧
++      (S.primitive l.atom.pred ∨ S.computable l.atom.pred)) v := by
    induction h with
-   | body h1 h2 h3 => exact .body h1.1 h1 h2 h3
+-  | body h1 h2 h3 => exact .body h1.1 h1 h2 h3
++  | body h1 h2 h3 => exact .body ⟨h1.1, h1.2.1, h1.2.2.1, .inl h1.2.2.2⟩ h1 h2 h3
    | head h1 h2 _ => exact .volition (List.ne_nil_of_mem h1) (.inl h2)
 -  | comp h1 h2 h3 h4 h5 h6 _ _ h8 ih => exact .comp h1 h1 h2 h3 h4 h5 h6 ih h8
-+  | comp h1 h2 h3 h4 h5 h6 h7 _ h8 ih => exact .comp h1 h1 h2 h3 h4 h5 h6 h7 ih h8
++  | comp h1 h2 h3 h4 h5 h6 h7 _ h8 ih => exact .comp ⟨h1, h2, h3, .inr h4⟩ h1 h2 h3 h4 h5 h6 h7 ih h8
++
++theorem GivenVia.mono {S : Sig TS} {C : Imp TS} {x v : Var} {B B' : BLit → Prop} (hB : ∀ l, B l → B' l)
++    (h : GivenVia S C x B v) : GivenVia S C x B' v := by
++  induction h with
++  | self => exact .self
++  | volition h1 h2 => exact .volition h1 h2
++  | body h1 h2 h3 h4 => exact .body (hB _ h1) h2 h3 h4
++  | comp h1 h2 h3 h4 h5 h6 h7 h8 _ h9 ih => exact .comp (hB _ h1) h2 h3 h4 h5 h6 h7 h8 ih h9
  
  /-- What the mapping chooses for each act: the voters, the guard that starts the agents that the act
 -creates, the proposer of an act with no guard, and the literals of the body of Propose by which an
@@ -312,7 +325,7 @@ index c55bca8..a64937a 100644
  
  /-- A literal of `B_x` that W2 or W3 of the Calculus requires for `H_x`: `x:s` for a literal `¬x:s` of
  `H` with no anonymous variable, and `¬x:φ(t₁, …, tₖ, _)` for an atom `x:φ(t₁, …, tₖ, v)` of a functional
-@@ -314,7 +337,7 @@ variable {W 𝒢 P} in
+@@ -314,7 +346,7 @@ variable {W 𝒢 P} in
  "`B°_x` has the primitive atoms of `B_x` in which an agent other than `x` occurs.  It has also `met(z)`
  for each other agent `z` of `C` or of `H` that the conditions on `x` do not name and that `C` does not
  create."  "So Propose has also in its body the atoms of `B_p` by which `p` has the variables of `t` that
@@ -321,7 +334,7 @@ index c55bca8..a64937a 100644
  in its body the literals of `B_p` that W2 and W3 of the Calculus require for `H_p`, and Close with the
  commit of a voter `x` those of `B_x` for `H_x`."
  Difference: reading.  Decisions 150, 209. -/
-@@ -325,12 +348,11 @@ def Choice.rules (Ch : Choice W 𝒢 P) : Rules W 𝒢 P where
+@@ -325,12 +357,11 @@ def Choice.rules (Ch : Choice W 𝒢 P) : Rules W 𝒢 P where
    proposer := Ch.proposer
    condOther g x s := ∀ l ∈ g.1.body W, l.neg = false → l.agent = x.1 → (sig 𝒢).primitive l.atom.pred →
      (∃ z, z ≠ x.1 ∧ ∃ t ∈ l.atom.args, t.Occurs (some z)) → LitAt W 𝒢 x.1 s l
@@ -336,7 +349,7 @@ index c55bca8..a64937a 100644
  
  section
  variable {W 𝒢 P} (hS : Setting W 𝒢)
-@@ -375,6 +397,12 @@ theorem created_empty {a : Act TS Ag} (h : a.guards W = ∅) : a.created W = ∅
+@@ -375,6 +406,12 @@ theorem created_empty {a : Act TS Ag} (h : a.guards W = ∅) : a.created W = ∅
  
  include hS
  
@@ -349,7 +362,7 @@ index c55bca8..a64937a 100644
  theorem guards_empty (Ch : Choice W 𝒢 P) {g : ActOver W 𝒢 P}
      (h : (sysOf W 𝒢 P Ch.rules).guards g = ∅) : g.1.guards W = ∅ := by
    refine Set.eq_empty_of_forall_notMem fun q hq => ?_
-@@ -386,17 +414,15 @@ theorem guards_empty (Ch : Choice W 𝒢 P) {g : ActOver W 𝒢 P}
+@@ -386,17 +423,15 @@ theorem guards_empty (Ch : Choice W 𝒢 P) {g : ActOver W 𝒢 P}
  theorem contracts_wf (Ch : Choice W 𝒢 P) : (sysOf W 𝒢 P Ch.rules).WF where
    guards_voters g x hx := Ch.guards g x hx
    voters_parts g x hx := Ch.parts g x hx
@@ -369,7 +382,7 @@ index c55bca8..a64937a 100644
    vol_voters g g' h := Ch.same g g' h
    vol_parts g g' h := by
      have := congrArg Volition.parts h
-@@ -440,6 +466,27 @@ theorem contracts_wf (Ch : Choice W 𝒢 P) : (sysOf W 𝒢 P Ch.rules).WF where
+@@ -440,6 +475,27 @@ theorem contracts_wf (Ch : Choice W 𝒢 P) : (sysOf W 𝒢 P Ch.rules).WF where
      rintro b (⟨-, h⟩ | ⟨-, h, -⟩)
      · exact .inl ⟨_, h, rfl⟩
      · exact .inr h
@@ -397,7 +410,7 @@ index c55bca8..a64937a 100644
  
  /-- An agent that occurs in a primitive atom of the conditions on `x` occurs in an atom of the local
  state, if the atom holds and the agent is not `x`. -/
-@@ -493,13 +540,19 @@ def contracts_names (Ch : Choice W 𝒢 P) : Names (sysOf W 𝒢 P Ch.rules) whe
+@@ -493,13 +549,19 @@ def contracts_names (Ch : Choice W 𝒢 P) : Names (sysOf W 𝒢 P Ch.rules) whe
    init g x s h hx hc z hz hzx := by
      have h0 := guards_empty hS Ch h
      have hne : z.1 ≠ x.1 := fun h => hzx (Subtype.ext h)
@@ -424,7 +437,7 @@ index c55bca8..a64937a 100644
  
  /-- The literals that W2 and W3 require are of the conditions, and hold with deliveries added. -/
  theorem contracts_heads (Ch : Choice W 𝒢 P) {Δ : P → Set (GAtom Ag)}
-@@ -508,10 +561,7 @@ theorem contracts_heads (Ch : Choice W 𝒢 P) {Δ : P → Set (GAtom Ag)}
+@@ -508,10 +570,7 @@ theorem contracts_heads (Ch : Choice W 𝒢 P) {Δ : P → Set (GAtom Ag)}
    keeps g x _ s D hD h := by
      intro l hl hag hh
      have h1 := h l hl hag hh
@@ -436,7 +449,7 @@ index c55bca8..a64937a 100644
      simp only [LitAt, trueAt_primitive hS.wf hprim] at h1 ⊢
      refine ⟨fun hn => TrueIn.mono (fun b hb => Or.imp .inl id hb) (h1.1 hn), fun hn ht => h1.2 hn ?_⟩
      have hf : (sig 𝒢).functional l.atom.pred := by
-@@ -543,7 +593,6 @@ theorem contracts_firsts (Ch : Choice W 𝒢 P) : Firsts (sysOf W 𝒢 P Ch.rule
+@@ -543,7 +602,6 @@ theorem contracts_firsts (Ch : Choice W 𝒢 P) : Firsts (sysOf W 𝒢 P Ch.rule
        exact TrueAt.person hS.wf (r.noPerson hS.wf n) this
      exact fun h4 h5 => ⟨per _ h2 h4, per _ h3 h5⟩
    other g x s h l hl hn hag hp _ := h.body l hl hag
@@ -444,7 +457,7 @@ index c55bca8..a64937a 100644
    created g z s hz h := by
      obtain ⟨h1, h2⟩ := h.r3 hz
      refine ⟨fun hp => h1 (trueAt_person hp), ?_⟩
-@@ -576,18 +625,19 @@ theorem contracts_firsts (Ch : Choice W 𝒢 P) : Firsts (sysOf W 𝒢 P Ch.rule
+@@ -576,18 +634,19 @@ theorem contracts_firsts (Ch : Choice W 𝒢 P) : Firsts (sysOf W 𝒢 P Ch.rule
  
  /-- What the proof of Liveness needs of the acts: W5, W7, R2 and the form of an implication. -/
  theorem contracts_acts (Ch : Choice W 𝒢 P) : Acts (sysOf W 𝒢 P Ch.rules) where
@@ -474,7 +487,7 @@ index c55bca8..a64937a 100644
    undertaken g x s h hx hc := by
      have h0 := guards_empty hS Ch h
      rcases (contracts_firsts hS Ch).part g x s (initiator_part hx) hc with h1 | h1 | ⟨b, hb, -⟩
-@@ -659,6 +709,85 @@ def contracts_tests (Ch : Choice W 𝒢 P) {Δ : P → Set (GAtom Ag)} (hD : Del
+@@ -659,6 +718,85 @@ def contracts_tests (Ch : Choice W 𝒢 P) {Δ : P → Set (GAtom Ag)} (hD : Del
            exact ⟨d, h5, h4⟩))
      · exact h2 u hu (TrueIn.mono (fun b hb => Or.imp .inl id hb) ht)
      · exact (hD.others_union hq hl0 hDΔ hl hag hn).1 (h3 l hl hag hn)
@@ -560,7 +573,7 @@ index c55bca8..a64937a 100644
  
  /-- Theorem (Sufficient Voters), item 1, of the contracts of the Calculus: "Let the voters have
  deliveries."  "If the voters suffice, then the mapping with `σ` is a correct and complete implementation of `𝒢`."
-@@ -672,7 +801,7 @@ theorem sufficient_voters_contracts [Finite P] [LinearOrder P] (Ch : Choice W 
+@@ -672,7 +810,7 @@ theorem sufficient_voters_contracts [Finite P] [LinearOrder P] (Ch : Choice W 
        ∃ r : PRun S, r.CorrectWith ∅ ∧ SameActs ρ lab (induced r) (inducedLab r) := by
    have := countable_acts (P := P) hS
    exact sufficient_voters (contracts_wf hS Ch) (contracts_heads hS Ch fun m d hd => (hD.atoms m d hd).2.1)
@@ -569,7 +582,7 @@ index c55bca8..a64937a 100644
      (contracts_names hS Ch)
  
  /-- Theorem (Sufficient Voters), item 2, of the contracts of the Calculus: "If the voters do not suffice,
-@@ -699,7 +828,9 @@ theorem strong_consistency_contracts [Finite P] [LinearOrder P] (Ch : Choice W 
+@@ -699,7 +837,9 @@ theorem strong_consistency_contracts [Finite P] [LinearOrder P] (Ch : Choice W 
    have := countable_acts (P := P) hS
    exact strong_consistency_complete (contracts_wf hS Ch) (contracts_acts hS Ch) (contracts_firsts hS Ch)
      (contracts_names hS Ch) (contracts_heads (Δ := fun _ => ∅) hS Ch fun _ _ h => absurd h id).of_cond
@@ -1787,6 +1800,90 @@ index c4a0d86..d841fc3 100644
 +  sufficient_voters wf heads deliveries ⟨acts, ⟨tests⟩, ⟨inits⟩, suffice⟩ firsts names
  
  end Grassroots.IVMAT.Example
+diff --git a/Grassroots/IVMAT/FinitelyMany.lean b/Grassroots/IVMAT/FinitelyMany.lean
+index bbf53d7..222ba8e 100644
+--- a/Grassroots/IVMAT/FinitelyMany.lean
++++ b/Grassroots/IVMAT/FinitelyMany.lean
+@@ -225,7 +225,7 @@ theorem given_finite (hs : s.Finite) (hH : H.Finite) {v : Var} (h₀ : v₀ ∈
+             rw [e7] at e8; injection e8 with e8; injection e8 with e8; subst e8
+             refine .inl (.inr (Set.mem_biUnion hs' (Set.mem_biUnion
+               (show Tm.const (.int m) ∈ A.args by rw [e2]; simp) ⟨n, m, hk, hnm, rfl, e7⟩)))
+-  | @comp l ts u v hB hl hneg hag hc hf hargs hgiv ho ih =>
++  | @comp l ts u v hB hl hneg hag hc hf hargs _ hgiv ho ih =>
+     let G : Var → Set (Tm Ag) := fun w =>
+       if e : ∃ t, ∃ ht : t ∈ ts, t.Occurs (some w) then
+         (ih e.choose e.choose_spec.choose w e.choose_spec.choose_spec).choose else ∅
+@@ -520,7 +520,7 @@ theorem acts_finite (Ch : Choice W 𝒢 P) (h𝒢 : 𝒢.Finite) (p : P) {s : Lo
+   refine Set.mem_biUnion ha.mem (Set.mem_biUnion ha.impIn (Set.mem_biUnion ⟨a, rfl, rfl⟩
+     (Set.mem_biUnion (Imp.agents_subset_vars h1.1) (Set.mem_biUnion
+       (x := {l | Ch.gives ⟨a, ha, ho, hf⟩ ⟨x, hx⟩ l}) (fun l hl => h6 l hl)
+-      ⟨rfl, rfl, ⟨ha, rfl, h2, h3.1, ?_⟩, ⟨h1.1, h5⟩, hb, hgi⟩))))
++      ⟨rfl, rfl, ⟨ha, rfl, h2, fun l hl _ => h3 l hl, ?_⟩, ⟨h1.1, h5⟩, hb, hgi⟩))))
+   intro hg v hv
+   have hg' : a.imp.guards ≠ [] := by
+     rintro h; exact hg (by simp [Act.merged, Imp.merge, h])
+diff --git a/Grassroots/IVMAT/FirstProposers.lean b/Grassroots/IVMAT/FirstProposers.lean
+index 59d6afe..24baf71 100644
+--- a/Grassroots/IVMAT/FirstProposers.lean
++++ b/Grassroots/IVMAT/FirstProposers.lean
+@@ -36,9 +36,15 @@ choices, with no hypothesis on first proposers. -/
+ theorem exists_choice_gives (hS : ContractSet.WellFormed 𝒢) (V : ActOver W 𝒢 P → Set P)
+     (h1 : ∀ g, ∀ x : P, x.1 ∈ g.1.guards W → x ∈ V g)
+     (h2 : ∀ g, ∀ x ∈ V g, x.1 ∈ g.1.participants W)
+-    (h3 : ∀ g, g.1.guards W = ∅ ∨ g.1.created W ≠ ∅ → ∀ x : P, x.1 ∈ g.1.participants W → x ∈ V g)
++    (h3 : ∀ g, g.1.created W ≠ ∅ → ∀ x : P, x.1 ∈ g.1.participants W → x ∈ V g)
++    (h7 : ∀ g, g.1.guards W = ∅ → (∃ x ∈ V g, InitiatorAt W 𝒢 g.1 x.1) ∧ ∃ x ∈ V g, g.1.W5At W 𝒢 x.1)
++    (h8 : ∀ g, ∀ l ∈ g.1.head W (sig 𝒢),
++      l.neg = true ∨ (sig 𝒢).functional l.atom.pred ∨ (sig 𝒢).counted l.atom.pred →
++        ∀ x : P, l.agent = x.1 → x ∈ V g)
+     (h4 : ∀ g g', g.1.volition W (sig 𝒢) = g'.1.volition W (sig 𝒢) → V g = V g')
+     (B : ActOver W 𝒢 P → P → BLit → Prop) (h5 : ∀ g x l, B g x l → l ∈ (g.1.merged (sig 𝒢)).body)
++    (h9 : ∀ g (x : P) l, B g x l → l.neg = false ∧ (g.1.bodyLit W l).agent = x.1 ∧
++      ((sig 𝒢).primitive l.atom.pred ∨ (sig 𝒢).computable l.atom.pred))
+     (h6 : ∀ g (x : P) v₀, (g.1.merged (sig 𝒢)).Initiator (sig 𝒢) v₀ → W.agentOf (g.1.val v₀) = x.1 →
+       ∀ v ∈ (g.1.merged (sig 𝒢)).vars, GivenVia (sig 𝒢) (g.1.merged (sig 𝒢)) v₀ (B g x) v) :
+     ∃ Ch : Choice W 𝒢 P, Ch.voters = V ∧ Ch.gives = B := by
+@@ -59,22 +65,34 @@ theorem exists_choice_gives (hS : ContractSet.WellFormed 𝒢) (V : ActOver W 
+       obtain ⟨v, hv, hvg⟩ := g.2.1.wf.w7
+       exact ⟨⟨_, g.2.2.1.1 (initiator_part ⟨v, hv, rfl⟩)⟩, fun _ => firstProposer_of hS g.2.1 (hvg hne) hv⟩
+   choose st hst using hf
+-  choose pr hpr using hi
+-  exact ⟨⟨V, st, pr, h1, h2, h3, h4, hst, fun g _ => hpr g, B, h5, h6⟩, rfl, rfl⟩
++  have hp : ∀ g : ActOver W 𝒢 P, ∃ x : P, g.1.guards W = ∅ → x ∈ V g ∧ InitiatorAt W 𝒢 g.1 x.1 := fun g => by
++    by_cases h : g.1.guards W = ∅
++    · obtain ⟨x, hx⟩ := (h7 g h).1; exact ⟨x, fun _ => hx⟩
++    · exact ⟨(hi g).choose, fun h' => absurd h' h⟩
++  choose pr hpr using hp
++  exact ⟨⟨V, st, pr, h1, h2, h3, fun g h => (h7 g h).2, h8, h4, hst, fun g h => (hpr g h).2,
++    fun g h => (hpr g h).1, B, h5, h9, h6, fun _ _ _ => True, fun _ _ _ _ => trivial, fun _ _ _ _ => trivial,
++    fun _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ => trivial, fun _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ => trivial⟩, rfl, rfl⟩
+ 
+ /-- For voters as Definition (Voters, Recipient) has them the mapping has its choices: by W7 an initiator has
+ each variable by the literals of the body. -/
+ theorem exists_choice (hS : ContractSet.WellFormed 𝒢) (V : ActOver W 𝒢 P → Set P)
+     (h1 : ∀ g, ∀ x : P, x.1 ∈ g.1.guards W → x ∈ V g)
+     (h2 : ∀ g, ∀ x ∈ V g, x.1 ∈ g.1.participants W)
+-    (h3 : ∀ g, g.1.guards W = ∅ ∨ g.1.created W ≠ ∅ → ∀ x : P, x.1 ∈ g.1.participants W → x ∈ V g)
++    (h3 : ∀ g, g.1.created W ≠ ∅ → ∀ x : P, x.1 ∈ g.1.participants W → x ∈ V g)
++    (h7 : ∀ g, g.1.guards W = ∅ → (∃ x ∈ V g, InitiatorAt W 𝒢 g.1 x.1) ∧ ∃ x ∈ V g, g.1.W5At W 𝒢 x.1)
++    (h8 : ∀ g, ∀ l ∈ g.1.head W (sig 𝒢),
++      l.neg = true ∨ (sig 𝒢).functional l.atom.pred ∨ (sig 𝒢).counted l.atom.pred →
++        ∀ x : P, l.agent = x.1 → x ∈ V g)
+     (h4 : ∀ g g', g.1.volition W (sig 𝒢) = g'.1.volition W (sig 𝒢) → V g = V g') :
+     ∃ Ch : Choice W 𝒢 P, Ch.voters = V := by
+-  obtain ⟨Ch, h, -⟩ := exists_choice_gives hS V h1 h2 h3 h4
+-    (fun g _ l => l ∈ (g.1.merged (sig 𝒢)).body) (fun _ _ _ h => h) fun g _ v₀ hv _ v hv' => by
++  obtain ⟨Ch, h, -⟩ := exists_choice_gives hS V h1 h2 h3 h7 h8 h4
++    (fun g x l => l ∈ (g.1.merged (sig 𝒢)).body ∧ l.neg = false ∧ (g.1.bodyLit W l).agent = x.1 ∧
++      ((sig 𝒢).primitive l.atom.pred ∨ (sig 𝒢).computable l.atom.pred)) (fun _ _ _ h => h.1) (fun _ _ _ h => h.2)
++    fun g x v₀ hv hvx v hv' => by
+       by_cases e : v = v₀
+       · exact e ▸ .self
+-      · exact (hv.2 v hv' e).via
++      · exact (hv.2 v hv' e).via.mono fun l h => ⟨h.1, h.2.1, by rw [← hvx, ← h.2.2.1]; rfl, h.2.2.2⟩
+   exact ⟨Ch, h⟩
+ 
+ /-- An act with a guard whose variables the volition has needs no literal in the body of Propose, as in
 diff --git a/Grassroots/IVMAT/Induced.lean b/Grassroots/IVMAT/Induced.lean
 index 29b1df5..1478a1d 100644
 --- a/Grassroots/IVMAT/Induced.lean
@@ -2651,6 +2748,19 @@ index cc98c38..08c74d6 100644
  
  variable {W 𝒢 P}
  
+diff --git a/Grassroots/IVMAT/Once.lean b/Grassroots/IVMAT/Once.lean
+index f764675..78502e1 100644
+--- a/Grassroots/IVMAT/Once.lean
++++ b/Grassroots/IVMAT/Once.lean
+@@ -40,7 +40,7 @@ theorem Once.initial : Once (fun _ => ∅ : PConf Ag Atom Vol A) (⟨∅, ∅, 
+ /-- The proof of each field of `Once` after an act of the agent `x`. -/
+ macro "once_loc" O:ident h:ident K:ident hf:ident : tactic => `(tactic| (
+   have a1 := ($h).rec_att; have a2 := ($h).send_att; have a3 := ($h).atts_fun; have a4 := ($h).busy_rec
+-  have a5 := ($h).busy_unique
++  have a5 := ($h).busy_apart
+   have b1 := ($K).no_rec; have b2 := ($K).send_att; have b3 := ($K).no_send
+   have b4 := ($K).unwilling_send; have b5 := ($K).voted_att; have b6 := ($K).wound_send_att
+   have b7 := ($h).yes_send; have b8 := ($h).atts_prop
 diff --git a/Grassroots/IVMAT/Phases.lean b/Grassroots/IVMAT/Phases.lean
 index 94598ce..5b2b14c 100644
 --- a/Grassroots/IVMAT/Phases.lean
