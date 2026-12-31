@@ -2,7 +2,8 @@
 A program that shows why only the reader of a ground-guarded writer may be repeated: a clause that
 repeats the writer is well-typed, each part of it, and has an output of the wrong type.
 Source: EShapiro2/Moded-Types, branch revision, commit d2d1eba, sections/well-typing.tex, on
-condition 4 of Definition (Well-Typed Clause); the program is GLP #24's, of 2026-12-30.
+condition 4 of Definition (Well-Typed Clause); the program is GLP #24's, of 2026-12-30.  Since
+commit 8fbcbaf the paper has that only the reader may be repeated (Udi, 2026-12-31, 07:43 UTC).
 -/
 import Grassroots.GLP.Guards
 import Grassroots.GLP.TypingFaults

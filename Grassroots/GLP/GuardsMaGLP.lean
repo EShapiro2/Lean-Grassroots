@@ -2,8 +2,7 @@
 GLP, Sections 2.4 and 3.2: maGLP with guarded clauses.  Proposition (maGLP SO Preservation) with
 guards that are not defined, and Proposition (maGLP Computation is Deduction) with the guards in the
 clauses, defined guards included.
-Source: EShapiro2/GLP-ICLP-2026, branch revision, commit 9b2cef0, sections/maglp.tex and glp.tex, with
-the sentence that GLP #24 proposed by mail on 2026-12-31, 07:33 UTC.
+Source: EShapiro2/GLP-ICLP-2026, branch revision, commit 55d68af, sections/maglp.tex and glp.tex.
 -/
 import Grassroots.GLP.OriginalMaGLP
 import Grassroots.GLP.GuardsFacts
@@ -144,7 +143,8 @@ theorem FAStep.proves {ok : MA → String → Term → Prop} {P : List FClause} 
         exact keep (List.mem_append_right _ (List.mem_append_right _ h))
 
 /-- "Propositions (cGLP Computation is Deduction) and (maGLP Computation is Deduction) hold for
-guarded clauses" with each guard that succeeds in the run as a unit clause, for maGLP: the outcome of
+guarded clauses if each guard that succeeds in the run is added to `P/?` or `M/?` as a unit clause",
+for maGLP: the outcome of
 each agent `p` is a logical consequence of the clauses with their guards, the unit clauses of the
 defined guards, and the guards that succeed in the run.  `m` is any configuration of the run, as the
 one after Start `p`, and `m'` the last.  No condition of SO or SRSW is assumed.

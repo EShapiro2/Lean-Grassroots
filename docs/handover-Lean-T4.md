@@ -13,7 +13,7 @@ Task: the Lean proofs of GLP (GLP-ICLP-2026), IGLP (CGLP) and TGLP (Moded-Types)
    - `main(Out?) :- allocate_mutual_reference(Ref, Out), stream_append(0.5, Ref?, Ref1), close_mutual_reference(Ref1?).` with `procedure main(Stream(Integer))` has the outcome [0.5].
 4. Soundness, SO Preservation and Deduction with guards are proved, if only the reader of a ground-guarded writer is repeated: `Guards.lean`, `GuardsFaults.lean`, decision 140, b1a05e3.
 5. Udi approved on 2026-12-31 that only the reader of a ground-guarded writer may be repeated (07:43 UTC), `MutualRef(X)`, `run/3` and the network output (08:01 UTC), as Papers and GLP #24 report.
-6. The new commits to check are GLP 55d68af, TGLP cd66dd7 and IGLP 64ab44d, or later ones.
+6. `docs/confirmation-2026-12-31-T4.md`: GLP 55d68af is confirmed; TGLP cd66dd7 waits for a text on the identity of `MutualRef(X)`; IGLP 64ab44d waits for two corrections on requests.
 7. Of the 894 programs that load, one file repeats a writer: `programs/tests/srsw/ground_writer_multi_ok.glp` of GLP.
 8. GLP 9b2cef0 is confirmed (15:27 UTC).
 9. `docs/soundness-and-the-root-2026-12-30.md`: every declaration of the root and every kernel against Soundness, with the programs, and the rules for `run` and for peers.
@@ -21,9 +21,8 @@ Task: the Lean proofs of GLP (GLP-ICLP-2026), IGLP (CGLP) and TGLP (Moded-Types)
 
 ## The next steps
 
-1. Answer GLP #24's mails of 2026-12-31, 08:25, 09:04 and 09:13 UTC: a run of madGLP across a restart, and two versions of the app.  Udi has not approved the save.
-   A gap that I check: a request that comes while the value is undelivered to an earlier holder, since `req` looks only for a pending value.
-2. Answer its blocking mail of 08:03 UTC: confirm the commits above, or send the faults.  Then bring the quotations of the Lean files to them.
+1. The mails of GLP #24 of 2026-12-31 are answered at 09:57 and 09:59 UTC, on the save, on two versions of the app, and on the commits.  Udi has not approved the save.  `docs/restart-2026-12-31` has the runs.
+2. Check the next commits of TGLP and IGLP, confirm them, and bring the quotations of the Lean files to them.
 3. At Udi's approval bring the Lean text to the approved commits, and merge with the papers.
 
 ## How to work

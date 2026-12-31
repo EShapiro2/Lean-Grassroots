@@ -3,8 +3,8 @@ GLP, Section 2.4, and TGLP, Theorem (Soundness of Well-Typing): clauses with gua
 reader of a ground-guarded writer may occur more than once.  Each run is a run with ground
 instantiations of the clauses, and each instantiation is well-typed by the type of the unit goal
 that it reduces.  So SO Preservation, Computation is Deduction and Soundness hold with guards.
-Source: EShapiro2/GLP-ICLP-2026, branch revision, commit 9b2cef0, sections/glp.tex;
-EShapiro2/Moded-Types, branch revision, commit d2d1eba, sections/glp-semantics.tex.
+Source: EShapiro2/GLP-ICLP-2026, branch revision, commit 55d68af, sections/glp.tex;
+EShapiro2/Moded-Types, branch revision, commit cd66dd7, sections/glp-semantics.tex.
 -/
 import Grassroots.GLP.Original
 
@@ -34,8 +34,7 @@ def GClause.inst (C : GClause) (V : Nat → Term) : Clause :=
   ⟨C.cl.head.bind (C.sub V), C.cl.body.map (Term.bind (C.sub V)), true⟩
 
 /-- Definition (SRSW of a Guarded Clause), its part SO: "every variable except the readers of
-ground-guarded writers occurs at most once in `H :- B`", the text that GLP #24 proposed on
-2026-12-30, 13:55 UTC.
+ground-guarded writers occurs at most once in `H :- D, B`, `D` being the defined guards of `G`".
 Difference: none but that of `GClause`.  Decision 140. -/
 def GClause.SO (C : GClause) : Prop := ∀ v, (∀ n ∈ C.gr, v ≠ .r n) → C.cl.occ v ≤ 1
 

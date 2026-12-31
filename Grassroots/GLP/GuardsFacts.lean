@@ -2,8 +2,7 @@
 GLP, Section 2.4: Proposition (cGLP Computation is Deduction) of guarded clauses, with the guards in
 the clauses.  Each guard that succeeds in the run is a unit clause of the logic program.  The defined
 guards assign writers, as in Definition (GLP Reduction of a Guarded Clause).
-Source: EShapiro2/GLP-ICLP-2026, branch revision, commit 9b2cef0, sections/glp.tex, with the sentence
-that GLP #24 proposed by mail on 2026-12-31, 07:33 UTC.
+Source: EShapiro2/GLP-ICLP-2026, branch revision, commit 55d68af, sections/glp.tex.
 -/
 import Grassroots.GLP.GuardsFaults
 
@@ -268,8 +267,8 @@ theorem FReduce.proves {ok : Config → Term → Prop} {P : List FClause} {c c' 
       simp only [List.mem_append]; exact .inr (.inl (List.mem_map.2 ⟨B, hB, rfl⟩)), rfl⟩)
 
 /-- "Propositions (cGLP Computation is Deduction) and (maGLP Computation is Deduction) hold for
-guarded clauses if the program also has a unit clause for each guard that succeeds in the run", for
-cGLP: the outcome is a logical consequence of the clauses with their guards, the unit clauses of the
+guarded clauses if each guard that succeeds in the run is added to `P/?` or `M/?` as a unit clause",
+for cGLP: the outcome is a logical consequence of the clauses with their guards, the unit clauses of the
 defined guards, and the guards that succeed in the run.  No condition of SO or SRSW is assumed.
 Difference: widening.  Decisions 128 and 141. -/
 theorem deduction_with_guards {ok : Config → Term → Prop} {P : List FClause} {G₀ : List Term}
