@@ -36,7 +36,7 @@ It is now gone for cGLP, SO Preservation, Computation is Deduction and Soundness
 
 - A writer occurs once, and only the reader of a ground-guarded writer is repeated.
 - With a repeated writer Soundness is false: `repeated_writer_unsound`.  GLP #24 found the program.  Udi approved the rule on 2026-12-31, 07:43 UTC.
-- By hand: a defined guard is replaced by its unit clause; maGLP and dGLP with guards.
+- By hand: a defined guard is replaced by its unit clause, in SO Preservation and in Soundness; dGLP with guards.  Deduction has the defined guards in Lean, and maGLP with guards is in Lean: decisions 141 and 142.
 - The first text of this item said that a ground instantiation of a well-typed clause is well-typed.  This is false.  It holds with the values of a goal that is typed.
 - The calls of MutualRef by a program break Soundness: `main(Out?) :- allocate_mutual_reference(Ref, Out), stream_append(0.5, Ref?, Ref1), close_mutual_reference(Ref1?).` with `procedure main(Stream(Integer))` has the outcome `[0.5]`.  GLP #24 proposes `MutualRef(X)`, and Udi has the question.
 
