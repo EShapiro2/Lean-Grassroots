@@ -3,7 +3,7 @@ Child-Safe Social Networking, Appendix A, Lemma (Mutuality), and the facts of th
 Propositions (Guardians' Capabilities) and (The Child's Consent) use.
 Each is a condition on the implications of the contract, which is decided by computation, and holds in every run by
 induction on the acts.
-Source: EShapiro2/SGLP, commit d74d8c6, sections/appendix-cascade.tex.
+Source: EShapiro2/SGLP, commit 36b771d, sections/appendix-cascade.tex.
 -/
 import Grassroots.CSSN.Acts
 

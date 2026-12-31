@@ -196,7 +196,7 @@ Source: `EShapiro2/IVMAT`, commit `48e5add` of its branch `revision` (2026-12-31
 
 ## Child-Safe Social Networking (CSSN)
 
-Source: `EShapiro2/SGLP`, commit `d74d8c6` of its branch `revision` (2026-12-31), and the contracts Children and Child Browsing of `EShapiro2/Children`, commit `681a923`.  Udi has approved `2f74a82`, with the same statements and proofs.  Lean: `Grassroots/CSSN/`.  The statements are proved of the contracts, in the runs of the Calculus (decisions 193 to 200).
+Source: `EShapiro2/SGLP`, commit `36b771d` of its branch `revision` (2026-12-31), and the contracts Children and Child Browsing of `EShapiro2/Children`, commit `681a923`.  Udi has approved `2f74a82`, with the same statements and proofs.  Lean: `Grassroots/CSSN/`.  The statements are proved of the contracts, in the runs of the Calculus (decisions 193 to 200).
 
 | Statement of the paper | Lean | State |
 |---|---|---|

@@ -1,7 +1,7 @@
 /-
 Child-Safe Social Networking, Section 3.4: Propositions (Guardians' Capabilities) (4) and (The Child's Consent) (4),
 of a contract with the implications of Children.
-Source: EShapiro2/SGLP, commit d74d8c6, sections/child-safe.tex and sections/appendix-cascade.tex.
+Source: EShapiro2/SGLP, commit 36b771d, sections/child-safe.tex and sections/appendix-cascade.tex.
 -/
 import Grassroots.CSSN.Always
 import Grassroots.CSSN.Children
