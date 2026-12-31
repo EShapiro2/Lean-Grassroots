@@ -801,4 +801,115 @@ theorem original_soundness_subtyping {comp : Bool} {procs : String → Option S}
     obtain ⟨a', h₁, h₂⟩ := ih
     exact ⟨a'.bind (Asg.full c.sub), by simp only [Term.binds, h₁, Term.bind], one _ _ h₂⟩
 
+/-! ### Monotonicity -/
+
+/-- The configurations that a computation reaches from `c`. -/
+inductive OLater (comp : Bool) (P : List Clause) (F : List Term) (c : Config) : Config → Prop where
+  | init : OLater comp P F c c
+  | reduce {c₁ c₂} : OLater comp P F c c₁ → OReduce comp P F c₁ c₂ → OLater comp P F c c₂
+  | communicate {c₁ c₂} : OLater comp P F c c₁ → Communicate c₁ c₂ → OLater comp P F c c₂
+
+/-- "An instance of `A`" of the assignments `σ`, that Communicate makes, one assignment at a time. -/
+inductive InstOf (σ : Asg) (A : Term) : Term → Prop where
+  | refl : InstOf σ A A
+  | step {A'} (p : Nat × Term) : InstOf σ A A' → p ∈ σ → InstOf σ A (A'.bind (Asg.onR [p]))
+
+theorem InstOf.mono {σ σ' : Asg} (h : ∀ p ∈ σ, p ∈ σ') {A A' : Term} (i : InstOf σ A A') :
+    InstOf σ' A A' := by
+  induction i with
+  | refl => exact .refl
+  | step p _ hp ih => exact .step p ih (h p hp)
+
+theorem NotWriter.binds {s : Asg} (hs : ∀ p ∈ s, p.2.NotWriter) {t : Term} (ht : t.NotWriter)
+    (k : Nat) : (t.binds s.full k).NotWriter := by
+  induction k with
+  | zero => exact ht
+  | succ k ih =>
+    show ((t.binds s.full k).bind s.full).NotWriter
+    generalize t.binds s.full k = u at ih
+    cases u with
+    | var v => cases v with
+      | w _ => exact ih.elim
+      | r n =>
+        simp only [Term.bind, Asg.full]
+        cases e : look s (Var.r n).name with
+        | none => trivial
+        | some T => exact hs _ (look_mem e)
+    | _ => trivial
+
+/-- No assignment of a run is of a writer. -/
+theorem OReduce.notWriter {comp : Bool} {P : List Clause} {F : List Term} {c c' : Config}
+    (s : OReduce comp P F c c') (h : ∀ p ∈ c.sub, p.2.NotWriter) : ∀ p ∈ c'.sub, p.2.NotWriter := by
+  obtain ⟨G₁, G₂, A, σ, P₁, P₂, C, ρ, m, k, _, _, _, _, _, hm, _, _, _, _⟩ := s
+  have M := (Match.of_tmatch hm).notWriter
+  have all : ∀ p ∈ m.goal ++ m.head, p.2.NotWriter := fun p hp =>
+    (List.mem_append.1 hp).elim (M.1 p) (M.2 p)
+  have new : ∀ p ∈ m.goal.map (fun p => (p.1, p.2.binds (Asg.full (m.goal ++ m.head)) k)),
+      p.2.NotWriter := by
+    intro p hp
+    obtain ⟨q, hq, rfl⟩ := List.mem_map.1 hp
+    exact NotWriter.binds all (M.1 q hq) k
+  intro p hp
+  rcases List.mem_append.1 hp with hp | hp
+  · cases comp with
+    | false => exact h p hp
+    | true =>
+      obtain ⟨q, hq, rfl⟩ := List.mem_map.1 hp
+      exact NotWriter.bind new (h q hq)
+  · exact new p hp
+
+theorem OReach.notWriter {comp : Bool} {P : List Clause} {F G₀ : List Term} {c : Config}
+    (r : OReach comp P F G₀ c) : ∀ p ∈ c.sub, p.2.NotWriter := by
+  induction r with
+  | init => simp
+  | reduce _ s ih => exact s.notWriter ih
+  | communicate _ s ih => obtain ⟨⟩ := s; exact ih
+
+/-- Proposition (Monotonicity), of the rule of the paper: "In any proper cGLP run, if the GLP reduction
+of unit goal `A` with clause `C` succeeds at step `i`, then either an instance of `A` has been reduced
+by step `j > i`, or the GLP reduction of an instance of `A` with `C` succeeds at step `j`."  `c` is the
+configuration of step `i`, and `c'` that of step `j`.  The reduction succeeds if the term matching of
+the unit goal and the head does, for each renaming of the clause.
+Difference: none.  Decision 143. -/
+theorem original_monotonicity {P : List Clause} {F G₀ : List Term} {c c' : Config}
+    (r : OReach false P F G₀ c) (l : OLater false P F c c') {A : Term} (hA : A ∈ c.goals)
+    {C : Clause} {ρ : Nat → Nat} (hC : tmatch A (C.ren ρ).head ≠ none) :
+    (∃ A' G₁ G₂ B σ₁ σ₂, OLater false P F c ⟨G₁ ++ A' :: G₂, σ₁⟩ ∧ InstOf σ₁ A A' ∧
+      OReduce false P F ⟨G₁ ++ A' :: G₂, σ₁⟩ ⟨G₁ ++ (B ++ G₂), σ₂⟩ ∧
+      OLater false P F ⟨G₁ ++ (B ++ G₂), σ₂⟩ c') ∨
+    ∃ A' ∈ c'.goals, InstOf c'.sub A A' ∧ ∀ ρ', tmatch A' (C.ren ρ').head ≠ none := by
+  have ren : ∀ {B : Term} {ρ₁ : Nat → Nat}, tmatch B (C.ren ρ₁).head ≠ none →
+      ∀ ρ₂, tmatch B (C.ren ρ₂).head ≠ none := fun h ρ₂ e =>
+    h ((tmatch_ren _ _ C.head).2 ((tmatch_ren ρ₂ _ C.head).1 e))
+  have reach : ∀ {d}, OLater false P F c d → ∀ p ∈ d.sub, p.2.NotWriter := by
+    intro d l
+    induction l with
+    | init => exact r.notWriter
+    | reduce _ s ih => exact s.notWriter ih
+    | communicate _ s ih => obtain ⟨⟩ := s; exact ih
+  induction l with
+  | init => exact .inr ⟨A, hA, .refl, ren hC⟩
+  | @reduce c₁ c₂ l s ih =>
+    rcases ih with ⟨A', G₁, G₂, B, σ₁, σ₂, a, b, d, e⟩ | ⟨A', hA', i, hm⟩
+    · exact .inl ⟨A', G₁, G₂, B, σ₁, σ₂, a, b, d, .reduce e s⟩
+    · have s' := s
+      obtain ⟨G₁, G₂, D, σ, P₁, P₂, C', ρ', m, k, _, _, _, _, _, _, _, _, _, _⟩ := s
+      rcases List.mem_append.1 hA' with h | h
+      · exact .inr ⟨A', by simp [h], i.mono fun p hp => List.mem_append_left _ hp, hm⟩
+      · rcases List.mem_cons.1 h with rfl | h
+        · exact .inl ⟨A', G₁, G₂, _, σ, _, l, i, s', .init⟩
+        · exact .inr ⟨A', by simp [h], i.mono fun p hp => List.mem_append_left _ hp, hm⟩
+  | @communicate c₁ c₂ l s ih =>
+    rcases ih with ⟨A', G₁, G₂, B, σ₁, σ₂, a, b, d, e⟩ | ⟨A', hA', i, hm⟩
+    · exact .inl ⟨A', G₁, G₂, B, σ₁, σ₂, a, b, d, .communicate e s⟩
+    · have hw := reach l
+      obtain ⟨G, σ, n, T, hT, _⟩ := s
+      refine .inr ⟨_, List.mem_map.2 ⟨A', hA', rfl⟩, .step _ i hT, fun ρ' => ?_⟩
+      cases e : tmatch A' (C.ren ρ').head with
+      | none => exact absurd e (hm ρ')
+      | some m' =>
+        obtain ⟨_, _, M⟩ := (Match.of_tmatch e).instantiate (s := [(n, T)])
+          (by simpa using hw _ hT)
+        simp [M.to_tmatch]
+
 end Grassroots.GLP

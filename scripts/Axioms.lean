@@ -121,6 +121,7 @@ open Grassroots.Digital
 #print axioms Grassroots.GLP.original_so_preservation
 #print axioms Grassroots.GLP.original_computation_is_deduction
 #print axioms Grassroots.GLP.original_solution
+#print axioms Grassroots.GLP.original_monotonicity
 #print axioms Grassroots.GLP.original_soundness_subtyping
 #print axioms Grassroots.GLP.original_dglp_image
 #print axioms Grassroots.GLP.moves
@@ -140,3 +141,6 @@ open Grassroots.Digital
 #print axioms Grassroots.GLP.Faults.fact_necessary
 #print axioms Grassroots.GLP.guarded_maglp_so_preservation
 #print axioms Grassroots.GLP.maglp_deduction_with_guards
+#print axioms Grassroots.VMAT.input_oblivious
+#print axioms Grassroots.VMAT.partial_oblivious
+#print axioms Grassroots.VMAT.input_grassroots
