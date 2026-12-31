@@ -134,3 +134,7 @@ open Grassroots.Digital
 #print axioms Grassroots.GLP.guarded_deduction
 #print axioms Grassroots.GLP.guarded_soundness
 #print axioms Grassroots.GLP.Faults.repeated_writer_unsound
+#print axioms Grassroots.GLP.deduction_with_guards
+#print axioms Grassroots.GLP.FReachG.succeeds
+#print axioms Grassroots.GLP.Faults.f_run
+#print axioms Grassroots.GLP.Faults.fact_necessary

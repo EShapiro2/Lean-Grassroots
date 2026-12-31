@@ -167,6 +167,7 @@ Sources, on the branches `revision`: `EShapiro2/GLP-ICLP-2026`, commit `9b2cef0`
 | TGLP, the example for condition 4 of Definition (Well-Typed Clause), at 0426178 | `Faults.subtyping_unsound`, `Faults.exP_rejected` | proved: the program has the other conditions and an output that does not conform, and condition 4 rejects it |
 | GLP, Definitions (Guarded Clause), (SRSW of a Guarded Clause), (GLP Reduction of a Guarded Clause), with only the reader repeated; Corollary (SO Preservation with Guards); Computation is Deduction and TGLP, Theorem (Soundness of Well-Typing), with guards | `Guards.lean`: `GClause`, `GReduce`, `GClauseT`, `guarded_so_preservation`, `guarded_deduction`, `guarded_soundness` | proved for cGLP; decision 140 |
 | The program with a repeated writer, `p(X, r(X)) :- number(X?)`, whose outcome has the wrong type | `GuardsFaults.lean`: `repeated_writer_unsound` | proved |
+| GLP, Proposition (cGLP Computation is Deduction) of guarded clauses, with the guards in the clauses, and each guard that succeeds in the run as a unit clause; the text of GLP #24, 2026-12-31 07:33 UTC | `GuardsFacts.lean`: `FClause`, `FReduce`, `FReachG`, `deduction_with_guards`, `Faults.fact_necessary` | proved for cGLP, also with defined guards; for maGLP by hand; decision 141 |
 | Clauses with guards, in the statements on maGLP | `Clause.guarded` | by hand, decisions 139 and 140; `docs/assumptions-GLP-papers-2026-12-30.md` has each assumption and its check |
 
 ## The tables

@@ -55,5 +55,6 @@ import Grassroots.GLP.TypingSub
 import Grassroots.GLP.Original
 import Grassroots.GLP.Guards
 import Grassroots.GLP.GuardsFaults
+import Grassroots.GLP.GuardsFacts
 import Grassroots.GLP.OriginalDGLP
 import Grassroots.GLP.OriginalMaGLP
