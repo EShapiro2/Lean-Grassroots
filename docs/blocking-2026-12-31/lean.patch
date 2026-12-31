@@ -796,10 +796,18 @@ index 583b9a2..1c65eb0 100644
  
  end Grassroots.IVMAT
 diff --git a/Grassroots/IVMAT/Cascade.lean b/Grassroots/IVMAT/Cascade.lean
-index f2cab05..a603c35 100644
+index f2cab05..73bcd35 100644
 --- a/Grassroots/IVMAT/Cascade.lean
 +++ b/Grassroots/IVMAT/Cascade.lean
-@@ -26,27 +26,27 @@ def GuardsApart (Ch : Choice W 𝒢 P) : Prop :=
+@@ -7,6 +7,7 @@ import Grassroots.IVMAT.FinitelyMany
+ import Grassroots.IVMAT.PutUp
+ import Grassroots.IVMAT.OwnActs
+ import Grassroots.IVMAT.Assumptions
++import Grassroots.IVMAT.Rest
+ 
+ set_option linter.unusedSectionVars false
+ 
+@@ -26,27 +27,27 @@ def GuardsApart (Ch : Choice W 𝒢 P) : Prop :=
  
  /-- W7 of the Calculus gives what `Sys.Finitary` has, where `𝒢` is finite. -/
  theorem contracts_finitary (hS : Setting W 𝒢) (h𝒢 : 𝒢.Finite) (Ch : Choice W 𝒢 P) :
@@ -838,15 +846,29 @@ index f2cab05..a603c35 100644
        (hc.answered hA) hf⟩
  
  /-- Corollary (Cascade), of the contracts of the Calculus: "Let the voters have deliveries and suffice."
-@@ -65,7 +65,7 @@ theorem cascade_contracts [Finite P] [LinearOrder P] (hS : Setting W 𝒢)
+@@ -65,9 +66,20 @@ theorem cascade_contracts [Finite P] [LinearOrder P] (hS : Setting W 𝒢)
          (sysOf W 𝒢 P Ch.rules).CorrectFor (induced R) (inducedLab R) Set.univ) :=
    ⟨r.induces (contracts_wf hS Ch) (contracts_names hS Ch) hn, r.induces_once _ _ hn,
      cascade_isRun _ _ (hD.has hS Ch.rules) hs r hn, fun hc' hA hf => by
 -      have hc := hc'.correct (contracts_finitary hS h𝒢 Ch)
 +      have hc := hc'.correct (contracts_wf hS Ch) (contracts_finitary hS h𝒢 Ch)
        exact cascade_correct _ (contracts_heads hS Ch fun m d hd => (hD.atoms m d hd).2.1) (hD.has hS Ch.rules)
-         ⟨contracts_acts hS Ch, ⟨contracts_tests hS Ch hD⟩, hs⟩ _ (contracts_firsts hS Ch) hg r hn
+-        ⟨contracts_acts hS Ch, ⟨contracts_tests hS Ch hD⟩, hs⟩ _ (contracts_firsts hS Ch) hg r hn
++        ⟨contracts_acts hS Ch, ⟨contracts_tests hS Ch hD⟩, ⟨contracts_inits hS Ch hD⟩, hs⟩ _ (contracts_firsts hS Ch) hg r hn
          hc.correct (hc.answered hA) hf⟩
+ 
++/-- Proposition (Rest), of the contracts of the Calculus: "A correct run of `𝒢^P` over `P` with finitely many
++transitions by Will and by Decide with the commit is finite."
++Difference: reading.  Decision 219. -/
++theorem rest_contracts [Finite P] [LinearOrder P] (hS : Setting W 𝒢) (h𝒢 : 𝒢.Finite) (Ch : Choice W 𝒢 P)
++    {Δ : P → Set (GAtom Ag)} (hD : Deliveries Ch.voters Δ) (r : PRun (sysOf W 𝒢 P Ch.rules)) (hr : r.CorrectWith ∅)
++    (hw : Ev fun n => ∀ x v, r.label n ≠ some (.will x v))
++    (hc : Ev fun n => ∀ x r₁ g, r.label n ≠ some (.loc x (.commit r₁ g))) : ∃ n, r.label n = none :=
++  rest (M := contracts_names hS Ch) (Δ := fun m => Δ m)
++    ⟨contracts_wf hS Ch, hD.has hS Ch.rules, contracts_heads hS Ch fun m d hd => (hD.atoms m d hd).2.1, hr.near⟩
++    (contracts_finitary hS h𝒢 Ch) hw hc
++
+ end Grassroots.IVMAT
 diff --git a/Grassroots/IVMAT/Check.lean b/Grassroots/IVMAT/Check.lean
 index 7c8b9e9..df14006 100644
 --- a/Grassroots/IVMAT/Check.lean
@@ -3260,6 +3282,32 @@ index c4a0d86..16dd1b6 100644
 +  sufficient_voters wf heads deliveries ⟨acts, ⟨tests⟩, ⟨inits⟩, suffice⟩ firsts names
  
  end Grassroots.IVMAT.Example
+diff --git a/Grassroots/IVMAT/Find.lean b/Grassroots/IVMAT/Find.lean
+index fc5ab9b..83b143b 100644
+--- a/Grassroots/IVMAT/Find.lean
++++ b/Grassroots/IVMAT/Find.lean
+@@ -40,7 +40,7 @@ def makeAll (V : ImpVoters TS) (g : ActOver W 𝒢 P) : ImpVoters TS :=
+ 
+ /-- The act `g` fails at its voter `m` by the delivery `d`. -/
+ def FailsBy (g : ActOver W 𝒢 P) (m : P) (d : GAtom Ag) : Prop :=
+-  AddsAt W 𝒢 g.1 m d ∨ RemovesAt W 𝒢 g.1 m d ∨ (∃ u, Forbids W 𝒢 g.1 m u ∧ Atom.IsInstance u d) ∨
++  RemovesAt W 𝒢 g.1 m d ∨ (∃ u, Forbids W 𝒢 g.1 m u ∧ Atom.IsInstance u d) ∨
+     DerivesFrom W 𝒢 g.1 m d.pred
+ 
+ variable (W 𝒢 P) in
+@@ -145,9 +145,9 @@ theorem reached_pass {V : ImpVoters TS} (h : ∀ V', ¬ Change W 𝒢 P V V') :
+     exact h _ (.voter g g' m d hm hd hb h1 h2)
+   refine ⟨⟨fun m d hd => hd.1, fun g m hm => ⟨?_, ?_, ?_⟩, fun g m h1 h2 => ?_⟩,
+     fun g g' hv => (hsub g' g hv.symm).antisymm (hsub g g' hv)⟩
+-  · exact fun d hd => ⟨fun h' => hf g m hm d hd (.inl h'), fun h' => hf g m hm d hd (.inr (.inl h'))⟩
+-  · exact fun d hd u hu hi => hf g m hm d hd (.inr (.inr (.inl ⟨u, hu, hi⟩)))
+-  · exact fun d hd h' => hf g m hm d hd (.inr (.inr (.inr h')))
++  · exact fun d hd h' => hf g m hm d hd (.inl h')
++  · exact fun d hd u hu hi => hf g m hm d hd (.inr (.inl ⟨u, hu, hi⟩))
++  · exact fun d hd h' => hf g m hm d hd (.inr (.inr h'))
+   · by_contra hn; exact h _ (.recipient g m h1 h2 hn)
+ 
+ /-- From any voters, the changes reach voters that pass the check. -/
 diff --git a/Grassroots/IVMAT/FinitelyMany.lean b/Grassroots/IVMAT/FinitelyMany.lean
 index bbf53d7..222ba8e 100644
 --- a/Grassroots/IVMAT/FinitelyMany.lean
@@ -3344,6 +3392,25 @@ index 59d6afe..24baf71 100644
    exact ⟨Ch, h⟩
  
  /-- An act with a guard whose variables the volition has needs no literal in the body of Propose, as in
+diff --git a/Grassroots/IVMAT/GuardsApart.lean b/Grassroots/IVMAT/GuardsApart.lean
+index ab7e5cb..868e81c 100644
+--- a/Grassroots/IVMAT/GuardsApart.lean
++++ b/Grassroots/IVMAT/GuardsApart.lean
+@@ -104,12 +104,12 @@ theorem undertakers_apart (hS : Setting W 𝒢) : UndertakersApart 𝒢 :=
+   fun G hG n hn l hl hneg hp => ((hS.wf.wf G hG).c4 n hn l hl |>.2 hneg hp).2.1.2
+ 
+ /-- Theorem (Compilation), of the contracts of the Calculus, with no hypothesis on the guards.
+-Difference: representation.  Decisions 166, 168. -/
++Difference: narrower.  The voters have deliveries here, for item 2.  Decisions 166, 168, 219. -/
+ theorem compilation_of_c4 [Finite P] [LinearOrder P] (hS : Setting W 𝒢) (h𝒢 : 𝒢.Finite) (Ch : Choice W 𝒢 P)
+     {D : Dispatch (sysOf W 𝒢 P Ch.rules)} (r : CRun D) (σ : Order r) (hn : r.CreatesNew) :
+     ∃ R : PRun (sysOf W 𝒢 P Ch.rules),
+       (∀ k s, once (fun n => tau D (r.state n)) k = some s → R.state k = s) ∧
+-      (σ.Rules → σ.Answered → r.FindsEach → R.CorrectWith ∅) :=
++      ((∃ Δ : P → Set (GAtom Ag), Deliveries Ch.voters Δ) → σ.Rules → σ.Answered → r.FindsEach → R.CorrectWith ∅) :=
+   compilation_contracts hS h𝒢 Ch (guards_apart hS (undertakers_apart hS) Ch) r σ hn
+ 
+ /-- Corollary (Cascade), of the contracts of the Calculus, with no hypothesis on the guards.
 diff --git a/Grassroots/IVMAT/Induced.lean b/Grassroots/IVMAT/Induced.lean
 index 29b1df5..2e94d80 100644
 --- a/Grassroots/IVMAT/Induced.lean
@@ -4367,6 +4434,47 @@ index cc98c38..08c74d6 100644
 +  conflict := R.conflict
  
  variable {W 𝒢 P}
+ 
+diff --git a/Grassroots/IVMAT/OnImplications.lean b/Grassroots/IVMAT/OnImplications.lean
+index c1844eb..b7490d8 100644
+--- a/Grassroots/IVMAT/OnImplications.lean
++++ b/Grassroots/IVMAT/OnImplications.lean
+@@ -191,11 +191,8 @@ def Given' (ψ φ : Pred) : Prop :=
+   ∃ G ∈ 𝒢, (∃ d ∈ G.decls, d.pred = ψ ∧ d.computable = true) ∧ G.HasPred 𝒢 φ
+ 
+ /-- The conditions at the voter `x`: no delivery, a head atom at a recipient of some implication, is what the
+-implication adds, removes or forbids at `x`, or of a predicate that it derives from at `x`. -/
++implication removes or forbids at `x`, or of a predicate that it derives from at `x`. -/
+ structure SVoter (V : ImpVoters TS) (K : Case TS) (x : Var) : Prop where
+-  adds : ∀ K', IsCase 𝒢 V K' → ∀ d ∈ K'.imp.head, d.neg = false → d.agent ∉ K'.voters →
+-    ∀ l ∈ K.imp.head, l.agent = x → l.neg = false →
+-      ¬ Meets2 K K' fun _ θ θ' => θ x = θ' d.agent ∧ bsub θ l.atom = bsub θ' d.atom
+   removes : ∀ K', IsCase 𝒢 V K' → ∀ d ∈ K'.imp.head, d.neg = false → d.agent ∉ K'.voters →
+     ∀ l, l ∈ K.imp.head ∨ l ∈ K.imp.body → l.agent = x → l.neg = true →
+       ¬ Meets2 K K' fun _ θ θ' => θ x = θ' d.agent ∧
+@@ -500,12 +497,7 @@ theorem implications_suffice (h : SCheck 𝒢 V) :
+     have hv := h.voter _ (kase_isCase g) x hx
+     have hxa := kase_agents hS (voters_agents hx)
+     have hx3 : g.1.val x = Tm.leaf m.1 := by rw [← hxm]; exact hxa.2.2.1
+-    refine ⟨fun d hd => ⟨fun h1 => ?_, fun h1 => ?_⟩, fun d hd u hu hi => ?_, fun d hd hder => ?_⟩
+-    · obtain ⟨g', l', i1, i2, i3, i4, i5⟩ := hdel m d hd
+-      obtain ⟨l, hl, h2, h3, h4⟩ := (kase_adds (V := V) hS).1 h1
+-      have := kase_agent_eq (V := V) hS (kase_lit_agent (.inl hl)) (voters_agents hx) (h3.trans hxm.symm)
+-      exact hv.adds _ (kase_isCase g') l' i1 i2 i3 l hl this h2
+-        ⟨_, g.1.val, g'.1.val, ⟨by rw [hx3, i4], by rw [h4, i5]⟩, kase_dist g, kase_dist g'⟩
++    refine ⟨fun d hd h1 => ?_, fun d hd u hu hi => ?_, fun d hd hder => ?_⟩
+     · obtain ⟨g', l', i1, i2, i3, i4, i5⟩ := hdel m d hd
+       obtain ⟨l, hl, h2, h3, h4⟩ := (kase_removes (V := V) hS).1 h1
+       have := kase_agent_eq (V := V) hS (kase_lit_agent (.inl hl)) (voters_agents hx) (h3.trans hxm.symm)
+@@ -644,8 +636,7 @@ theorem sCheck_all (h : impAgents 𝒢 ⊆ V) : SCheck 𝒢 V := by
+     refine ⟨h1, fun l hl => h1 ?_⟩
+     obtain ⟨y, hy, he⟩ := Imp.merge_agents (C := C) (val := val) (S := sig 𝒢) (.inl ⟨l, hl, rfl⟩)
+     exact ⟨y, hy, he⟩
+-  refine ⟨fun K _ x _ => ⟨?_, ?_, ?_⟩, fun K hK x hx hv => absurd ((hall K hK).1 hx) hv⟩
+-  · exact fun K' hK' d hd _ hn => absurd ((hall K' hK').2 d hd) hn
++  refine ⟨fun K _ x _ => ⟨?_, ?_⟩, fun K hK x hx hv => absurd ((hall K hK).1 hx) hv⟩
+   · exact fun K' hK' d hd _ hn => absurd ((hall K' hK').2 d hd) hn
+   · exact fun K' hK' d hd _ hn => absurd ((hall K' hK').2 d hd) hn
  
 diff --git a/Grassroots/IVMAT/Once.lean b/Grassroots/IVMAT/Once.lean
 index f764675..f34544e 100644
