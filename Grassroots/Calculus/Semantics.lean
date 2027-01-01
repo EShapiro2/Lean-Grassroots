@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 3.2, Definition (Operational semantics).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 8fec415b, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 64788e3b, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Syntax
 
@@ -127,6 +127,13 @@ noncomputable def World.agentOf (W : World TS Ag) : Tm Ag → Ag
 
 @[simp] theorem World.agentOf_leaf (W : World TS Ag) (p : Ag) : W.agentOf (Tm.leaf p) = p := rfl
 
+/-- "The volition of an act of an implication of `N`, with participants `A`, is `⟨N, A ⊢ H⟩`."
+Difference: representation.  Decisions 3, 214, 215, 231. -/
+@[ext] structure Volition (TS : TypeSystem) (Ag : Type) where
+  named : Set (Parts BLit BLit)
+  parts : Set Ag
+  head : Set (GLit Ag)
+
 namespace Act
 variable (W : World TS Ag) (a : Act TS Ag)
 
@@ -203,16 +210,44 @@ each universally quantified variable.  By decision 137. -/
 def Agree (a b : Act TS Ag) : Prop :=
   a.contract = b.contract ∧ a.imp = b.imp ∧ ∀ x ∈ a.imp.vars, a.val x = b.val x
 
-/-- "Two acts of `C` and of `G` with the same head, body, guards, participants and created agents are one."
-Difference: none.  Decisions 157, 215. -/
+/-- The ground instance of `D`, an implication of the named act of `a`, with the values of `a`. -/
+def withImp (D : Imp TS) : Act TS Ag := ⟨a.contract, D, a.val⟩
+
+/-- "The volition of an act of an implication of `N`, with participants `A`, is `⟨N, A ⊢ H⟩`.  Here `H` is the
+union of the heads of the implications of `N`, with the values of the act and without its atoms `p:φ(p)` of
+reflexive predicates."
+Difference: representation.  Decisions 3, 214, 215, 231. -/
+def volition (S : Sig TS) : Volition TS Ag :=
+  ⟨Imp.parts '' a.contract.named a.imp, a.participants W,
+    {l | ∃ D ∈ a.contract.named a.imp, l ∈ (a.withImp D).head W S}⟩
+
+/-- "Two acts of one implication and of one contract with the same head, body, participants, created agents and
+volition are one act.  It has the guards of each of its ground instances, so it may have several sets of guards,
+and each agent of one of them guards it."
+Difference: reading.  Decisions 157, 215, 232. -/
 structure Same (S : Sig TS) (a b : Act TS Ag) : Prop where
   contract : a.contract = b.contract
   imp : a.imp.parts = b.imp.parts
   head : ∀ l, l ∈ a.head W S ↔ l ∈ b.head W S
   body : ∀ l, l ∈ a.body W ↔ l ∈ b.body W
-  guards : a.guards W = b.guards W
   participants : a.participants W = b.participants W
   created : a.created W = b.created W
+  volition : a.volition W S = b.volition W S
+
+/-- The two ground instances are of implications of one named act, with the same values for its arguments.
+"The arguments of a named act `N` are the universally quantified variables that each implication of `N` has, with
+one type.  Two acts of implications of `N` with the same values for its arguments are alternatives"
+Difference: none. -/
+def OneArgs (a b : Act TS Ag) : Prop :=
+  a.contract = b.contract ∧ b.imp ∈ a.contract.named a.imp ∧
+    ∀ x, (∀ D ∈ a.contract.named a.imp, x ∈ D.vars ∧ D.ty x = a.imp.ty x) → a.val x = b.val x
+
+/-- The acts of the two ground instances are alternatives.
+"Two acts of implications of `N` with the same values for its arguments are alternatives, and each act is an
+alternative of itself."
+Difference: reading.  Decision 232. -/
+def Alternative (𝒢 : Set (Contract TS)) (a b : Act TS Ag) : Prop :=
+  ∃ a' b', a.Same W (sig 𝒢) a' ∧ a'.IsAct W 𝒢 ∧ b.Same W (sig 𝒢) b' ∧ b'.IsAct W 𝒢 ∧ a'.OneArgs b'
 
 end Act
 
@@ -221,52 +256,52 @@ end Act
 section Truth
 variable (W : World TS Ag) (S : Sig TS)
 
-/-- "The model of an agent `p` in a configuration `c` is `c_p` with the atom `φ(p)` for each
-reflexive predicate `φ`, and with `person` if `p` is a person."
+/-- Item 1 of the Herbrand model of `p` in `c`: "Each atom of `c_p`, the atom `φ(p)` for each reflexive
+predicate `φ`, and `person` if `p` is a person."
 Difference: none. -/
 def model (c : Config Ag) (p : Ag) : Set (GAtom Ag) :=
   {a | a ∈ c p ∨ (S.reflexive a.pred ∧ a.args = [Tm.leaf p]) ∨
     (W.person p ∧ a.pred = Pred.person ∧ a.args = [])}
 
-/-- A ground atom is an instance of an atom with the anonymous variable.
-"A primitive atom is true in a model if it has an instance in the model."
+/-- Item 2 of the Herbrand model: "The atom `φ(t₁, …, tₖ, m)` for each atom `φ(t₁, …, tₖ, n)` of `c_p` of a
+counted predicate and each `m` from `1` to `n`."
+Difference: none. -/
+def counts (s : LocalState Ag) : Set (GAtom Ag) :=
+  {a | S.counted a.pred ∧ ∃ b ∈ s, b.pred = a.pred ∧ ∃ ts : List (Tm Ag), ∃ m n : ℤ, 1 ≤ m ∧ m ≤ n ∧
+    a.args = ts ++ [Tm.const (.int m)] ∧ b.args = ts ++ [Tm.const (.int n)]}
+
+/-- Items 1 to 3 of the Herbrand model.  Item 3: "Each ground atom of a computable predicate that is true of
+`p` in `c_p`."
+Difference: none. -/
+def base (c : Config Ag) (p : Ag) : Set (GAtom Ag) :=
+  {a | a ∈ model W S c p ∨ a ∈ counts S (c p) ∨ (S.computable a.pred ∧ W.compTrue p (c p) a)}
+
+/-- The ground atom is an instance of the atom: a ground term is in place of each anonymous variable.
+"An atom is true at `p` in `c` if it has an instance in this model."
 Difference: reading.  Decision 103. -/
 def Atom.IsInstance (pat : Atom (Tm (Option Ag))) (a : GAtom Ag) : Prop :=
   pat.pred = a.pred ∧ List.Forall₂ Tm.IsInstance pat.args a.args
 
-/-- "A primitive atom is true in a model if it has an instance in the model.  An atom
-`φ(t₁, …, tₖ, n)` of a counted predicate, with `n` an integer, is true in a model that has an
-instance of `φ(t₁, …, tₖ, _)` with the last argument `n` or more."
-Difference: reading.  Decision 103. -/
-def TrueIn (M : Set (GAtom Ag)) (s : Atom (Tm (Option Ag))) : Prop :=
-  (∃ a ∈ M, Atom.IsInstance s a) ∨
-  (S.counted s.pred ∧ ∃ a ∈ M, s.pred = a.pred ∧ ∃ ts us, ∃ n m : ℤ,
-    s.args = ts ++ [Tm.const (.int n)] ∧ a.args = us ++ [Tm.const (.int m)] ∧
-    List.Forall₂ Tm.IsInstance ts us ∧ n ≤ m)
-
-/-- "An atom is true at `p` in `c` if it is primitive and true in the model of `p` in `c`, or
-computable and true of `p` in `c_p`."
-Difference: reading.  Decision 103. -/
-def TrueBase (c : Config Ag) (p : Ag) (s : Atom (Tm (Option Ag))) : Prop :=
-  (S.primitive s.pred ∧ TrueIn S (model W S c p) s) ∨
-  (S.computable s.pred ∧ ∃ a : GAtom Ag, s = a.up ∧ W.compTrue p (c p) a)
+/-- The atom has an instance among the atoms of `M`.
+Difference: none. -/
+def TrueIn (M : Set (GAtom Ag)) (s : Atom (Tm (Option Ag))) : Prop := ∃ a ∈ M, Atom.IsInstance s a
 
 /-- An atom of a clause with the values `g`. -/
 def Atom.at (g : Var → Tm Ag) (s : Atom (Tm (Option Var))) : Atom (Tm (Option Ag)) :=
   ⟨s.pred, s.args.map (Tm.bind (bodyVal g))⟩
 
-/-- "Let `x:φ(x₁, …, xₖ) ← x:s₁, …, x:sₙ` be the clause of a derived predicate `φ`, with an agent `p`
-for `x`.  An atom `s` of `φ` is true at `p` in `c` if some well-typed values of the other variables
-make `φ(x₁, …, xₖ)` an instance of `s` and each of `s₁, …, sₙ` true at `p` in `c`."
-Difference: representation.  Decision 134. -/
-def TrueDerived (c : Config Ag) (p : Ag) (s : Atom (Tm (Option Ag))) : Prop :=
-  ∃ cl, S.clause s.pred cl ∧ ∃ g : Var → Tm Ag, (∀ x, W.hasType (g x) (cl.ty x)) ∧
-    g cl.self = Tm.leaf p ∧ List.Forall₂ Tm.IsInstance s.args (cl.params.map g) ∧
-    ∀ b ∈ cl.body, TrueBase W S c p (b.at g)
+/-- "The Herbrand model of an agent `p` in a configuration `c` is the set of ground atoms that has:" items 1 to 3,
+and item 4: "The atom `φ(v₁, …, vₖ)` for each defined predicate `φ`, with clause
+`x:φ(x₁, …, xₖ) ← x:s₁, …, x:sₙ`, and well-typed values of its universally quantified variables, with `p` for `x`
+and `vᵢ` for `xᵢ`, if each of `s₁, …, sₙ` with these values has an instance among the atoms of items 1 to 3."
+Difference: representation.  Decision 230. -/
+def herbrand (c : Config Ag) (p : Ag) : Set (GAtom Ag) :=
+  {a | a ∈ base W S c p ∨ ∃ cl, S.clause a.pred cl ∧ ∃ g : Var → Tm Ag, (∀ x, W.hasType (g x) (cl.ty x)) ∧
+    g cl.self = Tm.leaf p ∧ a.args = cl.params.map g ∧ ∀ b ∈ cl.body, TrueIn (base W S c p) (b.at g)}
 
-/-- An atom is true at `p` in `c`. -/
-def TrueAt (c : Config Ag) (p : Ag) (s : Atom (Tm (Option Ag))) : Prop :=
-  TrueBase W S c p s ∨ TrueDerived W S c p s
+/-- "An atom is true at `p` in `c` if it has an instance in this model."
+Difference: none. -/
+def TrueAt (c : Config Ag) (p : Ag) (s : Atom (Tm (Option Ag))) : Prop := TrueIn (herbrand W S c p) s
 
 /-- "The body `b` holds in `c`, written `c ⊨ b`, if `s` is true at `p` in `c` for each `p:s ∈ b`, and is not
 for
@@ -360,19 +395,7 @@ structure Ready (W : World TS Ag) (𝒢 : Set (Contract TS)) (c : Config Ag) (a 
 
 /-! ## Volitions and states -/
 
-/-- "The triple `⟨C, A ⊢ h⟩` is the volition of an act of `C` with participants `A` and head `h`."
-Difference: representation.  Decisions 3, 214, 215. -/
-@[ext] structure Volition (TS : TypeSystem) (Ag : Type) where
-  imp : Parts BLit BLit
-  parts : Set Ag
-  head : Set (GLit Ag)
-
-/-- The volition of an act. -/
-def Act.volition (W : World TS Ag) (S : Sig TS) (a : Act TS Ag) : Volition TS Ag :=
-  ⟨a.imp.parts, a.participants W, {l | l ∈ a.head W S}⟩
-
 /-- The volition `i` is of an act that `p` guards.
-"The triple `⟨C, A ⊢ h⟩` is the volition of an act of `C` with participants `A` and head `h`."
 "`i` a volition over `P` of an act that `p` guards"
 Difference: reading.  Decision 13. -/
 def GuardsVolition (W : World TS Ag) (𝒢 : Set (Contract TS)) (p : Ag) (i : Volition TS Ag) : Prop :=
@@ -419,13 +442,20 @@ inductive Label (TS : TypeSystem) (Ag : Type)
 section Transitions
 variable (W : World TS Ag) (𝒢 : Set (Contract TS)) (P : Set Ag)
 
-/-- "An act may be taken in a state if the premises of Act hold of it."
-Difference: none. -/
+/-- The premises of Act hold of the ground instance `a`, with its guards.
+"An act may be taken by `Q` in a state if the premises of Act hold of it with the guards `Q`"
+Difference: representation.  Decision 232. -/
 structure MayBeTaken (s : State TS Ag) (a : Act TS Ag) : Prop where
   isAct : a.IsAct W 𝒢
   parts : a.participants W ⊆ P
   ready : Ready W 𝒢 s.conf a
   willed : ∀ q ∈ a.guards W, (q, a.volition W (sig 𝒢)) ∈ s.wills
+
+/-- "An act may be taken by `Q` in a state if the premises of Act hold of it with the guards `Q`, and it may be
+taken if it may be taken by a set of its guards."
+Difference: none. -/
+def MayBeTakenBy (s : State TS Ag) (a : Act TS Ag) (Q : Set Ag) : Prop :=
+  ∃ b, a.Same W (sig 𝒢) b ∧ MayBeTaken W 𝒢 P s b ∧ b.guards W = Q
 
 /-- "A transition of `𝒢` over `P` … by one of three rules": Will, Unwill and Act.
 "A transition of `𝒢` over `P` is between two states of `𝒢` over `P`, by one of three rules, with
@@ -459,11 +489,13 @@ def Run.Finite (r : Run W 𝒢 P) : Prop := ∃ n, r.label n = none
 /-- The run takes the act `a` in its transition `n`. -/
 def Run.Takes (r : Run W 𝒢 P) (n : ℕ) (a : Act TS Ag) : Prop := r.label n = some (.act a)
 
-/-- "A run is correct if each act that may be taken in every state of a suffix of it is taken in that
-suffix; the last state of a finite run is a suffix of it."
-Difference: representation.  Decisions 14, 137. -/
+/-- "A run is correct if, for each act `g` and each set `Q`, it takes an alternative of `g` in each suffix of it in
+every state of which an alternative of `g` may be taken by `Q`; the last state of a finite run is a suffix of
+it."
+Difference: representation.  Decisions 14, 232. -/
 def Run.Correct (r : Run W 𝒢 P) : Prop :=
-  ∀ a n, (∀ m, n ≤ m → MayBeTaken W 𝒢 P (r.state m) a) → ∃ m, n ≤ m ∧ ∃ b, r.Takes m b ∧ a.Same W (sig 𝒢) b
+  ∀ a Q n, (∀ m, n ≤ m → ∃ b : Act TS Ag, Act.Alternative W 𝒢 a b ∧ MayBeTakenBy W 𝒢 P (r.state m) b Q) →
+    ∃ m, n ≤ m ∧ ∃ b, r.Takes m b ∧ Act.Alternative W 𝒢 a b
 
 /-- A finite run `r` is a prefix of `r'`: `r` has `n` transitions, the first `n` of `r'`. -/
 def Run.IsPrefix (r r' : Run W 𝒢 P) : Prop :=

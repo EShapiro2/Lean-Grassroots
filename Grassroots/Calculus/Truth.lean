@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 3.2: facts of truth, and of the literals of a head, that the
 proofs use.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 8fec415b, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 64788e3b, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Basic
 
@@ -29,64 +29,136 @@ theorem forall₂_append {α β : Type} {R : α → β → Prop} {l1 : List α} 
 /-- Truth at `p` is by the local state of `p`. -/
 theorem trueAt_congr {S : Sig TS} {c d : Config Ag} {p : Ag} (h : c p = d p)
     (s : Atom (Tm (Option Ag))) : TrueAt W S c p s ↔ TrueAt W S d p s := by
-  simp only [TrueAt, TrueDerived, TrueBase, model, h]
+  simp only [TrueAt, herbrand, base, model, h]
+
+/-- An atom is true at `p` if it has an instance among items 1 to 3, or is a defined atom by item 4. -/
+theorem trueAt_iff {S : Sig TS} {c : Config Ag} {p : Ag} {s : Atom (Tm (Option Ag))} :
+    TrueAt W S c p s ↔ TrueIn (base W S c p) s ∨ ∃ cl, S.clause s.pred cl ∧ ∃ g : Var → Tm Ag,
+      (∀ x, W.hasType (g x) (cl.ty x)) ∧ g cl.self = Tm.leaf p ∧
+        List.Forall₂ Tm.IsInstance s.args (cl.params.map g) ∧ ∀ b ∈ cl.body, TrueIn (base W S c p) (b.at g) := by
+  constructor
+  · rintro ⟨a, ha | ⟨cl, h1, g, h2, h3, h4, h5⟩, hi⟩
+    · exact Or.inl ⟨a, ha, hi⟩
+    · exact Or.inr ⟨cl, hi.1 ▸ h1, g, h2, h3, h4 ▸ hi.2, h5⟩
+  · rintro (⟨a, ha, hi⟩ | ⟨cl, h1, g, h2, h3, h4, h5⟩)
+    · exact ⟨a, Or.inl ha, hi⟩
+    · exact ⟨⟨s.pred, cl.params.map g⟩, Or.inr ⟨cl, h1, g, h2, h3, rfl, h5⟩, rfl, h4⟩
+
+/-- An atom is true in a union if it is true in one of the two. -/
+theorem trueIn_base {S : Sig TS} {c : Config Ag} {p : Ag} {s : Atom (Tm (Option Ag))} :
+    TrueIn (base W S c p) s ↔ TrueIn (model W S c p) s ∨ TrueIn (counts S (c p)) s ∨
+      (S.computable s.pred ∧ ∃ a, W.compTrue p (c p) a ∧ Atom.IsInstance s a) := by
+  constructor
+  · rintro ⟨a, ha | ha | ⟨h1, h2⟩, hi⟩
+    · exact Or.inl ⟨a, ha, hi⟩
+    · exact Or.inr (Or.inl ⟨a, ha, hi⟩)
+    · exact Or.inr (Or.inr ⟨hi.1 ▸ h1, a, h2, hi⟩)
+  · rintro (⟨a, ha, hi⟩ | ⟨a, ha, hi⟩ | ⟨h1, a, h2, hi⟩)
+    · exact ⟨a, Or.inl ha, hi⟩
+    · exact ⟨a, Or.inr (Or.inl ha), hi⟩
+    · exact ⟨a, Or.inr (Or.inr ⟨hi.1 ▸ h1, h2⟩), hi⟩
 
 section
 variable (hS : ContractSet.WellFormed 𝒢)
 include hS
 
-/-- A primitive atom is true at `p` if it is true in the model of `p`. -/
+/-- A primitive atom is true at `p` if it has an instance among items 1 and 2. -/
 theorem trueAt_primitive {c : Config Ag} {p : Ag} {s : Atom (Tm (Option Ag))}
     (hp : (sig 𝒢).primitive s.pred) :
-    TrueAt W (sig 𝒢) c p s ↔ TrueIn (sig 𝒢) (model W (sig 𝒢) c p) s := by
+    TrueAt W (sig 𝒢) c p s ↔ TrueIn (model W (sig 𝒢) c p) s ∨ TrueIn (counts (sig 𝒢) (c p)) s := by
+  rw [trueAt_iff, trueIn_base]
   constructor
-  · rintro ((⟨-, h⟩ | ⟨h, -⟩) | ⟨cl, h, -⟩)
-    · exact h
+  · rintro ((h | h | ⟨h, -⟩) | ⟨cl, h, -⟩)
+    · exact Or.inl h
+    · exact Or.inr h
     · exact absurd h (sig_primitive_not_computable hS hp)
     · exact absurd h (sig_primitive_no_clause hS hp cl)
-  · exact fun h => Or.inl (Or.inl ⟨hp, h⟩)
+  · rintro (h | h)
+    · exact Or.inl (Or.inl h)
+    · exact Or.inl (Or.inr (Or.inl h))
+
+/-- A primitive atom that is not counted is true at `p` if it has an instance by item 1. -/
+theorem trueAt_uncounted {c : Config Ag} {p : Ag} {s : Atom (Tm (Option Ag))}
+    (hp : (sig 𝒢).primitive s.pred) (hc : ¬ (sig 𝒢).counted s.pred) :
+    TrueAt W (sig 𝒢) c p s ↔ TrueIn (model W (sig 𝒢) c p) s := by
+  rw [trueAt_primitive hS hp, or_iff_left]
+  rintro ⟨a, ha, hi⟩
+  exact hc (hi.1 ▸ ha.1)
 
 omit hS in
 /-- An agent of an atom that is true in a model is in an atom of the model. -/
-theorem TrueIn.agents {S : Sig TS} {M : Set (GAtom Ag)} {s : Atom (Tm (Option Ag))}
-    (h : TrueIn S M s) : ∃ A ∈ M, s.pred = A.pred ∧ ∀ t ∈ s.args, ∀ q, t.Occurs (some q) →
+theorem TrueIn.agents {M : Set (GAtom Ag)} {s : Atom (Tm (Option Ag))}
+    (h : TrueIn M s) : ∃ A ∈ M, s.pred = A.pred ∧ ∀ t ∈ s.args, ∀ q, t.Occurs (some q) →
       ∃ u ∈ A.args, u.Occurs q := by
-  rcases h with ⟨A, hA, hp, hi⟩ | ⟨-, A, hA, hp, ts, us, n, m, h1, h2, h3, -⟩
-  · refine ⟨A, hA, hp, fun t ht q hq => ?_⟩
-    obtain ⟨u, hu, hr⟩ := forall₂_mem_left hi t ht
-    exact ⟨u, hu, hr.occurs hq⟩
-  · refine ⟨A, hA, hp, fun t ht q hq => ?_⟩
-    rw [h1, List.mem_append, List.mem_singleton] at ht
-    rcases ht with ht | rfl
-    · obtain ⟨u, hu, hr⟩ := forall₂_mem_left h3 t ht
-      exact ⟨u, by rw [h2]; exact List.mem_append_left _ hu, hr.occurs hq⟩
-    · simp at hq
+  obtain ⟨A, hA, hp, hi⟩ := h
+  refine ⟨A, hA, hp, fun t ht q hq => ?_⟩
+  obtain ⟨u, hu, hr⟩ := forall₂_mem_left hi t ht
+  exact ⟨u, hu, hr.occurs hq⟩
+
+omit hS in
+/-- An atom of item 2 has the agents of an atom of the local state. -/
+theorem counts_agents {S : Sig TS} {s : LocalState Ag} {a : GAtom Ag} (h : a ∈ counts S s) :
+    ∃ b ∈ s, b.pred = a.pred ∧ ∀ t ∈ a.args, ∀ q, t.Occurs q → ∃ u ∈ b.args, u.Occurs q := by
+  obtain ⟨-, b, hb, hp, ts, m, n, -, -, h1, h2⟩ := h
+  refine ⟨b, hb, hp, fun t ht q hq => ?_⟩
+  rw [h1, List.mem_append, List.mem_singleton] at ht
+  rcases ht with ht | rfl
+  · exact ⟨t, by rw [h2]; exact List.mem_append_left _ ht, hq⟩
+  · simp at hq
+
+/-- An agent of a primitive atom that is true at `p` is in an atom that `p` has by item 1. -/
+theorem TrueAt.agents {c : Config Ag} {p : Ag} {s : Atom (Tm (Option Ag))}
+    (hp : (sig 𝒢).primitive s.pred) (h : TrueAt W (sig 𝒢) c p s) :
+    ∃ A ∈ model W (sig 𝒢) c p, s.pred = A.pred ∧ ∀ t ∈ s.args, ∀ q, t.Occurs (some q) →
+      ∃ u ∈ A.args, u.Occurs q := by
+  rcases (trueAt_primitive hS hp).1 h with h | h
+  · exact h.agents
+  · obtain ⟨A, hA, h1, h2⟩ := h.agents
+    obtain ⟨B, hB, h3, h4⟩ := counts_agents hA
+    refine ⟨B, Or.inl hB, h1.trans h3.symm, fun t ht q hq => ?_⟩
+    obtain ⟨u, hu, hq'⟩ := h2 t ht q hq
+    exact h4 u hu q hq'
+
+omit hS in
+/-- An atom of item 1 is true at its agent. -/
+theorem trueAt_of_model {S : Sig TS} {c : Config Ag} {p : Ag} {s : Atom (Tm (Option Ag))}
+    {A : GAtom Ag} (hA : A ∈ model W S c p) (h : Atom.IsInstance s A) : TrueAt W S c p s :=
+  ⟨A, Or.inl (Or.inl hA), h⟩
 
 omit hS in
 /-- An atom of a local state is true at its agent. -/
 theorem trueAt_of_mem {S : Sig TS} {c : Config Ag} {p : Ag} {s : Atom (Tm (Option Ag))}
-    (hp : S.primitive s.pred) {A : GAtom Ag} (hA : A ∈ c p) (h : Atom.IsInstance s A) :
-    TrueAt W S c p s := Or.inl (Or.inl ⟨hp, Or.inl ⟨A, Or.inl hA, h⟩⟩)
+    {A : GAtom Ag} (hA : A ∈ c p) (h : Atom.IsInstance s A) :
+    TrueAt W S c p s := trueAt_of_model (Or.inl hA) h
+
+omit hS in
+/-- A counted atom with the number `n` is true at an agent that has it with the number `m`, `n ≤ m`. -/
+theorem trueAt_of_count {S : Sig TS} {c : Config Ag} {p : Ag} {s : Atom (Tm (Option Ag))}
+    (hc : S.counted s.pred) {A : GAtom Ag} (hA : A ∈ c p) (hp : s.pred = A.pred) {ts : List (Tm (Option Ag))}
+    {us : List (Tm Ag)} {n m : ℤ} (h1 : s.args = ts ++ [Tm.const (.int n)]) (h2 : A.args = us ++ [Tm.const (.int m)])
+    (h3 : List.Forall₂ Tm.IsInstance ts us) (h4 : 1 ≤ n) (h5 : n ≤ m) : TrueAt W S c p s := by
+  refine ⟨⟨s.pred, us ++ [Tm.const (.int n)]⟩,
+    Or.inl (Or.inr (Or.inl ⟨hc, A, hA, hp.symm, us, n, m, h4, h5, rfl, h2⟩)), rfl, ?_⟩
+  rw [h1]
+  exact forall₂_append h3 (by simpa [Tm.map] using Tm.isInstance_map_some (Tm.const (.int n) : Tm Ag))
 
 omit hS in
 /-- `person` is true at a person. -/
 theorem trueAt_person {c : Config Ag} {p : Ag} (h : W.person p) :
     TrueAt W (sig 𝒢) c p ⟨Pred.person, []⟩ :=
-  Or.inl (Or.inl ⟨sig_primitive_person, Or.inl ⟨⟨Pred.person, []⟩, Or.inr (Or.inr ⟨h, rfl, rfl⟩),
-    rfl, .nil⟩⟩)
+  trueAt_of_model (A := ⟨Pred.person, []⟩) (Or.inr (Or.inr ⟨h, rfl, rfl⟩)) ⟨rfl, .nil⟩
 
 /-- "with `person` if `p` is a person": by C4, `person` is true at a person only. -/
 theorem TrueAt.person {c : Config Ag} (hc : ∀ p, ∀ A ∈ c p, A.pred ≠ Pred.person) {q : Ag}
     (h : TrueAt W (sig 𝒢) c q ⟨Pred.person, []⟩) : W.person q := by
-  rcases (trueAt_primitive hS sig_primitive_person).1 h with ⟨a, ha, hp, hargs⟩ | ⟨h, -⟩
-  · simp only at hp hargs
-    have hnil : a.args = [] := List.forall₂_nil_left_iff.1 hargs
-    rcases ha with h1 | ⟨-, h2⟩ | ⟨h3, -, -⟩
-    · exact absurd hp.symm (hc q a h1)
-    · rw [hnil] at h2
-      cases h2
-    · exact h3
-  · exact absurd h (sig_not_counted_person hS)
+  obtain ⟨a, ha, hp, hargs⟩ := (trueAt_uncounted hS sig_primitive_person (sig_not_counted_person hS)).1 h
+  simp only at hp hargs
+  have hnil : a.args = [] := List.forall₂_nil_left_iff.1 hargs
+  rcases ha with h1 | ⟨-, h2⟩ | ⟨h3, -, -⟩
+  · exact absurd hp.symm (hc q a h1)
+  · rw [hnil] at h2
+    cases h2
+  · exact h3
 
 /-- `undertake(T)` is true at an agent that has undertaken it. -/
 theorem trueAt_undertake {c : Config Ag} {p : Ag} {T : String} :
@@ -95,17 +167,16 @@ theorem trueAt_undertake {c : Config Ag} {p : Ag} {T : String} :
     simp [Atom.up, undertakeAtom, textTm, Tm.map]
   constructor
   · intro h
-    rcases (trueAt_primitive hS (s := undertakeAtom T) sig_primitive_undertake).1 h with
-      ⟨a, ha, hi⟩ | ⟨h, -⟩
-    · rw [he] at hi
-      obtain rfl := hi.eq_of_up
-      rcases ha with h1 | ⟨h1, -⟩ | ⟨-, h1, -⟩
-      · exact h1
-      · exact absurd h1 (sig_not_reflexive_undertake hS)
-      · cases h1
-    · exact absurd h (sig_not_counted_undertake hS)
+    obtain ⟨a, ha, hi⟩ := (trueAt_uncounted hS (s := undertakeAtom T) sig_primitive_undertake
+      (sig_not_counted_undertake hS)).1 h
+    rw [he] at hi
+    obtain rfl := hi.eq_of_up
+    rcases ha with h1 | ⟨h1, -⟩ | ⟨-, h1, -⟩
+    · exact h1
+    · exact absurd h1 (sig_not_reflexive_undertake hS)
+    · cases h1
   · intro h
-    exact trueAt_of_mem sig_primitive_undertake h (by rw [he]; exact Atom.isInstance_up _)
+    exact trueAt_of_mem h (by rw [he]; exact Atom.isInstance_up _)
 
 /-! ## The literals of a head -/
 

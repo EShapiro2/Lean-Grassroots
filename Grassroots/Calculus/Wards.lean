@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 5, Proposition (Wards).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 8fec415b,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 64788e3b,
 sections/01b-contract-object.tex and sections/01d-grassroots.tex.
 -/
 import Grassroots.Calculus.Projections

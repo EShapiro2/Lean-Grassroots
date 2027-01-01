@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 3.2, Proposition (Volition-guarded transactions).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 8fec415b,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 64788e3b,
 sections/01b-contract-object.tex and sections/appendix-grassroots-proofs.tex; and
 EShapiro2/Grassroots-atomic-transactions, commit 9a2957b, which `Grassroots/VMAT` follows.
 -/

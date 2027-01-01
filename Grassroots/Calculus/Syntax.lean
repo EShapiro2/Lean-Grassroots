@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 3.1, Definition (Syntax).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit 8fec415b, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit 64788e3b, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Terms
 
@@ -511,17 +511,38 @@ def C2 : Prop :=
       d.clause = none) ∧
   ((G.Declares Pred.person ∧ G.supers = []) ∨ (¬ G.Declares Pred.person ∧ G.supers ≠ []))
 
+/-- The two implications have origins with the same name of a contract and the same name of an implication.
+"The implications of `G` whose origins have the same name of a contract and the same name of an implication are
+a named act of `G`."
+Difference: none. -/
+def _root_.Grassroots.Calculus.NamedImp.SameAct (n m : NamedImp TS) : Prop :=
+  n.originContract = m.originContract ∧ n.originName = m.originName
+
+/-- What C3 requires of two implications of one named act.
+"They have the same agents and the same pairs, and create the same agents.  Each universally quantified
+variable of one of their heads is in each of these implications, with one type."
+Difference: reading.  Decision 231. -/
+structure _root_.Grassroots.Calculus.Imp.OneNamed (C D : Imp TS) : Prop where
+  agents : ∀ x ∈ C.agents, x ∈ D.agents ∧ D.ty x = C.ty x
+  one : ∀ v ∈ C.one, v ∈ D.one
+  creates : ∀ x, C.Creates x → D.Creates x
+  head : ∀ x ∈ C.headVars, x ∈ D.vars ∧ D.ty x = C.ty x
+
 /-- (C3)
 "The names of the predicates that it declares and of the predicates of `G₁, …, Gₖ` are distinct."  "Each
 implication `C` of `G` has an origin, the name of `G` or of another contract and an implication `C′` that `C`
 augments, with the name of `C′`."  "Each implication has also a set of pairs of its variables over
 agents, each pair possibly one, and `C` has the set of `C′`."  "If `C` or `C′` is introductory, then `C`
-is `C′`."  "Each predicate that it declares, other than `person`, has an origin, a
+is `C′`."  "The implications of `G` whose origins have the same name of a contract and the same name of an
+implication are a named act of `G`.  They have the same agents and the same pairs, and create the same agents.
+Each universally quantified variable of one of their heads is in each of these implications, with one type."
+"Each predicate that it declares, other than `person`, has an origin, a
 contract that declares a predicate of the same name."
-Difference: reading.  Decisions 10, 97. -/
+Difference: reading.  Decisions 10, 97, 231. -/
 def C3 (𝒢 : Set (Contract TS)) : Prop :=
   (∀ n ∈ G.imps, n.imp.Augments n.originImp ∧ ∀ v, v ∈ n.imp.one ↔ v ∈ n.originImp.one) ∧
   (∀ n ∈ G.imps, n.imp.Introductory ∨ n.originImp.Introductory → n.originImp.Same n.imp) ∧
+  (∀ n ∈ G.imps, ∀ m ∈ G.imps, n.SameAct m → n.imp.OneNamed m.imp) ∧
   (∀ d ∈ G.decls, d.pred ≠ Pred.person → ∃ K : Contract TS, K.text = d.origin ∧
     ∃ name, K.Declares (Pred.decl K.text name) ∧ ∃ T, d.pred = Pred.decl T name) ∧
   (∀ T T' name, G.HasPred 𝒢 (Pred.decl T name) → G.HasPred 𝒢 (Pred.decl T' name) → T = T')
@@ -610,6 +631,15 @@ as its origin, and the implications of `G`."  Each is with the undertakings of t
 Difference: representation.  Decision 100. -/
 def ImpIn (C : Imp TS) : Prop :=
   C = G.impliedUndertaking ∨ ∃ n ∈ G.imps, C = G.withUndertakings n.imp
+
+/-- The named act of the implication `C` of `G` in `𝒢`, as the set of its implications.  The implied undertaking
+is a named act of one implication.
+"The implications of `G` whose origins have the same name of a contract and the same name of an implication are
+a named act of `G`."
+Difference: reading.  Decision 231. -/
+def named (C : Imp TS) : Set (Imp TS) :=
+  {D | D = C ∨ ∃ n ∈ G.imps, ∃ m ∈ G.imps, n.SameAct m ∧ C = G.withUndertakings n.imp ∧
+    D = G.withUndertakings m.imp}
 
 end Contract
 

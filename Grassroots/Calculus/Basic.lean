@@ -1,8 +1,9 @@
 /-
 Grassroots Contracts Calculus, Section 3: facts of the definitions that the proofs use.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 8fec415b, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 64788e3b, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Semantics
+import Mathlib.Data.Set.Finite.Lattice
 
 namespace Grassroots.Calculus
 
@@ -737,6 +738,122 @@ theorem _root_.Grassroots.Calculus.GuardsVolition.mem_parts (hS : ContractSet.We
     {i : Volition TS Ag} (h : GuardsVolition W 𝒢 p i) : p ∈ i.parts := by
   obtain ⟨a, ha, rfl, hg⟩ := h
   exact guards_subset (ha.impIn.form hS ha.mem) hg
+
+end Act
+
+/-! ## Named acts and volitions -/
+
+theorem Imp.OneNamed.refl (C : Imp TS) : C.OneNamed C :=
+  ⟨fun _ h => ⟨h, rfl⟩, fun _ h => h, fun _ h => h, fun _ h => ⟨Or.inl (Or.inl h), rfl⟩⟩
+
+theorem NamedImp.SameAct.refl (n : NamedImp TS) : n.SameAct n := ⟨rfl, rfl⟩
+
+theorem NamedImp.SameAct.symm {n m : NamedImp TS} (h : n.SameAct m) : m.SameAct n := ⟨h.1.symm, h.2.symm⟩
+
+namespace Contract
+variable {G : Contract TS} {C D : Imp TS}
+
+theorem named_self : C ∈ G.named C := Or.inl rfl
+
+theorem named_symm (h : D ∈ G.named C) : C ∈ G.named D := by
+  rcases h with rfl | ⟨n, hn, m, hm, hs, h1, h2⟩
+  · exact Or.inl rfl
+  · exact Or.inr ⟨m, hm, n, hn, hs.symm, h2, h1⟩
+
+theorem named_impIn (hC : G.ImpIn C) (h : D ∈ G.named C) : G.ImpIn D := by
+  rcases h with rfl | ⟨n, hn, m, hm, hs, h1, h2⟩
+  · exact hC
+  · exact Or.inr ⟨m, hm, h2⟩
+
+/-- C3 for the implications with the undertakings of the agents that they create. -/
+theorem named_one (hG : G.C3 𝒢) (h : D ∈ G.named C) : C.OneNamed D := by
+  rcases h with rfl | ⟨n, hn, m, hm, hs, rfl, rfl⟩
+  · exact .refl _
+  · obtain ⟨h1, h2, h3, h4⟩ := hG.2.2.1 n hn m hm hs
+    refine ⟨?_, h2, fun x => ?_, ?_⟩
+    · simpa only [withUndertakings_agents, withUndertakings_ty] using h1
+    · simpa only [withUndertakings_creates] using h3 x
+    · simpa only [withUndertakings_headVars, withUndertakings_vars, withUndertakings_ty] using h4
+
+/-- A named act has finitely many implications. -/
+theorem named_finite (G : Contract TS) (C : Imp TS) : (G.named C).Finite := by
+  refine ((Set.finite_singleton C).union ((G.imps.finite_toSet).image fun n => G.withUndertakings n.imp)).subset ?_
+  rintro D (rfl | ⟨n, hn, m, hm, hs, h1, rfl⟩)
+  · exact Or.inl rfl
+  · exact Or.inr ⟨m, hm, rfl⟩
+
+/-- A named act of one implication. -/
+theorem named_eq (h : ∀ n ∈ G.imps, ∀ m ∈ G.imps, n.SameAct m → n.imp = m.imp) : G.named C = {C} := by
+  ext D
+  constructor
+  · rintro (rfl | ⟨n, hn, m, hm, hs, rfl, rfl⟩)
+    · rfl
+    · rw [h n hn m hm hs]; rfl
+  · rintro rfl; exact named_self
+
+end Contract
+
+/-- An agent variable of an implication is an agent of it or in a primitive body atom, by W7. -/
+theorem Imp.WellFormed.agentVar {C : Imp TS} {S : Sig TS} (h : C.WellFormed S) {v : Var} (hv : v ∈ C.vars)
+    (hi : TS.includesAgent (C.ty v)) : v ∈ C.agents ∨ ∃ u, C.InPrimBodyAtomOf S u v := by
+  obtain ⟨x, ⟨hx, h1⟩, -⟩ := h.w7
+  by_cases hne : v = x
+  · exact Or.inl (hne ▸ hx)
+  have := h1 v hv hne
+  cases this with
+  | body h2 h3 h4 => exact Or.inr ⟨x, _, h2, _, h3, h4⟩
+  | head h2 h3 h4 =>
+    rcases h4 with h4 | h4 | ⟨I, -, h4, -, h5⟩
+    · exact absurd hi h4
+    · exact Or.inl h4.2.1
+    · rcases h5 with ⟨l, hl, e⟩ | ⟨l, hl, e⟩
+      · exact Or.inl (Or.inl ⟨l, h4.1 l hl, e⟩)
+      · exact Or.inl (Or.inr ⟨l, h4.2.1 l hl, e⟩)
+  | comp h2 h3 h4 h5 h6 h7 h8 h9 h10 => exact absurd hi (h8 v h10)
+
+namespace Act
+variable {a : Act TS Ag}
+
+@[simp] theorem withImp_self : a.withImp a.imp = a := rfl
+
+theorem head_subset_volition {S : Sig TS} {l : GLit Ag} (h : l ∈ a.head W S) : l ∈ (a.volition W S).head :=
+  ⟨a.imp, Contract.named_self, h⟩
+
+theorem volition_finite (W : World TS Ag) (S : Sig TS) (a : Act TS Ag) : (a.volition W S).head.Finite := by
+  have : (a.volition W S).head = ⋃ D ∈ a.contract.named a.imp, {l | l ∈ (a.withImp D).head W S} := by
+    ext l; simp [volition]
+  rw [this]
+  exact Set.Finite.biUnion (Contract.named_finite _ _) fun D _ => List.finite_toSet _
+
+/-- The volition of an act whose named act has one implication. -/
+theorem volition_eq {S : Sig TS} (h : a.contract.named a.imp = {a.imp}) :
+    a.volition W S = ⟨{a.imp.parts}, a.participants W, {l | l ∈ a.head W S}⟩ := by
+  simp only [volition, h, Set.image_singleton, Set.mem_singleton_iff, exists_eq_left, withImp_self]
+
+/-- An agent of a head atom of the volition of an act is a participant or is in a primitive body atom of
+the act. -/
+theorem volition_occurs (hS : ContractSet.WellFormed 𝒢) (hG : a.contract ∈ 𝒢) (hC : a.contract.ImpIn a.imp)
+    (ht : a.WellTyped W) {l : GLit Ag} (hl : l ∈ (a.volition W (sig 𝒢)).head) {t : Tm (Option Ag)}
+    (h1 : t ∈ l.atom.args) {q : Ag} (hq : t.Occurs (some q)) :
+    q ∈ a.participants W ∨ ∃ b ∈ a.imp.body, b.neg = false ∧ (sig 𝒢).primitive b.atom.pred ∧
+      ∃ t ∈ (a.bodyLit W b).atom.args, t.Occurs (some q) := by
+  obtain ⟨D, hD, hl⟩ := hl
+  obtain ⟨h, hh, rfl, -⟩ := mem_head.1 hl
+  simp only [bodyLit, List.mem_map] at h1
+  obtain ⟨u, hu, rfl⟩ := h1
+  obtain ⟨v, hv, hq⟩ := occurs_bodyVal hq
+  obtain ⟨hva, hty⟩ := (Contract.named_one (hS.wf _ hG).c3 (Contract.named_symm hD)).head v ⟨h, hh, Or.inr ⟨u, hu, hv⟩⟩
+  have hq : (a.val v).Occurs q := hq
+  have hi : TS.includesAgent (a.imp.ty v) := by
+    by_contra hn
+    exact W.no_agent _ hn _ (ht v hva) q hq
+  rcases (hC.wf hS hG).agentVar hva hi with h2 | ⟨u', b, ⟨hb, hn, -, hp⟩, t, ht', hv'⟩
+  · left
+    have h3 := val_agent (hC.form hS hG) ht h2
+    rw [h3, Tm.occurs_leaf] at hq
+    exact ⟨v, h2, hq.symm⟩
+  · refine Or.inr ⟨b, hb, hn, hp, _, List.mem_map.2 ⟨t, ht', rfl⟩, ?_⟩
+    exact Tm.occurs_bind.2 ⟨some v, hv', Tm.occurs_map.2 ⟨q, hq, rfl⟩⟩
 
 end Act
 
