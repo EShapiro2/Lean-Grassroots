@@ -532,17 +532,17 @@ theorem introAct_facts {K : Contract TS} (hK : K ∈ 𝒢) {n : NamedImp TS} (hn
 /-- Proposition (Interaction).  "Let `r` be a finite run of `𝒢` over `V`, `p` and `q` two distinct persons
 of `V`, and `G` a syntactically grassroots contract of `𝒢`."  "The run `r` is a prefix of a correct run of
 `𝒢` over `V` that takes an act
-guarded by `p` and `q`, of `G` or of a supercontract of `G`, when both have undertaken `G`."
+with the guards `{p, q}`, of `G` or of a supercontract of `G`, when both have undertaken `G`."
 Difference: widening, reading.  Decisions 15, 106.
 Implies: A run of the paper is a run of Lean, by decisions 14 and 15.  `r.Finite` is that `r` is
 finite.  The run `r'`
-is correct and has `r` as a prefix.  It takes in its transition `n` an act `a` guarded by `p` and
+is correct and has `r` as a prefix.  It takes in its transition `n` an act `a` with the guards `p` and
 `q`, of `G` or of a supercontract of `G`, in a state in which both have undertaken `G`. -/
 theorem grassroots_item2 {V : Set Ag} (r : Run W 𝒢 V) (hfin : r.Finite) {p q : Ag}
     (hp : p ∈ V) (hq : q ∈ V) (pp : W.person p) (pq : W.person q) (hpq : p ≠ q)
     {G : Contract TS} (hG : G ∈ 𝒢) (hsg : G.SyntacticallyGrassroots 𝒢) :
     ∃ r' : Run W 𝒢 V, r.IsPrefix r' ∧ r'.Correct ∧ ∃ (n : ℕ) (a : Act TS Ag), r'.Takes n a ∧
-      p ∈ a.guards W ∧ q ∈ a.guards W ∧ a.contract ∈ 𝒢 ∧
+      a.guards W = {p, q} ∧ a.contract ∈ 𝒢 ∧
       (a.contract = G ∨ a.contract.text ∈ G.supers) ∧
       Undertaken (r'.state n).conf p G.text ∧ Undertaken (r'.state n).conf q G.text := by
   obtain ⟨K, hK, hKG, n, hn, x, y, hI⟩ := hsg
@@ -616,13 +616,18 @@ theorem grassroots_item2 {V : Set Ag} (r : Run W 𝒢 V) (hfin : r.Finite) {p q 
     · have : N = L1 := Nat.le_antisymm hle h
       rw [this, h2lab'] at hN
       cases hN
-  refine ⟨r3, ⟨L, hend, ?_, ?_⟩, hcorr, L1, introAct W K n.imp x y p q, ?_, hgp, hgq, hK, ?_, ?_, ?_⟩
+  refine ⟨r3, ⟨L, hend, ?_, ?_⟩, hcorr, L1, introAct W K n.imp x y p q, ?_, ?_, hK, ?_, ?_, ?_⟩
   · intro m hm
     rw [← hlab3 m (by omega), h2lab m (by omega), hlab1 m hm]
   · intro m hm
     rw [← hst3 m (by omega), h2st m (by omega), hst1 m hm]
   · show r3.label L1 = _
     rw [← hlab3 L1 hN1, h2lab']
+  · refine Set.Subset.antisymm (fun p' hp' =>
+      (hparts p').1 (Act.guards_subset (Contract.ImpIn.form hS hK hact.impIn) hp')) ?_
+    rintro p' (rfl | rfl)
+    · exact hgp
+    · exact hgq
   · rcases hKG with rfl | h
     · exact Or.inl rfl
     · exact Or.inr h

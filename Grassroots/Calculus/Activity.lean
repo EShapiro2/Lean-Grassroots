@@ -59,14 +59,14 @@ Difference: none. -/
 def Participant (W : World TS Ag) (G : Contract TS) (s : ℕ → Option (Act TS Ag)) (p : Ag) : Prop :=
   ∃ k a, s k = some a ∧ a.contract = G ∧ p ∈ a.participants W
 
-/-- "Two agents interact in it if it has an act of `G` or of a supercontract of `G` with both as
-participants, which each of them that is a person guards."
-Difference: reading.  Decision 21. -/
+/-- "Two agents interact in it if it has an act of `G` or of a supercontract of `G` with both as participants and
+with a set of guards that has each of them that is a person."  `b` is the ground instance with these guards.
+Difference: reading.  Decisions 21, 232. -/
 def Interact (W : World TS Ag) (𝒢 : Set (Contract TS)) (G : Contract TS)
     (s : ℕ → Option (Act TS Ag)) (p q : Ag) : Prop :=
-  ∃ k a, s k = some a ∧ (a.contract = G ∨ G.IsSuper 𝒢 a.contract) ∧
-    p ∈ a.participants W ∧ q ∈ a.participants W ∧
-    (W.person p → p ∈ a.guards W) ∧ (W.person q → q ∈ a.guards W)
+  ∃ k a b, s k = some a ∧ (a.contract = G ∨ G.IsSuper 𝒢 a.contract) ∧
+    p ∈ a.participants W ∧ q ∈ a.participants W ∧ a.Same W (sig 𝒢) b ∧ b.IsAct W 𝒢 ∧
+    (W.person p → p ∈ b.guards W) ∧ (W.person q → q ∈ b.guards W)
 
 open Classical in
 /-- The subsequence of the speech acts of a run of `𝒢` over `P` that have an agent `p` as a participant: the
@@ -310,7 +310,7 @@ theorem activity_meet {G : Contract TS} (hG : G ∈ 𝒢) (hsg : G.Syntactically
     exact hdisj p hpP hqP'
   have hfin0 : (R.truncate M).Finite := ⟨M, by simp [Run.truncate]⟩
   -- by item 2 it is a prefix of a correct run in which `p` and `q` meet
-  obtain ⟨r2, ⟨n, hn, hlab, -⟩, hcorr, na, a, htake, hgp, hgq, hmem, hsup, -, -⟩ :=
+  obtain ⟨r2, ⟨n, hn, hlab, -⟩, hcorr, na, a, htake, hg, hmem, hsup, -, -⟩ :=
     grassroots_item2 hS (R.truncate M) hfin0 (Or.inl hpP) (Or.inr hqP') pp pq hpq hG hsg
   have hsup' : a.contract = G ∨ G.IsSuper 𝒢 a.contract := hsup.imp id (fun h => ⟨hmem, h⟩)
   refine ⟨projection W 𝒢 G r2.speechActs, ⟨r2, hcorr, rfl⟩, ?_, ?_⟩
@@ -344,8 +344,10 @@ theorem activity_meet {G : Contract TS} (hG : G ∈ 𝒢) (hsg : G.Syntactically
       rw [← hJ, projection_speechActs]
       exact subseq_eq_of_agree hagree k hk
   · have hform := (r2.mayBeTaken htake).isAct.impIn.form hS (r2.mayBeTaken htake).isAct.mem
-    exact ⟨_, a, projection_takes r2 htake hsup', hsup', Act.guards_subset hform hgp,
-      Act.guards_subset hform hgq, fun _ => hgp, fun _ => hgq⟩
+    have hgp : p ∈ a.guards W := by rw [hg]; exact Or.inl rfl
+    have hgq : q ∈ a.guards W := by rw [hg]; exact Or.inr rfl
+    exact ⟨_, a, a, projection_takes r2 htake hsup', hsup', Act.guards_subset hform hgp,
+      Act.guards_subset hform hgq, .refl _ _, (r2.mayBeTaken htake).isAct, fun _ => hgp, fun _ => hgq⟩
 
 omit hdisj in
 /-- Theorem (Grassroots).  "Each syntactically grassroots contract of `𝒢` is

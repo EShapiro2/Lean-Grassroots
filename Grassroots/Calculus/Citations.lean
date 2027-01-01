@@ -19,8 +19,8 @@ structure Additions where
   effects : List Effect
 
 /-- "A sentence '`N`: `T′:n N′`, only if `K`, with the consent of `A`, and then `E`.' of `T` cites the one
-act of clause `n` of `T′` named `N′`, or the one act of the clause if `N′` is left out.  It adds the
-conditions `K`, the agents `A` and the effects `E` to the act, and names it `N`."  This is the act with the
+named act `N′` of clause `n` of `T′`, or the one named act of the clause if `N′` is left out.  It adds the
+conditions `K`, the agents `A` and the effects `E` to each sentence of the named act, and names it `N`."  This is a sentence of the named act with the
 additions `a`, and `ty` is the type of each name.  "Two names of an
 act of the full text of `T` are possibly one if and only if they are so in its origin."
 Difference: representation.  Decision 155. -/

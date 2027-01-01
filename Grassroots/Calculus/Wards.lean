@@ -825,7 +825,7 @@ theorem meet_of_key {G : Contract TS} {r : Run W 𝒢 P} {r' : Run W 𝒢 P'} (h
     · intro k hk
       rw [← hJ, projection_speechActs]
       exact subseq_eq_of_agree hagree k hk
-  · exact ⟨_, a, projection_takes r2 htake hsup, hsup, hpa, hqa, hgp, hgq⟩
+  · exact ⟨_, a, a, projection_takes r2 htake hsup, hsup, hpa, hqa, .refl _ _, (r2.mayBeTaken htake).isAct, hgp, hgq⟩
 
 /-- Proposition (Wards).  "Let two finite activities under Guardians, of runs of Guardians, be
 over disjoint sets of agents.  Let `p` be a participant of one and `q` of the other, each a

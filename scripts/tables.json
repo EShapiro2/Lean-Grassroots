@@ -6,7 +6,7 @@
       "title": "Grassroots Contracts Calculus",
       "repo": "EShapiro2/GCC-Grassroots-Contracts-Calculus",
       "dir": "gcc-grassroots-contracts-calculus",
-      "commit": "8fec415b",
+      "commit": "64788e3b",
       "main": "main.tex",
       "lean": [
         "Grassroots/Calculus"
@@ -77,7 +77,7 @@
       "title": "Grassroots Contracts: The Digital Sphere",
       "repo": "EShapiro2/DigitalRealisation-of-Grassroots-Contracts",
       "dir": "digitalrealisation-of-grassroots-contracts",
-      "commit": "bc921ad",
+      "commit": "9798f88",
       "main": "main.tex",
       "lean": [
         "Grassroots/Digital/Retext.lean",

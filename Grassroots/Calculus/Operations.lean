@@ -101,12 +101,12 @@ def Imp.HasPred (C : Imp TS) (φ : Pred) : Prop :=
   (∃ l ∈ C.head, l.atom.pred = φ) ∨ ∃ l ∈ C.body, l.atom.pred = φ
 
 /-- "adding and augmenting keep its declarations.  They also declare each predicate of `C` or `C′`, other
-than `undertake`, that is not a predicate of `G`, with the result as its origin."
+than `undertake`, that is not a predicate of `G`, with the result as its origin."  `C` is that `C` or `C′` has the predicate.
 Difference: representation.  Decision 152. -/
-def Contract.DeclaresWith (G : Contract TS) (C : Imp TS) (R : Contract TS) : Prop :=
+def Contract.DeclaresWith (G : Contract TS) (C : Pred → Prop) (R : Contract TS) : Prop :=
   (∀ d ∈ G.decls, d.own {G.text} R.text ∈ R.decls) ∧
   ∀ d ∈ R.decls, (∃ d₀ ∈ G.decls, d = d₀.own {G.text} R.text) ∨
-    (C.HasPred d.pred ∧ d.pred ≠ Pred.undertake ∧ d.origin = R.text)
+    (C d.pred ∧ d.pred ≠ Pred.undertake ∧ d.origin = R.text)
 
 /-- Item 1, Adding an implication.
 "`G` with an implication `C` added has the implications of `G` and `C`, with a name and an origin.  The
@@ -116,7 +116,7 @@ Difference: representation.  Decision 152. -/
 structure Adding (G : Contract TS) (c : NamedImp TS) (R : Contract TS) : Prop where
   defined : R.WellFormed 𝒢
   imps : ∀ n, n ∈ R.imps ↔ (∃ n₀ ∈ G.imps, n = n₀.own {G.text} R.text) ∨ n = c
-  decls : G.DeclaresWith c.imp R
+  decls : G.DeclaresWith c.imp.HasPred R
   supers : ∀ T, T ∈ R.supers ↔ T ∈ G.supers
   origin : (c.originContract = R.name ∧ c.originName = c.name ∧ c.originImp = c.imp) ∨
     ∃ K, G.IsSuper 𝒢 K ∧ ∃ m ∈ K.imps, c.originContract = m.originContract ∧
@@ -124,16 +124,20 @@ structure Adding (G : Contract TS) (c : NamedImp TS) (R : Contract TS) : Prop wh
 
 /-- Item 2, Augmenting an implication.
 "Let `C′` augment an implication `C` of `G`.  Then `G` with `C` augmented has `C′` in place of `C`, with the
-origin of `C`."
-Difference: representation.  Decision 152. -/
-structure Augmenting (G : Contract TS) (n₁ c : NamedImp TS) (R : Contract TS) : Prop where
+origin of `C`."  "One operation may augment several implications of one named act."  They are `N`, and `c n` is in
+place of `n`.
+Difference: representation.  Decisions 152, 233. -/
+structure Augmenting (G : Contract TS) (N : Set (NamedImp TS)) (c : NamedImp TS → NamedImp TS)
+    (R : Contract TS) : Prop where
   defined : R.WellFormed 𝒢
-  mem : n₁ ∈ G.imps
-  augments : c.imp.Augments (n₁.own {G.text} R.text).imp
-  origin : c.originImp = (n₁.own {G.text} R.text).originImp ∧
-    c.originContract = n₁.originContract ∧ c.originName = n₁.originName
-  imps : ∀ n, n ∈ R.imps ↔ (∃ n₀ ∈ G.imps, n₀ ≠ n₁ ∧ n = n₀.own {G.text} R.text) ∨ n = c
-  decls : G.DeclaresWith c.imp R
+  nonempty : N.Nonempty
+  mem : ∀ n ∈ N, n ∈ G.imps
+  named : ∀ n ∈ N, ∀ m ∈ N, n.SameAct m
+  augments : ∀ n ∈ N, (c n).imp.Augments (n.own {G.text} R.text).imp
+  origin : ∀ n ∈ N, (c n).originImp = (n.own {G.text} R.text).originImp ∧
+    (c n).originContract = n.originContract ∧ (c n).originName = n.originName
+  imps : ∀ n, n ∈ R.imps ↔ (∃ n₀ ∈ G.imps, n₀ ∉ N ∧ n = n₀.own {G.text} R.text) ∨ ∃ n₀ ∈ N, n = c n₀
+  decls : G.DeclaresWith (fun φ => ∃ n ∈ N, (c n).imp.HasPred φ) R
   supers : ∀ T, T ∈ R.supers ↔ T ∈ G.supers
 
 /-- The arguments `as` with more arguments: each variable of `ps` at its position, one after the other. -/
@@ -152,9 +156,10 @@ Difference: representation.  Decision 152. -/
 def NewArgs (new : Pred → List (ℕ × TS.Ty)) (W : Pred → List (ℕ × Var)) (ty : Var → TS.Ty) : Prop :=
   ∀ φ, List.Forall₂ (fun p q => q.1 = p.1 ∧ ty q.2 = p.2) (new φ) (W φ)
 
-/-- `C′` is `C` lifted.  "In each implication and in its origin, each new argument of a predicate is one
-variable, new to the implication, in every atom of the predicate."
-Difference: representation.  Decision 152. -/
+/-- `C′` is `C` lifted.  "In each named act and in its origins, each new argument of a predicate is one
+variable, new to the named act, in every atom of the predicate."  That the implications of one named act have the
+same variables is `Lifting.named`.
+Difference: representation.  Decisions 152, 233. -/
 def Imp.LiftedTo (new : Pred → List (ℕ × TS.Ty)) (W : Pred → List (ℕ × Var)) (A : Set String)
     (T : String) (C C' : Imp TS) : Prop :=
   (∀ φ, ∀ p ∈ W φ, p.2 ∉ C.vars) ∧ NewArgs new W C'.ty ∧ (∀ x ∈ C.vars, C'.ty x = C.ty x) ∧
@@ -182,7 +187,7 @@ def Decl.LiftedTo (new : Pred → List (ℕ × TS.Ty)) (A : Set String) (T : Str
     cl'.body = cl.body.map fun s => (liftLit W A T ⟨false, cl.self, s⟩).atom
 
 /-- Item 3, Lifting.
-"Let `F` be a set of primitive and derived predicates that `G` declares, without `person` and the reflexive
+"Let `F` be a set of primitive and defined predicates that `G` declares, without `person` and the reflexive
 ones.  `G′` is a lift of `G` at `F` if it is `G` with new arguments for each predicate of `F`, each with a type
 and a position."  These are `new φ` for the predicate `φ`.  `F` has the predicates that have a new argument.  "An operation is
 defined if these requirements hold and its result, with a name, is a well-formed contract."
@@ -194,6 +199,7 @@ structure Lifting (G : Contract TS) (new : Pred → List (ℕ × TS.Ty))
     d.reflexive = false
   imps : (∀ n ∈ G.imps, ∃ n' ∈ R.imps, n.LiftedTo new W {G.text} R.text n') ∧
     ∀ n' ∈ R.imps, ∃ n ∈ G.imps, n.LiftedTo new W {G.text} R.text n'
+  named : ∀ n ∈ G.imps, ∀ m ∈ G.imps, n.SameAct m → W n = W m
   decls : (∀ d ∈ G.decls, ∃ d' ∈ R.decls, d.LiftedTo new {G.text} R.text d') ∧
     ∀ d' ∈ R.decls, ∃ d ∈ G.decls, d.LiftedTo new {G.text} R.text d'
   supers : ∀ T, T ∈ R.supers ↔ T ∈ G.supers
@@ -345,21 +351,21 @@ theorem Adding.makes {G : Contract TS} {c : NamedImp TS} (h : Adding 𝒢 G c R)
     exact ⟨_, (h.imps _).2 (Or.inl ⟨n₀, hn₀, rfl⟩), own_introductory hi⟩
 
 /-- "By C3 each implication of the result with the origin of `I` is `I`." -/
-theorem Augmenting.makes {G : Contract TS} {n₁ c : NamedImp TS} (h : Augmenting 𝒢 G n₁ c R)
+theorem Augmenting.makes {G : Contract TS} {N : Set (NamedImp TS)} {c : NamedImp TS → NamedImp TS}
+    (h : Augmenting 𝒢 G N c R)
     (hA : Around 𝒢 R) (hG : G ∈ 𝒢) (hne : G ≠ R) : Makes 𝒢 {G} R where
   sub := by rintro K rfl; exact ⟨hG, hne⟩
   supers := by rintro K rfl T hT; exact Or.inl ((h.supers T).2 hT)
   intro := by
     rintro K rfl n₀ hn₀ hi
-    by_cases e : n₀ = n₁
-    · subst e
-      have h1 : c.originImp.Introductory := by
-        rw [h.origin.1]
+    by_cases e : n₀ ∈ N
+    · have h1 : (c n₀).originImp.Introductory := by
+        rw [(h.origin n₀ e).1]
         show (n₀.originImp.mapLits _).Introductory
         exact (moves_ownLit _ _ n₀.originImp).introductory n₀.originImp.ty
           (((hA.wf K hG hne).c3.2.1 n₀ hn₀ (Or.inl hi)).introductory.2 hi)
-      have hc := (h.imps c).2 (Or.inr rfl)
-      exact ⟨c, hc, (h.defined.c3.2.1 c hc (Or.inr h1)).introductory.1 h1⟩
+      have hc := (h.imps (c n₀)).2 (Or.inr ⟨n₀, e, rfl⟩)
+      exact ⟨c n₀, hc, (h.defined.c3.2.1 _ hc (Or.inr h1)).introductory.1 h1⟩
     · exact ⟨_, (h.imps _).2 (Or.inl ⟨n₀, hn₀, e, rfl⟩), own_introductory hi⟩
 
 theorem Lifting.makes {G : Contract TS} {new : Pred → List (ℕ × TS.Ty)}
@@ -422,7 +428,7 @@ supercontract `S`.
 Difference: none. -/
 inductive Operation : Set (Contract TS) → Contract TS → Prop
   | adding {G c R} : Adding 𝒢 G c R → Operation {G} R
-  | augmenting {G n c R} : Augmenting 𝒢 G n c R → Operation {G} R
+  | augmenting {G N c R} : Augmenting 𝒢 G N c R → Operation {G} R
   | lifting {G new W R} : Lifting 𝒢 G new W R → Operation {G} R
   | including {G S R} : Including 𝒢 G S R → Operation {G, S} R
   | union {Gs R} : Union 𝒢 Gs R → Operation Gs R

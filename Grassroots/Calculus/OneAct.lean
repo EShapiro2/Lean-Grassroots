@@ -19,7 +19,7 @@ variable (Λ : Lang TS ι) (X : Texts TS ι)
 /-- The act `k` of the full text of `T` has the fact `g` from the fact `f` that the act, or a citation, of the
 contract `R` has. -/
 inductive From (k : Key) (R : ι) (f : Fact) : ι → Fact → Prop
-  | own {a : PAct TS} : a ∈ Λ.own R → k = (Λ.name R, a.name) → a.body.parts.Facts f → From k R f R f
+  | own {a : PAct TS} : a ∈ Λ.own R → k = Λ.key R a → a.body.parts.Facts f → From k R f R f
   | adds {c : Citation ι} : c ∈ Λ.cites R → Λ.Cited c k → c.adds.parts.Facts f → From k R f R f
   | parent {T i : ι} {g : Fact} : i ∈ Λ.parents T → From k R f i g → From k R f T (X.fact T i k g)
   | cite {T : ι} {c : Citation ι} {g : Fact} : c ∈ Λ.cites T → c.target ∈ Λ.sub T → Λ.Cited c k →
@@ -42,7 +42,7 @@ inductive Through (k : Key) (S : ι) (f : Fact) : ι → Fact → Prop
 
 /-- The origin of the act `k` in the phrases of `T`, with the contract and the act that it is of. -/
 inductive OriginOf (k : Key) : ι → Parts Effect Condition → Prop
-  | own {T : ι} {a : PAct TS} : a ∈ Λ.own T → k = (Λ.name T, a.name) → OriginOf k T a.body.parts
+  | own {T : ι} {a : PAct TS} : a ∈ Λ.own T → k = Λ.key T a → OriginOf k T a.body.parts
   | parent {T i : ι} {p : Parts Effect Condition} : i ∈ Λ.parents T → OriginOf k i p →
       OriginOf k T (X.tr T i k p)
   | cite {T : ι} {c : Citation ι} {p : Parts Effect Condition} : c ∈ Λ.cites T → c.target ∈ Λ.sub T →
@@ -195,7 +195,7 @@ theorem coherent_of (hs : WellFounded fun i T => i ∈ Λ.parents T ∨ i ∈ Λ
 
 /-- The origin of an act, in the phrases of `T`, has each fact of the act that it is, in the phrases of `T`. -/
 theorem OriginOf.image {k : Key} {T : ι} {p : Parts Effect Condition} (h : OriginOf Λ X k T p) :
-    ∃ R, ∃ a ∈ Λ.own R, k = (Λ.name R, a.name) ∧ ∃ m : Fact → Fact,
+    ∃ R, ∃ a ∈ Λ.own R, k = Λ.key R a ∧ ∃ m : Fact → Fact,
       p = a.body.parts.map (fun e => ⟨e.noLonger, m e.fact⟩) (fun e => ⟨e.neg, m e.fact⟩) ∧
       ∀ f, a.body.parts.Facts f → From Λ X k R f T (m f) := by
   induction h with
@@ -210,17 +210,16 @@ theorem OriginOf.image {k : Key} {T : ι} {p : Parts Effect Condition} (h : Orig
     obtain ⟨R, a, ha, hk, m, e, hm⟩ := ih
     exact ⟨R, a, ha, hk, m, e, fun f hf => .cite hc ht hck (hm f hf)⟩
 
-/-- The act has one origin in the phrases of `T` through both.  That no two parametric acts of a contract
-have one name is `hown`. -/
+/-- The act has one origin in the phrases of `T` through both. -/
 theorem one_origin (hs : WellFounded fun i T => i ∈ Λ.parents T ∨ i ∈ Λ.sub T) (h1 : OneFact Λ X)
-    (hname : ∀ S S', Λ.name S = Λ.name S' → S = S')
-    (hown : ∀ T, ∀ a ∈ Λ.own T, ∀ a' ∈ Λ.own T, a'.name = a.name → a' = a) {k : Key} {T : ι}
+    (hname : ∀ S S', Λ.name S = Λ.name S' → S = S') {k : Key} {T : ι}
     {p p' : Parts Effect Condition} (h : OriginOf Λ X k T p) (h' : OriginOf Λ X k T p') : p = p' := by
   obtain ⟨R, a, ha, hk, m, rfl, hm⟩ := h.image
   obtain ⟨R', a', ha', hk', m', rfl, hm'⟩ := h'.image
   obtain ⟨e1, e2⟩ := Prod.ext_iff.1 (hk.symm.trans hk')
   obtain rfl := hname _ _ e1
-  obtain rfl := hown R a ha a' ha' e2.symm
+  have e3 : a.body.parts = a'.body.parts := congrArg Prod.snd e2
+  rw [← e3] at hm' ⊢
   refine Parts.map_congr (fun e he => ?_) fun e he => ?_
   · rw [From.unique hs h1 (hm _ (Or.inl ⟨e, he, rfl⟩)) (hm' _ (Or.inl ⟨e, he, rfl⟩))]
   · rw [From.unique hs h1 (hm _ (Or.inr ⟨e, he, rfl⟩)) (hm' _ (Or.inr ⟨e, he, rfl⟩))]

@@ -12,15 +12,25 @@ variable {TS : TypeSystem} {ι : Type}
 
 /-! ## The contract `λ(T)` and the operations of `T` -/
 
-/-- The origin of an implication: "an act of a contract". -/
-def NamedImp.key (n : NamedImp TS) : Key := (n.originContract, n.originName)
+/-- The implication has as its origin an act of the contract and of the name of `k`. -/
+def NamedImp.NamedAs (n : NamedImp TS) (k : Key) : Prop := n.originContract = k.1 ∧ n.originName = k.2.1
+
+theorem NamedImp.NamedAs.named {n : NamedImp TS} {k k' : Key} (h : n.NamedAs k) (h' : n.NamedAs k') : k.Named k' :=
+  ⟨h.1.symm.trans h'.1, h.2.symm.trans h'.2⟩
 
 section
 variable (Λ : Lang TS ι) (X : Texts TS ι) (T : ι)
 
+/-- The implication `n` has the origin of the act `k` of the full text of `T`, in the phrases of `T`.
+Difference: representation.  Decision 233. -/
+structure HasOrigin (n : NamedImp TS) (k : Key) : Prop where
+  named : n.NamedAs k
+  dom : k ∈ X.dom T
+  origin : Λ.view T n.originImp = (Λ.lex T).litParts (X.act T k).origin
+
 /-- `n` is the implication of the act `k` of the full text of `T`, with its origin. -/
 structure IsImp (k : Key) (n : NamedImp TS) : Prop where
-  key : n.key = k
+  named : n.NamedAs k
   name : n.name = (X.act T k).name
   parts : n.imp.parts = (Λ.lex T).litParts (X.act T k).parts
   origin : n.originImp.parts = (Λ.lex T).litParts (X.act T k).origin
@@ -47,24 +57,24 @@ inductive Includes (𝒢 : Set (Contract TS)) : Contract TS → List (Contract T
       Includes 𝒢 G (S :: Ss) R
 
 /-- The parts `q`, with the predicates of `T` and with the types of the names of the one act. -/
-def OneAct (q : Key → Parts BLit BLit) (n : NamedImp TS) : Prop :=
-  (∀ x ∈ n.imp.vars, n.imp.ty x = (X.act T n.key).ty x) ∧
-    Λ.view T n.imp = q n.key
+def OneAct (q : Key → Parts BLit BLit) (k : Key) (n : NamedImp TS) : Prop :=
+  (∀ x ∈ n.imp.vars, n.imp.ty x = (X.act T k).ty x) ∧ Λ.view T n.imp = q k
 
-/-- One operation Augmenting, of an implication of an origin of `need`. -/
+/-- One operation Augmenting, of implications of one named act, each of an origin of `need`. -/
 def AugStep (𝒢 : Set (Contract TS)) (need : Key → Prop) (q : Key → Parts BLit BLit)
     (G R : Contract TS) : Prop :=
-  ∃ n₁ c, need n₁.key ∧ OneAct Λ X T q c ∧ Augmenting 𝒢 G n₁ c R ∧ R.text ∈ Λ.Own T
+  ∃ N c, Augmenting 𝒢 G N c R ∧ R.text ∈ Λ.Own T ∧
+    ∀ n ∈ N, ∃ k, HasOrigin Λ X T n k ∧ need k ∧ OneAct Λ X T q k (c n)
 
 /-- Each implication of an origin of `need` is augmented, one after the other, and has the parts `q`. -/
 def AugEach (𝒢 : Set (Contract TS)) (need : Key → Prop) (q : Key → Parts BLit BLit)
     (G R : Contract TS) : Prop :=
   Relation.ReflTransGen (AugStep Λ X T 𝒢 need q) G R ∧
-    ∀ n ∈ R.imps, need n.key → OneAct Λ X T q n
+    ∀ n ∈ R.imps, ∀ k, HasOrigin Λ X T n k → need k → OneAct Λ X T q k n
 
 /-- The parts of the implications of one origin of the contracts of `Gs`, together. -/
 def together (Gs : Set (Contract TS)) (k : Key) : Parts BLit BLit :=
-  Parts.all {p | ∃ G ∈ Gs, ∃ n ∈ G.imps, n.key = k ∧ p = Λ.view T n.imp}
+  Parts.all {p | ∃ G ∈ Gs, ∃ n ∈ G.imps, HasOrigin Λ X T n k ∧ p = Λ.view T n.imp}
 
 /-- "The conditions, the agents and the effects of that act and of its citations", for each citation of the
 act by `T`, in the phrases of `T`. -/
@@ -79,17 +89,18 @@ def Lang.Cites (k : Key) : Prop := ∃ c ∈ Λ.cites T, Λ.Cited c k
 /-- An act of the full text of `T` that no `Tᵢ` has. -/
 def Lang.NewAct (k : Key) : Prop := k ∈ X.dom T ∧ ∀ i ∈ Λ.parents T, k ∉ X.dom i
 
-/-- Item 5: the implication of a parametric act of `T`, or of an act that `T` cites and no `Tᵢ` has. -/
-structure AddSpec (c : NamedImp TS) : Prop where
-  new : Λ.NewAct X T c.key
-  act : OneAct Λ X T (fun k => (Λ.lex T).litParts (Parts.all (citedParts Λ X T k ∪ Λ.fromOwn T k))) c
-  origin : (∃ a ∈ Λ.own T, c.key = (Λ.name T, a.name) ∧
+/-- Item 5: the implication of the parametric act `k` of `T`, or of an act that `T` cites and no `Tᵢ` has. -/
+structure AddSpec (k : Key) (c : NamedImp TS) : Prop where
+  new : Λ.NewAct X T k
+  named : c.NamedAs k
+  act : OneAct Λ X T (fun k => (Λ.lex T).litParts (Parts.all (citedParts Λ X T k ∪ Λ.fromOwn T k))) k c
+  origin : (∃ a ∈ Λ.own T, k = Λ.key T a ∧
       Λ.view T c.originImp = (Λ.lex T).litParts a.body.parts ∧
       ∀ v, v ∈ c.originImp.one ↔ v ∈ a.body.one) ∨
-    ∃ b ∈ Λ.cites T, Λ.Cited b c.key ∧ b.target ∈ Λ.sub T ∧
-      Λ.view T c.originImp = (Λ.lex T).litParts (X.act b.target c.key).origin ∧
-      ∀ v, v ∈ c.originImp.one ↔ v ∈ (X.act b.target c.key).one
-  oty : ∀ x ∈ c.originImp.vars, c.originImp.ty x = (X.act T c.key).ty x
+    ∃ b ∈ Λ.cites T, Λ.Cited b k ∧ b.target ∈ Λ.sub T ∧
+      Λ.view T c.originImp = (Λ.lex T).litParts (X.act b.target k).origin ∧
+      ∀ v, v ∈ c.originImp.one ↔ v ∈ (X.act b.target k).one
+  oty : ∀ x ∈ c.originImp.vars, c.originImp.ty x = (X.act T k).ty x
 
 /-- The predicate `φ` occurs in an implication of `G` or in its origin. -/
 def Contract.Uses (G : Contract TS) (φ : Pred) : Prop :=
@@ -116,7 +127,7 @@ structure OperationsOf (𝒢 : Set (Contract TS)) (G : ι → Contract TS) (R : 
   these places".  Below, `T` has the phrase `s′` for `s`.  In the implication of an act of `Tᵢ`, or of a contract
   so included, the variables for the predicate of `s` are the names in the new places of `s′` in the act, in the
   phrases of `T`. -/
-  places : ∀ i ∈ Λ.parents T, ∀ S, S = i ∨ S ∈ Ss i → ∀ k ∈ X.dom S, ∀ n ∈ (I i).imps, n.key = k →
+  places : ∀ i ∈ Λ.parents T, ∀ S, S = i ∨ S ∈ Ss i → ∀ k ∈ X.dom S, ∀ n ∈ (I i).imps, n.NamedAs k →
     Λ.view T n.imp = ((Λ.lex S).litParts (X.act S k).parts).map (Λ.rd T) (Λ.rd T) →
     ∀ f, (X.act S k).Facts f → ∀ φ, (I i).Uses φ →
       φ.own (Λ.Own T) (Λ.text T) = ((Λ.lex S).pred f.phrase).own (Λ.Own T) (Λ.text T) →
@@ -130,14 +141,14 @@ structure OperationsOf (𝒢 : Set (Contract TS)) (G : ι → Contract TS) (R : 
   /-- "Augmenting each implication of the origin of an act that `T` cites, with the conditions, the agents
   and the effects of that act and of its citations." -/
   augmenting : AugEach Λ X T 𝒢 (Λ.Cites T) (fun k => Parts.all
-    ({together Λ T {U} k} ∪ (Λ.lex T).litParts '' citedParts Λ X T k)) U V
+    ({together Λ X T {U} k} ∪ (Λ.lex T).litParts '' citedParts Λ X T k)) U V
   /-- "Adding the implication of each parametric act of `T`, and of each other act that `T` cites,
   with the additions of its citations." -/
-  adding : Relation.ReflTransGen (fun G R => ∃ c, AddSpec Λ X T c ∧ Adding 𝒢 G c R ∧ R.text ∈ Λ.Own T) V R
-  added : ∀ k, Λ.NewAct X T k → ∃ n ∈ R.imps, n.key = k
+  adding : Relation.ReflTransGen (fun G R => ∃ k c, AddSpec Λ X T k c ∧ Adding 𝒢 G c R ∧ R.text ∈ Λ.Own T) V R
+  added : ∀ k, Λ.NewAct X T k → ∃ n ∈ R.imps, HasOrigin Λ X T n k
   text : R.text = Λ.text T
   /-- "Each implication is named as its act in the full text of `T`." -/
-  named : ∀ n ∈ R.imps, n.name = (X.act T n.key).name
+  named : ∀ n ∈ R.imps, ∀ k, HasOrigin Λ X T n k → n.name = (X.act T k).name
 
 /-- The result of the operations of `T`, where `R` is the last contract: "For every `k`, each result is
 named as `T`, and the last has the declarations of the vocabulary of `T`, with the origins of its predicates."
@@ -147,7 +158,7 @@ def Lang.result (R : Contract TS) : Contract TS := { R with name := Λ.name T, d
 /-- What the implications of the contracts between the operations have: the origin of an act of the full
 text of `T`, with the types and the pairs. -/
 structure Reads (k : Key) (n : NamedImp TS) (P O : Parts BLit BLit) : Prop where
-  key : n.key = k
+  named : n.NamedAs k
   parts : Λ.view T n.imp = P
   origin : Λ.view T n.originImp = O
   ty : ∀ x ∈ n.imp.vars, n.imp.ty x = (X.act T k).ty x
@@ -158,10 +169,22 @@ end
 
 variable {Λ : Lang TS ι} {X : Texts TS ι} {T : ι}
 
+theorem HasOrigin.unique (hW : Λ.Wf X) {n : NamedImp TS} {k k' : Key} (h : HasOrigin Λ X T n k)
+    (h' : HasOrigin Λ X T n k') : k = k' :=
+  hW.one_origin T k h.dom k' h'.dom (h.named.named h'.named) (h.origin.symm.trans h'.origin)
+
+theorem Reads.has {k : Key} {n : NamedImp TS} {P : Parts BLit BLit} (hk : k ∈ X.dom T)
+    (h : Reads Λ X T k n P ((Λ.lex T).litParts (X.act T k).origin)) : HasOrigin Λ X T n k := ⟨h.named, hk, h.origin⟩
+
+theorem HasOrigin.of_eq {n m : NamedImp TS} {k : Key} (h : HasOrigin Λ X T n k)
+    (h1 : m.originContract = n.originContract) (h2 : m.originName = n.originName)
+    (h3 : Λ.view T m.originImp = Λ.view T n.originImp) : HasOrigin Λ X T m k :=
+  ⟨⟨h1.trans h.named.1, h2.trans h.named.2⟩, h.dom, h3.trans h.origin⟩
+
 theorem Reads.own {k : Key} {n : NamedImp TS} {P O : Parts BLit BLit}
     (h : Reads Λ X T k n P O) {B : Set String} {T' : String} (hB : B ⊆ Λ.Own T) (hT : T' ∈ Λ.Own T) :
     Reads Λ X T k (n.own B T') P O where
-  key := h.key
+  named := h.named
   parts := (Lang.view_own hB hT _).trans h.parts
   origin := (Lang.view_own hB hT _).trans h.origin
   ty x hx := h.ty x (by rwa [NamedImp.own, Lang.vars_own] at hx)
@@ -337,7 +360,7 @@ theorem IsImp.reads {S : ι} (hS : Λ.Inh T S) {k : Key} (hk : k ∈ X.dom S) {n
     (h : IsImp Λ X S k n) : Reads Λ X T k n
       (((Λ.lex S).litParts (X.act S k).parts).map (Λ.rd T) (Λ.rd T))
       (((Λ.lex S).litParts (X.act S k).origin).map (Λ.rd T) (Λ.rd T)) where
-  key := h.key
+  named := h.named
   parts := by rw [Lang.view, h.parts]
   origin := by rw [Lang.view, h.origin]
   ty x hx := by
@@ -381,13 +404,12 @@ theorem lifted_reads (hG : ∀ S, Λ.Inh T S → IsLam Λ X S (G S)) (D : Operat
         ((Λ.lex T).litParts (X.act T k).origin) := by
     rintro S hS k hk n hn n' ⟨l1, l2, l3, l4, l5⟩ hr
     have hB : ({(D.I i).text} : Set String) ⊆ Λ.Own T := by rintro _ rfl; exact h1
-    have hkey : (n.originContract, n.originName) = k := hr.key
     have a := lift_parts hW (hin S hS) hk (q := (X.act S k).parts) (fun f hf => Or.inl hf) hr.parts hB hLt
-      l4 (fun f hf φ hφ e => D.places i hi S hS k hk n hn hr.key hr.parts f hf φ ⟨n, hn, Or.inl hφ⟩ e) hr.ty
+      l4 (fun f hf φ hφ e => D.places i hi S hS k hk n hn hr.named hr.parts f hf φ ⟨n, hn, Or.inl hφ⟩ e) hr.ty
     have b := lift_parts hW (hin S hS) hk (q := (X.act S k).origin) (fun f hf => Or.inr hf) hr.origin hB
-      hLt l5 (fun f hf φ hφ e => D.places i hi S hS k hk n hn hr.key hr.parts f hf φ ⟨n, hn, Or.inr hφ⟩ e) hr.oty
+      hLt l5 (fun f hf φ hφ e => D.places i hi S hS k hk n hn hr.named hr.parts f hf φ ⟨n, hn, Or.inr hφ⟩ e) hr.oty
     refine ⟨?_, a.1, ?_, a.2, b.2, ?_⟩
-    · rw [← hkey]; exact Prod.ext l2 l3
+    · exact ⟨l2.trans hr.named.1, l3.trans hr.named.2⟩
     · rw [b.1, (origin_inh hX hW (hin S hS) hk).1]
     · intro v
       rw [← hr.one, l5.2.2.2]
@@ -414,51 +436,63 @@ theorem lifted_reads (hG : ∀ S, Λ.Inh T S → IsLam Λ X S (G S)) (D : Operat
 /-! ## Augmenting, several times -/
 
 omit hX hW in
-theorem OneAct.reads {q : Key → Parts BLit BLit} {G R : Contract TS} {n₁ c : NamedImp TS}
-    (hc : OneAct Λ X T q c) (h : Augmenting 𝒢 G n₁ c R) (hGt : G.text ∈ Λ.Own T) (hRt : R.text ∈ Λ.Own T)
-    {k : Key} {P O : Parts BLit BLit} (hr : Reads Λ X T k n₁ P O) : Reads Λ X T k c (q k) O := by
+theorem OneAct.reads {q : Key → Parts BLit BLit} {G R : Contract TS} {N : Set (NamedImp TS)}
+    {c : NamedImp TS → NamedImp TS} {n₁ : NamedImp TS} (hn : n₁ ∈ N) {k : Key}
+    (hc : OneAct Λ X T q k (c n₁)) (h : Augmenting 𝒢 G N c R) (hGt : G.text ∈ Λ.Own T) (hRt : R.text ∈ Λ.Own T)
+    {P O : Parts BLit BLit} (hr : Reads Λ X T k n₁ P O) : Reads Λ X T k (c n₁) (q k) O := by
   have hB : ({G.text} : Set String) ⊆ Λ.Own T := by rintro _ rfl; exact hGt
   have hr' := hr.own hB hRt
-  obtain ⟨o1, o2, o3⟩ := h.origin
-  have hk : c.key = k := (Prod.ext o2 o3 : c.key = n₁.key).trans hr.key
+  obtain ⟨o1, o2, o3⟩ := h.origin n₁ hn
   obtain ⟨a2, a3⟩ := hc
-  rw [hk] at a2 a3
-  refine ⟨hk, a3, ?_, a2, ?_, ?_⟩
+  refine ⟨⟨o2.trans hr.named.1, o3.trans hr.named.2⟩, a3, ?_, a2, ?_, ?_⟩
   · rw [o1]; exact hr'.origin
   · rw [o1]; exact hr'.oty
   · rw [o1]; exact hr'.one
 
 omit hX hW in
+theorem HasOrigin.own {n : NamedImp TS} {k : Key} (h : HasOrigin Λ X T n k) {B : Set String} {T' : String}
+    (hB : B ⊆ Λ.Own T) (hT : T' ∈ Λ.Own T) : HasOrigin Λ X T (n.own B T') k :=
+  ⟨h.named, h.dom, (Lang.view_own hB hT _).trans h.origin⟩
+
+omit hX hW in
+theorem HasOrigin.of_own {n : NamedImp TS} {k : Key} {B : Set String} {T' : String}
+    (hB : B ⊆ Λ.Own T) (hT : T' ∈ Λ.Own T) (h : HasOrigin Λ X T (n.own B T') k) : HasOrigin Λ X T n k :=
+  ⟨h.named, h.dom, (Lang.view_own hB hT _).symm.trans h.origin⟩
+
+omit hX in
 theorem aug_reads {need : Key → Prop} {q : Key → Parts BLit BLit} {G R : Contract TS}
     (h : Relation.ReflTransGen (AugStep Λ X T 𝒢 need q) G R) (hG : G.text ∈ Λ.Own T) :
     R.text ∈ Λ.Own T ∧ (∀ u, u ∈ R.supers ↔ u ∈ G.supers) ∧
-    (∀ n ∈ R.imps, ∃ n₀ ∈ G.imps, n.key = n₀.key ∧
-      ((∀ k P O, Reads Λ X T k n₀ P O → Reads Λ X T k n P O) ∨
-        need n.key ∧ ∀ k P O, Reads Λ X T k n₀ P O → Reads Λ X T k n (q k) O)) ∧
-    ∀ n₀ ∈ G.imps, ∃ n ∈ R.imps, n.key = n₀.key := by
+    (∀ n ∈ R.imps, ∃ n₀ ∈ G.imps, ((∀ k, HasOrigin Λ X T n k → HasOrigin Λ X T n₀ k) ∧
+        ∀ k P O, Reads Λ X T k n₀ P O → Reads Λ X T k n P O) ∨
+        ∃ k, need k ∧ HasOrigin Λ X T n₀ k ∧ HasOrigin Λ X T n k ∧
+          ∀ P O, Reads Λ X T k n₀ P O → Reads Λ X T k n (q k) O) ∧
+    ∀ n₀ ∈ G.imps, ∃ n ∈ R.imps, ∀ k, HasOrigin Λ X T n₀ k → HasOrigin Λ X T n k := by
   induction h with
-  | refl => exact ⟨hG, fun _ => Iff.rfl, fun n hn => ⟨n, hn, rfl, Or.inl fun _ _ _ h => h⟩,
-      fun n hn => ⟨n, hn, rfl⟩⟩
+  | refl => exact ⟨hG, fun _ => Iff.rfl, fun n hn => ⟨n, hn, Or.inl ⟨fun _ h => h, fun _ _ _ h => h⟩⟩,
+      fun n hn => ⟨n, hn, fun _ h => h⟩⟩
   | @tail G' R _ hs ih =>
     obtain ⟨h1, h2, h3, h4⟩ := ih
-    obtain ⟨n₁, c, b1, b2, b3, b4⟩ := hs
+    obtain ⟨N, c, b3, b4, b1⟩ := hs
     have hB : ({G'.text} : Set String) ⊆ Λ.Own T := by rintro _ rfl; exact h1
-    have hk : c.key = n₁.key := Prod.ext b3.origin.2.1 b3.origin.2.2
+    have hc : ∀ n ∈ N, ∀ k, HasOrigin Λ X T n k → HasOrigin Λ X T (c n) k := fun n hn k h =>
+      (h.own hB b4).of_eq (b3.origin n hn).2.1 (b3.origin n hn).2.2 (by rw [(b3.origin n hn).1])
     refine ⟨b4, fun u => (b3.supers u).trans (h2 u), fun n hn => ?_, fun n₀ hn₀ => ?_⟩
-    · rcases (b3.imps n).1 hn with ⟨m, hm, -, rfl⟩ | rfl
-      · obtain ⟨n₀, hn₀, e, hh⟩ := h3 m hm
-        refine ⟨n₀, hn₀, e, hh.imp (fun hh k P O hr => (hh k P O hr).own hB b4) fun hh => ⟨hh.1, ?_⟩⟩
-        exact fun k P O hr => (hh.2 k P O hr).own hB b4
-      · obtain ⟨n₀, hn₀, e, hh⟩ := h3 n₁ b3.mem
-        refine ⟨n₀, hn₀, hk.trans e, Or.inr ⟨hk ▸ b1, fun k P O hr => ?_⟩⟩
-        rcases hh with hh | hh
-        · exact b2.reads b3 h1 b4 (hh k P O hr)
-        · exact b2.reads b3 h1 b4 (hh.2 k P O hr)
+    · rcases (b3.imps n).1 hn with ⟨m, hm, -, rfl⟩ | ⟨n₁, hn₁, rfl⟩
+      · obtain ⟨n₀, hn₀, hh⟩ := h3 m hm
+        refine ⟨n₀, hn₀, hh.imp (fun hh => ⟨fun k h => hh.1 k (h.of_own hB b4), fun k P O hr => (hh.2 k P O hr).own hB b4⟩) ?_⟩
+        rintro ⟨k, x1, x2, x3, x4⟩
+        exact ⟨k, x1, x2, x3.own hB b4, fun P O hr => (x4 P O hr).own hB b4⟩
+      · obtain ⟨n₀, hn₀, hh⟩ := h3 n₁ (b3.mem n₁ hn₁)
+        obtain ⟨k, hk, y1, y2⟩ := b1 n₁ hn₁
+        rcases hh with hh | ⟨k', -, x2, x3, x4⟩
+        · exact ⟨n₀, hn₀, Or.inr ⟨k, y1, hh.1 k hk, hc n₁ hn₁ k hk, fun P O hr => y2.reads hn₁ b3 h1 b4 (hh.2 k P O hr)⟩⟩
+        · obtain rfl := x3.unique hW hk
+          exact ⟨n₀, hn₀, Or.inr ⟨k', y1, x2, hc n₁ hn₁ k' hk, fun P O hr => y2.reads hn₁ b3 h1 b4 (x4 P O hr)⟩⟩
     · obtain ⟨m, hm, e⟩ := h4 n₀ hn₀
-      by_cases hmn : m = n₁
-      · subst hmn
-        exact ⟨c, (b3.imps _).2 (Or.inr rfl), hk.trans e⟩
-      · exact ⟨_, (b3.imps _).2 (Or.inl ⟨m, hm, hmn, rfl⟩), e⟩
+      by_cases hmn : m ∈ N
+      · exact ⟨c m, (b3.imps _).2 (Or.inr ⟨m, hmn, rfl⟩), fun k h => hc m hmn k (e k h)⟩
+      · exact ⟨_, (b3.imps _).2 (Or.inl ⟨m, hm, hmn, rfl⟩), fun k h => (e k h).own hB b4⟩
 
 /-! ## Items 3, 4 and 5 -/
 
@@ -537,7 +571,7 @@ theorem union_reads (hG : ∀ S, Λ.Inh T S → IsLam Λ X S (G S)) (D : Operati
     D.U.text ∈ Λ.Own T ∧ (∀ u, u ∈ D.U.supers ↔ ∃ K ∈ Λ.sub T, u = Λ.text K) ∧
     (∀ n ∈ D.U.imps, ∃ k, (∃ i ∈ Λ.parents T, k ∈ X.dom i) ∧
       Reads Λ X T k n ((Λ.lex T).litParts (Λ.PA X T k)) ((Λ.lex T).litParts (X.act T k).origin)) ∧
-    ∀ k, (∃ i ∈ Λ.parents T, k ∈ X.dom i) → ∃ n ∈ D.U.imps, n.key = k := by
+    ∀ k, (∃ i ∈ Λ.parents T, k ∈ X.dom i) → ∃ n ∈ D.U.imps, HasOrigin Λ X T n k := by
   have sup := lifted_supers hX hW hG D
   rcases D.union with ⟨h0, h1, h2, h3⟩ | ⟨i, h0, hU⟩ | ⟨h0, h2, h3⟩
   · refine ⟨h3, h2, by simp [h1], ?_⟩
@@ -578,7 +612,7 @@ theorem union_reads (hG : ∀ S, Λ.Inh T S → IsLam Λ X S (G S)) (D : Operati
       have : j = i := by rw [h0] at hj; simpa using hj
       subst this
       obtain ⟨n, hn, hr⟩ := l3 k hk
-      exact ⟨n, hn, hr.key⟩
+      exact ⟨n, hn, hr.has (dom_mono hX (.single hi) hk)⟩
   · -- the union
     set Hs : Set (Contract TS) := {K | ∃ i ∈ Λ.parents T, K = D.H i} with hHs
     have hB : Contract.text '' Hs ⊆ Λ.Own T := by
@@ -605,18 +639,20 @@ theorem union_reads (hG : ∀ S, Λ.Inh T S → IsLam Λ X S (G S)) (D : Operati
       rw [NamedImp.own, Lang.view_own hB h3, Lang.view, Parts.map_map, mapLits_parts]
       exact Parts.map_congr (fun l hl => hq l (hp.1 l (ha.1 l hl))) fun l hl => hq l (hp.2 l (ha.2.1 l hl))
     -- so two implications of one act have one origin
-    have same : ∀ m ∈ ofAll Hs D.U, ∀ m' ∈ ofAll Hs D.U, m.key = m'.key → m.OneOrigin m' := by
-      intro m hm m' hm' e
-      obtain ⟨S, -, k, -, hr⟩ := rds m hm
-      obtain ⟨S', -, k', -, hr'⟩ := rds m' hm'
-      obtain rfl : k = k' := hr.key.symm.trans (e.trans hr'.key)
+    have same : ∀ m ∈ ofAll Hs D.U, ∀ m' ∈ ofAll Hs D.U, (∃ k, HasOrigin Λ X T m k ∧ HasOrigin Λ X T m' k) →
+        m.OneOrigin m' := by
+      rintro m hm m' hm' ⟨k₀, e, e'⟩
+      obtain ⟨S, hTS, k, hk, hr⟩ := rds m hm
+      obtain ⟨S', hTS', k', hk', hr'⟩ := rds m' hm'
+      obtain rfl := (hr.has (dom_mono hX hTS hk)).unique hW e
+      obtain rfl := (hr'.has (dom_mono hX hTS' hk')).unique hW e'
       have hP : m.originImp.parts = m'.originImp.parts := by
         rw [orig m hm, orig m' hm', hr.origin, hr'.origin]
       have hv : m.originImp.vars = m'.originImp.vars := by rw [Imp.vars_parts, Imp.vars_parts, hP]
       have h1 := congrArg Parts.head hP
       have h2 := congrArg Parts.body hP
       have h3 := congrArg Parts.guards hP
-      exact ⟨congrArg Prod.fst e, congrArg Prod.snd e, ⟨fun l => Set.ext_iff.1 h1 l,
+      exact ⟨hr.named.1.trans hr'.named.1.symm, hr.named.2.trans hr'.named.2.symm, ⟨fun l => Set.ext_iff.1 h1 l,
         fun l => Set.ext_iff.1 h2 l, fun x => Set.ext_iff.1 h3 x⟩,
         fun x hx => (hr.oty x hx).trans (hr'.oty x (hv ▸ hx)).symm, fun v => (hr.one v).trans (hr'.one v).symm⟩
     have trans : ∀ {m m' n : NamedImp TS}, m'.OneOrigin m → m.OneOrigin n → m'.OneOrigin n := by
@@ -635,15 +671,21 @@ theorem union_reads (hG : ∀ S, Λ.Inh T S → IsLam Λ X S (G S)) (D : Operati
     · have hf := h2.imps n hn
       obtain ⟨m, hm, ho, -⟩ := hf.name
       obtain ⟨S, hTS, k, hk, hr⟩ := rds m hm
-      have hkey : ∀ m' ∈ ofAll Hs D.U, (m'.OneOrigin n ↔ m'.key = k) := fun m' hm' =>
-        ⟨fun h => (Prod.ext (h.1.trans ho.1.symm) (h.2.1.trans ho.2.1.symm) : m'.key = m.key).trans hr.key,
-          fun h => trans (same m' hm' m hm (h.trans hr.key.symm)) ho⟩
       have hO : m.originImp.parts = n.originImp.parts :=
         Parts.ext (Set.ext ho.2.2.1.1) (Set.ext ho.2.2.1.2.1) (Set.ext ho.2.2.1.2.2)
+      have hkT : k ∈ X.dom T := dom_mono hX hTS hk
+      have hmk : HasOrigin Λ X T m k := hr.has hkT
+      have hnk : HasOrigin Λ X T n k := hmk.of_eq ho.1.symm ho.2.1.symm (by rw [Lang.view, Lang.view, hO])
+      have hkey : ∀ m' ∈ ofAll Hs D.U, (m'.OneOrigin n ↔ HasOrigin Λ X T m' k) := fun m' hm' =>
+        ⟨fun h => hnk.of_eq h.1 h.2.1 (by
+          have : m'.originImp.parts = n.originImp.parts :=
+            Parts.ext (Set.ext h.2.2.1.1) (Set.ext h.2.2.1.2.1) (Set.ext h.2.2.1.2.2)
+          rw [Lang.view, Lang.view, this]),
+          fun h => trans (same m' hm' m hm ⟨k, h, hmk⟩) ho⟩
       have hOv : m.originImp.vars = n.originImp.vars := by rw [Imp.vars_parts, Imp.vars_parts, hO]
-      have hP : n.imp.parts = Parts.all {p | ∃ m' ∈ ofAll Hs D.U, m'.key = k ∧ p = m'.imp.parts} := by
+      have hP : n.imp.parts = Parts.all {p | ∃ m' ∈ ofAll Hs D.U, HasOrigin Λ X T m' k ∧ p = m'.imp.parts} := by
         have e : ∀ (q : NamedImp TS → Prop), (∃ m' ∈ ofAll Hs D.U, m'.OneOrigin n ∧ q m') ↔
-            ∃ m' ∈ ofAll Hs D.U, m'.key = k ∧ q m' := fun q =>
+            ∃ m' ∈ ofAll Hs D.U, HasOrigin Λ X T m' k ∧ q m' := fun q =>
           exists_congr fun m' => and_congr_right fun hm' => and_congr_left fun _ => hkey m' hm'
         refine Parts.ext (Set.ext fun l => ?_) (Set.ext fun l => ?_) (Set.ext fun x => ?_)
         · refine (hf.head l).trans ((e fun m' => l ∈ m'.imp.head).trans ?_)
@@ -653,13 +695,13 @@ theorem union_reads (hG : ∀ S, Λ.Inh T S → IsLam Λ X S (G S)) (D : Operati
         · refine (hf.guards x).trans ((e fun m' => x ∈ m'.imp.guards).trans ?_)
           exact ⟨fun ⟨m', a, b, c⟩ => ⟨_, ⟨m', a, b, rfl⟩, c⟩, fun ⟨_, ⟨m', a, b, e⟩, c⟩ => ⟨m', a, b, by rw [e] at c; exact c⟩⟩
       refine ⟨k, dom_inh hX hTS hk, ?_, ?_, ?_, ?_, ?_, ?_⟩
-      · exact (Prod.ext ho.1 ho.2.1 : m.key = n.key).symm.trans hr.key
+      · exact hnk.named
       · rw [Lang.view, hP, Parts.map_all]
         apply Parts.Sub.antisymm
         · apply Parts.all_sub
           rintro _ ⟨_, ⟨m', hm', e, rfl⟩, rfl⟩
           obtain ⟨S', hTS', k', hk', hr'⟩ := rds m' hm'
-          obtain rfl : k' = k := hr'.key.symm.trans e
+          obtain rfl : k' = k := (hr'.has (dom_mono hX hTS' hk')).unique hW e
           have hab := (absorb hX hW hTS' hk').map (Λ.lex T).effLit (Λ.lex T).condLit
           have hv := hr'.parts
           rw [Lang.view] at hv
@@ -670,18 +712,18 @@ theorem union_reads (hG : ∀ S, Λ.Inh T S → IsLam Λ X S (G S)) (D : Operati
           rintro _ ⟨_, ⟨i, hi, hki, rfl⟩, rfl⟩
           obtain ⟨n₀, hn₀, hr₀⟩ := (lifted_reads hX hW hG D hi).2.2 k hki
           have hr₁ := hr₀.own hB h3
-          exact Parts.sub_all ⟨_, ⟨_, ⟨_, ⟨i, hi, rfl⟩, n₀, hn₀, rfl⟩, hr₁.key, rfl⟩, hr₁.parts⟩
+          exact Parts.sub_all ⟨_, ⟨_, ⟨_, ⟨i, hi, rfl⟩, n₀, hn₀, rfl⟩, hr₁.has (dom_mono hX (.single hi) hki), rfl⟩, hr₁.parts⟩
       · rw [Lang.view, ← hO]; exact hr.origin
       · intro x hx
         rw [Imp.vars_parts, hP] at hx
-        obtain ⟨m', hm', e, hx'⟩ : ∃ m' ∈ ofAll Hs D.U, m'.key = k ∧ x ∈ m'.imp.vars := by
+        obtain ⟨m', hm', e, hx'⟩ : ∃ m' ∈ ofAll Hs D.U, HasOrigin Λ X T m' k ∧ x ∈ m'.imp.vars := by
           simp only [Imp.vars_parts (NamedImp.imp _)]
           rcases hx with ⟨_, ⟨m', a, b, rfl⟩, c⟩ | ⟨l, ⟨_, ⟨m', a, b, rfl⟩, c⟩ | ⟨_, ⟨m', a, b, rfl⟩, c⟩, d⟩
           · exact ⟨m', a, b, Or.inl c⟩
           · exact ⟨m', a, b, Or.inr ⟨l, Or.inl c, d⟩⟩
           · exact ⟨m', a, b, Or.inr ⟨l, Or.inr c, d⟩⟩
-        obtain ⟨S', -, k', -, hr'⟩ := rds m' hm'
-        obtain rfl : k' = k := hr'.key.symm.trans e
+        obtain ⟨S', hTS', k', hk', hr'⟩ := rds m' hm'
+        obtain rfl : k' = k := (hr'.has (dom_mono hX hTS' hk')).unique hW e
         rw [← hf.ty m' hm' ((hkey m' hm').2 e) x hx', hr'.ty x hx']
       · intro x hx
         rw [← hOv] at hx
@@ -690,7 +732,13 @@ theorem union_reads (hG : ∀ S, Λ.Inh T S → IsLam Λ X S (G S)) (D : Operati
     · rintro k ⟨i, hi, hk⟩
       obtain ⟨n₀, hn₀, hr⟩ := (lifted_reads hX hW hG D hi).2.2 k hk
       obtain ⟨n, hn, ho⟩ := h2.all _ ⟨_, ⟨i, hi, rfl⟩, n₀, hn₀, rfl⟩
-      exact ⟨n, hn, (Prod.ext ho.1 ho.2.1 : _ = n.key).symm.trans hr.key⟩
+      have hO : (NamedImp.own (Contract.text '' Hs) D.U.text n₀).originImp.parts = n.originImp.parts :=
+        Parts.ext (Set.ext ho.2.2.1.1) (Set.ext ho.2.2.1.2.1) (Set.ext ho.2.2.1.2.2)
+      have hB : Contract.text '' Hs ⊆ Λ.Own T := by
+        rintro _ ⟨_, ⟨i, hi, rfl⟩, rfl⟩
+        exact (D.lifting i hi).2
+      exact ⟨n, hn, ((hr.own hB h3).has (dom_mono hX (.single hi) hk)).of_eq ho.1.symm ho.2.1.symm
+        (by rw [Lang.view, Lang.view]; exact congrArg _ hO.symm)⟩
 
 /-- After the fourth operation: "the implication of an act that `T` cites has the literals and
 the guards of the act and of the additions of its citations". -/
@@ -699,24 +747,29 @@ theorem cited_reads (hG : ∀ S, Λ.Inh T S → IsLam Λ X S (G S)) (D : Operati
     D.V.text ∈ Λ.Own T ∧ (∀ u, u ∈ D.V.supers ↔ ∃ K ∈ Λ.sub T, u = Λ.text K) ∧
     (∀ n ∈ D.V.imps, ∃ k ∈ X.dom T, Reads Λ X T k n
       ((Λ.lex T).litParts (X.act T k).parts) ((Λ.lex T).litParts (X.act T k).origin)) ∧
-    ∀ k, (∃ i ∈ Λ.parents T, k ∈ X.dom i) → ∃ n ∈ D.V.imps, n.key = k := by
+    ∀ k, (∃ i ∈ Λ.parents T, k ∈ X.dom i) → ∃ n ∈ D.V.imps, HasOrigin Λ X T n k := by
   obtain ⟨u1, u3, u4, u5⟩ := union_reads hX hW hG D h𝒢
-  obtain ⟨a1, a3, a4, a5⟩ := aug_reads (X := X) D.augmenting.1 u1
+  obtain ⟨a1, a3, a4, a5⟩ := aug_reads hW D.augmenting.1 u1
   refine ⟨a1, fun u => (a3 u).trans (u3 u), fun n hn => ?_, fun k hk => ?_⟩
-  · obtain ⟨n₀, hn₀, hkk, hh⟩ := a4 n hn
+  · obtain ⟨n₀, hn₀, hh⟩ := a4 n hn
     obtain ⟨k, hkp, hr⟩ := u4 n₀ hn₀
     have hkT : k ∈ X.dom T := (hX.dom T k).2 (Or.inl hkp)
-    have hnk : n.key = k := hkk.trans hr.key
+    have h0k : HasOrigin Λ X T n₀ k := hr.has hkT
+    have hnk : HasOrigin Λ X T n k := by
+      rcases hh with hh | ⟨k', -, x1, x2, -⟩
+      · exact (hh.2 _ _ _ hr).has hkT
+      · obtain rfl := x1.unique hW h0k
+        exact x2
     refine ⟨k, hkT, ?_⟩
     by_cases hc : Λ.Cites T k
     · -- the parts of the one act
-      have hq : Parts.all ({together Λ T {D.U} k} ∪ (Λ.lex T).litParts '' citedParts Λ X T k) =
+      have hq : Parts.all ({together Λ X T {D.U} k} ∪ (Λ.lex T).litParts '' citedParts Λ X T k) =
           (Λ.lex T).litParts (X.act T k).parts := by
-        have hU : together Λ T {D.U} k = (Λ.lex T).litParts (Λ.PA X T k) := by
-          refine Parts.all_eq ?_ ⟨_, D.U, rfl, n₀, hn₀, hr.key, rfl⟩
+        have hU : together Λ X T {D.U} k = (Λ.lex T).litParts (Λ.PA X T k) := by
+          refine Parts.all_eq ?_ ⟨_, D.U, rfl, n₀, hn₀, h0k, rfl⟩
           rintro _ ⟨_, rfl, m, hm, hmk, rfl⟩
-          obtain ⟨k', -, hr'⟩ := u4 m hm
-          obtain rfl : k' = k := hr'.key.symm.trans hmk
+          obtain ⟨k', hk', hr'⟩ := u4 m hm
+          obtain rfl : k' = k := (hr'.has ((hX.dom T k').2 (Or.inl hk'))).unique hW hmk
           exact hr'.parts
         rw [hU, hX.parts T k hkT, litParts_all]
         apply Parts.Sub.antisymm
@@ -737,30 +790,31 @@ theorem cited_reads (hG : ∀ S, Λ.Inh T S → IsLam Λ X S (G S)) (D : Operati
           · exact Parts.sub_all (Or.inr ⟨_, ⟨c, hcT, hck, Or.inr (Or.inl ⟨hs, rfl⟩)⟩, rfl⟩)
           · obtain ⟨i, hi, hki⟩ := hkp
             exact ((hW.own_new T a ha).1 i hi hki).elim
-      obtain ⟨o2, o3⟩ := D.augmenting.2 n hn (hnk ▸ hc)
+      obtain ⟨o2, o3⟩ := D.augmenting.2 n hn k hnk hc
       have hr' : ∃ P, Reads Λ X T k n P ((Λ.lex T).litParts (X.act T k).origin) := by
-        rcases hh with hh | hh
-        · exact ⟨_, hh _ _ _ hr⟩
+        rcases hh with hh | ⟨k', -, x1, -, x3⟩
         · exact ⟨_, hh.2 _ _ _ hr⟩
+        · obtain rfl := x1.unique hW h0k
+          exact ⟨_, x3 _ _ hr⟩
       obtain ⟨P, hr'⟩ := hr'
-      rw [hnk] at o2 o3
-      exact ⟨hnk, o3.trans hq, hr'.origin, o2, hr'.oty, hr'.one⟩
-    · rcases hh with hh | hh
-      · have := hh _ _ _ hr
+      exact ⟨hnk.named, o3.trans hq, hr'.origin, o2, hr'.oty, hr'.one⟩
+    · rcases hh with hh | ⟨k', y, x1, -, -⟩
+      · have := hh.2 _ _ _ hr
         rwa [← parts_uncited hX hW hkp hc] at this
-      · exact (hc (hnk ▸ hh.1)).elim
+      · obtain rfl := x1.unique hW h0k
+        exact (hc y).elim
   · obtain ⟨n₀, hn₀, e⟩ := u5 k hk
     obtain ⟨n, hn, e'⟩ := a5 n₀ hn₀
-    exact ⟨n, hn, e'.trans e⟩
+    exact ⟨n, hn, e' k e⟩
 
 omit hW in
 /-- The implication that the fifth operation adds. -/
-theorem AddSpec.reads {c : NamedImp TS} (h : AddSpec Λ X T c) :
-    c.key ∈ X.dom T ∧ Reads Λ X T c.key c
-      ((Λ.lex T).litParts (X.act T c.key).parts) ((Λ.lex T).litParts (X.act T c.key).origin) := by
-  obtain ⟨⟨hk, hn⟩, ⟨a2, a3⟩, ho, hoty⟩ := h
-  have hor : Λ.view T c.originImp = (Λ.lex T).litParts (X.act T c.key).origin ∧
-      ∀ v, v ∈ c.originImp.one ↔ v ∈ (X.act T c.key).one := by
+theorem AddSpec.reads {k : Key} {c : NamedImp TS} (h : AddSpec Λ X T k c) :
+    k ∈ X.dom T ∧ Reads Λ X T k c
+      ((Λ.lex T).litParts (X.act T k).parts) ((Λ.lex T).litParts (X.act T k).origin) := by
+  obtain ⟨⟨hk, hn⟩, hnm, ⟨a2, a3⟩, ho, hoty⟩ := h
+  have hor : Λ.view T c.originImp = (Λ.lex T).litParts (X.act T k).origin ∧
+      ∀ v, v ∈ c.originImp.one ↔ v ∈ (X.act T k).one := by
     rcases ho with ⟨a, ha, e, h1, h2⟩ | ⟨b, hb, hbk, hs, h1, h2⟩
     · obtain ⟨h3, h4⟩ := hX.origin_own T a ha
       rw [e, h3, h4]
@@ -768,7 +822,7 @@ theorem AddSpec.reads {c : NamedImp TS} (h : AddSpec Λ X T c) :
     · obtain ⟨h3, h4⟩ := hX.origin_cite T b hb hs _ hbk
       rw [h3, h4]
       exact ⟨h1, h2⟩
-  refine ⟨hk, rfl, a3.trans (congrArg (Λ.lex T).litParts ?_), hor.1, a2, hoty, hor.2⟩
+  refine ⟨hk, hnm, a3.trans (congrArg (Λ.lex T).litParts ?_), hor.1, a2, hoty, hor.2⟩
   rw [hX.parts T _ hk]
   apply Parts.Sub.antisymm
   · apply Parts.all_sub
@@ -829,16 +883,16 @@ theorem operations_commute (hG : ∀ S, Λ.Inh T S → IsLam Λ X S (G S)) (D : 
     (hR : (Λ.result T R).WellFormed 𝒢) (h𝒢 : ∀ K ∈ 𝒢, K.DeclForm) : IsLam Λ X T (Λ.result T R) := by
   obtain ⟨v1, v3, v4, v5⟩ := cited_reads hX hW hG D h𝒢
   have main : ∀ R', Relation.ReflTransGen
-      (fun G R => ∃ c, AddSpec Λ X T c ∧ Adding 𝒢 G c R ∧ R.text ∈ Λ.Own T) D.V R' →
+      (fun G R => ∃ k c, AddSpec Λ X T k c ∧ Adding 𝒢 G c R ∧ R.text ∈ Λ.Own T) D.V R' →
       R'.text ∈ Λ.Own T ∧ (∀ u, u ∈ R'.supers ↔ ∃ K ∈ Λ.sub T, u = Λ.text K) ∧
       (∀ n ∈ R'.imps, ∃ k ∈ X.dom T, Reads Λ X T k n
         ((Λ.lex T).litParts (X.act T k).parts) ((Λ.lex T).litParts (X.act T k).origin)) ∧
-      ∀ k, (∃ i ∈ Λ.parents T, k ∈ X.dom i) → ∃ n ∈ R'.imps, n.key = k := by
+      ∀ k, (∃ i ∈ Λ.parents T, k ∈ X.dom i) → ∃ n ∈ R'.imps, HasOrigin Λ X T n k := by
     intro R' h
     induction h with
     | refl => exact ⟨v1, v3, v4, v5⟩
     | @tail G' R' _ hs ih =>
-      obtain ⟨c, hc, ha, ht⟩ := hs
+      obtain ⟨k₀, c, hc, ha, ht⟩ := hs
       obtain ⟨i1, i2, i3, i4⟩ := ih
       have hB : ({G'.text} : Set String) ⊆ Λ.Own T := by rintro _ rfl; exact i1
       refine ⟨ht, fun u => (ha.supers u).trans (i2 u), fun n hn => ?_, fun k hk => ?_⟩
@@ -847,7 +901,7 @@ theorem operations_commute (hG : ∀ S, Λ.Inh T S → IsLam Λ X S (G S)) (D : 
           exact ⟨k, hk, hr.own hB ht⟩
         · exact ⟨_, hc.reads hX⟩
       · obtain ⟨m, hm, e⟩ := i4 k hk
-        exact ⟨_, (ha.imps _).2 (Or.inl ⟨m, hm, rfl⟩), e⟩
+        exact ⟨_, (ha.imps _).2 (Or.inl ⟨m, hm, rfl⟩), e.own hB ht⟩
   obtain ⟨-, r2, r3, r4⟩ := main R D.adding
   have fin : ∀ n ∈ R.imps, ∃ k ∈ X.dom T, IsImp Λ X T k n := by
     intro n hn
@@ -857,16 +911,23 @@ theorem operations_commute (hG : ∀ S, Λ.Inh T S → IsLam Λ X S (G S)) (D : 
     have e1 : Λ.view T n.imp = n.imp.parts := view_self hW (R := Λ.result T R) D.text h𝒢 hR.decls r2 hp
     have e2 : Λ.view T n.originImp = n.originImp.parts := view_self hW (R := Λ.result T R) D.text h𝒢 hR.decls r2
       ⟨fun l hl => hp.1 l (a1 l hl), fun l hl => hp.2 l (a2 l hl)⟩
-    exact ⟨k, hk, hr.key, (D.named n hn).trans (by rw [show n.key = k from hr.key]), e1 ▸ hr.parts, e2 ▸ hr.origin, hr.ty, hr.oty,
+    exact ⟨k, hk, hr.named, D.named n hn k (hr.has hk), e1 ▸ hr.parts, e2 ▸ hr.origin, hr.ty, hr.oty,
       fun v => (one v).trans (hr.one v), hr.one⟩
   refine ⟨rfl, rfl, D.text, r2, fun k hk => ?_, fin⟩
-  have : ∃ n ∈ R.imps, n.key = k := by
+  have : ∃ n ∈ R.imps, HasOrigin Λ X T n k := by
     by_cases h : ∃ i ∈ Λ.parents T, k ∈ X.dom i
     · exact r4 k h
     · exact D.added k ⟨hk, fun i hi hki => h ⟨i, hi, hki⟩⟩
   obtain ⟨n, hn, e⟩ := this
   obtain ⟨k', hk', hi⟩ := fin n hn
-  obtain rfl : k' = k := hi.key.symm.trans e
+  obtain ⟨k'', hk'', hr⟩ := r3 n hn
+  obtain rfl := (hr.has hk'').unique hW e
+  have hnw : Λ.view T n.originImp = n.originImp.parts := by
+    have hp := hR.c1.1 n hn
+    obtain ⟨⟨a1, a2, -, -⟩, -⟩ := hR.c3.1 n hn
+    exact view_self hW (R := Λ.result T R) D.text h𝒢 hR.decls r2
+      ⟨fun l hl => hp.1 l (a1 l hl), fun l hl => hp.2 l (a2 l hl)⟩
+  obtain rfl : k' = k'' := HasOrigin.unique hW ⟨hi.named, hk', hnw.trans hi.origin⟩ e
   exact ⟨n, hn, hi⟩
 
 end

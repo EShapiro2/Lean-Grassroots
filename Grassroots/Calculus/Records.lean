@@ -126,17 +126,8 @@ theorem Imp.eq_of_connected_creates {C : Imp TS} {S : Sig TS} {u w : Var} (hw : 
     · exact absurd hb (Imp.not_edge_of_creates hw b).1
     · exact absurd hb (Imp.not_edge_of_creates hw b).2
 
-/-- Lemma (A guard on each side).  "Let `P` and `P'` be disjoint, and `c` a configuration over
-`P ∪ P'`.  Let each local state of an agent of `P` in `c` record only agents of `P`, and each
-local state of an agent of `P'` only agents of `P'`.  An act of a contract of `𝒢` with a
-participant in `P` and a participant in `P'` whose body holds in `c` has, in each of `P` and
-`P'`, a guard or only participants that it creates."
-Difference: widening, reading.  Decision 109.
-Implies: `hdisj` is that `P` and `P'` are disjoint, `hP` and `hP'` the conditions on the local
-states of `c`, `a.IsAct W 𝒢` that `a` is an act of a contract of `𝒢`, and `Holds W (sig 𝒢) c
-(a.body W)` that its body holds in `c`.  An agent of `P` that the act creates is `p ∈ a.created
-W`.  By decision 109 the participants of the act are in `P ∪ P'`. -/
-theorem sides {P' : Set Ag} (hdisj : ∀ p, p ∈ P → p ∉ P') {c : Config Ag}
+/-- Lemma (A guard on each side), for a ground instance of the act. -/
+theorem sides_instance {P' : Set Ag} (hdisj : ∀ p, p ∈ P → p ∉ P') {c : Config Ag}
     (hP : ∀ p ∈ P, ∀ q, Records (c p) q → q ∈ P) (hP' : ∀ p ∈ P', ∀ q, Records (c p) q → q ∈ P')
     {a : Act TS Ag} (ha : a.IsAct W 𝒢) (hparts : a.participants W ⊆ P ∪ P')
     (hb : Holds W (sig 𝒢) c (a.body W))
@@ -222,21 +213,49 @@ theorem sides {P' : Set Ag} (hdisj : ∀ p, p ∈ P → p ∉ P') {c : Config Ag
       · exact Iff.rfl
     · exact Iff.rfl
 
+/-- Lemma (A guard on each side).  "Let `P` and `P'` be disjoint, and `c` a configuration over `P ∪ P'`.  Let each
+local state of an agent of `P` in `c` record only agents of `P`, and each local state of an agent of `P'` only
+agents of `P'`.  An act of a contract of `𝒢` with a participant in `P` and a participant in `P'` whose body holds
+in `c` has, in each of `P` and `P'`, an agent of each set of its guards or only participants that it creates."
+Difference: widening, reading.  Decisions 109, 232.
+Implies: `hdisj` is that `P` and `P'` are disjoint, `hP` and `hP'` the conditions on the local states of `c`,
+`a.IsAct W 𝒢` that `a` is an act of a contract of `𝒢`, and `Holds W (sig 𝒢) c (a.body W)` that its body holds in
+`c`.  A set of guards of the act is that of a ground instance `b` of it.  An agent of `P` that the act creates is
+`p ∈ a.created W`.  By decision 109 the participants of the act are in `P ∪ P'`. -/
+theorem sides {P' : Set Ag} (hdisj : ∀ p, p ∈ P → p ∉ P') {c : Config Ag}
+    (hP : ∀ p ∈ P, ∀ q, Records (c p) q → q ∈ P) (hP' : ∀ p ∈ P', ∀ q, Records (c p) q → q ∈ P')
+    {a : Act TS Ag} (hparts : a.participants W ⊆ P ∪ P') (hb : Holds W (sig 𝒢) c (a.body W))
+    (hin : ∃ p ∈ a.participants W, p ∈ P) (hin' : ∃ p ∈ a.participants W, p ∈ P') :
+    ((∀ b, a.Same W (sig 𝒢) b → b.IsAct W 𝒢 → ∃ q ∈ b.guards W, q ∈ P) ∨
+      ∀ p ∈ a.participants W, p ∈ P → p ∈ a.created W) ∧
+    ((∀ b, a.Same W (sig 𝒢) b → b.IsAct W 𝒢 → ∃ q ∈ b.guards W, q ∈ P') ∨
+      ∀ p ∈ a.participants W, p ∈ P' → p ∈ a.created W) := by
+  have key (b : Act TS Ag) (hs : a.Same W (sig 𝒢) b) (hact : b.IsAct W 𝒢) := by
+    have h := sides_instance hS hdisj hP hP' hact (hs.participants ▸ hparts)
+      (fun l hl => hb l ((hs.body l).2 hl)) (hs.participants ▸ hin) (hs.participants ▸ hin')
+    rwa [← hs.participants, ← hs.created] at h
+  constructor
+  · by_cases h : ∀ p ∈ a.participants W, p ∈ P → p ∈ a.created W
+    · exact Or.inr h
+    · exact Or.inl fun b hs hact => (key b hs hact).1.resolve_right h
+  · by_cases h : ∀ p ∈ a.participants W, p ∈ P' → p ∈ a.created W
+    · exact Or.inr h
+    · exact Or.inl fun b hs hact => (key b hs hact).2.resolve_right h
+
 /-- Proposition (First common act).  "Let a run of `𝒢` over `P ∪ P'` take an act with a participant in `P`
-and a participant in `P'`."  "The first such act of the run has a guard in `P` and a guard in `P'`, or
-creates
-each of its participants in one of them."  `P` and `P'` are disjoint.
-Difference: widening.  Decision 15.
+and a participant in `P'`."  "Each set of guards of the first such act of the run has an agent in `P` and
+an agent in `P'`, or the act creates each of its participants in one of them."  `P` and `P'` are disjoint.
+Difference: widening, reading.  Decisions 15, 232.
 Implies: A run of the paper is a run of Lean, by decisions 14 and 15.  `r.Takes n a` with `hin`,
 `hin'` and `hfirst` is that `a` is the first act with a participant in `P` and a participant in
-`P'` that the run takes.  The second and the third case are that the act creates each of its
+`P'` that the run takes.  A set of guards of the act is that of a ground instance `b` of it.  The second and the third case are that the act creates each of its
 participants in `P`, or each of its participants in `P'`. -/
 theorem grassroots_item3 {P' : Set Ag} (hdisj : ∀ p, p ∈ P → p ∉ P') (r : Run W 𝒢 (P ∪ P'))
     {n : ℕ} {a : Act TS Ag} (h : r.Takes n a)
     (hin : ∃ p ∈ a.participants W, p ∈ P) (hin' : ∃ p ∈ a.participants W, p ∈ P')
     (hfirst : ∀ m, m < n → ∀ b, r.Takes m b →
       ¬ ((∃ p ∈ b.participants W, p ∈ P) ∧ (∃ p ∈ b.participants W, p ∈ P'))) :
-    ((∃ q ∈ a.guards W, q ∈ P) ∧ (∃ q ∈ a.guards W, q ∈ P')) ∨
+    (∀ b, a.Same W (sig 𝒢) b → b.IsAct W 𝒢 → (∃ q ∈ b.guards W, q ∈ P) ∧ (∃ q ∈ b.guards W, q ∈ P')) ∨
     (∀ p ∈ a.participants W, p ∈ P → p ∈ a.created W) ∨
     (∀ p ∈ a.participants W, p ∈ P' → p ∈ a.created W) := by
   have hm := r.mayBeTaken h
@@ -253,8 +272,8 @@ theorem grassroots_item3 {P' : Set Ag} (hdisj : ∀ p, p ∈ P → p ∉ P') (r 
       exact ⟨Or.inr h1, Or.inl (fun p hp => (hbp hp).resolve_left (h1 p hp))⟩
   have hP := records hS r P n (fun m hm b hb => (hside m hm b hb).1)
   have hP' := records hS r P' n (fun m hm b hb => (hside m hm b hb).2)
-  rcases sides hS hdisj hP hP' hm.isAct hm.parts hm.ready.body hin hin' with ⟨h1 | h1, h2 | h2⟩
-  · exact Or.inl ⟨h1, h2⟩
+  rcases sides hS hdisj hP hP' hm.parts hm.ready.body hin hin' with ⟨h1 | h1, h2 | h2⟩
+  · exact Or.inl fun b hs hact => ⟨h1 b hs hact, h2 b hs hact⟩
   · exact Or.inr (Or.inr h2)
   · exact Or.inr (Or.inl h1)
   · exact Or.inr (Or.inl h1)

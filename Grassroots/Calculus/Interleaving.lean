@@ -376,7 +376,7 @@ theorem participants_one_side {r : Run W 𝒢 P} {r' : Run W 𝒢 P'} {k k' : �
     exact records hS r' P' k' (fun m _ b hb => Or.inl (r'.mayBeTaken hb).parts) p hp q hq
   have hform := Contract.ImpIn.form hS h.isAct.mem h.isAct.impIn
   have hg : ∃ q ∈ a.guards W, q ∈ P ∨ q ∈ P' := by
-    rcases sides hS hdisj hrecP hrecP' h.isAct h.parts h.ready.body ⟨p2, hp2, hp2P⟩
+    rcases sides_instance hS hdisj hrecP hrecP' h.isAct h.parts h.ready.body ⟨p2, hp2, hp2P⟩
       ⟨p1, hp1, hp1P'⟩ with ⟨⟨q, hq, hqP⟩ | hc, hc'⟩
     · exact ⟨q, hq, Or.inl hqP⟩
     · obtain ⟨z, hz, -⟩ := hc p2 hp2 hp2P
