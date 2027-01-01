@@ -23,11 +23,11 @@ theorem countable_volitions (hS : ContractSet.WellFormed 𝒢) (W : World TS Ag)
     (actOf 𝒢 x).volition W (sig 𝒢)).mono ?_
   rintro _ ⟨a, ha, rfl⟩
   obtain ⟨x, hx⟩ := exists_actOf hS ha
-  exact ⟨x, (hx.volition _).symm⟩
+  exact ⟨x, (hx.volition hS ha.mem _).symm⟩
 
-theorem Act.volition_finite (S : Sig TS) (a : Act TS Ag) :
+theorem Act.volition_finite' (S : Sig TS) (a : Act TS Ag) :
     (a.volition W S).parts.Finite ∧ (a.volition W S).head.Finite := by
-  refine ⟨?_, List.finite_toSet (a.head W S)⟩
+  refine ⟨?_, a.volition_finite W S⟩
   exact (a.imp.agents_finite.image (fun x => W.agentOf (a.val x))).subset
     (fun p ⟨x, hx, h⟩ => ⟨x, hx, h⟩)
 
@@ -80,7 +80,7 @@ open Classical in
 /-- "A transaction of `R` over `A` has one volition, the last of the sequence of each agent of `A`
 after it." -/
 noncomputable def volOf (t : MTrans Ag (MState TS Ag)) : Volition TS Ag :=
-  (t.tgt t.nonempty.some).2.getLastD ⟨⟨∅, ∅, ∅⟩, ∅, ∅⟩
+  (t.tgt t.nonempty.some).2.getLastD ⟨∅, ∅, ∅⟩
 
 theorem InducesT.volition {a : Act TS Ag} {g : VGTrans Ag (MState TS Ag)}
     (h : InducesT W 𝒢 a g) : a.volition W (sig 𝒢) = volOf g.trans := by
@@ -308,44 +308,17 @@ section Setting
 variable (hS : ContractSet.WellFormed 𝒢)
 include hS
 
-/-- "The volition of each act that the run takes is over `P`."  The volition of an act with a guard is
-willed, and so is over `P`.  An agent variable of an act with no guard is an initiator of it, or
-occurs in a primitive body atom of its initiator, by Initiator. -/
+/-- "The volition of each act that the run takes is over `P`."  An agent variable of a head of the named act is a
+variable of the act, so by Initiator it is an agent of the act or in a primitive body atom of it. -/
 theorem MayBeTaken.volition_over {s : State TS Ag} {a : Act TS Ag} (hm : MayBeTaken W 𝒢 P s a)
-    (hov : s.IsOver W 𝒢 P)
     (hrec : ∀ p ∈ P, ∀ q, Records (s.conf p) q → q ∈ P) : (a.volition W (sig 𝒢)).Over P := by
-  have hwf := hm.isAct.impIn.wf hS hm.isAct.mem
-  by_cases hg : a.imp.guards = []
-  · refine ⟨hm.parts, fun l hl t ht q hq => ?_⟩
-    obtain ⟨l0, hl0, rfl, -⟩ := Act.mem_head.1 hl
-    obtain ⟨t0, ht0, rfl⟩ := List.mem_map.1 ht
-    obtain ⟨v, hv, hqv⟩ := occurs_bodyVal hq
-    have hvv := Act.occurs_vars (Or.inl hl0) ht0 hv
-    obtain ⟨x, ⟨hx, hgiv⟩, -⟩ := hwf.w7
-    have hinc : TS.includesAgent (a.imp.ty v) := by
-      by_contra hinc
-      exact W.no_agent _ hinc _ (hm.isAct.wellTyped v hvv) q hqv
-    have hxP : W.agentOf (a.val x) ∈ P := hm.parts ⟨x, hx, rfl⟩
-    by_cases hvx : v = x
-    · subst hvx
-      rw [Act.val_agent hwf.form hm.isAct.wellTyped hx] at hqv
-      rw [Tm.occurs_leaf.1 hqv]; exact hxP
-    · cases hgiv v hvv hvx with
-      | @body l' t' _ hl' ht' hv' =>
-        obtain ⟨h1, h2, h3, h4⟩ := hl'
-        have htrue := (hm.ready.body _ (Act.mem_body.2 ⟨l', h1, rfl⟩)).1 h2
-        have hocc : (Tm.bind (bodyVal a.val) t').Occurs (some q) :=
-          Tm.occurs_bind.2 ⟨some v, hv', Tm.occurs_map_of_occurs hqv⟩
-        have hr := TrueAt.records hS (s := (a.bodyLit W l').atom) h4 htrue
-          (List.mem_map_of_mem ht') hocc
-        rw [show (a.bodyLit W l').agent = W.agentOf (a.val x) by rw [← h3]; rfl] at hr
-        rcases hr with hr | rfl
-        · exact hrec _ hxP q hr
-        · exact hxP
-      | head h => rw [hg] at h; exact absurd h List.not_mem_nil
-      | comp _ _ _ _ _ _ h _ h' => exact absurd hinc (h v h')
-  · obtain ⟨x, hx⟩ := List.exists_mem_of_ne_nil _ hg
-    exact (hov.wills _ (hm.willed _ ⟨x, hx, rfl⟩)).2.2.2
+  have ha := hm.isAct
+  refine Act.volition_over hS ha.mem ha.impIn ha.wellTyped hm.parts fun b hb hn hp t ht q hq => ?_
+  have hag : W.agentOf (a.val b.agent) ∈ P := hm.parts ⟨_, Or.inr ⟨b, hb, rfl⟩, rfl⟩
+  rcases TrueAt.records hS (s := (a.bodyLit W b).atom) hp
+    ((hm.ready.body _ (Act.mem_body.2 ⟨b, hb, rfl⟩)).1 hn) ht hq with h | rfl
+  · exact hrec _ hag q h
+  · exact hag
 
 /-- The machine states stay in `S(P)`. -/
 theorem Good.next {e : Past TS Ag} {s s' : State TS Ag} {l : Label TS Ag} (hg : Good W 𝒢 P e s)
@@ -357,7 +330,7 @@ theorem Good.next {e : Past TS Ag} {s s' : State TS Ag} {l : Label TS Ag} (hg : 
   | unwill _ => exact ⟨hov', hg.2⟩
   | @act s a hm =>
     have hrec : ∀ p ∈ P, ∀ q, Records (s.conf p) q → q ∈ P := fun p _ => (hg.2.1 p).2.1
-    have hvo := hm.volition_over hS hg.1 hrec
+    have hvo := hm.volition_over hS hrec
     refine ⟨hov', fun p => ⟨hov'.local_ p, ?_, ?_⟩, ?_⟩
     · by_cases hp : p ∈ P
       · exact Act.records_produce hS hm.isAct hm.ready.body hm.parts hrec p hp
@@ -484,7 +457,7 @@ noncomputable def mkTrans (a : Act TS Ag) (c : Config Ag) (e : Past TS Ag) (ha :
       src := fun p => if p ∈ a.participants W then (c p, e p) else default
       tgt := fun p => if p ∈ a.participants W then
         (produce (sig 𝒢) c (a.head W (sig 𝒢)) p, e p ++ [a.volition W (sig 𝒢)]) else default
-      finite := (Act.volition_finite (sig 𝒢) a).1
+      finite := (Act.volition_finite' (sig 𝒢) a).1
       nonempty := act_nonempty hS ha
       src_out := fun p hp => by simp only [hp, ite_false]
       tgt_out := fun p hp => by simp only [hp, ite_false]

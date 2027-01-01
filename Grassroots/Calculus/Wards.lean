@@ -206,7 +206,7 @@ holds and its participants have undertaken its contract.  "Then extend it by War
 its volition for each of `g` and `q`." -/
 theorem agAct_reach
     (hinj : ∀ u ∈ (knImp TS kn x y B o).vars, ∀ v ∈ (knImp TS kn x y B o).vars, u ≠ v → f u ≠ f v)
-    (hxy : x ≠ y) {V : Set Ag} (hV : ∀ v ∈ (knImp TS kn x y B o).agents, f v ∈ V)
+    (hxy : x ≠ y) {V : Set Ag} (hV : ∀ v ∈ (knImp TS kn x y B o).vars, f v ∈ V)
     (pa : W.person (f "Alice")) (pb : W.person (f "Bob")) (s : State TS Ag)
     (hu : ∀ v ∈ (knImp TS kn x y B o).agents, Undertaken s.conf (f v) K.text)
     (hbody : ∀ l ∈ B, l.neg = false ∧ TrueAt W (sig 𝒢) s.conf (f l.agent)
@@ -219,22 +219,14 @@ theorem agAct_reach
   have hfxy : f x ≠ f y :=
     hinj x (Imp.agents_subset_vars hax) y (Imp.agents_subset_vars hay) hxy
   have hover : ((agAct K (knImp TS kn x y B o) f).volition W (sig 𝒢)).Over V := by
-    constructor
+    refine Act.volition_over hS.wf hact.mem hact.impIn hact.wellTyped ?_ ?_
     · rintro z ⟨v, hv, rfl⟩
-      exact hV v hv
-    · intro l hl t ht q hq
-      have hl' : l ∈ (agAct K (knImp TS kn x y B o) f).head W (sig 𝒢) := hl
-      rw [agAct_head hfxy] at hl'
-      simp only [List.mem_cons, List.not_mem_nil, or_false] at hl'
-      rcases hl' with rfl | rfl
-      · simp only [Atom.up, List.map_cons, List.map_nil, List.mem_singleton] at ht
-        subst ht
-        have : q = f y := by simpa [Tm.map] using hq
-        rw [this]; exact hV y hay
-      · simp only [Atom.up, List.map_cons, List.map_nil, List.mem_singleton] at ht
-        subst ht
-        have : q = f x := by simpa [Tm.map] using hq
-        rw [this]; exact hV x hax
+      exact hV v (Imp.agents_subset_vars hv)
+    · intro l hl _ _ t ht q hq
+      obtain ⟨u, hu, rfl⟩ := List.mem_map.1 ht
+      obtain ⟨v, hv, hqv⟩ := occurs_bodyVal hq
+      rw [Tm.occurs_leaf.1 hqv]
+      exact hV v (Act.occurs_vars (Or.inr hl) hu hv)
   have hga : f "Alice" ∈ (agAct K (knImp TS kn x y B o) f).guards W := agAct_guards.2 (Or.inl rfl)
   have hgb : f "Bob" ∈ (agAct K (knImp TS kn x y B o) f).guards W := agAct_guards.2 (Or.inr rfl)
   obtain ⟨s1, hr1, hc1, hw1, -⟩ := reach_will (Q := fun _ => True) s ⟨_, hact, rfl, hga⟩ hover
@@ -244,7 +236,7 @@ theorem agAct_reach
   have hconf : s2.conf = s.conf := hc2.trans hc1
   refine ⟨s2, hr1.reach.trans hr2.reach, hconf, hact, ?_, ?_, ?_⟩
   · rintro z ⟨v, hv, rfl⟩
-    exact hV v hv
+    exact hV v (Imp.agents_subset_vars hv)
   · rw [hconf]
     refine ⟨?_, ?_, ?_, ?_⟩
     · intro l hl
@@ -465,14 +457,14 @@ theorem WardOf.mono {c c' : Config Ag} {x g : Ag} (h : WardOf c wd gd hg x g)
 theorem trueAt_aAtom {c : Config Ag} {C : Imp TS} {f : Var → Ag} {φ : Pred} {x y : Var}
     (hφ : (sig 𝒢).primitive φ) (h : (⟨φ, [Tm.leaf (f y)]⟩ : GAtom Ag) ∈ c (f x)) :
     TrueAt W (sig 𝒢) c (f x) ((agAct K C f).bodyLit W (aAtom φ x y)).atom := by
-  have := trueAt_of_mem (W := W) (S := sig 𝒢) (s := (⟨φ, [Tm.leaf (f y)]⟩ : GAtom Ag).up) hφ h
+  have := trueAt_of_mem (W := W) (S := sig 𝒢) (s := (⟨φ, [Tm.leaf (f y)]⟩ : GAtom Ag).up) h
     (Atom.isInstance_up _)
   simpa [agAct, Act.bodyLit, aAtom, Atom.up, bodyVal, Tm.map] using this
 
 theorem trueAt_nAtom {c : Config Ag} {C : Imp TS} {f : Var → Ag} {φ : Pred} {x : Var}
     (hφ : (sig 𝒢).primitive φ) (h : (⟨φ, []⟩ : GAtom Ag) ∈ c (f x)) :
     TrueAt W (sig 𝒢) c (f x) ((agAct K C f).bodyLit W (nAtom φ x)).atom := by
-  have := trueAt_of_mem (W := W) (S := sig 𝒢) (s := (⟨φ, []⟩ : GAtom Ag).up) hφ h
+  have := trueAt_of_mem (W := W) (S := sig 𝒢) (s := (⟨φ, []⟩ : GAtom Ag).up) h
     (Atom.isInstance_up _)
   simpa [agAct, Act.bodyLit, nAtom, Atom.up] using this
 
@@ -508,7 +500,7 @@ theorem reach_acquaint {V : Set Ag} (s : State TS Ag) {g g' : Ag} (hgV : g ∈ V
       rcases acquaint_vars hu with rfl | rfl <;> rcases acquaint_vars hv' with rfl | rfl <;>
         first | exact absurd rfl huv | simpa using hne | simpa using hne.symm)
     (by decide) (V := V)
-    (fun v hv' => by rcases acquaint_agents hv' with rfl | rfl <;> simpa)
+    (fun v hv' => by rcases acquaint_vars hv' with rfl | rfl <;> simpa)
     (by simpa using pg) (by simpa using pg') s2
     (fun v hv' => by rcases acquaint_agents hv' with rfl | rfl <;> simpa)
     (by
@@ -553,7 +545,7 @@ theorem reach_wardAcquaint {V : Set Ag} (s : State TS Ag) {x g y : Ag} (hxV : x 
         rcases wardAcquaint_vars hv' with rfl | rfl | rfl <;>
         first | exact absurd rfl huv | simp [h1, h2, h3, h1.symm, h2.symm, h3.symm])
     (by decide) (V := V)
-    (fun v hv' => by rcases wardAcquaint_agents hv' with rfl | rfl | rfl <;> simpa)
+    (fun v hv' => by rcases wardAcquaint_vars hv' with rfl | rfl | rfl <;> simpa)
     (by simpa using pg) (by simpa using py) s
     (fun v hv' => by rcases wardAcquaint_agents hv' with rfl | rfl | rfl <;> simpa)
     (by
@@ -623,7 +615,7 @@ theorem wards_key {nww : NamedImp TS} (hnww : nww ∈ G.imps) {oww : List (Var �
           | exact absurd rfl huv
           | simp [h1, h2, h3, h4, h5, h6, h1.symm, h2.symm, h3.symm, h4.symm, h5.symm, h6.symm])
     (by decide) (V := V)
-    (fun v hv' => by rcases wardsAcquaint_agents hv' with rfl | rfl | rfl | rfl <;> simpa)
+    (fun v hv' => by rcases wardsAcquaint_vars hv' with rfl | rfl | rfl | rfl <;> simpa)
     (by simpa using pg) (by simpa using pg') s3
     (fun v hv' => by
       rcases wardsAcquaint_agents hv' with rfl | rfl | rfl | rfl

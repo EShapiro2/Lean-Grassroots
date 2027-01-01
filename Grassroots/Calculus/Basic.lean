@@ -765,6 +765,11 @@ theorem named_impIn (hC : G.ImpIn C) (h : D ∈ G.named C) : G.ImpIn D := by
   · exact hC
   · exact Or.inr ⟨m, hm, h2⟩
 
+/-- C3 for a contract in which each named act has one implication. -/
+theorem oneNamed_of_names (h : ∀ n ∈ G.imps, ∀ m ∈ G.imps, n.SameAct m → n.imp = m.imp) :
+    ∀ n ∈ G.imps, ∀ m ∈ G.imps, n.SameAct m → n.imp.OneNamed m.imp := fun n hn m hm hs => by
+  rw [h n hn m hm hs]; exact .refl _
+
 /-- C3 for the implications with the undertakings of the agents that they create. -/
 theorem named_one (hG : G.C3 𝒢) (h : D ∈ G.named C) : C.OneNamed D := by
   rcases h with rfl | ⟨n, hn, m, hm, hs, rfl, rfl⟩

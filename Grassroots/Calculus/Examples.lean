@@ -541,7 +541,8 @@ theorem wf_identity : identity.WellFormed 𝒢 where
   c1 := by simp [Contract.C1, identity]
   c2 := by simp [Contract.C2, identity, Contract.Declares]
   c3 := by
-    refine ⟨?_, ?_, ?_, ?_⟩
+    refine ⟨?_, ?_, ?_, ?_, ?_⟩
+    · intro n hn; simp [identity] at hn
     · intro n hn; simp [identity] at hn
     · intro n hn; simp [identity] at hn
     · intro d hd hp; simp [identity] at hd; subst hd; simp at hp
@@ -572,11 +573,15 @@ theorem wf_acquaintance : acquaintance.WellFormed 𝒢 where
       · exact Or.inl fun l hl => Or.inl ((head_introduce hl).1 ▸ acq_knows)
   c2 := by simp [Contract.C2, acquaintance, Contract.Declares, knows]
   c3 := by
-    refine ⟨?_, ?_, ?_, ?_⟩
+    refine ⟨?_, ?_, ?_, ?_, ?_⟩
     · intro n hn; simp [acquaintance, own] at hn
       rcases hn with rfl | rfl <;> exact ⟨Imp.Augments.refl _, fun _ => Iff.rfl⟩
     · intro n hn hi; simp [acquaintance, own] at hn
       rcases hn with rfl | rfl <;> exact .refl _
+    · refine Contract.oneNamed_of_names fun n hn m hm hs => ?_
+      simp only [acquaintance, own, List.mem_cons, List.not_mem_nil, or_false] at hn hm
+      rcases hn with rfl | rfl <;> rcases hm with rfl | rfl <;>
+        first | rfl | exact absurd hs.2 (by decide)
     · intro d hd _; simp [acquaintance] at hd; subst hd
       exact ⟨acquaintance, rfl, "knows", acq_knows, TA, rfl⟩
     · exact distinct_names acquaintance (mem_𝒢.2 (Or.inr (Or.inl rfl)))
@@ -613,11 +618,15 @@ theorem wf_friendship : friendship.WellFormed 𝒢 where
       · exact Or.inl fun l hl => Or.inl ((head_unfriend hl).1 ▸ fr_friend)
   c2 := by simp [Contract.C2, friendship, Contract.Declares, friend]
   c3 := by
-    refine ⟨?_, ?_, ?_, ?_⟩
+    refine ⟨?_, ?_, ?_, ?_, ?_⟩
     · intro n hn; simp [friendship, own] at hn
       rcases hn with rfl | rfl <;> exact ⟨Imp.Augments.refl _, fun _ => Iff.rfl⟩
     · intro n hn hi; simp [friendship, own] at hn
       rcases hn with rfl | rfl <;> exact .refl _
+    · refine Contract.oneNamed_of_names fun n hn m hm hs => ?_
+      simp only [friendship, own, List.mem_cons, List.not_mem_nil, or_false] at hn hm
+      rcases hn with rfl | rfl <;> rcases hm with rfl | rfl <;>
+        first | rfl | exact absurd hs.2 (by decide)
     · intro d hd _; simp [friendship] at hd; subst hd
       exact ⟨friendship, rfl, "friend", fr_friend, TF, rfl⟩
     · exact distinct_names friendship (mem_𝒢.2 (Or.inr (Or.inr rfl)))
@@ -928,13 +937,22 @@ theorem not_beyond {TS : TypeSystem} {Ag : Type} {W : World TS Ag} {S : Sig TS}
     (h1 : ¬ S.computable (Pred.decl "" "points")) (h2 : ¬ S.primitive (Pred.decl "" "further"))
     (h3 : ¬ S.primitive (Pred.decl "" "beyond")) (h4 : ¬ S.computable (Pred.decl "" "beyond"))
     (h5 : ∀ cl, S.clause (Pred.decl "" "beyond") cl → cl = beyondClause)
-    {c : Config Ag} {p q : Ag}
+    (h6 : ∀ φ, S.reflexive φ → S.primitive φ)
+    {c : Config Ag} {p q : Ag} (h7 : ∀ a ∈ c p, S.primitive a.pred)
     (h : ∀ z : Ag, TrueAt W S c p ⟨Pred.decl "" "points", [Tm.leaf (some z)]⟩ →
       ¬ W.compTrue p (c p) ⟨Pred.decl "" "further", [Tm.leaf z, Tm.leaf q]⟩) :
     ¬ TrueAt W S c p ⟨Pred.decl "" "beyond", [Tm.leaf (some q)]⟩ := by
-  rintro ((⟨h6, -⟩ | ⟨h6, -⟩) | ⟨cl, hcl, g, hg, -, hi, hb⟩)
-  · exact h3 h6
-  · exact h4 h6
+  have hbase : ∀ n, ¬ S.primitive (Pred.decl "" n) → ∀ a ∈ base W S c p, a.pred = Pred.decl "" n →
+      S.computable a.pred ∧ W.compTrue p (c p) a := by
+    rintro n hn a ((h8 | ⟨h8, -⟩ | ⟨-, h8, -⟩) | ⟨-, b, h8, h9, -⟩ | h8) ha
+    · exact absurd (ha ▸ h7 a h8) hn
+    · exact absurd (ha ▸ h6 _ h8) hn
+    · rw [ha] at h8; cases h8
+    · exact absurd (ha ▸ h9 ▸ h7 b h8) hn
+    · exact h8
+  rw [trueAt_iff]
+  rintro (⟨a, ha, hp, -⟩ | ⟨cl, hcl, g, hg, -, hi, hb⟩)
+  · have h8 := (hbase _ h3 a ha hp.symm).1; rw [← hp] at h8; exact h4 h8
   · obtain rfl := h5 cl hcl
     obtain ⟨z, hz⟩ := (W.over_iff _ TS.agent_over _).1 (hg "z")
     have hy : g "y" = Tm.leaf q := by
@@ -942,14 +960,11 @@ theorem not_beyond {TS : TypeSystem} {Ag : Type} {W : World TS Ag} {S : Sig TS}
       | cons h _ =>
         exact Tm.IsInstance.eq_of_some (t := Tm.leaf q) (by simpa [Tm.map] using h)
     have b1 := hb _ List.mem_cons_self
-    have b2 := hb _ (List.mem_cons_of_mem _ List.mem_cons_self)
-    simp only [Atom.at, List.map_cons, List.map_nil, Tm.bind_leaf, bodyVal, hz, hy] at b1 b2
-    refine h z (Or.inl (by simpa [Tm.map] using b1)) ?_
-    rcases b2 with ⟨h6, -⟩ | ⟨-, a, ha, h6⟩
-    · exact absurd h6 h2
-    · have : a = ⟨Pred.decl "" "further", [Tm.leaf z, Tm.leaf q]⟩ := by
-        apply Atom.up_injective
-        rw [← ha]; simp [Atom.up, Tm.map]
-      exact this ▸ h6
+    obtain ⟨a, ha, hi2⟩ := hb _ (List.mem_cons_of_mem _ List.mem_cons_self)
+    simp only [Atom.at, List.map_cons, List.map_nil, Tm.bind_leaf, bodyVal, hz, hy] at b1 hi2
+    refine h z (trueAt_iff.2 (Or.inl (by simpa [Tm.map] using b1))) ?_
+    have : a = ⟨Pred.decl "" "further", [Tm.leaf z, Tm.leaf q]⟩ :=
+      Atom.IsInstance.eq_of_up (by simpa [Atom.up, Tm.map] using hi2)
+    exact this ▸ (hbase _ h2 a ha hi2.1.symm).2
 
 end Grassroots.Calculus.Examples

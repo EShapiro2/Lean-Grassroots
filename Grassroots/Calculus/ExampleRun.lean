@@ -153,12 +153,12 @@ theorem holds_pers {c : Config ℕ} {x : ℕ} (hx : W.person x) :
 
 theorem trueAt_g {c : Config ℕ} {x y : ℕ} {φ : Pred} (hφ : (sig 𝒢).primitive φ)
     (h : gAtom φ y ∈ c x) : TrueAt W (sig 𝒢) c x ⟨φ, [Tm.leaf (some y)]⟩ :=
-  trueAt_of_mem hφ h (by rw [← gAtom_up]; exact Atom.isInstance_up _)
+  trueAt_of_mem h (by rw [← gAtom_up]; exact Atom.isInstance_up _)
 
 theorem not_trueAt_friend {c : Config ℕ} {x y : ℕ} (h : gAtom friend y ∉ c x) :
     ¬ TrueAt W (sig 𝒢) c x ⟨friend, [Tm.leaf (some y)]⟩ := by
   rw [trueAt_primitive wf_𝒢 prim_friend, ← gAtom_up]
-  rintro (⟨A, hA, hi⟩ | ⟨hc, -⟩)
+  rintro (⟨A, hA, hi⟩ | ⟨A, ⟨hc, -⟩, hi⟩)
   · obtain rfl := hi.eq_of_up
     rcases hA with hA | ⟨hA, -⟩ | ⟨-, hA, -⟩
     · exact h hA
@@ -266,10 +266,23 @@ theorem unfAct_ready {c : Config ℕ} {x y : ℕ} (hx : W.person x) (hy : W.pers
   · intro z T hu
     exact absurd hu (no_undertakes rfl (fun l hl => by rw [(head_unfriend hl).1]; simp [friend]) z T)
 
+/-- Each named act of a contract of `𝒢` has one implication. -/
+theorem named_𝒢 {G : Contract TS} (hG : G ∈ 𝒢) (C : Imp TS) : G.named C = {C} := by
+  refine Contract.named_eq fun n hn m hm hs => ?_
+  rcases mem_𝒢.1 hG with rfl | rfl | rfl
+  · simp [identity] at hn
+  · simp only [acquaintance, own, List.mem_cons, List.not_mem_nil, or_false] at hn hm
+    rcases hn with rfl | rfl <;> rcases hm with rfl | rfl <;>
+      first | rfl | exact absurd hs.2 (by decide)
+  · simp only [friendship, own, List.mem_cons, List.not_mem_nil, or_false] at hn hm
+    rcases hn with rfl | rfl <;> rcases hm with rfl | rfl <;>
+      first | rfl | exact absurd hs.2 (by decide)
+
 /-- The volition of an act of two agents of `P` is over `P`. -/
-theorem over2 {a : Act TS ℕ} {n : Bool} {φ : Pred} {x y : ℕ} (hp : a.participants W = {x, y})
+theorem over2 {a : Act TS ℕ} {n : Bool} {φ : Pred} {x y : ℕ} (hG : a.contract ∈ 𝒢) (hp : a.participants W = {x, y})
     (hh : a.head W (sig 𝒢) = [⟨n, x, (gAtom φ y).up⟩, ⟨n, y, (gAtom φ x).up⟩]) (hx : x ∈ P) (hy : y ∈ P) :
     (a.volition W (sig 𝒢)).Over P := by
+  rw [Act.volition_eq (named_𝒢 hG _)]
   constructor
   · show a.participants W ⊆ P
     rw [hp]
@@ -439,11 +452,11 @@ theorem may_7 : MayBeTaken W 𝒢 P s7 (uA 2) :=
 theorem step_7 : Step W 𝒢 P s7 (.act (uA 2)) s8 := act_step may_7
 
 theorem step_8 : Step W 𝒢 P s8 (.will 0 ((acqAct 0 2).volition W (sig 𝒢))) s9 :=
-  will_step (acqAct_isAct (by decide)) (over2 (acqAct_parts 0 2) (acqAct_head (by decide)) mem_P_0 mem_P_2)
+  will_step (acqAct_isAct (by decide)) (over2 (acqAct_isAct (x := 0) (y := 2) (by decide)).mem (acqAct_parts 0 2) (acqAct_head (by decide)) mem_P_0 mem_P_2)
     (by rw [acqAct_guards]; simp) person_0 (by rw [w8]; simp)
 
 theorem step_9 : Step W 𝒢 P s9 (.will 2 ((acqAct 0 2).volition W (sig 𝒢))) s10 :=
-  will_step (acqAct_isAct (by decide)) (over2 (acqAct_parts 0 2) (acqAct_head (by decide)) mem_P_0 mem_P_2)
+  will_step (acqAct_isAct (by decide)) (over2 (acqAct_isAct (x := 0) (y := 2) (by decide)).mem (acqAct_parts 0 2) (acqAct_head (by decide)) mem_P_0 mem_P_2)
     (by rw [acqAct_guards]; simp) person_2 (by rw [w9]; simp)
 
 theorem may_10 : MayBeTaken W 𝒢 P s10 (acqAct 0 2) :=
@@ -476,11 +489,11 @@ theorem may_14 : MayBeTaken W 𝒢 P s14 (uF 2) :=
 theorem step_14 : Step W 𝒢 P s14 (.act (uF 2)) s15 := act_step may_14
 
 theorem step_15 : Step W 𝒢 P s15 (.will 0 ((befAct 0 2).volition W (sig 𝒢))) s16 :=
-  will_step (befAct_isAct (by decide)) (over2 (befAct_parts 0 2) (befAct_head (by decide)) mem_P_0 mem_P_2)
+  will_step (befAct_isAct (by decide)) (over2 (befAct_isAct (x := 0) (y := 2) (by decide)).mem (befAct_parts 0 2) (befAct_head (by decide)) mem_P_0 mem_P_2)
     (by rw [befAct_guards]; simp) person_0 (by rw [w15]; simp)
 
 theorem step_16 : Step W 𝒢 P s16 (.will 2 ((befAct 0 2).volition W (sig 𝒢))) s17 :=
-  will_step (befAct_isAct (by decide)) (over2 (befAct_parts 0 2) (befAct_head (by decide)) mem_P_0 mem_P_2)
+  will_step (befAct_isAct (by decide)) (over2 (befAct_isAct (x := 0) (y := 2) (by decide)).mem (befAct_parts 0 2) (befAct_head (by decide)) mem_P_0 mem_P_2)
     (by rw [befAct_guards]; simp) person_2 (by rw [w16]; simp)
 
 theorem may_17 : MayBeTaken W 𝒢 P s17 (befAct 0 2) :=
@@ -491,7 +504,7 @@ theorem may_17 : MayBeTaken W 𝒢 P s17 (befAct 0 2) :=
 theorem step_17 : Step W 𝒢 P s17 (.act (befAct 0 2)) s18 := act_step may_17
 
 theorem step_18 : Step W 𝒢 P s18 (.will 0 ((unfAct 0 2).volition W (sig 𝒢))) s19 :=
-  will_step (unfAct_isAct (by decide)) (over2 (unfAct_parts 0 2) (unfAct_head 0 2) mem_P_0 mem_P_2)
+  will_step (unfAct_isAct (by decide)) (over2 (unfAct_isAct (x := 0) (y := 2) (by decide)).mem (unfAct_parts 0 2) (unfAct_head 0 2) mem_P_0 mem_P_2)
     (by rw [unfAct_guards]; simp) person_0 (by rw [w18]; simp)
 
 theorem may_19 : MayBeTaken W 𝒢 P s19 (unfAct 0 2) :=
@@ -613,7 +626,9 @@ theorem last_not_may (a : Act TS ℕ) : ¬ MayBeTaken W 𝒢 P s20 a := not_may_
 
 /-- "So the run is correct." -/
 theorem theRun_correct : theRun.Correct :=
-  fun a n h => absurd (h (n + 20) (by omega)) (last_not_may a)
+  fun _ _ n h =>
+    let ⟨_, _, b, _, hm, _⟩ := h (n + 20) (by omega)
+    absurd hm (last_not_may b)
 
 /-! ## The local states that the paper names -/
 
@@ -646,15 +661,14 @@ theorem conf_s20 : s20.conf 0 = s15.conf 0 ∧ s20.conf 2 = s15.conf 2 := by
 /-- "`i₂ = ⟨Acquaint, {p, q} ⊢ p:knows(q), q:knows(p)⟩`", the volition of Acquaint with `p` for `Alice` and
 `q` for `Bob`. -/
 theorem i2_eq : (acqAct 0 2).volition W (sig 𝒢) =
-    ⟨(acqAct 0 2).imp.parts, {0, 2}, {l | l ∈ [(⟨false, 0, (gAtom knows 2).up⟩ : GLit ℕ), ⟨false, 2, (gAtom knows 0).up⟩]}⟩ := by
-  unfold Act.volition
-  rw [acqAct_parts, acqAct_head (by decide)]
+    ⟨{(acqAct 0 2).imp.parts}, {0, 2}, {l | l ∈ [(⟨false, 0, (gAtom knows 2).up⟩ : GLit ℕ), ⟨false, 2, (gAtom knows 0).up⟩]}⟩ := by
+  rw [Act.volition_eq (named_𝒢 (mem_𝒢.2 (Or.inr (Or.inl rfl))) _), acqAct_parts, acqAct_head (by decide)]
 
 /-- Two implications with the same head, body and guards have the same agents. -/
 theorem agents_of_parts {C D : Imp TS} (h : C.parts = D.parts) : C.agents = D.agents := by
   have e1 := Set.ext_iff.1 (congrArg Parts.head h)
   have e2 := Set.ext_iff.1 (congrArg Parts.body h)
-  simp only [Imp.parts, Set.mem_setOf_eq] at e1 e2
+  simp only [Imp.parts, Set.mem_ofPred_eq] at e1 e2
   simp only [Imp.agents, e1, e2]
 
 /-- "`p` wills `i₂`.  No act with the volition `i₂` may be taken, since `q` does not will it": the
@@ -669,7 +683,11 @@ theorem i2_not_may {a : Act TS ℕ} (hv : a.volition W (sig 𝒢) = (acqAct 0 2)
     exact congrArg Prod.fst (Set.mem_singleton_iff.1 h)
   have hp : a.participants W = {0, 2} := (congrArg Volition.parts hv).trans (acqAct_parts 0 2)
   obtain ⟨x, hx, h2⟩ : (2 : ℕ) ∈ a.participants W := by rw [hp]; simp
-  have hi : a.imp.parts = acquaintI.parts := congrArg Volition.imp hv
+  have hi : a.imp.parts = acquaintI.parts := by
+    have h := congrArg Volition.named hv
+    rw [Act.volition_eq (named_𝒢 hm.isAct.mem _),
+      Act.volition_eq (named_𝒢 (mem_𝒢.2 (Or.inr (Or.inl rfl))) _)] at h
+    exact Set.singleton_eq_singleton_iff.1 h
   have hgs : x ∈ a.imp.guards := by
     refine (Set.ext_iff.1 (congrArg Parts.guards hi) x).2 ?_
     have hx' : x ∈ acquaintI.agents := agents_of_parts hi ▸ hx
@@ -704,10 +722,10 @@ def badRun : Run W 𝒢 P where
 act is taken. -/
 theorem badRun_not_correct : ¬ badRun.Correct := by
   intro h
-  obtain ⟨m, hm, b, ht, -⟩ := h (uI 0) 1 (by
+  obtain ⟨m, hm, b, ht, -⟩ := h (uI 0) ((uI 0).guards W) 1 (by
     intro m hm
     obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
-    exact may_1)
+    exact ⟨_, may_1.isAct.alternative, _, .refl _ _, may_1, rfl⟩)
   obtain ⟨k, rfl⟩ : ∃ k, m = k + 1 := ⟨m - 1, by omega⟩
   simp [Run.Takes, badRun] at ht
 
