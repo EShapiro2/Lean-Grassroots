@@ -33,7 +33,7 @@ def val2 (x y : ℕ) : Var → Tm ℕ := fun v => if v = "Alice" then Tm.leaf x 
 def acqAct (x y : ℕ) : Act TS ℕ := ⟨acquaintance, acquaintI, val2 x y⟩
 /-- "Befriend, with `p` for `Alice` and `q` for `Bob`." -/
 def befAct (x y : ℕ) : Act TS ℕ := ⟨friendship, befriend, val2 x y⟩
-/-- "Unfriend, with `p` for `Alice` and `q` for `Bob`." -/
+/-- "Unfriend of `p` and `q`", "with `p` for `Alice` and `q` for `Bob`". -/
 def unfAct (x y : ℕ) : Act TS ℕ := ⟨friendship, unfriend, val2 x y⟩
 
 /-- The ground atom `φ(y)`. -/
@@ -114,7 +114,7 @@ theorem acqAct_guards (x y : ℕ) : (acqAct x y).guards W = {x, y} := by
   ext z; simp [Act.guards, acqAct, acquaintI, acquaint, knImp, val2, eq_comm]
 theorem befAct_guards (x y : ℕ) : (befAct x y).guards W = {x, y} := by
   ext z; simp [Act.guards, befAct, befriend, val2, eq_comm]
-/-- "Unfriend with `p` for `Alice` and `q` for `Bob` is guarded by `p`". -/
+/-- "`p` with `p` for `Alice` and `q` for `Bob`": this ground instance has the guard `p`. -/
 theorem unfAct_guards (x y : ℕ) : (unfAct x y).guards W = {x} := by
   ext z; simp [Act.guards, unfAct, unfriend, val2, eq_comm]
 

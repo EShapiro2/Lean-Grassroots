@@ -283,8 +283,7 @@ Difference: reading.  Decision 103. -/
 def Atom.IsInstance (pat : Atom (Tm (Option Ag))) (a : GAtom Ag) : Prop :=
   pat.pred = a.pred ∧ List.Forall₂ Tm.IsInstance pat.args a.args
 
-/-- The atom has an instance among the atoms of `M`.
-Difference: none. -/
+/-- The atom has an instance among the atoms of `M`. -/
 def TrueIn (M : Set (GAtom Ag)) (s : Atom (Tm (Option Ag))) : Prop := ∃ a ∈ M, Atom.IsInstance s a
 
 /-- An atom of a clause with the values `g`. -/
@@ -402,7 +401,7 @@ Difference: reading.  Decision 13. -/
 def GuardsVolition (W : World TS Ag) (𝒢 : Set (Contract TS)) (p : Ag) (i : Volition TS Ag) : Prop :=
   ∃ a : Act TS Ag, a.IsAct W 𝒢 ∧ a.volition W (sig 𝒢) = i ∧ p ∈ a.guards W
 
-/-- "It is a volition over `P` if `A ⊆ P` and the atoms of `h` have only agents of `P`."
+/-- "A volition `⟨N, A ⊢ H⟩` is over `P` if `A ⊆ P` and the atoms of `H` have only agents of `P`."
 Difference: none. -/
 def Volition.Over (i : Volition TS Ag) (P : Set Ag) : Prop :=
   i.parts ⊆ P ∧ ∀ l ∈ i.head, ∀ t ∈ l.atom.args, ∀ q, t.Occurs (some q) → q ∈ P

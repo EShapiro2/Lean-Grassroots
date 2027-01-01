@@ -6,14 +6,15 @@ Check: `sh scripts/check.sh`.
 
 ## Grassroots Contracts Calculus
 
-Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `8fec415b` of its branch `revision` (2026-12-31), the whole paper compared, which Udi has not yet approved.  Lean: `Grassroots/Calculus/`.  A row says where Lean has less than the paper, and the rows with "not in Lean" are not proved.
+Source: `EShapiro2/GCC-Grassroots-Contracts-Calculus`, commit `64788e3b` of its branch `revision` (2027-01-01), the whole paper compared, which Udi has not yet approved.  Lean: `Grassroots/Calculus/`.  A row says where Lean has less than the paper, and the rows with "not in Lean" are not proved.
 
 Lean is wider than the paper in one thing that each theorem has: a declaration of a predicate has no number and no types of its arguments, so an atom is not checked against it (`Decl`, decision 110).
 
 | Statement of the paper | Lean | State |
 |---|---|---|
 | Section 3.1, Definitions (Syntax), (Predicates and types), (Introduction and augmentation), (Well-formed implication), (Well-formed contract), (Set of contracts) | `Terms.lean`, `Syntax.lean` | defined |
-| Section 3.2, Definitions (Configuration), (Act), (Computable predicate), (Truth), (Body and head in a configuration), (Ready act), (Volition and state), (Transition), (Run) | `Semantics.lean` | defined |
+| Section 3.2, Definitions (Configuration), (Act), (Alternatives and volition), (Computable predicate), (Truth), (Body and head in a configuration), (Ready act), (Volition and state), (Transition), (Run) | `Semantics.lean` | defined |
+| Section 3.2, "The implications of `G` whose origins have the same name of a contract and the same name of an implication are a named act of `G`", and the sets of guards of an act | `NamedImp.SameAct`, `Imp.OneNamed`, `Contract.named`; `Act.Same`, `Act.OneArgs`, `Act.Alternative`, `MayBeTakenBy`; `Same.ready` | defined; that R1 to R4 hold of each ground instance of an act if they hold of one is proved |
 | Observation (Consent) | `consent` | proved |
 | Observation (First act) | `first_act` | proved |
 | Section 1, "An implication of `G` that changes facts of supercontracts augments an instance of one implication of theirs" | `SuperInstance.lean`: `Contract.WellFormed.superInstance` | proved; the instance need not be an act (decision 191) |
@@ -26,6 +27,7 @@ Lean is wider than the paper in one thing that each theorem has: a declaration o
 | Section 2.2, a full text, with the full texts of the contracts that it is a subcontract of | `Language.lean`: `OAct`, `FullText` | defined |
 | Section 2.2, the additions of a citation | `Citations.lean`: `Additions`, `ActBody.add` | defined |
 | Section 2.2, Definition (Acts and citations of a contract), without the words of an act and of a citation | `FullText.lean`: `Citation`, `Lang`, `Lang.Cited` | defined |
+| Section 2.2, a named act with several sentences | `FullText.lean`: `Key`, `Key.Named`, `Lang.OneTerm`, `Lang.Wf.own_named` | defined (decision 233) |
 | Section 2.2, Definitions (Full text), (Names of a full text) | `FullText.lean`: `IsFullText` | defined, as a property that a full text has; that each contract has a full text, computed from its words, is not in Lean |
 | Section 2.2, the syntax of a contract | | not in Lean |
 | Section 3.3, the vocabulary and its atoms, the agent atom of a fact | `Realising.lean`: `Lexicon`, `Lexicon.Wf`, `Lexicon.IsPhraseOf`, `Lexicon.IsFact`, `atomOf`, `effLit`, `condLit`; `Lexicon.exists_phrase` | defined; that each atom has one phrase, and only one, proved (decision 186) |
@@ -74,7 +76,7 @@ The examples of the paper, as theorems (`Examples.lean`, `ExampleRun.lean`), for
 
 ## Digital Realisation of Grassroots Contracts
 
-Source: `EShapiro2/DigitalRealisation-of-Grassroots-Contracts`, commit `bc921ad` of its branch `revision` (2026-12-31), which Udi has not yet approved.  Lean: `Grassroots/Digital/`.
+Source: `EShapiro2/DigitalRealisation-of-Grassroots-Contracts`, commit `9798f88` of its branch `revision` (2027-01-01), which Udi has not yet approved.  Lean: `Grassroots/Digital/`.
 
 | Statement of the paper | Lean | State |
 |---|---|---|

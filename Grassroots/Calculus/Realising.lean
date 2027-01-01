@@ -116,7 +116,7 @@ Difference: none. -/
 def atomOf (f : Fact) : Atom (Tm (Option Var)) :=
   ⟨L.pred f.phrase, (L.args f.phrase).map (Tm.bind fun i => (f.fillerAt i).tm)⟩
 
-/-- "The clause of `φ`, for a phrase `s` declared derived by '`s` if `S`', has the atom of `s` as its
+/-- "The clause of `φ`, for a defined phrase `s`, by '`s` if `S`', has the atom of `s` as its
 head and the atoms of the members of `S` as its body."
 Difference: representation.  Decision 44. -/
 def clauseOf (ph : Phrase) (d : DerivedBy TS) : Clause TS where
@@ -128,7 +128,7 @@ def clauseOf (ph : Phrase) (d : DerivedBy TS) : Clause TS where
   ty := d.ty
 
 /-- "The vocabulary of `T` declares the predicate `φ` of each of its atoms `φ(x, t₁, …, tₖ)` other than
-`undertake(x, c)`, with the types of `t₁, …, tₖ`.  The predicate is computable or derived if its phrases
+`undertake(x, c)`, with the types of `t₁, …, tₖ`.  The predicate is computable or defined if its phrases
 are so declared, and otherwise primitive, and it is reflexive, persistent, functional or counted if they
 are."  A predicate of several phrases has a declaration for each, all equal if its phrases are declared alike.
 Difference: widening, reading.  Decisions 110, 186. -/

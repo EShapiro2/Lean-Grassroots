@@ -201,7 +201,7 @@ theorem trueAt_person {c : Config Ag} {p : Ag} (h : W.person p) :
     TrueAt W (sig 𝒢) c p ⟨Pred.person, []⟩ :=
   trueAt_of_model (A := ⟨Pred.person, []⟩) (Or.inr (Or.inr ⟨h, rfl, rfl⟩)) ⟨rfl, .nil⟩
 
-/-- "with `person` if `p` is a person": by C4, `person` is true at a person only. -/
+/-- "and `person` if `p` is a person": by C4, `person` is true at a person only. -/
 theorem TrueAt.person {c : Config Ag} (hc : ∀ p, ∀ A ∈ c p, A.pred ≠ Pred.person) {q : Ag}
     (h : TrueAt W (sig 𝒢) c q ⟨Pred.person, []⟩) : W.person q := by
   obtain ⟨a, ha, hp, hargs⟩ := (trueAt_uncounted hS sig_primitive_person (sig_not_counted_person hS)).1 h

@@ -890,9 +890,9 @@ theorem setting : Setting W 𝒢 where
   comp_local := fun _ _ _ _ _ _ _ _ => Iff.rfl
   comp_functional := fun _ _ _ _ hc => absurd hc (not_comp _)
 
-/-! ## A derived predicate -/
+/-! ## A defined predicate -/
 
-/-- "let `points` be primitive and `further` computable, and let `beyond` be derived, with the clause
+/-- "let `points` be primitive and `further` computable, and let `beyond` be defined, with the clause
 `x:beyond(y) ← x:points(z), x:further(z, y)`." -/
 def beyondClause {TS : TypeSystem} : Clause TS where
   self := "x"

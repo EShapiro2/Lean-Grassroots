@@ -5,7 +5,7 @@ predicates such that a computable atom `s` is true of an agent in a local state 
 is true of the agent in `μ` of that local state."  Here the map is a one-to-one map `e` of the
 strings onto the strings, and a run of a set of contracts is carried to a run of the set of the
 contracts with `e(T)` for each canonical text `T`.
-Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit bc921ad, main.tex.
+Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit 9798f88, main.tex.
 -/
 import Grassroots.Digital.RetextImp
 
@@ -647,6 +647,28 @@ theorem Act.Alternative.of_retext {a b : Act TS Ag}
     exact h
   have := h'.retext e.symm ν.symm
   rwa [Contract.image_retext_cancel (e_cancel e) (e_cancel ν)] at this
+
+/-- The sets of guards of an act: those of its ground instances, by Definition (Alternatives and volition) of the
+Calculus. -/
+def _root_.Grassroots.Calculus.Act.guardSets (W : World TS Ag) (𝒢 : Set (Contract TS)) (a : Act TS Ag) :
+    Set (Set Ag) := {Q | ∃ b : Act TS Ag, a.Same W (sig 𝒢) b ∧ b.IsAct W 𝒢 ∧ b.guards W = Q}
+
+theorem Act.guardSets_retext (a : Act TS Ag) :
+    (a.retext e ν).guardSets W (Contract.retext e ν '' 𝒢) = a.guardSets (W.pull e) 𝒢 := by
+  apply Set.Subset.antisymm
+  · rintro _ ⟨b, h1, h2, rfl⟩
+    have key : ∀ W0 : World TS Ag, (W.pull e).pull e.symm = W0 → ∀ 𝒢0, 𝒢0 = Contract.retext e ν '' 𝒢 →
+        (a.retext e ν).Same W0 (sig 𝒢0) b → b.IsAct W0 𝒢0 →
+        ∃ b' : Act TS Ag, a.Same (W.pull e) (sig 𝒢) b' ∧ b'.IsAct (W.pull e) 𝒢 ∧ b'.guards (W.pull e) = b.guards W0 := by
+      rintro _ rfl _ rfl h1 h2
+      have h1' := h1.retext e.symm ν.symm
+      have h2' := h2.retext e.symm ν.symm
+      rw [Contract.image_retext_cancel (e_cancel e) (e_cancel ν)] at h1' h2'
+      rw [Act.retext_cancel (e_cancel e) (e_cancel ν)] at h1'
+      exact ⟨_, h1', h2', Act.retext_guards _ _ _ _⟩
+    exact key W (World.pull_pull W e) _ rfl h1 h2
+  · rintro _ ⟨b, h1, h2, rfl⟩
+    exact ⟨_, h1.retext e ν, h2.retext e ν, Act.retext_guards W e ν b⟩
 
 /-- An act that may be taken by `Q` is carried to one that may be taken by `Q`. -/
 theorem MayBeTakenBy.of_retext {s : State TS Ag} {a : Act TS Ag} {Q : Set Ag}

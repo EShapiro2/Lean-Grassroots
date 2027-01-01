@@ -681,8 +681,8 @@ theorem image_symm_image : σ.symm '' (σ '' P) = P := by
   rw [Set.image_image]
   simp only [Equiv.symm_apply_apply, Set.image_id']
 
-/-- "An act `g` may be taken in `e` exactly if `σ ∘ g` may be taken in `σ(e)`, so `σ` carries the
-correct runs to the correct runs." -/
+/-- "An act `g` may be taken by `Q` in `e` exactly if `σ ∘ g` may be taken by `σ(Q)` in `σ(e)`, and the alternatives
+of `σ ∘ g` are those of `g` under `σ`, so `σ` carries the correct runs to the correct runs." -/
 theorem Run.perm_correct (r : Run W 𝒢 P) (hc : r.Correct) : (r.perm σ hS hσ).Correct := by
   intro a' Q n hen
   obtain ⟨m, hm, b, hb, halt⟩ := hc (a'.perm σ.symm) (σ.symm '' Q) n (fun m hm => by

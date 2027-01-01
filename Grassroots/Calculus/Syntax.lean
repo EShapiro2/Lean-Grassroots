@@ -65,9 +65,9 @@ structure Imp (TS : TypeSystem) where
   one" (C3). -/
   one : List (Var × Var) := []
 
-/-- The clause `x:φ(x₁, …, xₖ) ← x:s₁, …, x:sₙ` of the declaration of a derived predicate, with the
+/-- The clause `x:φ(x₁, …, xₖ) ← x:s₁, …, x:sₙ` of the declaration of a defined predicate, with the
 types of its variables.
-"The declaration of a derived predicate `φ` has its clause `x:φ(x₁, …, xₖ) ← x:s₁, …, x:sₙ`"
+"The declaration of a defined predicate `φ` has its clause `x:φ(x₁, …, xₖ) ← x:s₁, …, x:sₙ`"
 "The variables of a clause are quantified as those of an implication."
 Difference: representation.  Decision 134. -/
 structure Clause (TS : TypeSystem) where
@@ -77,7 +77,7 @@ structure Clause (TS : TypeSystem) where
   ty : Var → TS.Ty
 
 /-- The declarations of predicates that the conditions W1 to W9 refer to.
-"A predicate is declared primitive, computable or derived, and a primitive predicate may be declared
+"A predicate is declared primitive, computable or defined, and a primitive predicate may be declared
 reflexive, persistent, functional or counted."  "A computable predicate may be declared functional."
 Difference: widening.  Decision 94. -/
 structure Sig (TS : TypeSystem) where
@@ -87,7 +87,7 @@ structure Sig (TS : TypeSystem) where
   persistent : Pred → Prop
   functional : Pred → Prop
   counted : Pred → Prop
-  /-- The clause of a derived predicate. -/
+  /-- The clause of a defined predicate. -/
   clause : Pred → Clause TS → Prop
 
 /-- "In it `x, x₁, …, xₖ` are different variables, `x` over agents, and `s₁, …, sₙ` are atoms of
@@ -208,7 +208,7 @@ def W3 (S : Sig TS) : Prop :=
       ¬ CommonInstance ⟨l.atom.pred, ts ++ [Tm.leaf none]⟩ ⟨l.atom.pred, ts' ++ [Tm.leaf none]⟩)
 
 /-- (W4) Computable atoms.
-"Computable atoms.  No computable atom of `C` has an anonymous variable.  A derived atom of `C` has
+"Computable atoms.  No computable atom of `C` has an anonymous variable.  A defined atom of `C` has
 the anonymous variable as its argument `i` only if `xᵢ` is in a primitive atom of its clause."
 Difference: none. -/
 def W4 (S : Sig TS) : Prop :=
@@ -401,7 +401,7 @@ theorem Imp.Same.introductory {TS : TypeSystem} {C D : Imp TS} (h : C.Same D) : 
 
 /-- A declaration of a predicate, with its origin, the canonical text of a contract.
 "With `φ` the name of a predicate and `τᵢ` a type: declaration `D ::= [reflexive | persistent | functional |
-counted]` primitive predicate `φ(τ₁, …, τₖ) | [functional]` computable predicate `φ(τ₁, …, τₖ) |` derived
+counted]` primitive predicate `φ(τ₁, …, τₖ) | [functional]` computable predicate `φ(τ₁, …, τₖ) |` defined
 predicate `φ(τ₁, …, τₖ)` with `x:φ(x₁, …, xₖ) ← x:s₁, …, x:sₙ`".  The number of the arguments and their types
 are not in Lean.
 "Each predicate that it declares, other than `person`, has an origin, a contract that declares a
@@ -415,7 +415,7 @@ structure Decl (TS : TypeSystem) where
   functional : Bool
   origin : String
   counted : Bool := false
-  /-- The clause, of a derived predicate. -/
+  /-- The clause, of a defined predicate. -/
   clause : Option (Clause TS) := none
 
 /-- An implication of a contract, with its name and its origin.
@@ -632,8 +632,8 @@ Difference: representation.  Decision 100. -/
 def ImpIn (C : Imp TS) : Prop :=
   C = G.impliedUndertaking ∨ ∃ n ∈ G.imps, C = G.withUndertakings n.imp
 
-/-- The named act of the implication `C` of `G` in `𝒢`, as the set of its implications.  The implied undertaking
-is a named act of one implication.
+/-- The named act of the implication `C` of `G` in `𝒢`, as the set of its implications.
+"The implied undertaking is a named act with one implication."
 "The implications of `G` whose origins have the same name of a contract and the same name of an implication are
 a named act of `G`."
 Difference: reading.  Decision 231. -/

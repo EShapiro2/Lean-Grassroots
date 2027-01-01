@@ -21,8 +21,7 @@ theorem NamedImp.NamedAs.named {n : NamedImp TS} {k k' : Key} (h : n.NamedAs k) 
 section
 variable (Λ : Lang TS ι) (X : Texts TS ι) (T : ι)
 
-/-- The implication `n` has the origin of the act `k` of the full text of `T`, in the phrases of `T`.
-Difference: representation.  Decision 233. -/
+/-- The implication `n` has the origin of the act `k` of the full text of `T`, in the phrases of `T`. -/
 structure HasOrigin (n : NamedImp TS) (k : Key) : Prop where
   named : n.NamedAs k
   dom : k ∈ X.dom T

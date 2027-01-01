@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts: The Digital Sphere, Section 3: Definition (Correct digital realisation),
 Theorem (Digital realisation) and Corollary (Atomic transactions).
-Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit bc921ad, main.tex.
+Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit 9798f88, main.tex.
 -/
 import Grassroots.Digital.RetextSetting
 import Grassroots.Calculus.VolitionGuarded
@@ -24,12 +24,12 @@ the Calculus. -/
 
 /-- What a transition of `ℋ`, with label `l`, and its image, with label `l′`, have in common.
 "a transition and its image:" "are by the same rule;" "are of the same agent, if the rule is Will or
-Unwill;" "take acts with the same participants and the same guards, if the rule is Act."
+Unwill;" "take acts with the same participants and the same sets of guards, if the rule is Act."
 Difference: none. -/
-def SameRule (W' W : World TS Ag) : Label TS Ag → Label TS Ag → Prop
+def SameRule (W' W : World TS Ag) (ℋ 𝒢 : Set (Contract TS)) : Label TS Ag → Label TS Ag → Prop
   | .will p _, .will q _ => p = q
   | .unwill p _, .unwill q _ => p = q
-  | .act a, .act b => a.participants W' = b.participants W ∧ a.guards W' = b.guards W
+  | .act a, .act b => a.participants W' = b.participants W ∧ a.guardSets W' ℋ = b.guardSets W 𝒢
   | _, _ => False
 
 section Definition
@@ -56,7 +56,7 @@ runs."
 Difference: representation.  Decision 142. -/
 structure CorrectRealisation (ν : ∀ P : Set Ag, Trans W' ℋ P → Trans W 𝒢 P) : Prop where
   setting : Setting W' ℋ
-  rule : ∀ P : Set Ag, P.Finite → P.Nonempty → ∀ t, SameRule W' W t.label (ν P t).label
+  rule : ∀ P : Set Ag, P.Finite → P.Nonempty → ∀ t, SameRule W' W ℋ 𝒢 t.label (ν P t).label
   maps : ∀ P : Set Ag, P.Finite → P.Nonempty → ∀ r, ∃! r', Carries (ν P) r r'
   onto : ∀ P : Set Ag, P.Finite → P.Nonempty → ∀ r', ∃! r, Carries (ν P) r r'
   correct : ∀ P : Set Ag, P.Finite → P.Nonempty → ∀ r r', Carries (ν P) r r' →
@@ -166,11 +166,14 @@ theorem digital_realisation (h𝒢 : Setting W 𝒢) :
   setting := h𝒢.pull μ ν
   rule := by
     intro P _ _ t
-    show SameRule _ _ t.label (t.label.retext μ ν)
+    show SameRule _ _ _ _ t.label (t.label.retext μ ν)
     rcases t.label with ⟨p, i⟩ | ⟨p, i⟩ | a
     · exact rfl
     · exact rfl
-    · exact ⟨(Act.retext_participants W μ ν a).symm, (Act.retext_guards W μ ν a).symm⟩
+    · refine ⟨(Act.retext_participants W μ ν a).symm, ?_⟩
+      have h := Act.guardSets_retext μ ν (W := W) (𝒢 := digitalSet μ ν 𝒢) a
+      rw [show Contract.retext μ ν '' digitalSet μ ν 𝒢 = 𝒢 from Contract.image_retext_cancel (e_cancel' μ) (e_cancel' ν) 𝒢] at h
+      exact h.symm
   maps := by
     intro P _ _ r
     obtain ⟨r', h, -⟩ := mu_run μ ν r

@@ -67,8 +67,8 @@
           "reason": "The names line is not in Lean: a filler of a place is a name or a constant (decision 44)."
         },
         {
-          "quote": "The name `w` is the first name of the names line of `T` that is of that type and is new to the act.",
-          "reason": "The names line is not in Lean: `w` is any name that is of the type and new to the act (`Lang.Wf.names`, `Lang.Wf.fresh`)."
+          "quote": "The name `w` is the first name of the names line of `T` that is of that type and is new to each sentence of the named act.",
+          "reason": "The names line is not in Lean: `w` is any name that is of the type and new to each sentence of the named act (`Lang.Wf.names`, `Lang.Wf.fresh`)."
         }
       ]
     },

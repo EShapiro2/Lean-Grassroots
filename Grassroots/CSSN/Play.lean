@@ -1,7 +1,7 @@
 /-
 Runs of a contract given by data, computed: a check, by computation, that an act may be taken in a state whose atoms
 are a list, and the list after it.  With it Lean decides that a list of acts is taken in a run.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 8fec415b, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 64788e3b, sections/01b-contract-object.tex.
 -/
 import Grassroots.CSSN.Properties
 import Grassroots.Calculus.Activity

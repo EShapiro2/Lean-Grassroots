@@ -38,8 +38,8 @@ structure Fact where
 /-- The fact has a filler "in each of its places". -/
 def Fact.Full (f : Fact) : Prop := f.rest.length + 1 = f.phrase.places
 
-/-- What declares a phrase `s` derived.  "with `S` a list of phrases of the vocabulary that are not
-derived, with variables or"  "in their places, each with the first place of `s` as its first."  `vars` is the variables of the places of `s`.
+/-- What declares a phrase `s` defined.  "the phrase `s` is declared defined, with `S` a list of phrases of the vocabulary that are not
+defined, with variables or"  "in their places, each with the first place of `s` as its first."  `vars` is the variables of the places of `s`.
 Difference: representation.  Decision 44. -/
 structure DerivedBy (TS : TypeSystem) where
   vars : List Var
@@ -47,7 +47,7 @@ structure DerivedBy (TS : TypeSystem) where
   ty : Var → TS.Ty
 
 /-- "A vocabulary is a finite set of phrases.  A phrase of a vocabulary may be declared reflexive,
-persistent, functional, counted, computable or derived.  One place of a functional or counted phrase is its
+persistent, functional, counted, computable or defined.  One place of a functional or counted phrase is its
 value, and the value of a counted phrase is a positive integer."
 Difference: representation.  Decision 44. -/
 structure Vocabulary (TS : TypeSystem) where

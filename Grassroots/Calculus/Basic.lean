@@ -845,7 +845,9 @@ theorem named_agent (hS : ContractSet.WellFormed 𝒢) (hG : a.contract ∈ 𝒢
   have h := ((Contract.named_one (hS.wf _ hG).c3 (Contract.named_symm hD)).agents x hx).1
   exact ⟨h, _, val_agent (hC.form hS hG) ht h⟩
 
-/-- The volition of an act whose named act has one implication. -/
+/-- The volition of an act whose named act has one implication.
+"If `N` has one implication, we write the implication for `N` and its head for `H`."
+Difference: none. -/
 theorem volition_eq {S : Sig TS} (h : a.contract.named a.imp = {a.imp}) :
     a.volition W S = ⟨{a.imp.parts}, a.participants W, {l | l ∈ a.head W S}⟩ := by
   simp only [volition, h, Set.image_singleton, Set.mem_singleton_iff, exists_eq_left, withImp_self]

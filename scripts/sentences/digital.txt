@@ -7,15 +7,15 @@ def:digital-contracts	Its terms of the type contract have the canonical text of 
 def:digital-contracts	The set $\mathcal{G}^D$ has the contracts Digital $G$ for $G \in \mathcal{G}$, no two of them with the same canonical text.
 def:mu	The map $\mu$ carries the canonical text of Digital $G$ to that of $G$, for each $G \in \mathcal{G}$, as a value of the type contract, also inside a compound term, and as the text of a predicate.
 def:mu	A predicate that Digital $G$ declares, other than $\mathit{person}$, is the pair of its canonical text and a name (S3 of the Calculus).
-def:mu	So $\mu$ is applied to atoms, implications, local states, configurations, volitions, states, transitions and runs, with $\mu(\langle C, A \vdash h \rangle) = \langle \mu(C), A \vdash \mu(h) \rangle$.
+def:mu	So $\mu$ is applied to atoms, implications, local states, configurations, volitions, states, transitions and runs, with $\mu(\langle N, A \vdash H \rangle) = \langle \mu(N), A \vdash \mu(H) \rangle$.
 def:mu	An act of $C$ and of Digital $G$ is carried to an act of $\mu(C)$ and of $G$.
-def:transaction	The \emph{transaction} of an act is its contract, its implication and its ground instance.
-def:transaction	If the term of the act is attested, or has an attested phrase, its transaction is \emph{signed} by each guard of the act, with the private key of the guard.
+def:transaction	The \emph{transaction} of an act that is taken by $Q$ is its contract, its implication and a ground instance of it with the guards $Q$.
+def:transaction	If the term of the act is attested, or has an attested phrase, its transaction is \emph{signed} by each agent of $Q$, with the private key of the agent.
 def:correct	Let $\mathcal{H}$ be a set of contracts as in Definition Set of contracts of the Calculus.
 def:correct	For each finite nonempty $P \subset \Pi$, let $\nu$ map the transitions of $\mathcal{H}$ over $P$ to transitions of $\mathcal{G}$ over $P$, such that a transition and its image:
 def:correct	are by the same rule;
 def:correct	are of the same agent, if the rule is Will or Unwill;
-def:correct	take acts with the same participants and the same guards, if the rule is Act.
+def:correct	take acts with the same participants and the same sets of guards, if the rule is Act.
 def:correct	The map $\nu$ is applied to a run at each transition.
 def:correct	The set $\mathcal{H}$ is a \emph{correct digital realisation} of $\mathcal{G}$ by $\nu$ if, for each $P$, $\nu$ maps the runs of $\mathcal{H}$ over $P$ one-to-one onto the runs of $\mathcal{G}$ over $P$, and the correct runs onto the correct runs.
 thm:realisation	The set $\mathcal{G}^D$ is a correct digital realisation of $\mathcal{G}$ by $\mu$.

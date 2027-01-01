@@ -82,7 +82,7 @@ theorem Contract.HasPred.of_declares {G K : Contract TS} (hG : G ∈ 𝒢) (hK :
     exact Contract.HasPred.of_super hS hG hK' hφ
 
 /-- "The atom `φ(p)` of a reflexive predicate `φ` is true at `p` in each configuration, and a computable atom depends on the atoms of the
-predicates of `G` only.  By C1 a derived atom of a predicate of `G` is true by atoms of these
+predicates of `G` only.  By C1 a defined atom of a predicate of `G` is true by atoms of these
 predicates." -/
 theorem TrueAt.partEq {G : Contract TS} (hG : G ∈ 𝒢) {c c' : Config Ag} (hpe : PartEq 𝒢 G c c')
     (hc : NoPerson c) (hc' : NoPerson c') {p : Ag} {s : Atom (Tm (Option Ag))}
@@ -524,9 +524,9 @@ include hS hacts hall
 
 /-- "Let `x` be the next act of `s`, of a contract `G`.  It is in the projection of `s` on `G`,
 so `r_G` takes it, in a configuration with the same part at `G` …  So R1, R2 and R4 hold of `x`
-in the last configuration `c` of `r`. …  So R3 holds of `x` in `c`."  "Each guard of `x` is a person
-or operated, since `r_G` takes `x` after a Will of its volition for that guard."  "So the local state
-of that guard in `c` is not empty": the guard has undertaken a contract when `r_G` takes `x`. -/
+in the last configuration `c` of `r`. …  So R3 holds of `x` in `c`."  "Each agent of `Q` is a person
+or operated, since `r_G` takes `x` after a Will of its volition for that agent."  "So the local state
+of that agent in `c` is not empty": the guard has undertaken a contract when `r_G` takes `x`. -/
 theorem ready_confSeq {k : ℕ} {x : Act TS Ag} (hk : s k = some x)
     (h3 : ∀ p, (confSeq W (sig 𝒢) s k p).Nonempty → ∃ T, Undertaken (confSeq W (sig 𝒢) s k) p T) :
     Ready W 𝒢 (confSeq W (sig 𝒢) s k) x ∧ ∀ q ∈ x.guards W,
@@ -840,7 +840,7 @@ variable (hW : ContractSet.WellFormed 𝒢)
       (W.person q ∨ W.operated q ∧ confSeq W (sig 𝒢) s k q ≠ ∅) ∧ (a.volition W (sig 𝒢)).Over P)
 include hW hgood
 
-/-- "`x` may be taken after a Will of its volition for each of its guards.  Taking it empties every
+/-- "`x` may be taken by `Q` after a Will of its volition for each agent of `Q`.  Taking it empties every
 `W_p`." -/
 theorem mStep (n : ℕ) (l : Label TS Ag) (hl : mLabel W (sig 𝒢) s n = some l) :
     Step W 𝒢 P (mState W (sig 𝒢) s n) l (mState W (sig 𝒢) s (n + 1)) := by

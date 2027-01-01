@@ -7,6 +7,12 @@ open Grassroots.Calculus
 #print axioms Run.isOver
 #print axioms records
 #print axioms sides
+#print axioms sides_instance
+#print axioms Same.ready
+#print axioms Act.volition_eq
+#print axioms Contract.named_eq
+#print axioms one_origin
+#print axioms coherent_of
 #print axioms extension
 #print axioms grassroots_item1
 #print axioms grassroots_item2
@@ -29,6 +35,7 @@ open Grassroots.Calculus
 #print axioms runs_and_activities
 #print axioms wards
 open Grassroots.Digital
+#print axioms Grassroots.Digital.Act.guardSets_retext
 #print axioms Setting.pull
 #print axioms Grassroots.VMAT.TransSys.extension
 #print axioms Grassroots.VMAT.closureSet_union

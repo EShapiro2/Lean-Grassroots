@@ -2,7 +2,7 @@
 
 By Lean Paper T3, 2026-12-30.  A proof shows no fault in an assumption.  So each assumption of the Lean text on contracts and vocabularies is here, with its check on the contracts themselves.
 
-The contracts are the 187 of `calculus/abstract` and `calculus/digital` of GLP, branch digital-revision, at 24306d5e6, and the 24 of Children at 707ebce.  The papers are the Calculus 8fec415b, the digital paper bc921ad and IVMAT 48e5add.  Children and Child Browsing, of which CSSN is, are the same at Children 707ebce and 86545f2.
+The contracts are the 187 of `calculus/abstract` and `calculus/digital` of GLP, branch digital-revision, at 4d0fc9d17, and the 24 of Children at 681a923.  The papers are the Calculus 64788e3b, the digital paper 9798f88 and IVMAT 48e5add.  Children and Child Browsing, of which CSSN is, are the same at Children 707ebce and 86545f2.
 
 The checks:
 
@@ -41,11 +41,12 @@ The Digital contract of each of these contracts failed in the same way.  With co
 |---|---|---|
 | A computable predicate is not reflexive, persistent or counted, and a counted one is not functional or reflexive (`DeclForm`) | A | holds |
 | No contract declares `undertake` (`DeclForm`) | A | holds |
-| A derived predicate has a well-formed clause | R | no contract declares a derived predicate |
+| A defined predicate has a well-formed clause | R | no contract declares a defined predicate |
 | C1: each atom is of a predicate of the contract or of a supercontract, or of `undertake` | A | holds |
 | C1: the head literals of a supercontract's predicates are of one of its implications | A, of the 8 implications with such a literal | holds with the pragma of Cancel corrected |
 | C2: a contract declares `person`, or it has a supercontract | A | holds |
 | C3: an implication has an origin, and an introductory one is its origin | S | holds |
+| C3: the implications of a named act have the same agents, pairs and created agents | S | holds: each named act has one implication (Calculus T33, 2027-01-01 20:54 UTC) |
 | C3: distinct names of predicates | A | **fails in Auction** |
 | C4 | S | holds |
 | S1: no two canonical texts are the same | R | holds: the first line of a text is the name |
@@ -76,7 +77,8 @@ The Digital contract of each of these contracts failed in the same way.  With co
 |---|---|---|
 | A contract is written after those that it names | A | holds |
 | A contract cites a contract that it inherits from or is a subcontract of, and a citation is of one act | S | holds |
-| No two acts of a contract have one name (`own_new`), and no two contracts have one name (`IsFullText.fresh`) | S, A | holds |
+| The acts of a contract with one name are of one clause and have the same agents (`own_named`, decision 233), and no two contracts have one name (`IsFullText.fresh`) | S, A | holds: no two acts of a contract have one name |
+| Two acts of a full text that have as origins acts of one contract with one name do not have one origin in its phrases (`one_origin`) | S | holds: there are no two such acts |
 | The new places of the phrases of one predicate are at the same positions | A | holds: the denomination in `note` and `escrow_note` |
 | The name in a new place is one name by each parent | R | holds: Denominated Currencies and Denominated Coins both have Dollar |
 | A union has one origin of each predicate | A | holds |

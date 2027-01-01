@@ -488,9 +488,9 @@ theorem mkTrans_induces {a : Act TS Ag} {c : Config Ag} {e : Past TS Ag} (ha : a
       (d := fun p => ((mkTrans hS a c e ha).trans.src p).1)
       (congrArg Prod.fst (hsrc p hp)).symm) rfl
 
-/-- "A transition by Act takes an act that is ready in `c` and whose volition is willed for each of
-its guards.  The act induces the transaction of `𝓕(P)` from `c` over its participants, whose class
-is willed for its guards, and the transition is the volitional machine transaction that this
+/-- "A transition by Act takes an act that is ready in `c` and whose volition is willed for each agent
+of a set `Q` of its guards.  With the guards `Q` the act induces the transaction of `𝓕(P)` from `c` over its
+participants, whose class is willed for each agent of `Q`, and the transition is the volitional machine transaction that this
 transaction induces." -/
 theorem acfg_act {e : Past TS Ag} {s : State TS Ag} {a : Act TS Ag} (hm : MayBeTaken W 𝒢 P s a)
     (hg : Good W 𝒢 P e s)

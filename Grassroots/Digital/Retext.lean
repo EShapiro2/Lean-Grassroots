@@ -3,7 +3,7 @@ A set of contracts with other canonical texts.  Grassroots Contracts: The Digita
 Section 3, Definition (The map μ): "The map `μ` carries the canonical text of Digital `G` to that of `G`, for
 each `G ∈ 𝒢`, as a value of the type contract, also inside a compound term, and as the text of a predicate."  Here are a map of the canonical
 texts, on terms, atoms, implications, contracts and acts, and its facts.
-Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit bc921ad, main.tex; and
+Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit 9798f88, main.tex; and
 EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 64788e3b, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Meeting
