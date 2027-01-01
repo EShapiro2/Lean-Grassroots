@@ -914,3 +914,9 @@ Warded Groups:3+Children:3+Upbringing:3 Child withdraw: Wendy, of the kind child
 Warded Signing:1 Ward sign: Alice
 Warded Signing:2 Ward forward: Alice
 Warded Signing:2 Ward forward: Bob
+Digital Homepages:2 Forget name: Alice
+Digital Homepages:2 Show name: Alice
+Homepages:2 Forget name: Alice
+Homepages:2 Show name: Alice
+Rendezvous:4 Retired withdraw: Bob
+Rendezvous:4 Retired withdraw: Dave, of the kind service
