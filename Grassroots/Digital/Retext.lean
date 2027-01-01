@@ -214,6 +214,12 @@ theorem Same.retext {C D : Imp TS} (h : C.Same D) : (C.retext f).Same (D.retext 
   · simp only [Imp.retext, List.mem_map, h1]
   · simp only [Imp.retext, List.mem_map, h2]
 
+theorem OneNamed.retext {C D : Imp TS} (h : C.OneNamed D) : (C.retext f).OneNamed (D.retext f) where
+  agents x hx := by rw [retext_agents] at hx ⊢; exact h.agents x hx
+  one := h.one
+  creates x hx := (retext_creates f D).2 (h.creates x ((retext_creates f C).1 hx))
+  head x hx := by rw [retext_headVars] at hx; rw [retext_vars]; exact h.head x hx
+
 open Classical in
 theorem retext_createdList : (C.retext f).createdList = C.createdList := by
   simp only [createdList, retext, List.map_map]
@@ -306,6 +312,24 @@ theorem Imp.retext_cancel {f g : String → String} (h : ∀ s, g (f s) = s) (C 
 theorem Imp.retext_injective {f g : String → String} (h : ∀ s, g (f s) = s) :
     Function.Injective (Imp.retext f : Imp TS → Imp TS) :=
   Function.LeftInverse.injective (g := Imp.retext g) (Imp.retext_cancel h)
+
+/-- The named acts of a contract are carried to the named acts of its image. -/
+theorem Contract.named_retext {f g ν : String → String} (h : ∀ s, g (f s) = s) (hν : Function.Injective ν)
+    (G : Contract TS) (C : Imp TS) : (G.retext f ν).named (C.retext f) = Imp.retext f '' G.named C := by
+  have key (n m : NamedImp TS) : (n.retext f ν).SameAct (m.retext f ν) ↔ n.SameAct m :=
+    and_congr hν.eq_iff Iff.rfl
+  ext D
+  constructor
+  · rintro (rfl | ⟨n', hn, m', hm, hs, h1, rfl⟩)
+    · exact ⟨C, named_self, rfl⟩
+    · obtain ⟨n, hn', rfl⟩ := List.mem_map.1 hn
+      obtain ⟨m, hm', rfl⟩ := List.mem_map.1 hm
+      refine ⟨_, Or.inr ⟨n, hn', m, hm', (key n m).1 hs, ?_, rfl⟩, (withUndertakings_retext f ν G m.imp).symm⟩
+      exact Imp.retext_injective h (h1.trans (withUndertakings_retext f ν G n.imp))
+  · rintro ⟨D, rfl | ⟨n, hn, m, hm, hs, rfl, rfl⟩, rfl⟩
+    · exact named_self
+    · exact Or.inr ⟨n.retext f ν, List.mem_map_of_mem hn, m.retext f ν, List.mem_map_of_mem hm, (key n m).2 hs,
+        (withUndertakings_retext f ν G n.imp).symm, (withUndertakings_retext f ν G m.imp).symm⟩
 
 theorem Clause.retext_cancel {f g : String → String} (h : ∀ s, g (f s) = s) (cl : Clause TS) :
     (cl.retext f).retext g = cl := by

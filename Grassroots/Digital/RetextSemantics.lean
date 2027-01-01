@@ -173,7 +173,7 @@ theorem Imp.retext_parts (f : String → String) (C : Imp TS) :
 
 /-- A volition with `f(T)` for each canonical text `T`. -/
 def Volition.retext (f : String → String) (i : Volition TS Ag) : Volition TS Ag :=
-  ⟨i.imp.map (Lit.retext f) (Lit.retext f), i.parts, Lit.retext f '' i.head⟩
+  ⟨Parts.map (Lit.retext f) (Lit.retext f) '' i.named, i.parts, Lit.retext f '' i.head⟩
 
 /-- A will with `f(T)` for each canonical text `T`. -/
 def retextWill (f : String → String) (x : Ag × Volition TS Ag) : Ag × Volition TS Ag :=
@@ -197,7 +197,7 @@ theorem retextConf_cancel {f g : String → String} (h : ∀ s, g (f s) = s) (c 
 theorem Volition.retext_cancel {f g : String → String} (h : ∀ s, g (f s) = s) (i : Volition TS Ag) :
     (i.retext f).retext g = i := by
   cases i
-  simp only [Volition.retext, Set.image_image, Lit.retext_cancel h, Set.image_id', Parts.map]
+  simp only [Volition.retext, Set.image_image, Parts.map, Lit.retext_cancel h, Set.image_id']
 
 theorem Volition.retext_injective {f g : String → String} (h : ∀ s, g (f s) = s) :
     Function.Injective (Volition.retext f : Volition TS Ag → Volition TS Ag) :=
@@ -224,13 +224,18 @@ theorem State.retext_initial (f : String → String) :
   funext p
   simp only [retextConf, Set.image_empty]
 
-theorem Act.retext_volition (W : World TS Ag) (e : String ≃ String) (ν : String → String)
+theorem Act.retext_volition (W : World TS Ag) (e ν : String ≃ String)
     {S S' : Sig TS} (hS : SigRel e S S') (a : Act TS Ag) :
     (a.retext e ν).volition W S' = (a.volition (W.pull e) S).retext e := by
-  have h (l : List (GLit Ag)) : {b | b ∈ l.map (Lit.retext e)} = Lit.retext e '' {b | b ∈ l} := by
-    ext; simp
-  simp only [Act.volition, Volition.retext, Act.retext_participants, Act.retext_head W e ν a hS, h,
-    show (a.retext e ν).imp = a.imp.retext e from rfl, Imp.retext_parts]
+  have hn : (a.retext e ν).contract.named (a.retext e ν).imp = Imp.retext e '' a.contract.named a.imp :=
+    Contract.named_retext e.symm_apply_apply ν.injective _ _
+  have hh (D : Imp TS) : ((a.retext e ν).withImp (D.retext e)).head W S' =
+      ((a.withImp D).head (W.pull e) S).map (Lit.retext e) := Act.retext_head W e ν (a.withImp D) hS
+  simp only [Act.volition, Volition.retext, Act.retext_participants, hn, Set.image_image, Imp.retext_parts,
+    Volition.mk.injEq, true_and, Set.exists_mem_image, hh]
+  ext l
+  simp only [List.mem_map, Set.mem_ofPred_eq, Set.mem_image]
+  exact ⟨fun ⟨D, hD, l, hl, h⟩ => ⟨l, ⟨D, hD, hl⟩, h⟩, fun ⟨l, ⟨D, hD, hl⟩, h⟩ => ⟨D, hD, l, hl, h⟩⟩
 
 /-! ## Truth -/
 
@@ -282,70 +287,56 @@ theorem Tm.isInstance_retext_iff {α : Type} {s : Tm (Option α)} {t : Tm α} :
     rwa [Tm.retext_cancel (e_cancel e), Tm.retext_cancel (e_cancel e)] at this
   · exact fun h => h.retext e
 
-theorem trueIn_retext {S S' : Sig TS} (hS : SigRel e S S') {M M' : Set (GAtom Ag)}
-    (hM : ∀ a, a.retext e ∈ M' ↔ a ∈ M) (s : Atom (Tm (Option Ag))) :
-    TrueIn S' M' (s.retext e) ↔ TrueIn S M s := by
-  unfold TrueIn
-  apply or_congr
-  · constructor
-    · rintro ⟨a', ha', hi⟩
-      obtain ⟨a, rfl⟩ := Atom.retext_surjective e a'
-      exact ⟨a, (hM a).1 ha', (Atom.isInstance_retext_iff e).1 hi⟩
-    · rintro ⟨a, ha, hi⟩
-      exact ⟨a.retext e, (hM a).2 ha, (Atom.isInstance_retext_iff e).2 hi⟩
-  · apply and_congr (hS.counted _)
-    constructor
-    · rintro ⟨a', ha', hp, ts, us, n, m, h1, h2, h3, h4⟩
-      obtain ⟨a, rfl⟩ := Atom.retext_surjective e a'
-      refine ⟨a, (hM a).1 ha', (Pred.retext_eq_iff e).1 hp, ts.map (Tm.retext e.symm),
-        us.map (Tm.retext e.symm), n, m, ?_, ?_, ?_, h4⟩
-      · simpa [Const.retext] using args_retext_split (e_cancel e) h1
-      · simpa [Const.retext] using args_retext_split (e_cancel e) h2
-      · rw [List.forall₂_map_left_iff, List.forall₂_map_right_iff]
-        exact h3.imp (fun _ _ h => h.retext _)
-    · rintro ⟨a, ha, hp, ts, us, n, m, h1, h2, h3, h4⟩
-      refine ⟨a.retext e, (hM a).2 ha, congrArg (Pred.retext e) hp, ts.map (Tm.retext e),
-        us.map (Tm.retext e), n, m, ?_, ?_, ?_, h4⟩
-      · simp [Atom.retext, h1, Const.retext]
-      · simp [Atom.retext, h2, Const.retext]
-      · rw [List.forall₂_map_left_iff, List.forall₂_map_right_iff]
-        exact h3.imp (fun _ _ h => h.retext _)
+theorem trueIn_retext {M M' : Set (GAtom Ag)} (hM : ∀ a, a.retext e ∈ M' ↔ a ∈ M)
+    (s : Atom (Tm (Option Ag))) : TrueIn M' (s.retext e) ↔ TrueIn M s := by
+  constructor
+  · rintro ⟨a', ha', hi⟩
+    obtain ⟨a, rfl⟩ := Atom.retext_surjective e a'
+    exact ⟨a, (hM a).1 ha', (Atom.isInstance_retext_iff e).1 hi⟩
+  · rintro ⟨a, ha, hi⟩
+    exact ⟨a.retext e, (hM a).2 ha, (Atom.isInstance_retext_iff e).2 hi⟩
 
 theorem Atom.up_retext (f : String → String) {α : Type} (a : Atom (Tm α)) :
     (a.retext f).up = a.up.retext f := by
   simp only [Atom.up, Atom.retext, List.map_map, Atom.mk.injEq, true_and]
   exact List.map_congr_left (fun t _ => (Tm.retext_map f some t).symm)
 
-theorem trueBase_retext {W : World TS Ag} {S S' : Sig TS} (hS : SigRel e S S') (c : Config Ag)
-    (p : Ag) (s : Atom (Tm (Option Ag))) :
-    TrueBase W S' (retextConf e c) p (s.retext e) ↔ TrueBase (W.pull e) S c p s := by
-  unfold TrueBase
-  apply or_congr
-  · exact and_congr (hS.primitive _) (trueIn_retext e hS (mem_model_retext e hS c p) s)
-  · apply and_congr (hS.computable _)
-    constructor
-    · rintro ⟨a', hs, ht⟩
-      obtain ⟨a, rfl⟩ := Atom.retext_surjective e a'
-      rw [Atom.up_retext] at hs
-      exact ⟨a, Atom.retext_injective (e_cancel e) hs, ht⟩
-    · rintro ⟨a, rfl, ht⟩
-      exact ⟨a.retext e, (Atom.up_retext e a).symm, ht⟩
+theorem mem_counts_retext {S S' : Sig TS} (hS : SigRel e S S') (s : LocalState Ag) (a : GAtom Ag) :
+    a.retext e ∈ counts S' (Atom.retext e '' s) ↔ a ∈ counts S s := by
+  refine and_congr (hS.counted _) ?_
+  constructor
+  · rintro ⟨_, ⟨b, hb, rfl⟩, hp, ts, m, n, h1, h2, h3, h4⟩
+    refine ⟨b, hb, (Pred.retext_eq_iff e).1 hp, ts.map (Tm.retext e.symm), m, n, h1, h2, ?_, ?_⟩
+    · simpa [Const.retext] using args_retext_split (e_cancel e) h3
+    · simpa [Const.retext] using args_retext_split (e_cancel e) h4
+  · rintro ⟨b, hb, hp, ts, m, n, h1, h2, h3, h4⟩
+    refine ⟨b.retext e, Set.mem_image_of_mem _ hb, congrArg (Pred.retext e) hp, ts.map (Tm.retext e), m, n,
+      h1, h2, ?_, ?_⟩
+    · simp [Atom.retext, h3, Const.retext]
+    · simp [Atom.retext, h4, Const.retext]
+
+theorem mem_base_retext {W : World TS Ag} {S S' : Sig TS} (hS : SigRel e S S') (c : Config Ag)
+    (p : Ag) (a : GAtom Ag) : a.retext e ∈ base W S' (retextConf e c) p ↔ a ∈ base (W.pull e) S c p :=
+  or_congr (mem_model_retext e hS c p a) (or_congr (mem_counts_retext e hS (c p) a)
+    (and_congr (hS.computable _) Iff.rfl))
 
 theorem Atom.at_retext (f : String → String) (g : Var → Tm Ag) (b : Atom (Tm (Option Var))) :
     (b.retext f).at (fun x => (g x).retext f) = (b.at g).retext f := by
   simp only [Atom.at, Atom.retext, map_bind_bodyVal_retext]
 
-theorem trueDerived_retext {W : World TS Ag} {S S' : Sig TS} (hS : SigRel e S S') (c : Config Ag)
+theorem trueAt_retext {W : World TS Ag} {S S' : Sig TS} (hS : SigRel e S S') (c : Config Ag)
     (p : Ag) (s : Atom (Tm (Option Ag))) :
-    TrueDerived W S' (retextConf e c) p (s.retext e) ↔ TrueDerived (W.pull e) S c p s := by
+    TrueAt W S' (retextConf e c) p (s.retext e) ↔ TrueAt (W.pull e) S c p s := by
+  rw [trueAt_iff, trueAt_iff]
+  refine or_congr (trueIn_retext e (mem_base_retext e hS c p) s) ?_
   have key : ∀ (cl : Clause TS) (g : Var → Tm Ag),
       ((∀ x, W.hasType ((g x).retext e) (cl.ty x)) ∧ (g cl.self).retext e = Tm.leaf p ∧
         List.Forall₂ Tm.IsInstance (s.retext e).args (cl.params.map fun x => (g x).retext e) ∧
-        ∀ b ∈ (cl.retext e).body, TrueBase W S' (retextConf e c) p
+        ∀ b ∈ (cl.retext e).body, TrueIn (base W S' (retextConf e c) p)
           (b.at fun x => (g x).retext e)) ↔
       ((∀ x, (W.pull e).hasType (g x) (cl.ty x)) ∧ g cl.self = Tm.leaf p ∧
         List.Forall₂ Tm.IsInstance s.args (cl.params.map g) ∧
-        ∀ b ∈ cl.body, TrueBase (W.pull e) S c p (b.at g)) := by
+        ∀ b ∈ cl.body, TrueIn (base (W.pull e) S c p) (b.at g)) := by
     intro cl g
     refine and_congr Iff.rfl (and_congr Tm.retext_eq_leaf (and_congr ?_ ?_))
     · rw [show (cl.params.map fun x => (g x).retext e) = (cl.params.map g).map (Tm.retext e) by
@@ -354,7 +345,7 @@ theorem trueDerived_retext {W : World TS Ag} {S S' : Sig TS} (hS : SigRel e S S'
       rw [List.forall₂_map_left_iff, List.forall₂_map_right_iff]
       exact ⟨fun h => h.imp (fun _ _ => (Tm.isInstance_retext_iff e).1),
         fun h => h.imp (fun _ _ => (Tm.isInstance_retext_iff e).2)⟩
-    · simp only [Clause.retext, List.forall_mem_map, Atom.at_retext, trueBase_retext e hS]
+    · simp only [Clause.retext, List.forall_mem_map, Atom.at_retext, trueIn_retext e (mem_base_retext e hS c p)]
   constructor
   · rintro ⟨cl', hcl, g', h⟩
     obtain ⟨cl, rfl⟩ : ∃ cl : Clause TS, cl.retext e = cl' :=
@@ -364,11 +355,6 @@ theorem trueDerived_retext {W : World TS Ag} {S S' : Sig TS} (hS : SigRel e S S'
     exact ⟨cl, (hS.clause _ _).1 hcl, g, (key cl g).1 h⟩
   · rintro ⟨cl, hcl, g, h⟩
     exact ⟨cl.retext e, (hS.clause _ _).2 hcl, fun x => (g x).retext e, (key cl g).2 h⟩
-
-theorem trueAt_retext {W : World TS Ag} {S S' : Sig TS} (hS : SigRel e S S') (c : Config Ag)
-    (p : Ag) (s : Atom (Tm (Option Ag))) :
-    TrueAt W S' (retextConf e c) p (s.retext e) ↔ TrueAt (W.pull e) S c p s :=
-  or_congr (trueBase_retext e hS c p s) (trueDerived_retext e hS c p s)
 
 theorem holds_retext {W : World TS Ag} {S S' : Sig TS} (hS : SigRel e S S') (c : Config Ag)
     (b : List (PLit Ag)) :
@@ -456,7 +442,7 @@ theorem undertakes_retext (W : World TS Ag) (ν : String → String) {S S' : Sig
 
 /-! ## Ready, acts and transitions -/
 
-variable (ν : String → String) {W : World TS Ag} {𝒢 : Set (Contract TS)} {P : Set Ag}
+variable (ν : String ≃ String) {W : World TS Ag} {𝒢 : Set (Contract TS)} {P : Set Ag}
 
 theorem Ready.retext {c : Config Ag} {a : Act TS Ag} (h : Ready (W.pull e) 𝒢 c a) :
     Ready W (Contract.retext e ν '' 𝒢) (retextConf e c) (a.retext e ν) where
@@ -528,9 +514,21 @@ theorem Act.Same.retext {a b : Act TS Ag} (h : a.Same (W.pull e) (sig 𝒢) b) :
   imp := (Imp.retext_parts _ _).trans ((congrArg (Parts.map _ _) h.imp).trans (Imp.retext_parts _ _).symm)
   head l := by simp only [Act.retext_head W e ν _ (sig_retext e ν 𝒢), List.mem_map, h.head]
   body l := by simp only [Act.retext_body, List.mem_map, h.body]
-  guards := by rw [Act.retext_guards, Act.retext_guards, h.guards]
+  volition := by rw [Act.retext_volition W e ν (sig_retext e ν 𝒢), Act.retext_volition W e ν (sig_retext e ν 𝒢), h.volition]
   participants := by rw [Act.retext_participants, Act.retext_participants, h.participants]
   created := by rw [Act.retext_created, Act.retext_created, h.created]
+
+/-- Two alternatives are carried to two alternatives. -/
+theorem Act.Alternative.retext {a b : Act TS Ag} (h : Act.Alternative (W.pull e) 𝒢 a b) :
+    Act.Alternative W (Contract.retext e ν '' 𝒢) (a.retext e ν) (b.retext e ν) := by
+  obtain ⟨ha, hb, a', b', h1, h2, h3, h4, h5, h6, h7⟩ := h
+  have hn : (a'.retext e ν).contract.named (a'.retext e ν).imp = Imp.retext e '' a'.contract.named a'.imp :=
+    Contract.named_retext e.symm_apply_apply ν.injective _ _
+  refine ⟨ha.retext e ν, hb.retext e ν, _, _, h1.retext e ν, h2.retext e ν, h3.retext e ν, h4.retext e ν,
+    congrArg (Contract.retext e ν) h5, hn ▸ Set.mem_image_of_mem _ h6, fun x hx => ?_⟩
+  refine congrArg (Tm.retext e) (h7 x fun D hD => ?_)
+  have := hx (D.retext e) (hn ▸ Set.mem_image_of_mem _ hD)
+  rwa [Imp.retext_vars] at this
 
 theorem GuardsVolition.retext {p : Ag} {i : Volition TS Ag} (h : GuardsVolition (W.pull e) 𝒢 p i) :
     GuardsVolition W (Contract.retext e ν '' 𝒢) p (i.retext e) := by
@@ -641,13 +639,35 @@ theorem MayBeTaken.of_retext {s : State TS Ag} {a : Act TS Ag}
   rwa [Contract.image_retext_cancel (e_cancel e) (e_cancel ν), State.retext_cancel (e_cancel e)]
     at this
 
+theorem Act.Alternative.of_retext {a b : Act TS Ag}
+    (h : Act.Alternative W (Contract.retext e ν '' 𝒢) a b) :
+    Act.Alternative (W.pull e) 𝒢 (a.retext e.symm ν.symm) (b.retext e.symm ν.symm) := by
+  have h' : Act.Alternative ((W.pull e).pull e.symm) (Contract.retext e ν '' 𝒢) a b := by
+    rw [World.pull_pull]
+    exact h
+  have := h'.retext e.symm ν.symm
+  rwa [Contract.image_retext_cancel (e_cancel e) (e_cancel ν)] at this
+
+/-- An act that may be taken by `Q` is carried to one that may be taken by `Q`. -/
+theorem MayBeTakenBy.of_retext {s : State TS Ag} {a : Act TS Ag} {Q : Set Ag}
+    (h : MayBeTakenBy W (Contract.retext e ν '' 𝒢) P (s.retext e) a Q) :
+    MayBeTakenBy (W.pull e) 𝒢 P s (a.retext e.symm ν.symm) Q := by
+  obtain ⟨b, hs, hm, hQ⟩ := h
+  have hs' : a.Same ((W.pull e).pull e.symm) (sig (Contract.retext e ν '' 𝒢)) b := by
+    rw [World.pull_pull]
+    exact hs
+  have := hs'.retext e.symm ν.symm
+  rw [Contract.image_retext_cancel (e_cancel e) (e_cancel ν)] at this
+  refine ⟨_, this, hm.of_retext e ν, ?_⟩
+  rw [← hQ, ← Act.retext_guards W e ν, Act.retext_cancel (e_cancel' e) (e_cancel' ν)]
+
 /-- A correct run is carried to a correct run. -/
 theorem Run.retext_correct (r : Run (W.pull e) 𝒢 P) (hc : r.Correct) :
     (r.retext e ν).Correct := by
-  intro a' n hen
+  intro a' Q n hen
   have ha' := Act.retext_cancel (e_cancel' e) (e_cancel' ν) a'
-  obtain ⟨m, hm, b, hb, hab⟩ := hc (a'.retext e.symm ν.symm) n
-    (fun m hm => MayBeTaken.of_retext e ν (hen m hm))
+  obtain ⟨m, hm, b, hb, hab⟩ := hc (a'.retext e.symm ν.symm) Q n
+    (fun m hm => let ⟨b, h1, h2⟩ := hen m hm; ⟨_, h1.of_retext e ν, h2.of_retext e ν⟩)
   refine ⟨m, hm, b.retext e ν, ?_, ?_⟩
   · show (r.label m).map (Label.retext e ν) = some (.act (b.retext e ν))
     rw [hb]
