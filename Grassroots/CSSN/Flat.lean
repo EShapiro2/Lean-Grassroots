@@ -366,6 +366,8 @@ structure Ok (F : FContract) : Prop where
   decl : ∀ d ∈ F.decls, d.computable = true → d.reflexive = false
   /-- Each named act has one implication, by C3 of the Calculus. -/
   acts : (F.acts.map fun a => (a.originContract, a.originName)).Nodup
+  /-- No implication is there twice, so each has one origin, by C3 of the Calculus. -/
+  once : (F.acts.map fun a => (a.imp.head, a.imp.body, a.imp.guards)).Nodup
   imps : ∀ a ∈ F.acts, a.imp.Ok F
   preds : ∀ a ∈ F.acts, ∀ l ∈ a.imp.head ++ a.imp.body, l.pred ∈ "person" :: "undertake" :: F.decls.map FDecl.pred
   origin : ∀ a ∈ F.acts, (∀ l ∈ a.originImp.head, l ∈ a.imp.head) ∧ (∀ l ∈ a.originImp.body, l ∈ a.imp.body) ∧
@@ -618,10 +620,11 @@ instance (a) : Decidable (ActOk F a) := by unfold ActOk; infer_instance
 instance : Decidable F.Ok := decidable_of_iff
   (F.text ≠ "Identity" ∧ (∀ d ∈ F.decls, d.pred ≠ "person" ∧ d.pred ≠ "undertake") ∧
     (F.decls.map FDecl.pred).Nodup ∧ (∀ d ∈ F.decls, d.computable = true → d.reflexive = false) ∧
-    (F.acts.map fun a => (a.originContract, a.originName)).Nodup ∧ ∀ a ∈ F.acts, ActOk F a)
-  ⟨fun ⟨h1, h2, h3, h4, h6, h5⟩ => ⟨h1, h2, h3, h4, h6, fun a ha => (h5 a ha).1, fun a ha => (h5 a ha).2.1,
+    (F.acts.map fun a => (a.originContract, a.originName)).Nodup ∧
+    (F.acts.map fun a => (a.imp.head, a.imp.body, a.imp.guards)).Nodup ∧ ∀ a ∈ F.acts, ActOk F a)
+  ⟨fun ⟨h1, h2, h3, h4, h6, h7, h5⟩ => ⟨h1, h2, h3, h4, h6, h7, fun a ha => (h5 a ha).1, fun a ha => (h5 a ha).2.1,
       fun a ha => (h5 a ha).2.2.1, fun a ha => (h5 a ha).2.2.2.1, fun a ha => (h5 a ha).2.2.2.2⟩,
-    fun h => ⟨h.text, h.names, h.nodup, h.decl, h.acts, fun a ha => ⟨h.imps a ha, h.preds a ha, h.origin a ha,
+    fun h => ⟨h.text, h.names, h.nodup, h.decl, h.acts, h.once, fun a ha => ⟨h.imps a ha, h.preds a ha, h.origin a ha,
       h.intro a ha, h.c4 a ha⟩⟩⟩
 
 include hF
@@ -660,7 +663,8 @@ theorem wf_identity : identity.WellFormed F.set where
   c2 := by simp [Contract.C2, identity, Contract.Declares]
   c3 := by
     refine ⟨?_, ?_, ?_, ?_, fun T T' name h h' =>
-      (names_eq (mem_set.2 (Or.inl rfl)) h).trans (names_eq (mem_set.2 (Or.inl rfl)) h').symm⟩
+      (names_eq (mem_set.2 (Or.inl rfl)) h).trans (names_eq (mem_set.2 (Or.inl rfl)) h').symm,
+      by simp [identity]⟩
     · intro n hn; simp [identity] at hn
     · intro n hn; simp [identity] at hn
     · intro n hn; simp [identity] at hn
@@ -712,7 +716,8 @@ theorem wf_contract : F.contract.WellFormed F.set where
       cases h
   c3 := by
     refine ⟨fun n hn => ?_, fun n hn h => ?_, ?_, fun d hd _ => ?_, fun T T' name h h' =>
-      (names_eq (mem_set.2 (Or.inr rfl)) h).trans (names_eq (mem_set.2 (Or.inr rfl)) h').symm⟩
+      (names_eq (mem_set.2 (Or.inr rfl)) h).trans (names_eq (mem_set.2 (Or.inr rfl)) h').symm,
+      fun n hn m hm e => ?_⟩
     · obtain ⟨a, ha, rfl⟩ := List.mem_map.1 hn
       obtain ⟨h1, h2, h3, h4, h5, h6⟩ := hF.origin a ha
       refine ⟨⟨fun l hl => ?_, fun l hl => ?_, h3, fun x hx => ?_⟩, fun v => ⟨h5 v, h6 v⟩⟩
@@ -733,6 +738,13 @@ theorem wf_contract : F.contract.WellFormed F.set where
     · obtain ⟨f, hf, rfl⟩ := List.mem_map.1 hd
       exact ⟨⟨f.origin, f.origin, [⟨Pred.decl f.origin f.pred, false, false, false, false, f.origin, false, none⟩],
         [], []⟩, rfl, f.pred, ⟨_, List.mem_singleton_self _, rfl⟩, F.text, rfl⟩
+    · obtain ⟨a, ha, rfl⟩ := List.mem_map.1 hn
+      obtain ⟨b, hb, rfl⟩ := List.mem_map.1 hm
+      have h1 := List.map_injective_iff.2 FLit.lit_inj (congrArg Imp.head e)
+      have h2 := List.map_injective_iff.2 FLit.lit_inj (congrArg Imp.body e)
+      have e3 : a.imp.guards = b.imp.guards := congrArg Imp.guards e
+      rw [List.inj_on_of_nodup_map hF.once ha hb (by simp only [h1, h2, e3])]
+      exact .refl _
   c4 := by
     intro n hn l hl
     obtain ⟨a, ha, rfl⟩ := List.mem_map.1 hn

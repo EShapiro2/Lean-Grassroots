@@ -522,6 +522,16 @@ def created(H, B, G):
     return {l[2][0] for l in H if G and l[2] and l[2][0] not in G and l[2][0] not in inside}
 
 
+def check_once(imps):
+    """C3: an implication has one origin, so a contract has no implication twice: the same head, body, guards and pairs."""
+    seen = {}
+    for n, act, H, B, G, one in imps:
+        key = n, *(frozenset((l[0], l[1], tuple(l[2])) for l in s) for s in (H, B)), frozenset(G), frozenset(one)
+        if key in seen:
+            fail('C3, one implication in two acts', n, seen[key], 'and', act)
+        seen.setdefault(key, act)
+
+
 def check_implications(imps):
     of = collections.defaultdict(list)
     for i in imps:
@@ -832,6 +842,7 @@ if __name__ == '__main__':
     print(len(ALL), 'contracts,', sum(len(c.voc) for c in ALL.values()), 'phrases')
     if len(sys.argv) > 2:
         imps = list(implications(sys.argv[2]))
+        check_once(imps)
         check_implications(imps)
         listed = {tuple(l.rstrip('\n').rsplit(': ', 1)) for l in open(ROLES) if l.strip()} if os.path.exists(ROLES) else set()
         found = check_roles(imps, listed)

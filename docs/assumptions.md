@@ -46,6 +46,7 @@ The Digital contract of each of these contracts failed in the same way.  With co
 | C1: the head literals of a supercontract's predicates are of one of its implications | A, of the 8 implications with such a literal | holds with the pragma of Cancel corrected |
 | C2: a contract declares `person`, or it has a supercontract | A | holds |
 | C3: an implication has an origin, and an introductory one is its origin | S | holds |
+| C3: an implication has one origin, and so is in one named act | S | holds: no contract has an implication twice |
 | C3: the implications of a named act have the same agents, pairs and created agents | S | holds: each named act has one implication (Calculus T33, 2027-01-01 20:54 UTC) |
 | C3: distinct names of predicates | A | **fails in Auction** |
 | C4 | S | holds |

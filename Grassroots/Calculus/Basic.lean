@@ -788,6 +788,48 @@ theorem named_one (hG : G.C3 𝒢) (h : D ∈ G.named C) : C.OneNamed D := by
     · simpa only [withUndertakings_creates] using h3 x
     · simpa only [withUndertakings_headVars, withUndertakings_vars, withUndertakings_ty] using h4
 
+/-- With the undertakings of the agents that they create, two different implications are different. -/
+theorem withUndertakings_inj (h : G.withUndertakings C = G.withUndertakings D) : C = D := by
+  classical
+  obtain ⟨Hc, B, Q, t, o⟩ := C
+  obtain ⟨Hd, B', Q', t', o'⟩ := D
+  simp only [withUndertakings, Imp.mk.injEq] at h
+  obtain ⟨h1, rfl, rfl, rfl, rfl⟩ := h
+  let P : Var → Bool := fun x => decide (Q ≠ [] ∧ x ∉ Q ∧ x ∉ Imp.bodyVars (⟨[], B, Q, t, o⟩ : Imp TS))
+  have key : ∀ H : List HLit, Imp.createdList (⟨H, B, Q, t, o⟩ : Imp TS) = (H.map fun l => l.agent).filter P := by
+    intro H
+    refine List.filter_congr fun x hx => decide_eq_decide.2 ?_
+    obtain ⟨l, hl, rfl⟩ := List.mem_map.1 hx
+    exact ⟨fun ⟨a, _, b, c⟩ => ⟨a, b, c⟩, fun ⟨a, b, c⟩ => ⟨a, Or.inl ⟨l, hl, rfl⟩, b, c⟩⟩
+  have len : ∀ H : List HLit, ((Imp.createdList (⟨H, B, Q, t, o⟩ : Imp TS)).flatMap
+      fun x => (G.text :: G.supers).map (undLit x)).length =
+      ((H.map fun l => l.agent).filter P).length * (G.supers.length + 1) := by
+    intro H; simp [key, List.length_flatMap]
+  have le : ∀ H a : List HLit, ((H.map fun l => l.agent).filter P).length ≤
+      (((H ++ a).map fun l => l.agent).filter P).length := by intro H a; simp
+  have hl := congrArg List.length h1
+  rw [List.length_append, List.length_append, len, len] at hl
+  have e : Hc = Hd := by
+    rcases List.append_eq_append_iff.1 h1 with ⟨a, rfl, -⟩ | ⟨a, rfl, -⟩
+    · have := Nat.mul_le_mul_right (G.supers.length + 1) (le Hc a)
+      rw [List.length_append] at hl
+      rw [List.eq_nil_of_length_eq_zero (by omega : a.length = 0), List.append_nil]
+    · have := Nat.mul_le_mul_right (G.supers.length + 1) (le Hd a)
+      rw [List.length_append] at hl
+      rw [List.eq_nil_of_length_eq_zero (by omega : a.length = 0), List.append_nil]
+  rw [e]
+
+/-- "Each implication `C` of `G` has one origin": two implications of one named act have the same named act. -/
+theorem named_named (hG : G.C3 𝒢) (h : D ∈ G.named C) : G.named D = G.named C := by
+  have key : ∀ {C D : Imp TS}, D ∈ G.named C → G.named D ⊆ G.named C := by
+    rintro C D (rfl | ⟨n, hn, m, hm, hs, rfl, rfl⟩) E hE
+    · exact hE
+    · rcases hE with rfl | ⟨n', hn', m', hm', hs', e, rfl⟩
+      · exact Or.inr ⟨n, hn, m, hm, hs, rfl, rfl⟩
+      · have h1 := hG.2.2.2.2.2 m hm n' hn' (withUndertakings_inj e)
+        exact Or.inr ⟨n, hn, m', hm', ⟨hs.1.trans (h1.1.trans hs'.1), hs.2.trans (h1.2.trans hs'.2)⟩, rfl, rfl⟩
+  exact (key h).antisymm (key (named_symm h))
+
 /-- A named act has finitely many implications. -/
 theorem named_finite (G : Contract TS) (C : Imp TS) : (G.named C).Finite := by
   refine ((Set.finite_singleton C).union ((G.imps.finite_toSet).image fun n => G.withUndertakings n.imp)).subset ?_

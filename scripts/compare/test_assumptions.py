@@ -114,6 +114,14 @@ case('a predicate with an underscore in a term', ('Alice is a person, First a nu
      ['kept(Alice,First) <- guarded by Alice.']), ('Alice is a person, First a number.', DONE,
      ['kept(Alice,meeting_day(First)), finished(Alice) <- guarded by Alice.']), [])
 
+# ChatGPT's review of the Calculus of 2027-01-01, pull request 436: one implication in two named acts
+ONCE = 'C3, one implication in two acts'
+START3 = 'started(Alice) <- person(Alice), ~started(Alice) guarded by Alice.'
+START4 = 'started(Alice) <- ~started(Alice), person(Alice) guarded by Alice.'
+START5 = 'started(Alice) <- person(Alice) guarded by Alice.'
+case('one implication in two acts', ('Alice is a person.', 'x has started = started(x)', [START3, START4]), None, [ONCE])
+case('two implications of one head', ('Alice is a person.', 'x has started = started(x)', [START3, START5]), None, [])
+
 # the fault of Guardians:3, Unfriend, of 2026-12-30 (CSSN T25), and that of Warded Groups:3, Ward add
 WARDS = ('Alice and Bob are persons, Wendy and Will wards.', 'x is a ward = ward(x); y is a guardian of x = guardian(y,x); x and y are friends = friend(x,y)')
 CREATE = 'ward(Wendy), guardian(Alice,Wendy), friend(Alice,Wendy), friend(Wendy,Alice) <- person(Alice) guarded by Alice.'

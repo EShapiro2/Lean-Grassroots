@@ -189,7 +189,7 @@ theorem wf_withAcquaint {T : String} (hT : T = TA ∨ T = TE ∨ T = TB) : (with
       exact Or.inl fun l hl => Or.inl (hh l hl)
   c2 := by simp [Contract.C2, withAcquaint, Contract.Declares, kn]
   c3 := by
-    refine ⟨?_, ?_, ?_, ?_, fun T₁ T₂ name h h' => distinct T₁ T₂ name h h' hT⟩
+    refine ⟨?_, ?_, ?_, ?_, fun T₁ T₂ name h h' => distinct T₁ T₂ name h h' hT, ?_⟩
     · intro n hn; simp [withAcquaint] at hn; subst hn
       exact ⟨Imp.Augments.refl _, fun _ => Iff.rfl⟩
     · intro n hn _; simp [withAcquaint] at hn; subst hn
@@ -199,6 +199,10 @@ theorem wf_withAcquaint {T : String} (hT : T = TA ∨ T = TE ∨ T = TB) : (with
       rw [hn, hm]
     · intro d hd _; simp [withAcquaint] at hd; subst hd
       exact ⟨withAcquaint TA, rfl, "knows", declares_kn TA, T, rfl⟩
+    · intro n hn m hm _
+      simp only [withAcquaint, List.mem_cons, List.not_mem_nil, or_false] at hn hm
+      rw [hn, hm]
+      exact ⟨rfl, rfl⟩
   c4 := by
     intro n hn l hl; simp [withAcquaint] at hn; subst hn
     simp [acquaint, knImp, aAtom] at hl
@@ -217,7 +221,7 @@ theorem wf_inherited : ContractSet.WellFormed 𝒢 where
         c1 := by simp [Contract.C1, identity]
         c2 := by simp [Contract.C2, identity, Contract.Declares]
         c3 := by
-          refine ⟨by simp [identity], by simp [identity], by simp [identity], ?_, ?_⟩
+          refine ⟨by simp [identity], by simp [identity], by simp [identity], ?_, ?_, by simp [identity]⟩
           · intro d hd hp; simp [identity] at hd; subst hd; simp at hp
           · rintro T T' name (⟨d, hd, hp⟩ | ⟨K, ⟨-, hs⟩, -⟩)
             · simp [identity] at hd; subst hd; simp at hp

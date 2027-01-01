@@ -2,7 +2,7 @@
 
 The Lean 4 formalisation of the Grassroots papers.  `CLAUDE.md` has the rules of this repo, and `docs/decisions.md` how each definition is written in Lean.
 
-Check: `sh scripts/check.sh`.
+Check: `sh scripts/check.sh`; `sh scripts/check.sh part` checks all but IVMAT and CSSN over it, while the proofs of IVMAT are brought to its new protocol.
 
 ## Grassroots Contracts Calculus
 

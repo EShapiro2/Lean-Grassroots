@@ -76,21 +76,24 @@ theorem Agree.created (h : a.Agree b) : a.created W = b.created W := by
   refine exists_congr (fun x => and_congr_right (fun hx => ?_))
   rw [h.2.2 x (Imp.agents_subset_vars hx.2.1)]
 
+/-- The head of an implication, with two values that agree on its variables. -/
+theorem withImp_head {D : Imp TS} {S : Sig TS} (hv : ∀ v ∈ D.headVars, a.val v = b.val v) :
+    (a.withImp D).head W S = (b.withImp D).head W S := by
+  simp only [Act.head, withImp]
+  congr 1
+  refine List.map_congr_left fun l hl => ?_
+  simp only [Act.bodyLit, hv _ ⟨l, hl, Or.inl rfl⟩]
+  congr 2
+  refine List.map_congr_left (fun t ht => Tm.bind_congr (fun o ho => ?_))
+  cases o with
+  | none => rfl
+  | some v => simp only [bodyVal, hv v ⟨l, hl, Or.inr ⟨t, ht, ho⟩⟩]
+
 theorem Agree.volition (hS : ContractSet.WellFormed 𝒢) (hG : a.contract ∈ 𝒢) (h : a.Agree b) (S : Sig TS) :
     a.volition W S = b.volition W S := by
-  have key : ∀ D ∈ a.contract.named a.imp, (a.withImp D).head W S = (b.withImp D).head W S := by
-    intro D hD
-    have h1 := Contract.named_one (hS.wf _ hG).c3 (Contract.named_symm hD)
-    simp only [Act.head, withImp]
-    congr 1
-    refine List.map_congr_left fun l hl => ?_
-    have hv : ∀ v ∈ D.headVars, a.val v = b.val v := fun v hv => h.2.2 v (h1.head v hv).1
-    simp only [Act.bodyLit, hv _ ⟨l, hl, Or.inl rfl⟩]
-    congr 2
-    refine List.map_congr_left (fun t ht => Tm.bind_congr (fun o ho => ?_))
-    cases o with
-    | none => rfl
-    | some v => simp only [bodyVal, hv v ⟨l, hl, Or.inr ⟨t, ht, ho⟩⟩]
+  have key : ∀ D ∈ a.contract.named a.imp, (a.withImp D).head W S = (b.withImp D).head W S := fun D hD =>
+    withImp_head fun v hv => h.2.2 v
+      ((Contract.named_one (hS.wf _ hG).c3 (Contract.named_symm hD)).head v hv).1
   simp only [Act.volition, ← h.1, ← h.2.1, h.participants, Volition.mk.injEq, true_and]
   ext l
   exact exists_congr fun D => and_congr_right fun hD => by rw [key D hD]
@@ -260,6 +263,25 @@ theorem Alternative.participants (hS : ContractSet.WellFormed 𝒢) (h : Alterna
     exact ⟨x, ((key _ hn).agents x hx).1, by rw [e x hx]⟩
   · rintro ⟨x, hx, rfl⟩
     exact ⟨x, e' x hx, by rw [e x (e' x hx)]⟩
+
+/-- Two alternatives have one volition, by C3: each implication has one origin, and each variable of the heads of a
+named act is an argument of it. -/
+theorem Alternative.volition (hS : ContractSet.WellFormed 𝒢) (h : Alternative W 𝒢 a b) :
+    a.volition W (sig 𝒢) = b.volition W (sig 𝒢) := by
+  have hp := h.participants hS
+  obtain ⟨-, -, a', b', h1, ha, h2, hb, hc, hn, hn'⟩ := h
+  have hw := (hS.wf _ ha.mem).c3
+  have e := Contract.named_named hw hn
+  have hp' : a'.participants W = b'.participants W := h1.participants.symm.trans (hp.trans h2.participants)
+  rw [h1.volition, h2.volition]
+  have key : ∀ D ∈ a'.contract.named a'.imp, (a'.withImp D).head W (sig 𝒢) = (b'.withImp D).head W (sig 𝒢) :=
+    fun D hD => withImp_head fun v hv => hn' v fun D' hD' => by
+      have h1 := Contract.named_one hw (Contract.named_named hw hD ▸ hD' : D' ∈ a'.contract.named D)
+      have h2 := Contract.named_one hw (Contract.named_symm hD)
+      exact ⟨(h1.head v hv).1, (h1.head v hv).2.trans (h2.head v hv).2.symm⟩
+  simp only [Act.volition, ← hc, e, hp', Volition.mk.injEq, true_and]
+  ext l
+  exact exists_congr fun D => and_congr_right fun hD => by rw [key D (e ▸ hD)]
 
 theorem Alternative.contract (h : Alternative W 𝒢 a b) : a.contract = b.contract := by
   obtain ⟨-, -, c, d, h1, -, h3, -, h5, -⟩ := h

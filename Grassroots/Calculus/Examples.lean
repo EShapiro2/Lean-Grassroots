@@ -541,7 +541,7 @@ theorem wf_identity : identity.WellFormed 𝒢 where
   c1 := by simp [Contract.C1, identity]
   c2 := by simp [Contract.C2, identity, Contract.Declares]
   c3 := by
-    refine ⟨?_, ?_, ?_, ?_, ?_⟩
+    refine ⟨?_, ?_, ?_, ?_, ?_, by simp [identity]⟩
     · intro n hn; simp [identity] at hn
     · intro n hn; simp [identity] at hn
     · intro n hn; simp [identity] at hn
@@ -573,7 +573,7 @@ theorem wf_acquaintance : acquaintance.WellFormed 𝒢 where
       · exact Or.inl fun l hl => Or.inl ((head_introduce hl).1 ▸ acq_knows)
   c2 := by simp [Contract.C2, acquaintance, Contract.Declares, knows]
   c3 := by
-    refine ⟨?_, ?_, ?_, ?_, ?_⟩
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
     · intro n hn; simp [acquaintance, own] at hn
       rcases hn with rfl | rfl <;> exact ⟨Imp.Augments.refl _, fun _ => Iff.rfl⟩
     · intro n hn hi; simp [acquaintance, own] at hn
@@ -585,6 +585,11 @@ theorem wf_acquaintance : acquaintance.WellFormed 𝒢 where
     · intro d hd _; simp [acquaintance] at hd; subst hd
       exact ⟨acquaintance, rfl, "knows", acq_knows, TA, rfl⟩
     · exact distinct_names acquaintance (mem_𝒢.2 (Or.inr (Or.inl rfl)))
+    · intro n hn m hm e
+      simp only [acquaintance, own, List.mem_cons, List.not_mem_nil, or_false] at hn hm
+      have e := congrArg (fun C : Imp _ => (C.head.length, C.body.length, C.guards.length)) e
+      rcases hn with rfl | rfl <;> rcases hm with rfl | rfl <;>
+        first | exact ⟨rfl, rfl⟩ | (exact absurd e (by decide))
   c4 := by
     intro n hn l hl; simp [acquaintance, own] at hn
     rcases hn with rfl | rfl
@@ -618,7 +623,7 @@ theorem wf_friendship : friendship.WellFormed 𝒢 where
       · exact Or.inl fun l hl => Or.inl ((head_unfriend hl).1 ▸ fr_friend)
   c2 := by simp [Contract.C2, friendship, Contract.Declares, friend]
   c3 := by
-    refine ⟨?_, ?_, ?_, ?_, ?_⟩
+    refine ⟨?_, ?_, ?_, ?_, ?_, ?_⟩
     · intro n hn; simp [friendship, own] at hn
       rcases hn with rfl | rfl <;> exact ⟨Imp.Augments.refl _, fun _ => Iff.rfl⟩
     · intro n hn hi; simp [friendship, own] at hn
@@ -630,6 +635,11 @@ theorem wf_friendship : friendship.WellFormed 𝒢 where
     · intro d hd _; simp [friendship] at hd; subst hd
       exact ⟨friendship, rfl, "friend", fr_friend, TF, rfl⟩
     · exact distinct_names friendship (mem_𝒢.2 (Or.inr (Or.inr rfl)))
+    · intro n hn m hm e
+      simp only [friendship, own, List.mem_cons, List.not_mem_nil, or_false] at hn hm
+      have e := congrArg (fun C : Imp _ => (C.head.length, C.body.length, C.guards.length)) e
+      rcases hn with rfl | rfl <;> rcases hm with rfl | rfl <;>
+        first | exact ⟨rfl, rfl⟩ | (exact absurd e (by decide))
   c4 := by
     intro n hn l hl; simp [friendship, own] at hn
     rcases hn with rfl | rfl
