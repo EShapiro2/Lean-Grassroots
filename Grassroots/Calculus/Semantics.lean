@@ -247,7 +247,8 @@ def OneArgs (a b : Act TS Ag) : Prop :=
 alternative of itself."
 Difference: reading.  Decision 232. -/
 def Alternative (𝒢 : Set (Contract TS)) (a b : Act TS Ag) : Prop :=
-  ∃ a' b', a.Same W (sig 𝒢) a' ∧ a'.IsAct W 𝒢 ∧ b.Same W (sig 𝒢) b' ∧ b'.IsAct W 𝒢 ∧ a'.OneArgs b'
+  a.IsAct W 𝒢 ∧ b.IsAct W 𝒢 ∧
+    ∃ a' b', a.Same W (sig 𝒢) a' ∧ a'.IsAct W 𝒢 ∧ b.Same W (sig 𝒢) b' ∧ b'.IsAct W 𝒢 ∧ a'.OneArgs b'
 
 end Act
 

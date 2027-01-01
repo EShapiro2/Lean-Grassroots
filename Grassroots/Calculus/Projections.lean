@@ -40,16 +40,11 @@ theorem PartEq.undertaken {G : Contract TS} {c c' : Config Ag} (h : PartEq 𝒢 
 /-- No local state has an atom of `person`. -/
 def NoPerson (c : Config Ag) : Prop := ∀ p, ∀ A ∈ c p, A.pred ≠ Pred.person
 
-/-- Whether an atom is true in the model of `p` depends on the atoms of its predicate in `c_p`. -/
-theorem TrueIn.congr {S : Sig TS} {c c' : Config Ag} {p : Ag} {s : Atom (Tm (Option Ag))}
-    (h : ∀ A : GAtom Ag, A.pred = s.pred → (A ∈ c p ↔ A ∈ c' p))
-    (ht : TrueIn S (model W S c p) s) : TrueIn S (model W S c' p) s := by
-  have key : ∀ a ∈ model W S c p, a.pred = s.pred → a ∈ model W S c' p := by
-    intro a ha hp
-    exact ha.imp (h a hp).1 id
-  rcases ht with ⟨a, ha, hi⟩ | ⟨hc, a, ha, hp, hr⟩
-  · exact Or.inl ⟨a, key a ha hi.1.symm, hi⟩
-  · exact Or.inr ⟨hc, a, key a ha hp.symm, hp, hr⟩
+/-- Whether an atom is true in a set of ground atoms depends on the atoms of its predicate. -/
+theorem TrueIn.congr {M M' : Set (GAtom Ag)} {s : Atom (Tm (Option Ag))}
+    (h : ∀ A ∈ M, A.pred = s.pred → A ∈ M') (ht : TrueIn M s) : TrueIn M' s := by
+  obtain ⟨a, ha, hi⟩ := ht
+  exact ⟨a, h a ha hi.1.symm, hi⟩
 
 /-! ## The heads and the bodies of the acts of a contract -/
 
@@ -95,15 +90,21 @@ theorem TrueAt.partEq {G : Contract TS} (hG : G ∈ 𝒢) {c c' : Config Ag} (hp
     (ht : TrueAt W (sig 𝒢) c p s) : TrueAt W (sig 𝒢) c' p s := by
   have hbase : ∀ s : Atom (Tm (Option Ag)),
       (G.HasPred 𝒢 s.pred ∨ s.pred = Pred.undertake ∨ s.pred = Pred.person) →
-      TrueBase W (sig 𝒢) c p s → TrueBase W (sig 𝒢) c' p s := by
-    rintro s hs (⟨hp, h⟩ | ⟨hcomp, a, rfl, h⟩)
-    · refine Or.inl ⟨hp, TrueIn.congr (fun A hA => ?_) h⟩
+      TrueIn (base W (sig 𝒢) c p) s → TrueIn (base W (sig 𝒢) c' p) s := by
+    intro s hs
+    refine TrueIn.congr fun a ha hp => ?_
+    rw [← hp] at hs
+    have hloc : ∀ A : GAtom Ag, A.pred = a.pred → (A ∈ c p ↔ A ∈ c' p) := by
+      intro A hA
       rcases hs with hs | hs | hs
       · exact hpe p A (Or.inl (hA ▸ hs))
       · exact hpe p A (Or.inr (hA.trans hs))
       · exact ⟨fun h1 => absurd (hA.trans hs) (hc p A h1),
           fun h1 => absurd (hA.trans hs) (hc' p A h1)⟩
-    · refine Or.inr ⟨hcomp, a, rfl, ?_⟩
+    rcases ha with ha | ⟨h1, b, hb, hbp, h2⟩ | ⟨hcomp, h⟩
+    · exact Or.inl (ha.imp (hloc a rfl).1 id)
+    · exact Or.inr (Or.inl ⟨h1, b, (hloc b hbp).1 hb, hbp, h2⟩)
+    · refine Or.inr (Or.inr ⟨hcomp, ?_⟩)
       have hs' : G.HasPred 𝒢 a.pred ∧ a.pred ≠ Pred.person := by
         have hne : a.pred ≠ Pred.person := fun h =>
           sig_primitive_not_computable hS.wf (Or.inl h) hcomp
@@ -113,9 +114,9 @@ theorem TrueAt.partEq {G : Contract TS} (hG : G ∈ 𝒢) {c c' : Config Ag} (hp
         · exact absurd hs hne
       obtain ⟨K, hK, d, hd, hdp, hdc⟩ := hcomp
       refine (hS.comp_local K hK p a (c p) (c' p) ⟨d, hd, hdp, hdc⟩ (fun b hb => ?_)).1 h
-      have hdp' : d.pred = a.pred := hdp
-      exact hpe p b (Or.inl (Contract.HasPred.of_declares hS hG hK hd (hdp' ▸ hs'.2)
-        (hdp' ▸ hs'.1) hb))
+      exact hpe p b (Or.inl (Contract.HasPred.of_declares hS hG hK hd (hdp ▸ hs'.2)
+        (hdp ▸ hs'.1) hb))
+  rw [trueAt_iff] at ht ⊢
   rcases ht with ht | ⟨cl, hcl, g, h1, h2, h3, h4⟩
   · exact Or.inl (hbase s hs ht)
   · refine Or.inr ⟨cl, hcl, g, h1, h2, h3, fun b hb => hbase _ ?_ (h4 b hb)⟩
@@ -561,7 +562,7 @@ noncomputable def gList (k : ℕ) : List Ag :=
 def gVol (k : ℕ) : Volition TS Ag :=
   match s k with
   | some a => a.volition W S
-  | none => ⟨⟨∅, ∅, ∅⟩, ∅, ∅⟩
+  | none => ⟨∅, ∅, ∅⟩
 
 /-- Before transition `n` the run has taken `k` acts, and `j` guards of the next act have willed
 its volition. -/
@@ -888,26 +889,30 @@ include hS hcl hacts hall
 /-- "We show that `r` is correct." -/
 theorem correct_of_mState (r : Run W 𝒢 P) (hst : ∀ n, r.state n = mState W (sig 𝒢) s n)
     (hlab : r.label = mLabel W (sig 𝒢) s) : r.Correct := by
-  intro g n0 hen
+  intro g Q n0 hen
   by_contra hno
   push Not at hno
+  have hen' : ∀ m, n0 ≤ m → ∃ b, Act.Alternative W 𝒢 g b ∧ MayBeTaken W 𝒢 P (r.state m) b ∧
+      b.guards W = Q := fun m hm => by
+    obtain ⟨b, h1, h2⟩ := hen m hm
+    exact h1.instance_ h2
   obtain ⟨n1, hn1, hz1⟩ := exists_zero W s n0
   -- "In a state of the suffix in which every `W_p` is empty, an act that may be taken has no guard."
-  have hg0 : g.imp.guards = [] := by
-    by_contra hne
-    obtain ⟨x, hx⟩ := List.exists_mem_of_ne_nil _ hne
-    have hw := (hen n1 hn1).willed _ ⟨x, hx, rfl⟩
+  have hQ : Q = ∅ := by
+    obtain ⟨b, -, h2, rfl⟩ := hen' n1 hn1
+    refine Set.eq_empty_iff_forall_notMem.2 fun q hq => ?_
+    have hw := h2.willed q hq
     rw [hst n1] at hw
     obtain ⟨m, hm, -⟩ := hw
     rw [hz1] at hm
     exact Nat.not_lt_zero m hm
-  have hact := (hen n1 hn1).isAct
+  have hact : g.IsAct W 𝒢 := (hen' n1 hn1).choose_spec.1.1
   have hGm : g.contract ∈ 𝒢 := hact.mem
   -- "The part at `G` of each configuration of a suffix of `r_G` is the part at `G` of such a
   -- state of `r`."
   obtain ⟨rG, hcorr, hproj⟩ := hall _ hGm
   obtain ⟨nG, hnG, -⟩ := part_inv hS hacts rG hproj (mach W s n1).1
-  obtain ⟨n, hn, b, htk, hsame⟩ := hcorr g nG (fun n hn => by
+  obtain ⟨n, hn, b, htk, hsame⟩ := hcorr g ∅ nG (fun n hn => by
     have hmono := cnt_mono (sel := actSel W 𝒢 g.contract) (l := rG.label) hn
     obtain ⟨n', hn', hc'⟩ : ∃ n', n1 ≤ n' ∧
         cnt (projSel W 𝒢 g.contract) s (mach W s n').1 =
@@ -932,21 +937,26 @@ theorem correct_of_mState (r : Run W 𝒢 P) (hst : ∀ n, r.state n = mState W 
           show cnt (projSel W 𝒢 g.contract) s (j + 1) = _
           rw [cnt_succ_of_kept hkj, hcj]
           omega
-    have hmt := hen n' (hn1.trans hn')
+    obtain ⟨b, halt, hmt, hbQ⟩ := hen' n' (hn1.trans hn')
+    rw [hQ] at hbQ
     have hr := hmt.ready
     rw [hst n'] at hr
     obtain ⟨n2, hn2, hpe2⟩ := part_inv hS hacts rG hproj (mach W s n').1
-    refine ⟨hact, hmt.parts, ?_, ?_⟩
-    · refine Ready.of_partEq hS hact (hpe2.trans (rG.partEq_of_cnt_eq' hS _ (hn2.trans hc')))
+    refine ⟨b, halt, b, .refl b _, ⟨hmt.isAct, hmt.parts, ?_, ?_⟩, hbQ⟩
+    · refine Ready.of_partEq hS hmt.isAct
+        (halt.contract ▸ hpe2.trans (rG.partEq_of_cnt_eq' hS _ (hn2.trans hc')))
         (confSeq_noPerson hS hacts _) (rG.noPerson hS.wf n) hr ?_
       rintro p ⟨x, hc, -⟩
-      exact absurd hg0 hc.1
-    · rintro q ⟨x, hx, -⟩
-      rw [hg0] at hx
-      cases hx)
+      obtain ⟨y, hy⟩ := List.exists_mem_of_ne_nil _ hc.1
+      have : W.agentOf (b.val y) ∈ b.guards W := ⟨y, hy, rfl⟩
+      rw [hbQ] at this
+      exact this.elim
+    · intro q hq
+      rw [hbQ] at hq
+      exact hq.elim)
   -- "The act `g` is of `G`, so it is in the projection on `G`.  The run `r` does not take it in its
   -- suffix, so `r_G` does not take it in its suffix."
-  have hin : InProjection W 𝒢 g.contract b := Or.inl (Or.inl hsame.1.symm)
+  have hin : InProjection W 𝒢 g.contract b := Or.inl (Or.inl hsame.contract.symm)
   have h1 : subseq (actSel W 𝒢 g.contract) rG.label
       (cnt (actSel W 𝒢 g.contract) rG.label n) = some b := subseq_cnt htk (actSel_act hin)
   rw [← projection_speechActs, ← hproj] at h1

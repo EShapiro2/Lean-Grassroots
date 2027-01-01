@@ -241,7 +241,7 @@ theorem Act.produce_functional_aux {c : Config Ag} {a : Act TS Ag} (h : a.IsAct 
       · rcases hbody hc with hb | hb
         · have hb' : a.bodyLit W ⟨true, l0.agent, ⟨l0.atom.pred, ts0 ++ [Tm.leaf none]⟩⟩ ∈
               a.body W := Act.mem_body_merged.2 ⟨_, hb, rfl⟩
-          exact hcond _ hb' e_ag rfl (trueAt_of_mem (A := B) (hwf.w1.1 l0 hl0) hB1 (hpat B hpred hBa))
+          exact hcond _ hb' e_ag rfl (trueAt_of_mem (A := B) hB1 (hpat B hpred hBa))
         · obtain ⟨g, hg, hg', -⟩ := Imp.mem_merge_head.1 hb
           have hb' : a.bodyLit W ⟨true, l0.agent, ⟨l0.atom.pred, ts0 ++ [Tm.leaf none]⟩⟩ ∈
               a.head W (sig 𝒢) := by

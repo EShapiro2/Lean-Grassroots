@@ -336,7 +336,7 @@ theorem mF : friendship ∈ 𝒢 := mem_𝒢.2 (Or.inr (Or.inr rfl))
 theorem und_will {s : State TS ℕ} {K : Contract TS} (hK : K ∈ 𝒢) {x : ℕ} (hx : x ∈ P)
     (pers : W.person x) (hn : (x, (undertakeAct K x).volition W (sig 𝒢)) ∉ s.wills) :
     Step W 𝒢 P s (.will x ((undertakeAct K x).volition W (sig 𝒢))) (willS s x (undertakeAct K x)) :=
-  will_step (undertakeAct_isAct wf_𝒢 hK x) (undertakeAct_volition_over wf_𝒢 K hx)
+  will_step (undertakeAct_isAct wf_𝒢 hK x) (undertakeAct_volition_over wf_𝒢 hK hx)
     (by rw [undertakeAct_guards]; rfl) pers hn
 
 theorem und_may {s : State TS ℕ} {K : Contract TS} (hK : K ∈ 𝒢) {x : ℕ} (hx : x ∈ P)

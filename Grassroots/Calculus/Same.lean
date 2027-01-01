@@ -246,7 +246,7 @@ theorem Same.mayBeTaken (hS : ContractSet.WellFormed 𝒢) (h : a.Same W (sig �
 /-- Two alternatives have the same participants. -/
 theorem Alternative.participants (hS : ContractSet.WellFormed 𝒢) (h : Alternative W 𝒢 a b) :
     a.participants W = b.participants W := by
-  obtain ⟨a', b', h1, ha, h2, hb, hc, hn, hv⟩ := h
+  obtain ⟨-, -, a', b', h1, ha, h2, hb, hc, hn, hv⟩ := h
   rw [h1.participants, h2.participants]
   have hw := (hS.wf _ ha.mem).c3
   have key : ∀ D ∈ a'.contract.named a'.imp, a'.imp.OneNamed D := fun D hD => Contract.named_one hw hD
@@ -261,13 +261,34 @@ theorem Alternative.participants (hS : ContractSet.WellFormed 𝒢) (h : Alterna
   · rintro ⟨x, hx, rfl⟩
     exact ⟨x, e' x hx, by rw [e x (e' x hx)]⟩
 
+theorem Alternative.contract (h : Alternative W 𝒢 a b) : a.contract = b.contract := by
+  obtain ⟨-, -, c, d, h1, -, h3, -, h5, -⟩ := h
+  rw [h1.contract, h3.contract, h5]
+
+theorem Alternative.of_same_left {a' : Act TS Ag} (h : Alternative W 𝒢 a b) (hs : a'.Same W (sig 𝒢) a)
+    (ha : a'.IsAct W 𝒢) : Alternative W 𝒢 a' b := by
+  obtain ⟨-, hb, c, d, h1, h2⟩ := h
+  exact ⟨ha, hb, c, d, hs.trans h1, h2⟩
+
+theorem Alternative.of_same_right {b' : Act TS Ag} (h : Alternative W 𝒢 a b) (hs : b'.Same W (sig 𝒢) b)
+    (hb : b'.IsAct W 𝒢) : Alternative W 𝒢 a b' := by
+  obtain ⟨ha, -, c, d, h1, h2, h3, h4⟩ := h
+  exact ⟨ha, hb, c, d, h1, h2, hs.trans h3, h4⟩
+
+/-- An alternative that may be taken by `Q` has a ground instance with the guards `Q` that may be taken. -/
+theorem Alternative.instance_ {s : State TS Ag} {Q : Set Ag} (h : Alternative W 𝒢 a b)
+    (hb : MayBeTakenBy W 𝒢 P s b Q) :
+    ∃ b', Alternative W 𝒢 a b' ∧ MayBeTaken W 𝒢 P s b' ∧ b'.guards W = Q := by
+  obtain ⟨b', h1, h2, h3⟩ := hb
+  exact ⟨b', h.of_same_right h1.symm h2.isAct, h2, h3⟩
+
 /-- "Each act is an alternative of itself." -/
 theorem IsAct.alternative (ha : a.IsAct W 𝒢) : Alternative W 𝒢 a a :=
-  ⟨a, a, .refl a _, ha, .refl a _, ha, rfl, Contract.named_self, fun _ _ => rfl⟩
+  ⟨ha, ha, a, a, .refl a _, ha, .refl a _, ha, rfl, Contract.named_self, fun _ _ => rfl⟩
 
-theorem IsAct.alternative_of_same (ha : a.IsAct W 𝒢) (h : a.Same W (sig 𝒢) b) :
+theorem IsAct.alternative_of_same (ha : a.IsAct W 𝒢) (hb : b.IsAct W 𝒢) (h : a.Same W (sig 𝒢) b) :
     Alternative W 𝒢 a b :=
-  ⟨a, a, .refl a _, ha, h.symm, ha, rfl, Contract.named_self, fun _ _ => rfl⟩
+  ⟨ha, hb, a, a, .refl a _, ha, h.symm, ha, rfl, Contract.named_self, fun _ _ => rfl⟩
 
 end Act
 

@@ -204,7 +204,7 @@ theorem Rep.undertake {V U db s} (h : Rep F V U db s) {p : ℕ} (hp : p ∈ V) (
         ∀ q A, A ∈ s'.conf q ↔ A ∈ s.conf q ∨ q = p ∧ A = undertakeAtom K.text := by
     intro K s hK h3 h4
     obtain ⟨s', h5, h6⟩ := reach_act (undertakeAct_isAct (W := world F) hW hK p)
-      (undertakeAct_volition_over (V := {p | p ∈ V}) hW K hp) (undertakeAct_ready hW hK h2 h3 h4) (L := [p])
+      (undertakeAct_volition_over (V := {p | p ∈ V}) hW hK hp) (undertakeAct_ready hW hK h2 h3 h4) (L := [p])
       (by rw [undertakeAct_guards]; rintro q rfl; exact List.mem_singleton_self _)
       (by rw [undertakeAct_guards]; rintro q rfl; exact Or.inl h2)
     refine ⟨s', h5, fun q A => ?_⟩

@@ -17,18 +17,6 @@ theorem forall₂_instance_up (ts : List (Tm Ag)) :
     List.Forall₂ Tm.IsInstance (ts.map (Tm.map some)) ts :=
   List.forall₂_map_left_iff.2 (List.forall₂_same.2 (fun t _ => Tm.isInstance_map_some t))
 
-theorem forall₂_append_right {α β : Type} {R : α → β → Prop} {xs : List α} {x : α} {l : List β}
-    (h : List.Forall₂ R (xs ++ [x]) l) : ∃ ys y, l = ys ++ [y] ∧ List.Forall₂ R xs ys ∧ R x y := by
-  induction xs generalizing l with
-  | nil =>
-    cases h with
-    | cons h1 h2 => cases h2; exact ⟨[], _, rfl, .nil, h1⟩
-  | cons a xs ih =>
-    cases h with
-    | cons h1 h2 =>
-      obtain ⟨ys, y, rfl, h3, h4⟩ := ih h2
-      exact ⟨_ :: ys, y, rfl, .cons h1 h3, h4⟩
-
 /-- The atoms that a head literal removes are ground, or it removes each atom of its arguments before
 the last. -/
 def Lit.Clear (S : Sig TS) (l : GLit Ag) : Prop :=
@@ -191,7 +179,7 @@ theorem Act.changes_aux {c : Config Ag} (hc : ∀ p, IsLocalState (sig 𝒢) (c 
       obtain ⟨rfl, rfl⟩ := append_singleton_inj h6
       have hbp : (a.bodyLit W b).atom.pred = B.pred := hin.1.trans (hApred.symm.trans hBp.symm)
       have hbk : (sig 𝒢).counted (a.bodyLit W b).atom.pred := by rw [hbp, hBp]; exact hk
-      refine (trueAt_primitive hS (s := (a.bodyLit W b).atom) hprim).2 ?_
+      refine (trueAt_split hS (s := (a.bodyLit W b).atom) hprim).2 ?_
       obtain ⟨g', hg1', hg2'⟩ := Act.mem_body.1 (Act.mem_body_merged.2 ⟨b, hb, rfl⟩)
       obtain ⟨ts', u, j1, j2⟩ := Act.lit_counted hS ha (Or.inr hg1') (by
         rw [← hg2'] at hbk; exact hbk)
@@ -203,8 +191,8 @@ theorem Act.changes_aux {c : Config Ag} (hc : ∀ p, IsLocalState (sig 𝒢) (c 
       · have : n = n' := const_int_inj (Tm.IsInstance.eq_of_some (t := Tm.const (.int n'))
           (by simpa [Tm.map] using h8))
         subst this
-        exact Or.inr ⟨hbk, B, Or.inl hB, hbp, xs, ts, n, k, hz, hBa, h7, hnk⟩
-    · refine trueAt_of_mem hprim (A := A) ?_ ⟨hin.1.trans hApred.symm, hAin⟩
+        exact Or.inr ⟨hbk, B, Or.inl hB, hbp, xs, ts, n, k, hz, hBa, h7, hnk, hn⟩
+    · refine trueAt_of_mem (A := A) ?_ ⟨hin.1.trans hApred.symm, hAin⟩
       change _ ∈ c (a.bodyLit W l).agent
       rw [← heq]
       have h1 := hmem l hl
@@ -222,7 +210,7 @@ theorem Act.changes_aux {c : Config Ag} (hc : ∀ p, IsLocalState (sig 𝒢) (c 
       have hx : m.agent = l.agent := Act.agent_inj hform ha.wellTyped (Or.inl ⟨m, hm, rfl⟩)
         (Or.inl ⟨l, hl, rfl⟩) hag'
       exact hno m hm hn' hx (commonInstance_of_ground a.val hp'.symm h1 h2)
-    have htrue := (trueAt_primitive hS hprim).1
+    have htrue := (trueAt_split hS hprim).1
       ((hr _ (Act.mem_body_merged.2 ⟨_, hb, rfl⟩) rfl).1 rfl)
     have hloc : ∀ A ∈ model W (sig 𝒢) c L.agent, L.atom.pred = A.pred →
         (List.Forall₂ Tm.IsInstance L.atom.args A.args ∨ (sig 𝒢).counted L.atom.pred) →
@@ -303,7 +291,7 @@ theorem Act.changes_aux {c : Config Ag} (hc : ∀ p, IsLocalState (sig 𝒢) (c 
           rw [g4, ← hAa]; exact forall₂_instance_up A.args
         · have hLc : CountsAt (sig 𝒢) L.atom A n m := ⟨hk, hAp.symm, us, hcnt n rfl, hAa⟩
           have hle : n ≤ m := by
-            rcases htrue with ⟨B, hB, hp, hi⟩ | ⟨-, B, hB, hp, ts', us', n1, m1, j1, j2, j3, j4⟩
+            rcases htrue with ⟨B, hB, hp, hi⟩ | ⟨-, B, hB, hp, ts', us', n1, m1, j1, j2, j3, j4, -⟩
             · have hB' := hloc B hB hp (Or.inl hi)
               have hi' := hi
               rw [show L.atom.args = us.map (Tm.map some) ++ [Tm.const (.int n)] from hcnt n rfl] at hi'

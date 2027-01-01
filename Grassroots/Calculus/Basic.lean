@@ -825,6 +825,13 @@ theorem volition_finite (W : World TS Ag) (S : Sig TS) (a : Act TS Ag) : (a.voli
   rw [this]
   exact Set.Finite.biUnion (Contract.named_finite _ _) fun D _ => List.finite_toSet _
 
+/-- The values of the agents of each implication of the named act are agents. -/
+theorem named_agent (hS : ContractSet.WellFormed 𝒢) (hG : a.contract ∈ 𝒢) (hC : a.contract.ImpIn a.imp)
+    (ht : a.WellTyped W) {D : Imp TS} (hD : D ∈ a.contract.named a.imp) {x : Var} (hx : x ∈ D.agents) :
+    x ∈ a.imp.agents ∧ ∃ p, a.val x = Tm.leaf p := by
+  have h := ((Contract.named_one (hS.wf _ hG).c3 (Contract.named_symm hD)).agents x hx).1
+  exact ⟨h, _, val_agent (hC.form hS hG) ht h⟩
+
 /-- The volition of an act whose named act has one implication. -/
 theorem volition_eq {S : Sig TS} (h : a.contract.named a.imp = {a.imp}) :
     a.volition W S = ⟨{a.imp.parts}, a.participants W, {l | l ∈ a.head W S}⟩ := by
@@ -854,6 +861,17 @@ theorem volition_occurs (hS : ContractSet.WellFormed 𝒢) (hG : a.contract ∈ 
     exact ⟨v, h2, hq.symm⟩
   · refine Or.inr ⟨b, hb, hn, hp, _, List.mem_map.2 ⟨t, ht', rfl⟩, ?_⟩
     exact Tm.occurs_bind.2 ⟨some v, hv', Tm.occurs_map.2 ⟨q, hq, rfl⟩⟩
+
+/-- The volition of an act is over `V` if `V` has its participants and each agent of its primitive body atoms. -/
+theorem volition_over (hS : ContractSet.WellFormed 𝒢) (hG : a.contract ∈ 𝒢) (hC : a.contract.ImpIn a.imp)
+    (ht : a.WellTyped W) {V : Set Ag} (hp : a.participants W ⊆ V)
+    (hb : ∀ b ∈ a.imp.body, b.neg = false → (sig 𝒢).primitive b.atom.pred →
+      ∀ t ∈ (a.bodyLit W b).atom.args, ∀ q, t.Occurs (some q) → q ∈ V) :
+    (a.volition W (sig 𝒢)).Over V := by
+  refine ⟨hp, fun l hl t ht' q hq => ?_⟩
+  rcases volition_occurs hS hG hC ht hl ht' hq with h | ⟨b, h1, h2, h3, t, h4, h5⟩
+  · exact hp h
+  · exact hb b h1 h2 h3 t h4 q h5
 
 end Act
 

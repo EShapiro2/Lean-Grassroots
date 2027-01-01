@@ -23,27 +23,28 @@ variable (W 𝒢 P) (σ : ℕ → Act TS Ag)
 
 open Classical in
 /-- A round considers the acts in the order of the enumeration: from the place `x.2` on, the first
-act that may be taken in the state `x.1`. -/
+act of which an alternative may be taken in the state `x.1`, with such an alternative. -/
 noncomputable def extNext (x : State TS Ag × ℕ) : Option (Act TS Ag × ℕ) :=
-  if h : ∃ k, x.2 ≤ k ∧ MayBeTaken W 𝒢 P x.1 (σ k) then some (σ (Nat.find h), Nat.find h)
+  if h : ∃ k, x.2 ≤ k ∧ ∃ b, Act.Alternative W 𝒢 (σ k) b ∧ MayBeTaken W 𝒢 P x.1 b then
+    some ((Nat.find_spec h).2.choose, Nat.find h)
   else none
 
 variable {W 𝒢 P σ}
 
 theorem extNext_some {x : State TS Ag × ℕ} {a : Act TS Ag} {k : ℕ}
     (h : extNext W 𝒢 P σ x = some (a, k)) :
-    x.2 ≤ k ∧ a = σ k ∧ MayBeTaken W 𝒢 P x.1 a ∧
-      ∀ k', x.2 ≤ k' → MayBeTaken W 𝒢 P x.1 (σ k') → k ≤ k' := by
+    x.2 ≤ k ∧ Act.Alternative W 𝒢 (σ k) a ∧ MayBeTaken W 𝒢 P x.1 a ∧
+      ∀ k', x.2 ≤ k' → (∃ b, Act.Alternative W 𝒢 (σ k') b ∧ MayBeTaken W 𝒢 P x.1 b) → k ≤ k' := by
   classical
   unfold extNext at h
   split_ifs at h with hex
   simp only [Option.some.injEq, Prod.mk.injEq] at h
   obtain ⟨rfl, rfl⟩ := h
-  exact ⟨(Nat.find_spec hex).1, rfl, (Nat.find_spec hex).2,
+  exact ⟨(Nat.find_spec hex).1, (Nat.find_spec hex).2.choose_spec.1, (Nat.find_spec hex).2.choose_spec.2,
     fun k' h1 h2 => Nat.find_min' hex ⟨h1, h2⟩⟩
 
 theorem extNext_none {x : State TS Ag × ℕ} (h : extNext W 𝒢 P σ x = none) :
-    ∀ k, x.2 ≤ k → ¬ MayBeTaken W 𝒢 P x.1 (σ k) := by
+    ∀ k, x.2 ≤ k → ¬ ∃ b, Act.Alternative W 𝒢 (σ k) b ∧ MayBeTaken W 𝒢 P x.1 b := by
   classical
   unfold extNext at h
   split_ifs at h with hex
@@ -154,23 +155,32 @@ theorem extRun_correct (hS : ContractSet.WellFormed 𝒢) {r : Run W 𝒢 P} {L 
     {hL : ∀ m, m < L → r.label m ≠ none}
     (hσ : ∀ a : Act TS Ag, a.IsAct W 𝒢 → ∀ N, ∃ k, N ≤ k ∧ a.Agree (σ k)) :
     (extRun W 𝒢 P σ r L hL).Correct := by
-  intro g n hen
+  intro g Q n hen
   by_contra hno
   push Not at hno
   -- from the transition `L + d0` on
   set d0 := n with hd0
-  have hen' : ∀ d, d0 ≤ d → MayBeTaken W 𝒢 P (extSeq W 𝒢 P σ (r.state L) d).1 g := by
+  have hen' : ∀ d, d0 ≤ d → ∃ b, Act.Alternative W 𝒢 g b ∧
+      MayBeTaken W 𝒢 P (extSeq W 𝒢 P σ (r.state L) d).1 b := by
     intro d hd
-    have := hen (L + d) (by omega)
-    rwa [extRun_state] at this
-  obtain ⟨K, hK, hσK⟩ := hσ g (hen' d0 (Nat.le_refl _)).isAct (extSeq W 𝒢 P σ (r.state L) d0).2
+    obtain ⟨b, h1, h2⟩ := hen (L + d) (by omega)
+    rw [extRun_state] at h2
+    obtain ⟨b', h3, h4, -⟩ := h1.instance_ h2
+    exact ⟨b', h3, h4⟩
+  have hg : g.IsAct W 𝒢 := (hen' d0 (Nat.le_refl _)).choose_spec.1.1
+  obtain ⟨K, hK, hσK⟩ := hσ g hg (extSeq W 𝒢 P σ (r.state L) d0).2
+  have hσg := hσK.isAct hS hg
+  have hsame := hσK.same (W := W) hS hg.mem (sig 𝒢)
   have key : ∀ j, (extSeq W 𝒢 P σ (r.state L) (d0 + j)).2 ≤ K ∧
       (extSeq W 𝒢 P σ (r.state L) d0).2 + j ≤ (extSeq W 𝒢 P σ (r.state L) (d0 + j)).2 := by
     intro j
     induction j with
     | zero => exact ⟨hK, Nat.le_refl _⟩
     | succ j ih =>
-      have he := hσK.mayBeTaken hS (hen' (d0 + j) (Nat.le_add_right _ _))
+      have he : ∃ b, Act.Alternative W 𝒢 (σ K) b ∧
+          MayBeTaken W 𝒢 P (extSeq W 𝒢 P σ (r.state L) (d0 + j)).1 b := by
+        obtain ⟨b, h1, h2⟩ := hen' (d0 + j) (Nat.le_add_right _ _)
+        exact ⟨b, h1.of_same_left hsame.symm hσg, h2⟩
       cases hn : extNext W 𝒢 P σ (extSeq W 𝒢 P σ (r.state L) (d0 + j)) with
       | none => exact absurd he (extNext_none hn K ih.1)
       | some y =>
@@ -181,7 +191,7 @@ theorem extRun_correct (hS : ContractSet.WellFormed 𝒢) {r : Run W 𝒢 P} {L 
           rintro rfl
           have hl := extRun_label (r := r) (L := L) (hL := hL) (σ := σ) (d0 + j)
           rw [hn] at hl
-          exact hno (L + (d0 + j)) (by omega) a hl ((h2 ▸ hσK : g.Agree a).same _)
+          exact hno (L + (d0 + j)) (by omega) a hl (h2.of_same_left hsame hg)
         have hseq : (extSeq W 𝒢 P σ (r.state L) (d0 + (j + 1))).2 = k + 1 := by
           show (extSeq W 𝒢 P σ (r.state L) ((d0 + j) + 1)).2 = _
           simp only [extSeq, hn]

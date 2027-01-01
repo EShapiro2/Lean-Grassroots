@@ -19,7 +19,7 @@ of `p` records, and `p`. -/
 theorem TrueAt.records {c : Config Ag} {p : Ag} {s : Atom (Tm (Option Ag))}
     (hprim : (sig 𝒢).primitive s.pred) (h : TrueAt W (sig 𝒢) c p s) {t : Tm (Option Ag)}
     (ht : t ∈ s.args) {q : Ag} (hq : t.Occurs (some q)) : Records (c p) q ∨ q = p := by
-  obtain ⟨A, hA, -, h1⟩ := ((trueAt_primitive hS hprim).1 h).agents
+  obtain ⟨A, hA, -, h1⟩ := h.agents hS hprim
   obtain ⟨u, hu, hocc⟩ := h1 t ht q hq
   rcases hA with h1 | ⟨-, hargs⟩ | ⟨-, -, hargs⟩
   · exact Or.inl ⟨A, h1, u, hu, hocc⟩

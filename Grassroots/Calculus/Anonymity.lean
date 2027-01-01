@@ -82,7 +82,7 @@ def permConf (σ : Equiv.Perm Ag) (c : Config Ag) : Config Ag :=
 
 /-- A volition under `σ`. -/
 def Volition.perm (σ : Ag → Ag) (i : Volition TS Ag) : Volition TS Ag :=
-  ⟨i.imp, σ '' i.parts, permLit σ '' i.head⟩
+  ⟨i.named, σ '' i.parts, permLit σ '' i.head⟩
 
 theorem Volition.perm_cancel {σ τ : Ag → Ag} (h : ∀ a, τ (σ a) = a) (i : Volition TS Ag) :
     (i.perm σ).perm τ = i := by
@@ -142,20 +142,23 @@ theorem State.perm_initial (σ : Equiv.Perm Ag) :
 /-! ## The ground instance `σ ∘ g` -/
 
 section ActFacts
-variable {W : World TS Ag} (σ : Ag → Ag) {a : Act TS Ag} (hf : a.imp.Form) (ht : a.WellTyped W)
-include hf ht
+variable {W : World TS Ag} (σ : Ag → Ag) {a : Act TS Ag}
 
-theorem Act.perm_agentOf {x : Var} (hx : x ∈ a.imp.agents) :
+section
+variable (hv : ∀ x ∈ a.imp.agents, ∃ p, a.val x = Tm.leaf p)
+include hv
+
+theorem Act.perm_agentOf' {x : Var} (hx : x ∈ a.imp.agents) :
     W.agentOf (Tm.map σ (a.val x)) = σ (W.agentOf (a.val x)) := by
-  obtain ⟨p, hp⟩ : ∃ p, a.val x = Tm.leaf p := ⟨_, Act.val_agent hf ht hx⟩
+  obtain ⟨p, hp⟩ := hv x hx
   simp [hp, Tm.map]
 
 /-- "The literals of `σ ∘ g` are those of `g` under `σ`." -/
-theorem Act.perm_bodyLit {l : BLit} (hl : l.agent ∈ a.imp.agents) :
+theorem Act.perm_bodyLit' {l : BLit} (hl : l.agent ∈ a.imp.agents) :
     (a.perm σ).bodyLit W l = permLit σ (a.bodyLit W l) := by
   simp only [Act.bodyLit, permLit, mapAtom, Act.perm, List.map_map, Lit.mk.injEq,
     Atom.mk.injEq, true_and]
-  refine ⟨Act.perm_agentOf σ hf ht hl, ?_⟩
+  refine ⟨Act.perm_agentOf' σ hv hl, ?_⟩
   apply List.map_congr_left
   intro t _
   show Tm.bind (bodyVal fun x => Tm.map σ (a.val x)) t =
@@ -167,7 +170,7 @@ theorem Act.perm_bodyLit {l : BLit} (hl : l.agent ∈ a.imp.agents) :
   | none => simp [bodyVal, Tm.map]
   | some x => simp [bodyVal, Tm.map_map]
 
-omit hf ht in
+omit hv in
 theorem isReflexive_permLit {τ : Ag → Ag} (h : ∀ a, τ (σ a) = a) (S : Sig TS) (l : GLit Ag) :
     (permLit σ l).IsReflexive S ↔ l.IsReflexive S := by
   have key : ∀ σ : Ag → Ag, ∀ l : GLit Ag, l.IsReflexive S → (permLit σ l).IsReflexive S := by
@@ -177,12 +180,12 @@ theorem isReflexive_permLit {τ : Ag → Ag} (h : ∀ a, τ (σ a) = a) (S : Sig
   have := key τ _ h1
   rwa [permLit_cancel h] at this
 
-theorem Act.perm_head {τ : Ag → Ag} (h : ∀ a, τ (σ a) = a) (S : Sig TS) :
+theorem Act.perm_head' {τ : Ag → Ag} (h : ∀ a, τ (σ a) = a) (S : Sig TS) :
     (a.perm σ).head W S = (a.head W S).map (permLit σ) := by
   classical
   simp only [Act.head, List.filter_map, List.map_map]
   have h1 : ∀ l ∈ a.imp.head, (a.perm σ).bodyLit W l = permLit σ (a.bodyLit W l) := fun l hl =>
-    Act.perm_bodyLit σ hf ht (Or.inl ⟨l, hl, rfl⟩)
+    Act.perm_bodyLit' σ hv (Or.inl ⟨l, hl, rfl⟩)
   show List.map ((a.perm σ).bodyLit W) (List.filter _ a.imp.head) = _
   have h2 : List.filter ((fun l => decide (¬ l.IsReflexive S)) ∘ (a.perm σ).bodyLit W) a.imp.head =
       List.filter ((fun l => decide (¬ l.IsReflexive S)) ∘ a.bodyLit W) a.imp.head := by
@@ -194,6 +197,23 @@ theorem Act.perm_head {τ : Ag → Ag} (h : ∀ a, τ (σ a) = a) (S : Sig TS) :
   apply List.map_congr_left
   intro l hl
   exact h1 l (List.mem_of_mem_filter hl)
+
+end
+
+variable (hf : a.imp.Form) (ht : a.WellTyped W)
+include hf ht
+
+theorem Act.perm_agentOf {x : Var} (hx : x ∈ a.imp.agents) :
+    W.agentOf (Tm.map σ (a.val x)) = σ (W.agentOf (a.val x)) :=
+  Act.perm_agentOf' σ (fun _ h => ⟨_, Act.val_agent hf ht h⟩) hx
+
+theorem Act.perm_bodyLit {l : BLit} (hl : l.agent ∈ a.imp.agents) :
+    (a.perm σ).bodyLit W l = permLit σ (a.bodyLit W l) :=
+  Act.perm_bodyLit' σ (fun _ h => ⟨_, Act.val_agent hf ht h⟩) hl
+
+theorem Act.perm_head {τ : Ag → Ag} (h : ∀ a, τ (σ a) = a) (S : Sig TS) :
+    (a.perm σ).head W S = (a.head W S).map (permLit σ) :=
+  Act.perm_head' σ (fun _ h => ⟨_, Act.val_agent hf ht h⟩) h S
 
 theorem Act.perm_body : (a.perm σ).body W = (a.body W).map (permLit σ) := by
   simp only [Act.body, List.map_map]
@@ -226,13 +246,26 @@ theorem Act.perm_created : (a.perm σ).created W = σ '' a.created W := by
   · rintro ⟨_, ⟨x, hx, rfl⟩, rfl⟩
     exact ⟨x, hx, Act.perm_agentOf σ hf ht hx.2.1⟩
 
+omit hf ht in
 /-- "The volition and the guards of `σ ∘ g` are those of `g` under `σ`." -/
-theorem Act.perm_volition {τ : Ag → Ag} (h : ∀ a, τ (σ a) = a) (S : Sig TS) :
+theorem Act.perm_volition {𝒢 : Set (Contract TS)} (hS : ContractSet.WellFormed 𝒢) (ha : a.IsAct W 𝒢)
+    {τ : Ag → Ag} (h : ∀ a, τ (σ a) = a) (S : Sig TS) :
     (a.perm σ).volition W S = (a.volition W S).perm σ := by
-  simp only [Act.volition, Volition.perm, Act.perm_participants σ hf ht, Act.perm_head σ hf ht h]
-  congr 1
+  have key : ∀ D ∈ a.contract.named a.imp,
+      ((a.perm σ).withImp D).head W S = ((a.withImp D).head W S).map (permLit σ) := fun D hD =>
+    Act.perm_head' (a := a.withImp D) σ
+      (fun x hx => (Act.named_agent hS ha.mem ha.impIn ha.wellTyped hD hx).2) h S
+  simp only [Act.volition, Volition.perm,
+    Act.perm_participants σ (ha.impIn.form hS ha.mem) ha.wellTyped]
+  refine Volition.ext rfl rfl ?_
   ext l
-  simp only [Set.mem_ofPred_eq, List.mem_map, Set.mem_image]
+  constructor
+  · rintro ⟨D, hD, hl⟩
+    rw [key D hD] at hl
+    obtain ⟨l', hl', rfl⟩ := List.mem_map.1 hl
+    exact ⟨l', ⟨D, hD, hl'⟩, rfl⟩
+  · rintro ⟨l', ⟨D, hD, hl'⟩, rfl⟩
+    exact ⟨D, hD, by rw [key D hD]; exact List.mem_map.2 ⟨l', hl', rfl⟩⟩
 
 end ActFacts
 
@@ -309,22 +342,18 @@ theorem Atom.isInstance_perm_iff {s : Atom (Tm (Option Ag))} {a : GAtom Ag} :
     rwa [mapAtom_cancel (opt_cancel (s_cancel σ)), mapAtom_cancel (s_cancel σ)] at this
   · exact fun h => h.map σ
 
-theorem TrueIn.perm (hσ : W.Invariant 𝒢 σ) {S : Sig TS} {c : Config Ag} {p : Ag}
-    {s : Atom (Tm (Option Ag))} (h : TrueIn S (model W S c p) s) :
-    TrueIn S (model W S (permConf σ c) (σ p)) (mapAtom (Option.map σ) s) := by
-  rcases h with ⟨a, ha, hi⟩ | ⟨hc, a, ha, hp, ts, us, n, m, h1, h2, h3, h4⟩
-  · exact Or.inl ⟨_, mem_model_perm σ hσ ha, hi.map σ⟩
-  · refine Or.inr ⟨hc, _, mem_model_perm σ hσ ha, hp, ts.map (Tm.map (Option.map σ)),
-      us.map (Tm.map σ), n, m, by simp [mapAtom, h1, Tm.map], by simp [mapAtom, h2, Tm.map], ?_, h4⟩
-    simp only [List.forall₂_map_left_iff, List.forall₂_map_right_iff]
-    exact h3.imp (fun _ _ h => Tm.IsInstance.map σ h)
+theorem TrueIn.perm {M M' : Set (GAtom Ag)} (hM : ∀ a ∈ M, mapAtom σ a ∈ M')
+    {s : Atom (Tm (Option Ag))} (h : TrueIn M s) : TrueIn M' (mapAtom (Option.map σ) s) := by
+  obtain ⟨a, ha, hi⟩ := h
+  exact ⟨_, hM a ha, hi.map σ⟩
 
-theorem TrueBase.perm (hσ : W.Invariant 𝒢 σ) {c : Config Ag} {p : Ag}
-    {s : Atom (Tm (Option Ag))} (h : TrueBase W (sig 𝒢) c p s) :
-    TrueBase W (sig 𝒢) (permConf σ c) (σ p) (mapAtom (Option.map σ) s) := by
-  rcases h with ⟨hp, h⟩ | ⟨hc, a, rfl, h⟩
-  · exact Or.inl ⟨hp, h.perm σ hσ⟩
-  · refine Or.inr ⟨hc, mapAtom σ a, mapAtom_up _ a, ?_⟩
+theorem mem_base_perm (hσ : W.Invariant 𝒢 σ) {c : Config Ag} {p : Ag} {a : GAtom Ag}
+    (h : a ∈ base W (sig 𝒢) c p) : mapAtom σ a ∈ base W (sig 𝒢) (permConf σ c) (σ p) := by
+  rcases h with h | ⟨hc, b, hb, hbp, ts, m, n, h1, h2, h3, h4⟩ | ⟨hc, h⟩
+  · exact Or.inl (mem_model_perm σ hσ h)
+  · exact Or.inr (Or.inl ⟨hc, mapAtom σ b, (mem_permConf σ).2 hb, hbp, ts.map (Tm.map σ), m, n, h1, h2,
+      by simp [mapAtom, h3, Tm.map], by simp [mapAtom, h4, Tm.map]⟩)
+  · refine Or.inr (Or.inr ⟨hc, ?_⟩)
     have : permConf σ c (σ p) = mapAtom σ '' c p := by simp [permConf]
     rw [this]
     exact (hσ.comp p (c p) a hc).2 h
@@ -345,18 +374,13 @@ theorem mapAtom_at (g : Var → Tm Ag) (b : Atom (Tm (Option Var))) :
 theorem TrueAt.perm (hσ : W.Invariant 𝒢 σ) {c : Config Ag} {p : Ag}
     {s : Atom (Tm (Option Ag))} (h : TrueAt W (sig 𝒢) c p s) :
     TrueAt W (sig 𝒢) (permConf σ c) (σ p) (mapAtom (Option.map σ) s) := by
-  rcases h with h | ⟨cl, hcl, g, h1, h2, h3, h4⟩
-  · exact Or.inl (h.perm σ hσ)
+  refine TrueIn.perm σ (fun a ha => ?_) h
+  rcases ha with ha | ⟨cl, hcl, g, h1, h2, h3, h4⟩
+  · exact Or.inl (mem_base_perm σ hσ ha)
   · refine Or.inr ⟨cl, hcl, fun x => Tm.map σ (g x), fun x => (hσ.typed _ _).2 (h1 x),
-      by simp [h2, Tm.map], ?_, fun b hb => ?_⟩
-    · have : cl.params.map (fun x => Tm.map σ (g x)) = (cl.params.map g).map (Tm.map σ) := by
-        simp [Function.comp_def]
-      rw [this]
-      simp only [mapAtom, List.forall₂_map_left_iff, List.forall₂_map_right_iff]
-      rw [List.forall₂_map_right_iff] at h3
-      exact h3.imp (fun _ _ h => Tm.IsInstance.map σ h)
-    · rw [← mapAtom_at]
-      exact (h4 b hb).perm σ hσ
+      by simp [h2, Tm.map], by simp [mapAtom, h3, Function.comp_def], fun b hb => ?_⟩
+    rw [← mapAtom_at]
+    exact (h4 b hb).perm σ fun a ha => mem_base_perm σ hσ ha
 
 /-- "The body of `g` holds in `c` exactly if the body of `σ ∘ g` holds in `σ(c)`, the computable
 predicates, the atoms of reflexive predicates and the persons being invariant." -/
@@ -550,15 +574,15 @@ theorem Act.Same.perm {a b : Act TS Ag} (h : a.Same W (sig 𝒢) b) (ha : a.IsAc
   · simp only [Act.perm_head σ fa ta (s_cancel σ), Act.perm_head σ fb tb (s_cancel σ), List.mem_map,
       h.head]
   · simp only [Act.perm_body σ fa ta, Act.perm_body σ fb tb, List.mem_map, h.body]
-  · rw [Act.perm_guards σ fa ta, Act.perm_guards σ fb tb, h.guards]
   · rw [Act.perm_participants σ fa ta, Act.perm_participants σ fb tb, h.participants]
   · rw [Act.perm_created σ fa ta, Act.perm_created σ fb tb, h.created]
+  · rw [Act.perm_volition σ hS ha (s_cancel σ), Act.perm_volition σ hS hb (s_cancel σ), h.volition]
 
 theorem GuardsVolition.perm {p : Ag} {i : Volition TS Ag} (h : GuardsVolition W 𝒢 p i) :
     GuardsVolition W 𝒢 (σ p) (i.perm σ) := by
   obtain ⟨a, ha, rfl, hg⟩ := h
   have hf := ha.impIn.form hS ha.mem
-  refine ⟨a.perm σ, ha.perm σ hσ, Act.perm_volition σ hf ha.wellTyped (s_cancel σ) _, ?_⟩
+  refine ⟨a.perm σ, ha.perm σ hσ, Act.perm_volition σ hS ha (s_cancel σ) _, ?_⟩
   rw [Act.perm_guards σ hf ha.wellTyped]
   exact ⟨p, hg, rfl⟩
 
@@ -584,8 +608,21 @@ theorem MayBeTaken.perm {s : State TS Ag} {a : Act TS Ag} (h : MayBeTaken W 𝒢
   · intro q' hq'
     rw [Act.perm_guards σ hf ht] at hq'
     obtain ⟨q, hq, rfl⟩ := hq'
-    rw [Act.perm_volition σ hf ht (s_cancel σ)]
+    rw [Act.perm_volition σ hS h.isAct (s_cancel σ)]
     exact ⟨(q, a.volition W (sig 𝒢)), h.willed q hq, rfl⟩
+
+/-- The alternatives of an act are carried onto the alternatives of its image. -/
+theorem Act.Alternative.perm {a b : Act TS Ag} (h : Act.Alternative W 𝒢 a b) :
+    Act.Alternative W 𝒢 (a.perm σ) (b.perm σ) := by
+  obtain ⟨ha, hb, a', b', h1, ha', h2, hb', h3, h4, h5⟩ := h
+  exact ⟨ha.perm σ hσ, hb.perm σ hσ, a'.perm σ, b'.perm σ, h1.perm σ hS ha ha', ha'.perm σ hσ,
+    h2.perm σ hS hb hb', hb'.perm σ hσ, h3, h4, fun x hx => congrArg (Tm.map σ) (h5 x hx)⟩
+
+theorem MayBeTakenBy.perm {s : State TS Ag} {a : Act TS Ag} {Q : Set Ag} (ha : a.IsAct W 𝒢)
+    (h : MayBeTakenBy W 𝒢 P s a Q) : MayBeTakenBy W 𝒢 (σ '' P) (s.perm σ) (a.perm σ) (σ '' Q) := by
+  obtain ⟨b, h1, h2, rfl⟩ := h
+  exact ⟨b.perm σ, h1.perm σ hS ha h2.isAct, h2.perm σ hS hσ,
+    Act.perm_guards σ (h2.isAct.impIn.form hS h2.isAct.mem) h2.isAct.wellTyped⟩
 
 /-- "A state `e` of `𝒢` over `P` has a transition to `e′` by a rule exactly if `σ(e)`, a state of
 `𝒢` over `σ(P)`, has a transition to `σ(e′)` by that rule." -/
@@ -613,7 +650,7 @@ theorem Step.perm {s s' : State TS Ag} {l : Label TS Ag} (h : Step W 𝒢 P s l 
         State TS Ag).perm σ =
         ⟨produce (sig 𝒢) (s.perm σ).conf ((a.perm σ).head W (sig 𝒢)),
           {x ∈ (s.perm σ).wills | x.2 ≠ (a.perm σ).volition W (sig 𝒢)}⟩ := by
-      simp only [State.perm, Act.perm_head σ hf ht (s_cancel σ), produce_perm, Act.perm_volition σ hf ht (s_cancel σ),
+      simp only [State.perm, Act.perm_head σ hf ht (s_cancel σ), produce_perm, Act.perm_volition σ hS hm.isAct (s_cancel σ),
         State.mk.injEq, true_and]
       ext x'
       constructor
@@ -647,19 +684,20 @@ theorem image_symm_image : σ.symm '' (σ '' P) = P := by
 /-- "An act `g` may be taken in `e` exactly if `σ ∘ g` may be taken in `σ(e)`, so `σ` carries the
 correct runs to the correct runs." -/
 theorem Run.perm_correct (r : Run W 𝒢 P) (hc : r.Correct) : (r.perm σ hS hσ).Correct := by
-  intro a' n hen
-  obtain ⟨m, hm, b, hb, hsame⟩ := hc (a'.perm σ.symm) n (fun m hm => by
-    have hmt' := MayBeTaken.perm σ.symm hS (hσ.symm σ) (hen m hm)
-    rw [image_symm_image] at hmt'
+  intro a' Q n hen
+  obtain ⟨m, hm, b, hb, halt⟩ := hc (a'.perm σ.symm) (σ.symm '' Q) n (fun m hm => by
+    obtain ⟨b, h1, h2⟩ := hen m hm
+    refine ⟨b.perm σ.symm, h1.perm σ.symm hS (hσ.symm σ), ?_⟩
+    have h3 := h2.perm σ.symm hS (hσ.symm σ) h1.2.1
+    rw [image_symm_image] at h3
     have hst : ((r.perm σ hS hσ).state m).perm σ.symm = r.state m :=
       State.perm_cancel (s_cancel σ) (r.state m)
-    rwa [hst] at hmt')
+    rwa [hst] at h3)
   refine ⟨m, hm, b.perm σ, ?_, ?_⟩
   · show (r.label m).map (Label.perm σ) = some (.act (b.perm σ))
     rw [show r.label m = some (.act b) from hb]
     rfl
-  · have := hsame.perm σ hS ((hen n (Nat.le_refl _)).isAct.perm σ.symm (hσ.symm σ))
-      (r.mayBeTaken hb).isAct
+  · have := halt.perm σ hS hσ
     rwa [Act.perm_cancel (s_cancel' σ)] at this
 
 /-- A run of `𝒢` over a set, as a run over an equal set. -/

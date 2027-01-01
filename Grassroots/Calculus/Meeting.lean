@@ -251,20 +251,21 @@ theorem undertakeAct_isAct (hS : ContractSet.WellFormed 𝒢) {K : Contract TS} 
   intro x hx y hy _ _ hne
   exact absurd ((impliedUndertaking_vars hx).trans (impliedUndertaking_vars hy).symm) hne
 
-theorem undertakeAct_volition_over (hS : ContractSet.WellFormed 𝒢) {V : Set Ag} (K : Contract TS)
-    {p : Ag} (hp : p ∈ V) : ((undertakeAct K p).volition W (sig 𝒢)).Over V := by
-  constructor
-  · show (undertakeAct K p).participants W ⊆ V
-    rw [undertakeAct_participants]
+theorem undertakeAct_volition_over (hS : ContractSet.WellFormed 𝒢) {V : Set Ag} {K : Contract TS}
+    (hK : K ∈ 𝒢) {p : Ag} (hp : p ∈ V) : ((undertakeAct K p).volition W (sig 𝒢)).Over V := by
+  have ha := undertakeAct_isAct (W := W) hS hK p
+  refine Act.volition_over hS ha.mem ha.impIn ha.wellTyped ?_ ?_
+  · rw [undertakeAct_participants]
     rintro _ rfl
     exact hp
-  · intro l hl t ht q hq
-    have hl' : l ∈ (undertakeAct K p).head W (sig 𝒢) := hl
-    rw [undertakeAct_head hS, List.mem_singleton] at hl'
-    subst hl'
-    simp only [undertakeAtom, List.mem_singleton] at ht
-    subst ht
-    simp [textTm] at hq
+  · intro b hb _ _ t ht q hq
+    obtain ⟨u, hu, rfl⟩ := List.mem_map.1 ht
+    simp only [undertakeAct, Contract.impliedUndertaking, List.mem_cons, List.mem_map] at hb
+    rcases hb with rfl | ⟨T, -, rfl⟩
+    · simp [Imp.personLit] at hu
+    · simp only [Contract.undLit, undertakeAtom, List.mem_singleton] at hu
+      subst hu
+      simp [textTm] at hq
 
 variable (hS : ContractSet.WellFormed 𝒢)
 include hS
@@ -315,7 +316,7 @@ theorem reach_undertake {V : Set Ag} {K : Contract TS} (hK : K ∈ 𝒢) (s : St
   · have hact := undertakeAct_isAct (W := W) hS hK p
     have hpart : p ∈ (undertakeAct K p).guards W := by rw [undertakeAct_guards]; rfl
     obtain ⟨s1, hreach, hconf, hwill, -⟩ := reach_will (W := W) (𝒢 := 𝒢)
-      (Q := IsUndertaking 𝒢) s ⟨_, hact, rfl, hpart⟩ (undertakeAct_volition_over hS K hp) (Or.inl pers)
+      (Q := IsUndertaking 𝒢) s ⟨_, hact, rfl, hpart⟩ (undertakeAct_volition_over hS hK hp) (Or.inl pers)
     have hm : MayBeTaken W 𝒢 V s1 (undertakeAct K p) := by
       refine ⟨hact, ?_, ?_, ?_⟩
       · rw [undertakeAct_participants]; rintro _ rfl; exact hp
@@ -486,23 +487,15 @@ theorem introAct_facts {K : Contract TS} (hK : K ∈ 𝒢) {n : NamedImp TS} (hn
     · exact absurd rfl hne
   refine ⟨hact, hparts, ⟨x, hxg, by rw [hvx]; rfl⟩, ⟨y, hyg, by rw [hvy]; rfl⟩, ?_, ?_⟩
   · intro V hpV hqV
-    constructor
+    refine Act.volition_over hS hact.mem hact.impIn hact.wellTyped ?_ ?_
     · intro p' hp'
       rcases (hparts p').1 hp' with rfl | rfl
       · exact hpV
       · exact hqV
-    · intro l hl t ht q' hq'
-      obtain ⟨l0, hl0, rfl, -⟩ := Act.mem_head.1 hl
-      have hl0' := (hhead l0).1 hl0
-      obtain ⟨t0, ht0, rfl⟩ := List.mem_map.1 ht
-      obtain ⟨v, hv, hq'v⟩ := occurs_bodyVal hq'
-      by_cases hinc : TS.includesAgent (n.imp.ty v)
-      · rcases hvars l0 hl0' t0 ht0 v hv hinc with rfl | rfl
-        · rw [hvx] at hq'v
-          rw [Tm.occurs_leaf.1 hq'v]; exact hpV
-        · rw [hvy] at hq'v
-          rw [Tm.occurs_leaf.1 hq'v]; exact hqV
-      · exact absurd hq'v (W.no_agent _ hinc _ (hwt v (Act.occurs_vars (Or.inl hl0) ht0 hv)) q')
+    · intro b hbm _ _ t ht q' _
+      obtain ⟨u, hu, rfl⟩ := List.mem_map.1 ht
+      rw [(hb b hbm).1] at hu
+      simp at hu
   · intro c pp pq hup huq
     have hpers : ∀ z, z = x ∨ z = y →
         TrueAt W (sig 𝒢) c (W.agentOf ((introAct W K n.imp x y p q).val z))

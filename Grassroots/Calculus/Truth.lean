@@ -24,6 +24,18 @@ theorem forall₂_append {α β : Type} {R : α → β → Prop} {l1 : List α} 
   | nil => exact .cons hxy .nil
   | cons h _ ih => exact .cons h ih
 
+theorem forall₂_append_right {α β : Type} {R : α → β → Prop} {xs : List α} {x : α} {l : List β}
+    (h : List.Forall₂ R (xs ++ [x]) l) : ∃ ys y, l = ys ++ [y] ∧ List.Forall₂ R xs ys ∧ R x y := by
+  induction xs generalizing l with
+  | nil =>
+    cases h with
+    | cons h1 h2 => cases h2; exact ⟨[], _, rfl, .nil, h1⟩
+  | cons a xs ih =>
+    cases h with
+    | cons h1 h2 =>
+      obtain ⟨ys, y, rfl, h3, h4⟩ := ih h2
+      exact ⟨_ :: ys, y, rfl, .cons h1 h3, h4⟩
+
 /-! ## Truth -/
 
 /-- Truth at `p` is by the local state of `p`. -/
@@ -84,6 +96,47 @@ theorem trueAt_uncounted {c : Config Ag} {p : Ag} {s : Atom (Tm (Option Ag))}
   rw [trueAt_primitive hS hp, or_iff_left]
   rintro ⟨a, ha, hi⟩
   exact hc (hi.1 ▸ ha.1)
+
+omit hS in
+/-- A term with an instance that is a constant is that constant, or the anonymous variable. -/
+theorem _root_.Grassroots.Calculus.Tm.IsInstance.of_const {z : Tm (Option Ag)} {k : Const}
+    (h : Tm.IsInstance z (Tm.const k)) : z = Tm.leaf none ∨ z = Tm.const k := by
+  obtain ⟨r, rfl, h⟩ := h
+  cases r with
+  | leaf x =>
+    cases x with
+    | inl a => simp at h
+    | inr t => left; simp [Tm.map]
+  | const c => right; simpa [Tm.map] using h.symm
+  | app f ts => simp at h
+
+/-- A primitive atom is true at `p` if an atom that `p` has by item 1 is an instance of it, or, for a counted
+predicate, has a number that is not smaller. -/
+theorem trueAt_split {c : Config Ag} {p : Ag} {s : Atom (Tm (Option Ag))}
+    (hp : (sig 𝒢).primitive s.pred) :
+    TrueAt W (sig 𝒢) c p s ↔
+      (∃ A ∈ model W (sig 𝒢) c p, s.pred = A.pred ∧ List.Forall₂ Tm.IsInstance s.args A.args) ∨
+      ((sig 𝒢).counted s.pred ∧ ∃ A ∈ model W (sig 𝒢) c p, s.pred = A.pred ∧
+        ∃ (ts : List (Tm (Option Ag))) (us : List (Tm Ag)) (n m : ℤ), s.args = ts ++ [Tm.const (.int n)] ∧
+          A.args = us ++ [Tm.const (.int m)] ∧ List.Forall₂ Tm.IsInstance ts us ∧ n ≤ m ∧ 1 ≤ n) := by
+  rw [trueAt_primitive hS hp]
+  refine or_congr_right' fun hno => ?_
+  constructor
+  · rintro ⟨a, ⟨h1, b, hb, hbp, ts, m, n, h2, h3, h4, h5⟩, h6, h7⟩
+    rw [h4] at h7
+    obtain ⟨ys, y, h8, h9, h10⟩ := forall₂_append_right h7.flip
+    rcases Tm.IsInstance.of_const h10 with rfl | rfl
+    · refine absurd ⟨b, Or.inl hb, h6.trans hbp.symm, ?_⟩ hno
+      rw [h8, h5]
+      exact forall₂_append h9.flip (Tm.isInstance_anon _)
+    · exact ⟨h6 ▸ h1, b, Or.inl hb, h6.trans hbp.symm, ys, ts, m, n, h8, h5, h9.flip, h3, h2⟩
+  · rintro ⟨hc, A, hA, h1, ts, us, n, m, h2, h3, h4, h5, h6⟩
+    rcases hA with hA | ⟨hA, -⟩ | ⟨-, hA, hA'⟩
+    · refine ⟨⟨s.pred, us ++ [Tm.const (.int n)]⟩, ⟨hc, A, hA, h1.symm, us, n, m, h6, h5, rfl, h3⟩, rfl, ?_⟩
+      rw [h2]
+      exact forall₂_append h4 (by simpa [Tm.map] using Tm.isInstance_map_some (Tm.const (.int n) : Tm Ag))
+    · exact absurd (h1 ▸ hA) (sig_counted_not_reflexive hS hc)
+    · rw [h3] at hA'; simp at hA'
 
 omit hS in
 /-- An agent of an atom that is true in a model is in an atom of the model. -/
