@@ -8,7 +8,7 @@ open Grassroots.Calculus
 #print axioms records
 #print axioms sides
 #print axioms sides_instance
-#print axioms Same.ready
+#print axioms Act.Same.ready
 #print axioms Act.volition_eq
 #print axioms Contract.named_eq
 #print axioms one_origin
