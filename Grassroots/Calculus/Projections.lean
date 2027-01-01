@@ -382,6 +382,31 @@ theorem Run.noPerson (hW : ContractSet.WellFormed 𝒢) (r : Run W 𝒢 P) (n : 
     · exact ih p B h1
     · exact Act.head_not_person hW hmt.isAct h1 rfl
 
+omit hS in
+/-- Each atom of a local state of a run is of a primitive predicate, by W1. -/
+theorem Run.primitive (hW : ContractSet.WellFormed 𝒢) (r : Run W 𝒢 P) (n : ℕ) :
+    ∀ p, ∀ A ∈ (r.state n).conf p, (sig 𝒢).primitive A.pred := by
+  refine r.induction (Inv := fun s => ∀ p, ∀ A ∈ s.conf p, (sig 𝒢).primitive A.pred) (fun p A hA => absurd hA (by simp [State.initial])) ?_ n
+  intro n l hl ih
+  have hstep := r.step n l hl
+  cases l with
+  | will p i =>
+    rw [show (r.state (n + 1)).conf = (r.state n).conf from
+      funext fun q => hstep.conf_eq (fun a h => by cases h)]
+    exact ih
+  | unwill p i =>
+    rw [show (r.state (n + 1)).conf = (r.state n).conf from
+      funext fun q => hstep.conf_eq (fun a h => by cases h)]
+    exact ih
+  | act a =>
+    obtain ⟨hmt, hst⟩ := hstep.mayBeTaken
+    rw [hst]
+    intro p A hA
+    rcases mem_produce hA with ⟨B, h1, rfl | ⟨-, m, rfl⟩⟩ | h1
+    · exact ih p A h1
+    · exact ih p B h1
+    · exact Act.head_primitive hW hmt.isAct h1
+
 end
 
 /-! ## The configurations of the sequence -/

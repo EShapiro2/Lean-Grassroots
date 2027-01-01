@@ -320,9 +320,9 @@ theorem Rep.act {V U db s} (h : Rep F V U db s) {C : FImp} {g : Vals} (ht : Take
       show (g.val x).tm ≠ (g.val y).tm
       rw [hag x hx tx, hag y hy ty]
       exact fun h => ht.inj x hx y hy tx ty hxy (Tm.leaf.inj h)
-  have hnp : NoPerson s.conf := by
+  have hnp : NoPerson s.conf ∧ ∀ p, ∀ A ∈ s.conf p, (sig F.set).primitive A.pred := by
     obtain ⟨r, n, rfl⟩ := h.run
-    exact r.noPerson hW n
+    exact ⟨r.noPerson hW n, r.primitive hW n⟩
   have hready : Ready (world F) F.set s.conf a := by
     refine ⟨?_, fun q hq => ?_, fun q hq => ?_, fun q T hu K hK hT => ?_⟩
     · intro l hl
@@ -340,12 +340,11 @@ theorem Rep.act {V U db s} (h : Rep F V U db s) {C : FImp} {g : Vals} (ht : Take
           simp [Act.bodyLit, FLit.lit, hpe, h1.1, toPred]
         rw [he]
         refine ⟨fun hn => trueAt_person (h1.2.1 hn), fun hn h3 => ?_⟩
-        have := h1.2.2 (TrueAt.person hW hnp h3)
+        have := h1.2.2 (TrueAt.person hW hnp.1 h3)
         rw [this] at hn; cases hn
       · simp only [LitOk, hpe, ite_false] at h1
         obtain ⟨h3, h4, h1⟩ := h1
-        rw [trueAt_primitive hW (by exact (FContract.sig_primitive hF).2 h3), TrueIn]
-        simp only [FContract.sig_counted, false_and, or_false]
+        rw [trueAt_uncounted hW (by exact (FContract.sig_primitive hF).2 h3) FContract.sig_counted, TrueIn]
         refine ⟨fun hn => ?_, fun hn => ?_⟩
         · simp only [hn, Bool.false_eq_true, ite_false] at h1
           obtain ⟨⟨p, t, as⟩, h5, rfl, rfl, h6⟩ := h1
@@ -384,13 +383,12 @@ theorem Rep.act {V U db s} (h : Rep F V U db s) {C : FImp} {g : Vals} (ht : Take
       rcases ht.typed x hx with h1 | ⟨h1, -⟩
       · exact h1.2.2
       · rw [hty] at h1; cases h1
-    refine ⟨fun q hq => ?_, fun l hl t htt q hq => ?_⟩
+    refine Act.volition_over hW hact.mem hact.impIn hact.wellTyped (fun q hq => ?_) (fun l0 hl0 _ _ t htt q hq => ?_)
     · obtain ⟨x, hx, rfl⟩ := (hparts q).1 hq
       exact hin x (hav x hx) (hok.agents x hx)
-    · obtain ⟨l0, hl0, rfl, -⟩ := Act.mem_head.1 hl
-      obtain ⟨t0, ht0, rfl⟩ := List.mem_map.1 htt
+    · obtain ⟨t0, ht0, rfl⟩ := List.mem_map.1 htt
       obtain ⟨v, hv, hqv⟩ := occurs_bodyVal hq
-      have hvv := (hvars v).1 (Act.occurs_vars (Or.inl hl0) ht0 hv)
+      have hvv := (hvars v).1 (Act.occurs_vars (Or.inr hl0) ht0 hv)
       have hqv : (g.val v).tm.Occurs q := hqv
       rcases ht.typed v hvv with ⟨h1, h2, h3⟩ | ⟨-, h2⟩
       · rw [h2] at hqv

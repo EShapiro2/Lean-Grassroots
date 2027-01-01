@@ -142,8 +142,7 @@ theorem can_of (ha : (F.act C g).IsAct W F.set) (r : Run W F.set P) (n : ℕ)
           ∃ A ∈ model W (sig F.set) (r.state n).conf (f l.agent),
             Atom.IsInstance ((F.act b.imp g).bodyLit W (l.lit F.text)).atom A) := by
         intro hp'
-        rw [trueAt_primitive hW (by exact (FContract.sig_primitive hF).2 hp'), TrueIn]
-        simp only [FContract.sig_counted, false_and, or_false]
+        exact trueAt_uncounted hW (by exact (FContract.sig_primitive hF).2 hp') FContract.sig_counted
       have he : ((F.act b.imp g).bodyLit W (l.lit F.text)).agent = f l.agent := hal
       rw [he]
       refine ⟨fun hn' => ?_, fun hn' => ?_⟩
@@ -185,7 +184,7 @@ theorem can_of (ha : (F.act C g).IsAct W F.set) (r : Run W F.set P) (n : ℕ)
     refine exists_congr fun x => and_congr_right fun hx => ?_
     show W.agentOf (g x) = q ↔ _
     rw [hag x (hok.guards x hx)]
-  · refine fire_of_imp hF ha (r.noPerson hW n) hready hbF ?_
+  · refine fire_of_imp hF ha ⟨r.noPerson hW n, r.primitive hW n⟩ hready hbF ?_
     exact (Contract.withUndertakings_of_not_creates _ fun x hx =>
       hn x (FImp.creates_iff.1 hx).2.1 (FImp.creates_iff.1 hx)).symm
 

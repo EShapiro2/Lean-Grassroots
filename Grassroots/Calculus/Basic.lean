@@ -285,6 +285,14 @@ theorem sig_counted_not_reflexive {φ : Pred} (hp : (sig 𝒢).counted φ) :
   · rw [((hS.wf G hG).c2.1 d hd (hpred ▸ h)).2.1] at hc; cases hc
   · rw [(((hS.wf K hK).decls.1 d' hd').2.2.1 hc').2] at hc; cases hc
 
+theorem sig_computable_not_reflexive {φ : Pred} (hp : (sig 𝒢).computable φ) :
+    ¬ (sig 𝒢).reflexive φ := by
+  rintro ⟨G, hG, d, hd, rfl, hc⟩
+  obtain ⟨K, hK, d', hd', hpred, hc'⟩ := hp
+  rcases sig_decl_eq hS hK hG hd' hd hpred with h | rfl
+  · rw [((hS.wf G hG).c2.1 d hd (hpred ▸ h)).2.1] at hc; cases hc
+  · rw [(((hS.wf K hK).decls.1 d' hd').1 hc').1] at hc; cases hc
+
 omit hS in
 theorem sig_primitive_person : (sig 𝒢).primitive Pred.person := Or.inl rfl
 omit hS in

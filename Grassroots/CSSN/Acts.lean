@@ -160,7 +160,7 @@ theorem fire_idle {a : Act TS Ag} (ha : a.IsAct W F.set) {G : Contract TS} (h : 
       exact this }
 
 /-- What an act of an implication of the contract requires and changes. -/
-theorem fire_of_imp {a : Act TS Ag} (ha : a.IsAct W F.set) {c : Config Ag} (hc : NoPerson c)
+theorem fire_of_imp {a : Act TS Ag} (ha : a.IsAct W F.set) {c : Config Ag} (hc : NoPerson c ∧ ∀ p, ∀ A ∈ c p, (sig F.set).primitive A.pred)
     (hr : Ready W F.set c a) {b : FAct} (hb : b ∈ F.acts)
     (h : a.imp = F.contract.withUndertakings (b.imp.imp F.text)) :
     Fire W F c (produce (sig F.set) c (a.head W (sig F.set))) b.imp a.val
@@ -182,8 +182,7 @@ theorem fire_of_imp {a : Act TS Ag} (ha : a.IsAct W F.set) {c : Config Ag} (hc :
         ∃ A ∈ model W (sig F.set) c (W.agentOf (a.val l.agent)),
           Atom.IsInstance (a.bodyLit W (l.lit F.text)).atom A) := by
     intro l hl hp
-    rw [trueAt_primitive hF.wellFormed (by exact (FContract.sig_primitive hF).2 hp), TrueIn]
-    simp only [FContract.sig_counted, false_and, or_false]
+    exact trueAt_uncounted hF.wellFormed (by exact (FContract.sig_primitive hF).2 hp) FContract.sig_counted
   have hmem : ∀ l : GLit Ag, l ∈ a.head W (sig F.set) ↔
       (∃ m ∈ b.imp.head, a.bodyLit W (m.lit F.text) = l ∧ ¬ l.IsReflexive (sig F.set)) ∨
       (∃ x T, a.bodyLit W (Contract.undLit x T) = l ∧ l ∈ a.head W (sig F.set)) := by
@@ -268,23 +267,22 @@ theorem fire_of_imp {a : Act TS Ag} (ha : a.IsAct W F.set) {c : Config Ag} (hc :
       intro l hl hn hp hne ts hm h1
       refine (hr.body _ (hbody l hl)).2 hn ((htrue l hl hp).2 ⟨_, Or.inl h1, isInstance_lit.2 ⟨rfl, hm⟩⟩)
     comp := by
-      intro l hl hn hc
-      have hc' := (FContract.sig_computable hF).2 hc
-      rcases (hr.body _ (hbody l hl)).1 hn with (⟨h1, -⟩ | ⟨-, A, hA, h1⟩) | h1
-      · exact absurd hc' (sig_primitive_not_computable hF.wellFormed h1)
-      · obtain ⟨φ, ts⟩ := A
-        obtain ⟨h2, h3⟩ := isInstance_lit (W := W) (T := F.text) (s := l.pred) (ts := ts) |>.1 (by
-          rw [hA]
-          have : toPred F.text l.pred = φ := congrArg Atom.pred hA
-          rw [this]; exact Atom.isInstance_up _)
-        have : toPred F.text l.pred = φ := congrArg Atom.pred hA
-        exact ⟨ts, h3, this ▸ h1⟩
-      · obtain ⟨cl, h2, -⟩ := h1
-        exact absurd h2 FContract.sig_clause
+      intro l hl hn hco
+      have hc' : (sig F.set).computable (a.bodyLit W (l.lit F.text)).atom.pred := (FContract.sig_computable hF).2 hco
+      have h := (hr.body _ (hbody l hl)).1 hn
+      rw [trueAt_iff, trueIn_base] at h
+      rcases h with (⟨A, hA | ⟨hA, -⟩ | ⟨-, hA, -⟩, hi⟩ | ⟨A, ⟨hA, -⟩, -⟩ | ⟨-, ⟨φ, ts⟩, h1, hi⟩) | ⟨cl, h2, -⟩
+      · exact absurd (hi.1 ▸ hc' : (sig F.set).computable A.pred) (sig_primitive_not_computable hF.wellFormed (hc.2 _ A hA))
+      · exact absurd hA (sig_computable_not_reflexive hF.wellFormed (hi.1 ▸ hc'))
+      · exact absurd (hi.1 ▸ hc' : (sig F.set).computable A.pred) (sig_primitive_not_computable hF.wellFormed (Or.inl hA))
+      · exact absurd hA FContract.sig_counted
+      · obtain rfl : toPred F.text l.pred = φ := hi.1
+        exact ⟨ts, (isInstance_lit.1 hi).2, h1⟩
+      · exact absurd h2 FContract.sig_clause
     person := by
       intro x hx
       have h1 := (hr.body _ (hbody _ hx)).1 rfl
-      refine TrueAt.person hF.wellFormed (c := c) (fun p A hA => hc p A hA) (q := W.agentOf (a.val x)) ?_
+      refine TrueAt.person hF.wellFormed (c := c) hc.1 (q := W.agentOf (a.val x)) ?_
       simpa [Act.bodyLit, FImp.person, FLit.lit, toPred] using h1
     typed := by
       intro x hx
@@ -292,7 +290,7 @@ theorem fire_of_imp {a : Act TS Ag} (ha : a.IsAct W F.set) {c : Config Ag} (hc :
       exact ha.wellTyped x ((hvars x).2 hx) }
 
 /-- What an act requires and changes. -/
-theorem fire_of_act {a : Act TS Ag} (ha : a.IsAct W F.set) {c : Config Ag} (hc : NoPerson c)
+theorem fire_of_act {a : Act TS Ag} (ha : a.IsAct W F.set) {c : Config Ag} (hc : NoPerson c ∧ ∀ p, ∀ A ∈ c p, (sig F.set).primitive A.pred)
     (hr : Ready W F.set c a) : ∃ C ∈ F.imps, Fire W F c (produce (sig F.set) c (a.head W (sig F.set))) C a.val
       (fun x => W.agentOf (a.val x)) (a.guards W) := by
   rcases act_cases ha with ⟨G, h⟩ | ⟨b, hb, -, h⟩
@@ -303,8 +301,8 @@ theorem fire_of_act {a : Act TS Ag} (ha : a.IsAct W F.set) {c : Config Ag} (hc :
 configuration and an act keeps it. -/
 theorem run_induction (r : Run W F.set P) (I : Config Ag → Prop) (h0 : I (fun _ => ∅))
     (h1 : ∀ c c' C val f Q, C ∈ F.imps → Fire W F c c' C val f Q → I c → I c') (n : ℕ) : I (r.state n).conf := by
-  refine (r.induction (Inv := fun s => NoPerson s.conf ∧ I s.conf)
-    ⟨fun p A hA => absurd hA (by simp [State.initial]), h0⟩ ?_ n).2
+  refine (r.induction (Inv := fun s => I s.conf)
+    h0 ?_ n)
   intro n l hl ih
   have hstep := r.step n l hl
   cases l with
@@ -317,11 +315,10 @@ theorem run_induction (r : Run W F.set P) (I : Config Ag → Prop) (h0 : I (fun 
       funext fun q => hstep.conf_eq (fun a h => by cases h)]
     exact ih
   | act a =>
-    refine ⟨r.noPerson hF.wellFormed (n + 1), ?_⟩
     obtain ⟨hmt, hst⟩ := hstep.mayBeTaken
-    obtain ⟨C, hC, hf⟩ := fire_of_act hF hmt.isAct ih.1 hmt.ready
+    obtain ⟨C, hC, hf⟩ := fire_of_act hF hmt.isAct ⟨r.noPerson hF.wellFormed n, r.primitive hF.wellFormed n⟩ hmt.ready
     rw [hst]
-    exact h1 _ _ C _ _ _ hC hf ih.2
+    exact h1 _ _ C _ _ _ hC hf ih
 
 /-- An act that a run takes, by what it requires and changes. -/
 theorem fire_of_takes (r : Run W F.set P) {n : ℕ} {a : Act TS Ag} (ht : r.Takes n a) :
@@ -329,7 +326,7 @@ theorem fire_of_takes (r : Run W F.set P) {n : ℕ} {a : Act TS Ag} (ht : r.Take
       (a.guards W) := by
   obtain ⟨hmt, hst⟩ := (r.step n _ ht).mayBeTaken
   rw [hst]
-  exact fire_of_act hF hmt.isAct (r.noPerson hF.wellFormed n) hmt.ready
+  exact fire_of_act hF hmt.isAct ⟨r.noPerson hF.wellFormed n, r.primitive hF.wellFormed n⟩ hmt.ready
 
 end
 
