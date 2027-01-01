@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 3.2, Definition (Operational semantics).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 64788e3b, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 05102100, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Syntax
 
@@ -236,15 +236,16 @@ structure Same (S : Sig TS) (a b : Act TS Ag) : Prop where
 
 /-- The two ground instances are of implications of one named act, with the same values for its arguments.
 "The arguments of a named act `N` are the universally quantified variables that each implication of `N` has, with
-one type.  Two acts of implications of `N` with the same values for its arguments are alternatives"
+one type.  Two acts of implications of `N` are alternatives if they have ground instances with the same values for
+its arguments"
 Difference: none. -/
 def OneArgs (a b : Act TS Ag) : Prop :=
   a.contract = b.contract ∧ b.imp ∈ a.contract.named a.imp ∧
     ∀ x, (∀ D ∈ a.contract.named a.imp, x ∈ D.vars ∧ D.ty x = a.imp.ty x) → a.val x = b.val x
 
 /-- The acts of the two ground instances are alternatives.
-"Two acts of implications of `N` with the same values for its arguments are alternatives, and each act is an
-alternative of itself."
+"Two acts of implications of `N` are alternatives if they have ground instances with the same values for its
+arguments, and each act is an alternative of itself."
 Difference: reading.  Decision 232. -/
 def Alternative (𝒢 : Set (Contract TS)) (a b : Act TS Ag) : Prop :=
   a.IsAct W 𝒢 ∧ b.IsAct W 𝒢 ∧
@@ -290,7 +291,7 @@ def TrueIn (M : Set (GAtom Ag)) (s : Atom (Tm (Option Ag))) : Prop := ∃ a ∈ 
 def Atom.at (g : Var → Tm Ag) (s : Atom (Tm (Option Var))) : Atom (Tm (Option Ag)) :=
   ⟨s.pred, s.args.map (Tm.bind (bodyVal g))⟩
 
-/-- "The Herbrand model of an agent `p` in a configuration `c` is the set of ground atoms that has:" items 1 to 3,
+/-- "The Herbrand model of an agent `p` in a configuration `c` is the set of these ground atoms:" items 1 to 3,
 and item 4: "The atom `φ(v₁, …, vₖ)` for each defined predicate `φ`, with clause
 `x:φ(x₁, …, xₖ) ← x:s₁, …, x:sₙ`, and well-typed values of its universally quantified variables, with `p` for `x`
 and `vᵢ` for `xᵢ`, if each of `s₁, …, sₙ` with these values has an instance among the atoms of items 1 to 3."

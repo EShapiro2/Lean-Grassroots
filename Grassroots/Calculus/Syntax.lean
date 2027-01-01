@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 3.1, Definition (Syntax).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit 64788e3b, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit 05102100, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Terms
 
@@ -420,7 +420,7 @@ structure Decl (TS : TypeSystem) where
 
 /-- An implication of a contract, with its name and its origin.
 "It has a name and each of its implications has a name, a name being a string.  Each implication `C`
-of `G` has an origin, the name of `G` or of another contract and an implication `C′` that `C` augments, with
+of `G` has one origin, the name of `G` or of another contract and an implication `C′` that `C` augments, with
 the name
 of `C′`."
 Difference: none. -/
@@ -530,7 +530,7 @@ structure _root_.Grassroots.Calculus.Imp.OneNamed (C D : Imp TS) : Prop where
 
 /-- (C3)
 "The names of the predicates that it declares and of the predicates of `G₁, …, Gₖ` are distinct."  "Each
-implication `C` of `G` has an origin, the name of `G` or of another contract and an implication `C′` that `C`
+implication `C` of `G` has one origin, the name of `G` or of another contract and an implication `C′` that `C`
 augments, with the name of `C′`."  "Each implication has also a set of pairs of its variables over
 agents, each pair possibly one, and `C` has the set of `C′`."  "If `C` or `C′` is introductory, then `C`
 is `C′`."  "The implications of `G` whose origins have the same name of a contract and the same name of an
@@ -538,7 +538,7 @@ implication are a named act of `G`.  They have the same agents and the same pair
 Each universally quantified variable of one of their heads is in each of these implications, with one type."
 "Each predicate that it declares, other than `person`, has an origin, a
 contract that declares a predicate of the same name."
-The last condition is that an implication has one origin, and so is in one named act.
+The last condition is that an implication has one origin, and so is of one named act.
 Difference: reading.  Decisions 10, 97, 231, 234. -/
 def C3 (𝒢 : Set (Contract TS)) : Prop :=
   (∀ n ∈ G.imps, n.imp.Augments n.originImp ∧ ∀ v, v ∈ n.imp.one ↔ v ∈ n.originImp.one) ∧

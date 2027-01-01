@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Appendix A, proof of Lemma (Extension): "the ground terms" are
 countably many, and "so the acts with participants in `P` are countably many".
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 64788e3b,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 05102100,
 sections/appendix-grassroots-proofs.tex.
 -/
 import Grassroots.Calculus.Same

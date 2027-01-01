@@ -4,7 +4,7 @@ The implications of the contracts of the child-safe social network have only var
 anonymous variable as arguments, and no functional, counted, persistent or derived predicate.  Such an
 implication is here a value `FImp`, with decidable conditions that imply W1 to W9 and C1 to C4 of the
 Grassroots Contracts Calculus, Section 3.1, Definition (Syntax).
-Source of the conditions: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 64788e3b,
+Source of the conditions: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 05102100,
 sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Examples

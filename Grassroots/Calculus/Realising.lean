@@ -2,7 +2,7 @@
 Grassroots Contracts Calculus, Section 2.3 (Realising the Grassroots Language): Definition (Atoms of a
 vocabulary), Definition (Implication of an act, act of an implication), Definition (The two maps),
 Proposition (A contract and its implications), Observation (The set of the contracts).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 64788e3b, sections/01b2-realising.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 05102100, sections/01b2-realising.tex.
 -/
 import Grassroots.Calculus.Language
 

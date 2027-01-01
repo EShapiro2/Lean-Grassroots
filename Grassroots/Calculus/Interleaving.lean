@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 5 and Appendix A: interleavings, and item 1 of Theorem
 (Grassroots).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 64788e3b,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 05102100,
 sections/01d-grassroots.tex and sections/appendix-grassroots-proofs.tex.
 -/
 import Grassroots.Calculus.Records

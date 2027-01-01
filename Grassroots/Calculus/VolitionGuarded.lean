@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 3.2, Proposition (Volition-guarded transactions).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 64788e3b,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 05102100,
 sections/01b-contract-object.tex and sections/appendix-grassroots-proofs.tex; and
 EShapiro2/Grassroots-atomic-transactions, commit 9a2957b, which `Grassroots/VMAT` follows.
 -/
@@ -308,8 +308,9 @@ section Setting
 variable (hS : ContractSet.WellFormed 𝒢)
 include hS
 
-/-- "The volition of each act that the run takes is over `P`."  An agent variable of a head of the named act is a
-variable of the act, so by Initiator it is an agent of the act or in a primitive body atom of it. -/
+/-- "The volition of each act that the run takes is over `P`."  "Each agent variable of a head of its named act is
+in its implication, by C3.  So it is an agent of the implication or occurs in a primitive body atom, by Initiator,
+and its value has only agents of `P`." -/
 theorem MayBeTaken.volition_over {s : State TS Ag} {a : Act TS Ag} (hm : MayBeTaken W 𝒢 P s a)
     (hrec : ∀ p ∈ P, ∀ q, Records (s.conf p) q → q ∈ P) : (a.volition W (sig 𝒢)).Over P := by
   have ha := hm.isAct

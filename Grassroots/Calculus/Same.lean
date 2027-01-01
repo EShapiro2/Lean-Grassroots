@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 3.2: two representations of one ground instance (decision 137) have the
 same head, body, participants, guards and volition, and may be taken in the same states.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 64788e3b, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 05102100, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Truth
 
@@ -246,7 +246,8 @@ theorem Same.mayBeTaken (hS : ContractSet.WellFormed 𝒢) (h : a.Same W (sig �
   ⟨hb, h.participants ▸ ha.parts, h.ready hS ha.isAct ha.ready,
     fun q hq => h.volition ▸ ha.willed q (hg hq)⟩
 
-/-- Two alternatives have the same participants. -/
+/-- "By C3, alternatives have the same participants and the same volition."  This is the first half.
+Difference: none. -/
 theorem Alternative.participants (hS : ContractSet.WellFormed 𝒢) (h : Alternative W 𝒢 a b) :
     a.participants W = b.participants W := by
   obtain ⟨-, -, a', b', h1, ha, h2, hb, hc, hn, hv⟩ := h
@@ -264,8 +265,9 @@ theorem Alternative.participants (hS : ContractSet.WellFormed 𝒢) (h : Alterna
   · rintro ⟨x, hx, rfl⟩
     exact ⟨x, e' x hx, by rw [e x (e' x hx)]⟩
 
-/-- Two alternatives have one volition, by C3: each implication has one origin, and each variable of the heads of a
-named act is an argument of it. -/
+/-- "By C3, alternatives have the same participants and the same volition."  This is the second half: each implication has
+one origin, and each variable of the heads of a named act is an argument of it.
+Difference: none.  Decision 234. -/
 theorem Alternative.volition (hS : ContractSet.WellFormed 𝒢) (h : Alternative W 𝒢 a b) :
     a.volition W (sig 𝒢) = b.volition W (sig 𝒢) := by
   have hp := h.participants hS

@@ -11,6 +11,7 @@ open Grassroots.Calculus
 #print axioms sides_instance
 #print axioms Act.Same.ready
 #print axioms Act.volition_eq
+#print axioms Act.Alternative.participants
 #print axioms Act.Alternative.volition
 #print axioms Contract.named_eq
 #print axioms one_origin

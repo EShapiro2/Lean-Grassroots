@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 5, Proposition (Runs and activities), with its proof of
 Appendix A.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 64788e3b,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 05102100,
 sections/01d-grassroots.tex and sections/appendix-grassroots-proofs.tex.
 -/
 import Grassroots.Calculus.Activity
@@ -524,8 +524,9 @@ include hS hacts hall
 
 /-- "Let `x` be the next act of `s`, of a contract `G`.  It is in the projection of `s` on `G`,
 so `r_G` takes it, in a configuration with the same part at `G` …  So R1, R2 and R4 hold of `x`
-in the last configuration `c` of `r`. …  So R3 holds of `x` in `c`."  "Each agent of `Q` is a person
-or operated, since `r_G` takes `x` after a Will of its volition for that agent."  "So the local state
+in the last configuration `c` of `r`. …  So R3 holds of `x` in `c`."  "If `Q` has an agent, `r_G`
+takes `x` after a Will of its volition for that agent.  So the volition is over `P`, and the agent is a person or
+operated."  "So the local state
 of that agent in `c` is not empty": the guard has undertaken a contract when `r_G` takes `x`. -/
 theorem ready_confSeq {k : ℕ} {x : Act TS Ag} (hk : s k = some x)
     (h3 : ∀ p, (confSeq W (sig 𝒢) s k p).Nonempty → ∃ T, Undertaken (confSeq W (sig 𝒢) s k) p T) :

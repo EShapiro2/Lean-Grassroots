@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 5 and Appendix A: Lemma (Records), Lemma (A guard on each
 side), and item 3 of Theorem (Grassroots).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 64788e3b,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 05102100,
 sections/01d-grassroots.tex and sections/appendix-grassroots-proofs.tex.
 -/
 import Grassroots.Calculus.Observations
@@ -29,7 +29,8 @@ theorem TrueAt.records {c : Config Ag} {p : Ag} {s : Atom (Tm (Option Ag))}
   · rw [hargs] at hu
     simp at hu
 
-/-- "An atom that its head adds has only agents of `P`, by Agent provenance" (Appendix A). -/
+/-- An atom that the head of an act adds has only agents of `U`, by Agent provenance: the step of the proof of Lemma
+(Records) (Appendix A). -/
 theorem Act.head_agents {a : Act TS Ag} (ha : a.IsAct W 𝒢) {c : Config Ag}
     (hb : Holds W (sig 𝒢) c (a.body W)) {U : Set Ag} (hU : a.participants W ⊆ U)
     (inv : ∀ p ∈ U, ∀ q, Records (c p) q → q ∈ U) :

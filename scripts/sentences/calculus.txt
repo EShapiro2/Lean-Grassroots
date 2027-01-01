@@ -109,7 +109,7 @@ def:contract	Here $C'$ is an implication of a supercontract of $G$, with a term 
 def:contract	Two variables over agents that have the same term, or terms that are possibly one in $C$, are possibly one.
 def:contract	It declares $\mathit{person}$, a primitive predicate with no arguments, and $k = 0$; or it does not declare $\mathit{person}$, and $k \ge 1$.
 def:contract	It has a name and each of its implications has a name, a name being a string.
-def:contract	Each implication $C$ of $G$ has an \emph{origin}, the name of $G$ or of another contract and an implication $C'$ that $C$ augments, with the name of $C'$.
+def:contract	Each implication $C$ of $G$ has one \emph{origin}, the name of $G$ or of another contract and an implication $C'$ that $C$ augments, with the name of $C'$.
 def:contract	Each implication has also a set of pairs of its variables over agents, each pair \emph{possibly one}, and $C$ has the set of $C'$.
 def:contract	If $C$ or $C'$ is introductory, then $C$ is $C'$.
 def:contract	The implications of $G$ whose origins have the same name of a contract and the same name of an implication are a \emph{named act} of $G$.
@@ -143,17 +143,18 @@ def:ground-act	Let $C'$ be $C$ with one variable in place of each set of variabl
 def:ground-act	The ground instance is \emph{proper} if each two variables over agents with the same value are possibly one, and $C'$ is well-formed and creates the agents that $C$ creates.
 def:ground-act	A proper ground instance of an implication $C$ of $G$ in $\mathcal{G}$, taken with $C$ and $G$, is an \emph{act} of $C$ and of $G$.
 def:volition	The \emph{arguments} of a named act $N$ are the universally quantified variables that each implication of $N$ has, with one type.
-def:volition	Two acts of implications of $N$ with the same values for its arguments are \emph{alternatives}, and each act is an alternative of itself.
+def:volition	Two acts of implications of $N$ are \emph{alternatives} if they have ground instances with the same values for its arguments, and each act is an alternative of itself.
 def:volition	The \emph{volition} of an act of an implication of $N$, with participants $A$, is $\langle N, A \vdash H \rangle$.
 def:volition	Here $H$ is the union of the heads of the implications of $N$, with the values of the act and without its atoms $p{:}\varphi(p)$ of reflexive predicates.
 def:volition	If $N$ has one implication, we write the implication for $N$ and its head for $H$.
 def:volition	Two acts of one implication and of one contract with the same head, body, participants, created agents and volition are one act.
 def:volition	It has the guards of each of its ground instances, so it may have several sets of guards, and each agent of one of them \emph{guards} it.
+def:volition	By C3, alternatives have the same participants and the same volition.
 def:computable	A computable predicate has an algorithm that determines, for each agent $p$, each local state of $p$ and each of its ground atoms, whether the atom is true of $p$ in that local state.
 def:computable	This depends only on the atoms in the local state of the predicates of the contract that declares the computable predicate.
 def:computable	If the predicate is functional, at most one of its ground atoms $\varphi(t_1, \ldots, t_k, v)$ is true of $p$ in a local state for each $t_1, \ldots, t_k$.
 def:computable	The algorithm then determines this $v$, or that there is none.
-def:truth	The \emph{Herbrand model} of an agent $p$ in a configuration $c$ is the set of ground atoms that has:
+def:truth	The \emph{Herbrand model} of an agent $p$ in a configuration $c$ is the set of these ground atoms:
 def:truth	Each atom of $c_p$, the atom $\varphi(p)$ for each reflexive predicate $\varphi$, and $\mathit{person}$ if $p$ is a person.
 def:truth	The atom $\varphi(t_1, \ldots, t_k, m)$ for each atom $\varphi(t_1, \ldots, t_k, n)$ of $c_p$ of a counted predicate and each $m$ from $1$ to $n$.
 def:truth	Each ground atom of a computable predicate that is true of $p$ in $c_p$.
