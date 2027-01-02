@@ -5,6 +5,7 @@ finitely many, by W7 of the Calculus.
 Source: EShapiro2/IVMAT, commit 32623e3, sections/compilation-correct.tex.
 -/
 import Grassroots.IVMAT.Assumptions
+import Grassroots.IVMAT.Rest
 import Grassroots.Calculus.Countable
 
 set_option linter.unusedSectionVars false
@@ -555,6 +556,28 @@ theorem acts_finite (h𝒢 : 𝒢.Finite) (p : P) {s : LocalState Ag} (hs : s.Fi
         exact ⟨w, ⟨l0, hl0, .inr ⟨t0, ht0, ho⟩⟩, by rw [h, Imp.val_rep (val := a.val)]⟩
   rw [he]
   exact Set.mem_biUnion (hgi hg') (head_value hS ha hw)
+
+end
+
+section
+variable {TS : TypeSystem} {Ag : Type} {W : World TS Ag} {𝒢 : Set (Contract TS)} {P : Set Ag}
+
+/-- W7 of the Calculus gives what `Sys.Finitary` has, where `𝒢` is finite. -/
+theorem contracts_finitary (hS : Setting W 𝒢) (h𝒢 : 𝒢.Finite) (Ch : Choice W 𝒢 P) :
+    (sysOf W 𝒢 P Ch.rules).Finitary := by
+  intro x s I hs hI
+  refine (acts_finite hS h𝒢 x hs hI).subset ?_
+  rintro g ⟨h1, h2, h3⟩
+  exact ⟨h1, h2, fun h => h3 fun h' => h (guards_empty hS Ch h')⟩
+
+/-- Proposition (Rest), of the contracts of the Calculus: "A correct run of `M(𝒢)` over `P` with finitely many
+transitions by Will and by Decide with the commit is finite."
+Difference: reading.  Decision 219. -/
+theorem rest_contracts [Finite P] [LinearOrder P] (hS : Setting W 𝒢) (h𝒢 : 𝒢.Finite) (Ch : Choice W 𝒢 P)
+    (r : PRun (sysOf W 𝒢 P Ch.rules)) (hr : r.CorrectWith ∅)
+    (hw : Ev fun n => ∀ x v, r.label n ≠ some (.will x v))
+    (hc : Ev fun n => ∀ x e g, r.label n ≠ some (.loc x (.commit e g))) : ∃ n, r.label n = none :=
+  rest (contracts_wf hS Ch) (contracts_acts hS Ch) (contracts_finitary hS h𝒢 Ch) hr hw hc
 
 end
 

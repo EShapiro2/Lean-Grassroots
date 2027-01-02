@@ -25,14 +25,6 @@ def GuardsApart (Ch : Choice W 𝒢 P) : Prop :=
     (sysOf W 𝒢 P Ch.rules).vol g' = (sysOf W 𝒢 P Ch.rules).vol g →
     x ∉ (sysOf W 𝒢 P Ch.rules).created g'
 
-/-- W7 of the Calculus gives what `Sys.Finitary` has, where `𝒢` is finite. -/
-theorem contracts_finitary (hS : Setting W 𝒢) (h𝒢 : 𝒢.Finite) (Ch : Choice W 𝒢 P) :
-    (sysOf W 𝒢 P Ch.rules).Finitary := by
-  intro x s I hs hI
-  refine (acts_finite hS Ch h𝒢 x hs hI).subset ?_
-  rintro g ⟨h1, h2, h3⟩
-  exact ⟨h1, h2, fun h => h3 fun h' => h (guards_empty hS Ch h')⟩
-
 /-- Theorem (Compilation), of the contracts of the Calculus.  Item 1: "If `r` creates new agents, then
 `τ(r)` is a run of `𝒢^P` over `P`."  Item 2: "If also `r` is correct, each approval question of an
 attempt in `r` is answered or decided, and the machines find each act in `r`, then `τ(r)` is a correct
@@ -70,16 +62,5 @@ theorem cascade_contracts [Finite P] [LinearOrder P] (hS : Setting W 𝒢)
       exact cascade_correct _ (contracts_heads hS Ch fun m d hd => (hD.atoms m d hd).2.1) (hD.has hS Ch.rules)
         ⟨contracts_acts hS Ch, ⟨contracts_tests hS Ch hD⟩, ⟨contracts_inits hS Ch hD⟩, hs⟩ _ (contracts_firsts hS Ch) hg r hn
         hc.correct (hc.answered hA) hf⟩
-
-/-- Proposition (Rest), of the contracts of the Calculus: "A correct run of `𝒢^P` over `P` with finitely many
-transitions by Will and by Decide with the commit is finite."
-Difference: reading.  Decision 219. -/
-theorem rest_contracts [Finite P] [LinearOrder P] (hS : Setting W 𝒢) (h𝒢 : 𝒢.Finite) (Ch : Choice W 𝒢 P)
-    {Δ : P → Set (GAtom Ag)} (hD : Deliveries Ch.voters Δ) (r : PRun (sysOf W 𝒢 P Ch.rules)) (hr : r.CorrectWith ∅)
-    (hw : Ev fun n => ∀ x v, r.label n ≠ some (.will x v))
-    (hc : Ev fun n => ∀ x r₁ g, r.label n ≠ some (.loc x (.commit r₁ g))) : ∃ n, r.label n = none :=
-  rest (M := contracts_names hS Ch) (Δ := fun m => Δ m)
-    ⟨contracts_wf hS Ch, hD.has hS Ch.rules, contracts_heads hS Ch fun m d hd => (hD.atoms m d hd).2.1, hr.near⟩
-    (contracts_finitary hS h𝒢 Ch) hw hc
 
 end Grassroots.IVMAT

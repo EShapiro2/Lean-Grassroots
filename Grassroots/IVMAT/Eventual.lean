@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 5 (Eventual Consistency):
 Proposition (Eventual Consistency).
-Source: EShapiro2/IVMAT, commit 48e5add, sections/eventual-consistency.tex.
+Source: EShapiro2/IVMAT, commit 32623e3, sections/eventual-consistency.tex.
 -/
 import Grassroots.IVMAT.Liveness
 
@@ -9,6 +9,48 @@ namespace Grassroots.IVMAT
 
 variable {Ag Atom Vol A : Type} [LinearOrder Ag] {S : Sys Ag Atom Vol A} {M : Names S}
   {Δ : Ag → Set Atom} {r : PRun S} {T : Set Ag}
+
+/-- The agent `m` takes a transaction of the act `g` in transition `n`: "by Decide or by Close". -/
+def PRun.TakesAt (r : PRun S) (n : ℕ) (m : Ag) (r₁ : Att Ag) (g : A) : Prop :=
+  r.label n = some (.loc m (.commit r₁ g)) ∨ r.label n = some (.loc m (.closeCommit r₁ g))
+
+/-- The local state that the transaction of `g` produces from `s` at `m`: it "removes and then adds
+the literals of its `H_m`". -/
+def Sys.effect (S : Sys Ag Atom Vol A) (m : Ag) (s : Set Atom) (g : A) : Set Atom :=
+  (s \ S.del g m s) ∪ S.add g m s
+
+/-- "The local state of `m` changes only when `m` takes a transaction, by Decide or by Close, which
+removes and then adds the literals of its `H_m`." -/
+theorem PRun.app_taken (r : PRun S) (wf : S.WF) (n : ℕ) (m : Ag) :
+    ((r.at (n + 1) m).app = (r.at n m).app ∧ ∀ g r₁, ¬ r.TakesAt n m r₁ g) ∨
+    ∃ r₁ g, r.TakesAt n m r₁ g ∧ m ∈ S.parts g ∧
+      (r.at (n + 1) m).app = S.effect m (r.at n m).app g := by
+  by_cases h : ∃ g, ∃ r₁, r.TakesAt n m r₁ g
+  · right
+    obtain ⟨g, r₁, h⟩ := h
+    have I := (r.facts wf n).1
+    refine ⟨r₁, g, h, ?_⟩
+    rcases h with h | h
+    · obtain ⟨D, N, hf, he, -⟩ := r.at_loc h
+      cases hf with
+      | commit h1 h2 h3 =>
+        refine ⟨wf.voters_parts _ (I.asked_voter _ _ _ _ h1), ?_⟩
+        ext b; simp [Sys.effect, PRun.at, he, mem_app, clears]
+    · obtain ⟨D, N, hf, he, -⟩ := r.at_loc h
+      cases hf with
+      | closeVoter h1 =>
+        refine ⟨wf.voters_parts _ h1, ?_⟩
+        ext b; simp [Sys.effect, PRun.at, he, mem_app]
+      | closeRecipient h1 =>
+        refine ⟨h1, ?_⟩
+        ext b; simp [Sys.effect, PRun.at, he, mem_app]
+  · left
+    push Not at h
+    refine ⟨?_, h⟩
+    by_contra happ
+    rcases app_rule happ with ⟨e, g, hl⟩ | ⟨e, g, hl⟩
+    · exact h g e (.inl hl)
+    · exact h g e (.inr hl)
 
 open Classical in
 /-- The acts of the transactions that `m` took in the first `n` transitions, in the order in which `m`
@@ -108,7 +150,7 @@ theorem foldl_effect (hΔ : S.HasDeliveries Δ) {m : Ag} : ∀ (l : List A) (s :
 
 open Classical in
 /-- Proposition (Eventual Consistency), item 2.
-"Let `m` be an agent in a state of a run of `𝒢^P` over `P`.  Let a sequence have the transactions that `m`
+"Let `m` be an agent in a state of a run of `M(𝒢)` over `P`.  Let a sequence have the transactions that `m`
 took, with those of the acts that `m` is a voter of in the order in which `m` took them.  Then the
 sequence produces the local state of `m` from the empty set."
 Difference: reading.  Decision 146. -/
@@ -124,7 +166,7 @@ theorem eventual_consistency_state (wf : S.WF) (hΔ : S.HasDeliveries Δ) (r : P
   simp only [Set.mem_ofPred_eq, hl.mem_iff]
 
 /-- Proposition (Eventual Consistency), item 1.
-"In a correct run of `𝒢^P` over `P`, each transaction that is decided is taken by each participant of its
+"In a correct run of `M(𝒢)` over `P`, each transaction that is decided is taken by each participant of its
 act."
 Difference: none. -/
 theorem eventual_consistency_taken [Finite Ag] (L : Live S M Δ r ∅) {n : ℕ} {p : Ag} {r₁ : Att Ag}
