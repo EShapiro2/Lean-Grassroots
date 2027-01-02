@@ -605,6 +605,7 @@ theorem past_eleven [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 10)) : E
   · rintro n x l D N hf hr
     cases hf <;> simp [Rule.rank] at hr
     case closeRetry => exact ⟨_, ⟨_, rfl⟩, by assumption, by simp, by simp⟩
+    all_goals split at hr <;> simp at hr
 
 theorem past_twelve [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 11)) : Ev (Past r 12) := by
   refine past_rule L h (fun b => ∃ e g, b = .again e g) ?_ ?_ ?_ (by simp) ?_ ?_
