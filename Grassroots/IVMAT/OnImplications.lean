@@ -186,21 +186,23 @@ def SRests (V : ImpVoters TS) (K : Case TS) : Var × VAtom → Var × VAtom → 
   Relation.ReflTransGen (SDirect 𝒢 V K)
 
 /-- "A computable atom depends on the predicates whose atoms its algorithm is given."
-The algorithm is given the atoms of the predicates of the contract that declares it. -/
+Of the contract that declares it: an algorithm is given atoms of no other predicates.  The check takes any relation `reads`
+that has each dependence, and this is the largest (`depends_given`). -/
 def Given' (ψ φ : Pred) : Prop :=
   ∃ G ∈ 𝒢, (∃ d ∈ G.decls, d.pred = ψ ∧ d.computable = true) ∧ G.HasPred 𝒢 φ
 
 /-- The conditions at the voter `x`: no delivery, a head atom at a recipient of some implication, is what the
-implication removes or forbids at `x`, or of a predicate that it derives from at `x`. -/
-structure SVoter (V : ImpVoters TS) (K : Case TS) (x : Var) : Prop where
+implication removes or forbids at `x`, or of a predicate that it derives from at `x`.  `reads ψ φ`: the algorithm of `ψ`
+is given the atoms of `φ`. -/
+structure SVoter (reads : Pred → Pred → Prop) (V : ImpVoters TS) (K : Case TS) (x : Var) : Prop where
   removes : ∀ K', IsCase 𝒢 V K' → ∀ d ∈ K'.imp.head, d.neg = false → d.agent ∉ K'.voters →
     ∀ l, l ∈ K.imp.head ∨ l ∈ K.imp.body → l.agent = x → l.neg = true →
       ¬ Meets2 K K' fun _ θ θ' => θ x = θ' d.agent ∧
         ∃ b, bsub θ' d.atom = b.up ∧ Atom.IsInstance (bsub θ l.atom) b
   derives : ∀ K', IsCase 𝒢 V K' → ∀ d ∈ K'.imp.head, d.neg = false → d.agent ∉ K'.voters →
     (∃ (Z : Type) (θ θ' : Var → Tm Z), θ x = θ' d.agent ∧ K.Dist θ ∧ K'.Dist θ') →
-    ∀ l ∈ K.imp.body, l.agent = x → ¬ Given' 𝒢 l.atom.pred d.atom.pred ∧
-      ∀ cl, (sig 𝒢).clause l.atom.pred cl → ∀ s ∈ cl.body, s.pred ≠ d.atom.pred ∧ ¬ Given' 𝒢 s.pred d.atom.pred
+    ∀ l ∈ K.imp.body, l.agent = x → ¬ reads l.atom.pred d.atom.pred ∧
+      ∀ cl, (sig 𝒢).clause l.atom.pred cl → ∀ s ∈ cl.body, s.pred ≠ d.atom.pred ∧ ¬ reads s.pred d.atom.pred
 
 /-- The conditions at the recipient `x`. -/
 structure SRecipient (V : ImpVoters TS) (K : Case TS) (x : Var) : Prop where
@@ -221,9 +223,9 @@ structure SRecipient (V : ImpVoters TS) (K : Case TS) (x : Var) : Prop where
       SRests 𝒢 V K (x, u) (y, v)
 
 /-- "The check on the implications is of each condition of Definition (Check of the Voters)."
-Difference: representation.  Decision 172. -/
-structure SCheck (V : ImpVoters TS) : Prop where
-  voter : ∀ K, IsCase 𝒢 V K → ∀ x ∈ K.voters, SVoter 𝒢 V K x
+Difference: representation.  Decisions 172, 240. -/
+structure SCheck (reads : Pred → Pred → Prop) (V : ImpVoters TS) : Prop where
+  voter : ∀ K, IsCase 𝒢 V K → ∀ x ∈ K.voters, SVoter 𝒢 reads V K x
   recipient : ∀ K, IsCase 𝒢 V K → ∀ x ∈ K.agents, x ∉ K.voters → SRecipient 𝒢 V K x
 
 /-! ## The implication of an act -/
@@ -481,7 +483,8 @@ theorem depends_given {ψ φ : Pred} (h : DependsOn W 𝒢 ψ φ) : Given' 𝒢 
     h1 e fun h => hn (h ▸ he)).1 h2)
 
 /-- "So voters that pass this check pass the check above for every `P`." -/
-theorem implications_suffice (h : SCheck 𝒢 V) :
+theorem implications_suffice {reads : Pred → Pred → Prop} (hr : ∀ ψ φ, DependsOn W 𝒢 ψ φ → reads ψ φ)
+    (h : SCheck 𝒢 reads V) :
     PassCheck (votersOf (W := W) (𝒢 := 𝒢) (P := P) V) (deliveriesOf (W := W) (𝒢 := 𝒢) V) := by
   -- a delivery is a head atom at a recipient of an implication
   have hdel : ∀ (m : P) d, d ∈ deliveriesOf (W := W) (𝒢 := 𝒢) V m → ∃ (g' : ActOver W 𝒢 P) (l : BLit),
@@ -524,10 +527,10 @@ theorem implications_suffice (h : SCheck 𝒢 V) :
         ⟨_, g.1.val, g'.1.val, by rw [hx3, i4], kase_dist g, kase_dist g'⟩ _ hb rfl
       rw [hpd] at j1 j2
       rcases hl2 with h2 | ⟨cl, hcl, s, hs, h2⟩
-      · exact j1 (depends_given hS h2)
+      · exact j1 (hr _ _ h2)
       · rcases h2 with h2 | h2
         · exact (j2 cl hcl s hs).1 h2
-        · exact (j2 cl hcl s hs).2 (depends_given hS h2)
+        · exact (j2 cl hcl s hs).2 (hr _ _ h2)
   · -- a recipient
     obtain ⟨w, hw, hwm⟩ := hpt
     let x := g.1.imp.rep g.1.val w
@@ -628,7 +631,7 @@ theorem implications_suffice (h : SCheck 𝒢 V) :
 omit hS in
 /-- "The voters pass the check, with no deliveries, if each agent of each implication is a voter of it": this
 holds of the check on the implications too. -/
-theorem sCheck_all (h : impAgents 𝒢 ⊆ V) : SCheck 𝒢 V := by
+theorem sCheck_all {reads : Pred → Pred → Prop} (h : impAgents 𝒢 ⊆ V) : SCheck 𝒢 reads V := by
   have hall : ∀ K, IsCase 𝒢 V K → K.agents ⊆ K.voters ∧ ∀ l ∈ K.imp.head, l.agent ∈ K.voters := by
     rintro K ⟨G, C, Z, val, hG, hC, -, -, rfl⟩
     have h1 : (caseOf 𝒢 V G C val).agents ⊆ (caseOf 𝒢 V G C val).voters := by

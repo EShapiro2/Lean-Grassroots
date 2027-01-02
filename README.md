@@ -178,7 +178,7 @@ Source: `EShapiro2/IVMAT`, commit `32623e3` of its branch `revision` (2027-01-02
 | Corollary (Strong Consistency), of the contracts of the Calculus | `strong_consistency_contracts` | proved |
 | Section 6, the sentence after Proposition (The Check) | `check_contracts` | proved |
 | The paragraph "Finding the voters" | `Find.lean`: `changes_finite`, `reached_pass`, `find_voters` | proved, of the check of the acts (decisions 170, 224) |
-| The paragraph "The check on the implications" | `OnImplications.lean`: `SDirect`, `SCheck`, `implications_suffice` | proved, for every `P` (decisions 171, 172) |
+| The paragraph "The check on the implications" | `OnImplications.lean`: `SDirect`, `SCheck`, `implications_suffice` | proved, for every `P` (decisions 171, 172, 240) |
 | Proposition (Eventual Consistency) | `Eventual.lean`: `eventual_consistency_taken`, `eventual_consistency_state` | proved |
 | "An agent has a message to send to an agent at most once", in the proof of Lemma (Termination) | `Once.lean`: `PRun.once`, `PReach.send_new` | proved |
 | Section 8, the agent goal and its dispatch | `Compiled.lean`: `AGoal`, `Dispatch`, `PutsUp`, `CStep` | defined, over the acts of the protocol (decisions 163, 238) |
