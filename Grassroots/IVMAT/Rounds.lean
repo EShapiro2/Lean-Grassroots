@@ -195,19 +195,21 @@ theorem Path.closed (wf : S.WF) (P : Path S {g} s L t) (h : PReach S s) (O : Onl
         · exact absurd hD (send_not_removed hf _ _)
 
 /-- "Each other transition of the round keeps the value" of the local states. -/
-theorem Path.sigma_conf {G : Set A} (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hsuf : S.Suffice) (P : Path S G s L t)
+theorem Path.sigma_conf {G : Set A} (wf : S.WF) (hΔ : S.HasDeliveries Δ) (P : Path S G s L t)
     (h : PReach S s) (ht : Seg.takes L = []) : (sigma S t).conf = (sigma S s).conf := by
   induction P with
   | nil => rfl
   | @cons s l t L s' h1 h2 P ih =>
     rw [takes_cons, List.append_eq_nil_iff] at ht
     rw [ih (.step h h1) ht.2]
-    rcases (safety wf hΔ hsuf h h1).2.1 with e | ⟨l', h3, h4⟩
+    have hn : ∀ x r g, l ≠ .loc x (.commit r g) := by
+      rintro x r g rfl; simp [PLabel.takes] at ht
+    rcases ((h.good wf hΔ).step wf hΔ h1).2.1 hn with e | ⟨l', h3, h4⟩
     · rw [e]
     · cases h3 with
       | willing => exact h2.2.elim
       | create => exact h2.elim
-      | commit => simp [PLabel.takes] at ht
+      | commit => exact absurd rfl (hn _ _ _)
       | withdraw => exact h2.2.elim
       | close => generalize sigma S s = a at *; generalize sigma S t = b at *; cases h4; rfl
 
@@ -229,7 +231,7 @@ structure Did (S : Sys Ag Atom Vol A) (g : A) (p : Ag) (s : PState Ag Atom Vol A
       ∀ x i, .willing i ∈ t.conf x → .willing i ∈ s.conf x) ∨
     Seg.takes L = [g] ∧ (∀ x i, .willing i ∉ t.conf x) ∧ ∃ a b e, PReach S a ∧ NoDue a.conf ∧
       (∀ x, (a.conf x).app = (s.conf x).app) ∧ PStep S a (.loc p (.commit e g)) b ∧
-      (S.Suffice → ∀ x, (t.conf x).app = S.produce (fun x => (s.conf x).app) g x)
+      ∀ x, (t.conf x).app = S.produce (fun x => (s.conf x).app) g x
 
 theorem round [Finite Ag] (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries Δ)
     (hh : ∀ g x s, S.cond g x s → S.condHead g x s) (h : PReach S s) (hw : s.wills = ∅) (O : Only S g p s.conf)
@@ -261,12 +263,12 @@ theorem round [Finite Ag] (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries Δ)
             simp [hg] at hi
           simp only [Due, mem_upd]
           exact ⟨_, .inr ⟨p, .inl ⟨rfl, .inr (.inr ⟨x, hxp, hne, rfl⟩)⟩⟩⟩)
-    refine .inr ⟨h4, fun x i hi => ?_, a, b, e, ha, h7, h5, k2, fun hsuf x => ?_⟩
+    refine .inr ⟨h4, fun x i hi => ?_, a, b, e, ha, h7, h5, k2, fun x => ?_⟩
     · obtain ⟨e, hd⟩ := hW x i hi; exact h3 _ _ _ hd
-    · have e1 := P₂.sigma_conf wf hΔ hsuf hb k3
-      have e2 := (safety wf hΔ hsuf ha k2).2.2 _ _ _ rfl
+    · have e1 := P₂.sigma_conf wf hΔ hb k3
+      have e2 := (((ha.good wf hΔ).step wf hΔ k2).2.2 _ _ _ rfl).2.2
       have e3 : (sigma S b).conf = S.produce (sigma S a).conf g := by
-        generalize sigma S a = a' at *; generalize sigma S b = b' at *; cases e2; rfl
+        rw [e2]
       have e4 : (sigma S a).conf = fun x => (s.conf x).app := by
         funext x; rw [← h5 x]; exact sigma_quiet h7 x
       have e5 : (t.conf x).app = (sigma S t).conf x := (sigma_quiet h3 x).symm

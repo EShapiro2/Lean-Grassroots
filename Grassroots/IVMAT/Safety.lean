@@ -501,6 +501,15 @@ theorem loc_voteYes (wf : S.WF) (hΔ : S.HasDeliveries Δ)
         · exact .inl h1
         · exact .inr ⟨r', g', .inl h1⟩
 
+/-- `s'` is the state that Act makes of `s` by `g`, with its premises at each voter. -/
+def Sys.Acts (S : Sys Ag Atom Vol A) (s : SState Ag Atom Vol) (g : A) (s' : SState Ag Atom Vol) : Prop :=
+  (∀ q ∈ S.guards g, (q, S.vol g) ∈ s.wills) ∧ (∀ m ∈ S.voters g, S.cond g m (s.conf m)) ∧
+    s' = ⟨S.produce s.conf g, {z ∈ s.wills | z.2 ≠ S.vol g}⟩
+
+theorem Sys.Acts.step {s s' : SState Ag Atom Vol} {g : A} (h : S.Acts s g s') (hs : S.Suffice) (hr : S.Reach s) :
+    S.Step s (.act g) s' := by
+  obtain ⟨h1, h2, rfl⟩ := h; exact .act ⟨hs s hr g h1 h2, h1⟩
+
 /-- Decide, the commit: the change of the value of `σ` is by Act, which takes the act. -/
 theorem commit_matches (wf : S.WF) (hΔ : S.HasDeliveries Δ) (h : Inv S c H)
     (h2 : ∀ x i, .willing i ∈ c x → ∃ g, x ∈ S.guards g ∧ S.vol g = i) (h4 : Holds4 S c)
@@ -512,8 +521,8 @@ theorem commit_matches (wf : S.WF) (hΔ : S.HasDeliveries Δ) (h : Inv S c H)
     (hd : ∀ y r' g', Due c' y r' g' ↔ Due c y r' g' ∨ r' = r ∧ g' = g ∧ y ∈ S.parts g ∧ y ≠ x)
     (hg : ∀ y r' g' b, .busy r' g' b ∈ c' y ↔ .busy r' g' b ∈ c y ∧ ¬ (y = x ∧ r' = r))
     (hw : ∀ y i, .willing i ∈ c' y ↔ .willing i ∈ c y ∧ ¬ (y = x ∧ i = S.vol g)) :
-    Holds4 S c' ∧ (∀ y, S.Sound (sigmaConf S c' y)) ∧ (S.Suffice → S.Reach (sigma S ⟨c, w⟩) →
-      S.Step (sigma S ⟨c, w⟩) (.act g) (sigma S ⟨c', w'⟩)) := by
+    Holds4 S c' ∧ (∀ y, S.Sound (sigmaConf S c' y)) ∧ 
+      S.Acts (sigma S ⟨c, w⟩) g (sigma S ⟨c', w'⟩) := by
   obtain ⟨hats, hxv⟩ := h.agreed hb
   obtain ⟨-, -, hnc, hna⟩ := h.own x _ _ _ hb.choose_spec hx
   have nodue : ∀ y g', ¬ Due c y r g' := fun y g' hd' => hnc (h.due hd').2.1
@@ -598,7 +607,7 @@ theorem commit_matches (wf : S.WF) (hΔ : S.HasDeliveries Δ) (h : Inv S c H)
     · exact (hso y).put wf hyv (hat y hyv)
     · rw [(hout y hyv).1]
       exact (hso y).union hΔ wf (wf.add_finite _ _ _ (wf.local_finite _ (hso y).1)) (hout y hyv).2
-  refine ⟨?_, fun y => by rw [happ]; exact hso' y, fun hsuf hr => ?_⟩
+  refine ⟨?_, fun y => by rw [happ]; exact hso' y, hwilled, hat, ?_⟩
   · rintro y r' g' ⟨b, h5⟩ h7
     obtain ⟨h8, h9⟩ := (hg _ _ _ _).1 h5
     replace h8 : Agreed c y r' g' := ⟨b, h8⟩
@@ -655,16 +664,15 @@ theorem commit_matches (wf : S.WF) (hΔ : S.HasDeliveries Δ) (h : Inv S c H)
           · rintro r' g' (hd' | ⟨rfl, rfl, -⟩)
             · exact h6 _ _ hd'
             · exact fun e => hj e.symm
-    rw [this]
-    exact .act ⟨hsuf _ hr g hwilled hat, hwilled⟩
+    exact this
 
 theorem loc_commit (wf : S.WF) (hΔ : S.HasDeliveries Δ) (h : Inv S c H)
     (h2 : ∀ x i, .willing i ∈ c x → ∃ g, x ∈ S.guards g ∧ S.vol g = i) (h4 : Holds4 S c)
     (hso : ∀ y, S.Sound (sigmaConf S c y)) {x : Ag} {r : Att Ag} {g : A} {D N : PLoc Ag Atom Vol A}
     (hf : Fires S x (c x) (.commit r g) D N) :
     Holds4 S (Function.update c x ((c x \ D) ∪ N)) ∧
-      (∀ y, S.Sound (sigmaConf S (Function.update c x ((c x \ D) ∪ N)) y)) ∧ (S.Suffice → S.Reach (sigma S ⟨c, w⟩) →
-        S.Step (sigma S ⟨c, w⟩) (.act g) (sigma S ⟨Function.update c x ((c x \ D) ∪ N), w'⟩)) := by
+      (∀ y, S.Sound (sigmaConf S (Function.update c x ((c x \ D) ∪ N)) y)) ∧ 
+        S.Acts (sigma S ⟨c, w⟩) g (sigma S ⟨Function.update c x ((c x \ D) ∪ N), w'⟩) := by
   cases hf with
   | @commit g k a hp hwi hb hyes hch =>
   refine commit_matches wf hΔ h h2 h4 hso (r := ⟨x, k, a⟩) rfl ⟨_, hb⟩ hwi hyes ?_ ?_ ?_ ?_
@@ -933,19 +941,20 @@ structure Good (S : Sys Ag Atom Vol A) (s : PState Ag Atom Vol A) : Prop where
 its label."  A transition by Decide with the commit is a transition by Act, if the voters suffice. -/
 theorem Good.step (wf : S.WF) (hΔ : S.HasDeliveries Δ)
     {s s' : PState Ag Atom Vol A} {l : PLabel Ag Vol A} (h : Good S s) (hs : PStep S s l s') :
-    Good S s' ∧ (S.Suffice → S.Reach (sigma S s) → Matches S s l s' ∧
-      ∀ x r g, l = .loc x (.commit r g) → S.Step (sigma S s) (.act g) (sigma S s')) := by
+    Good S s' ∧ ((∀ x r g, l ≠ .loc x (.commit r g)) → Matches S s l s') ∧
+      ∀ x r g, l = .loc x (.commit r g) → S.Acts (sigma S s) g (sigma S s') := by
   obtain ⟨⟨H, hi⟩, hi2, h4, hr⟩ := h
   suffices hh : Holds4 S s'.conf ∧ (∀ y, S.Sound (sigmaConf S s'.conf y)) ∧
-      (S.Suffice → S.Reach (sigma S s) → Matches S s l s' ∧
-        ∀ x r g, l = .loc x (.commit r g) → S.Step (sigma S s) (.act g) (sigma S s')) from
+      ((∀ x r g, l ≠ .loc x (.commit r g)) → Matches S s l s') ∧
+        ∀ x r g, l = .loc x (.commit r g) → S.Acts (sigma S s) g (sigma S s') from
     ⟨⟨hi.step wf hs, hi2.step hs, hh.1, hh.2.1⟩, hh.2.2⟩
   have other : ∀ {s s' : PState Ag Atom Vol A} {l : PLabel Ag Vol A}, (∀ y, S.Sound (sigmaConf S s.conf y)) →
       (∀ x r g, l ≠ .loc x (.commit r g)) → Holds4 S s'.conf ∧ Matches S s l s' →
-      Holds4 S s'.conf ∧ (∀ y, S.Sound (sigmaConf S s'.conf y)) ∧ (S.Suffice → S.Reach (sigma S s) → Matches S s l s' ∧
-        ∀ x r g, l = .loc x (.commit r g) → S.Step (sigma S s) (.act g) (sigma S s')) := by
+      Holds4 S s'.conf ∧ (∀ y, S.Sound (sigmaConf S s'.conf y)) ∧
+        ((∀ x r g, l ≠ .loc x (.commit r g)) → Matches S s l s') ∧
+          ∀ x r g, l = .loc x (.commit r g) → S.Acts (sigma S s) g (sigma S s') := by
     intro s s' l hr hn h
-    refine ⟨h.1, ?_, fun _ _ => ⟨h.2, fun x r g e => absurd e (hn x r g)⟩⟩
+    refine ⟨h.1, ?_, fun _ => h.2, fun x r g e => absurd e (hn x r g)⟩
     have e : (sigma S s').conf = (sigma S s).conf := by
       rcases h.2 with e | ⟨l', h5, h6⟩
       · rw [e]
@@ -988,11 +997,11 @@ theorem Good.step (wf : S.WF) (hΔ : S.HasDeliveries Δ)
     case closeCommit => exact other (by simp) (loc_closeCommit wf hΔ hi hi2.willing_guard h4 hf)
     case commit r g =>
       obtain ⟨h5, h6, h7⟩ := loc_commit (w := w) (w' := _) wf hΔ hi hi2.willing_guard h4 hr hf
-      refine ⟨h5, h6, fun h8 h9 => ⟨.inr ⟨_, .commit, h7 h8 h9⟩, ?_⟩⟩
+      refine ⟨h5, h6, fun h8 => absurd rfl (h8 _ _ _), ?_⟩
       intro x' r' g' e
       simp only [PLabel.loc.injEq, Rule.commit.injEq] at e
       obtain ⟨-, -, rfl⟩ := e
-      exact h7 h8 h9
+      exact h7
     all_goals exact other (by simp) (loc_quiet wf hi h4 hf trivial)
 
 theorem sigma_initial : sigma S (.initial : PState Ag Atom Vol A) = .initial := by
@@ -1018,13 +1027,26 @@ theorem PReach.good (wf : S.WF) (hΔ : S.HasDeliveries Δ) {s : PState Ag Atom V
   | init => exact Good.initial wf
   | step _ hs ih => exact (ih.step wf hΔ hs).1
 
+/-- Each transition of a run of `M(𝒢)`, if the voters suffice and the value of `σ` is a state of a run of `𝒢`. -/
+theorem PReach.matches_ (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hsuf : S.Suffice) {s s' : PState Ag Atom Vol A}
+    {l : PLabel Ag Vol A} (h : PReach S s) (hs : PStep S s l s') (hr : S.Reach (sigma S s)) :
+    Matches S s l s' ∧ ∀ x r g, l = .loc x (.commit r g) → S.Step (sigma S s) (.act g) (sigma S s') := by
+  obtain ⟨-, h1, h2⟩ := (h.good wf hΔ).step wf hΔ hs
+  have h3 := fun x r g e => (h2 x r g e).step hsuf hr
+  refine ⟨?_, h3⟩
+  by_cases h4 : ∀ x r g, l ≠ .loc x (.commit r g)
+  · exact h1 h4
+  · push Not at h4
+    obtain ⟨x, r, g, rfl⟩ := h4
+    exact .inr ⟨_, .commit, h3 _ _ _ rfl⟩
+
 /-- The value of `σ` in each state of a run of `M(𝒢)` is a state of a run of `𝒢`, if the voters suffice. -/
 theorem PReach.sigma_reach (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hsuf : S.Suffice)
     {s : PState Ag Atom Vol A} (h : PReach S s) : S.Reach (sigma S s) := by
   induction h with
   | init => rw [sigma_initial]; exact .init
   | step h hs ih =>
-    rcases (((h.good wf hΔ).step wf hΔ hs).2 hsuf ih).1 with e | ⟨l', -, h5⟩
+    rcases (h.matches_ wf hΔ hsuf hs ih).1 with e | ⟨l', -, h5⟩
     · rw [e]; exact ih
     · exact .step ih h5
 
@@ -1035,7 +1057,7 @@ theorem safety (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hsuf : S.Suffice)
     S.Reach (sigma S s) ∧ Matches S s l s' ∧
       ∀ x r g, l = .loc x (.commit r g) → S.Step (sigma S s) (.act g) (sigma S s') :=
   have hg := h.sigma_reach wf hΔ hsuf
-  ⟨hg, ((h.good wf hΔ).step wf hΔ hs).2 hsuf hg⟩
+  ⟨hg, h.matches_ wf hΔ hsuf hs hg⟩
 
 /-- Lemma (Invariants), item 3, the first sentence: "The set `c′_x` is a local state."
 Difference: none. -/

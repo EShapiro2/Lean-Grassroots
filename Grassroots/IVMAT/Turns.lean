@@ -60,20 +60,23 @@ theorem Willed.present (W : Willed S c g) (happ : ∀ x, (s.conf x).app = c x) {
   · obtain ⟨a, h1, h2⟩ := W.undertook y hp ((W.guards y hy).resolve_left hp).2
     exact .inr ⟨a, h2, by rw [happ]; exact h1⟩
 
+/-- The act `g` is ready in `c` at each of its voters. -/
+def Sys.AtVoters (S : Sys Ag Atom Vol A) (c : Ag → Set Atom) (g : A) : Prop := ∀ m ∈ S.voters g, S.cond g m (c m)
+
 /-- "The round of an act" that has a guard starts: its proposer meets each guard that it does not name, is willing, and
 asks, and each other guard is willing by the request. -/
 theorem start [Finite Ag] (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries Δ)
     (hh : ∀ g x s, S.cond g x s → S.condHead g x s) (ha : Acts S) (F : Firsts S) (h : Stage S s c)
-    (hu : S.guards g ≠ ∅) (hg : S.firstTerm g) (W : Willed S c g) (hr : S.Ready c g) :
+    (hu : S.guards g ≠ ∅) (hg : S.firstTerm g) (W : Willed S c g) (hcd : S.AtVoters c g) :
     ∃ p L t, Started S g p s L t := by
   obtain ⟨y, hy, hi, hstart, hun⟩ := F.first g hu
   have hp : IsProposer S g y := .inl ⟨hy, hi⟩
   have hv := wf.guards_voters g
-  have hcd : ∀ x ∈ S.voters g, S.cond g x (c x) := fun x hx => hr x (wf.voters_parts g hx)
   have hjg : ∀ z ∈ S.guards g, .joined ∈ s.conf z := fun z hz => h.joined wf M ((W.guards z hz).imp id And.right)
   have hcr : ∀ z ∈ S.created g, ¬ S.person z ∧ s.conf z = ∅ := by
     intro z hz
-    obtain ⟨h1, h2⟩ := F.created g z _ hz (hr z (ha.created_parts g hz))
+    obtain ⟨h1, h2⟩ := F.created g z _ hz (hcd z (by
+      rw [wf.creating g (Set.ne_empty_iff_nonempty.2 ⟨z, hz⟩)]; exact ha.created_parts g hz))
     refine ⟨h1, h.empty wf M h1 ?_⟩
     by_contra h3
     obtain ⟨a, h4, h5⟩ := W.undertook z h1 (Set.ne_empty_iff_nonempty.1 h3)
@@ -196,13 +199,21 @@ theorem PReach.asked_first (h : PReach S s) : ∀ x k a g, .asked k a g ∈ s.co
         case attempt h2 _ _ _ => obtain ⟨-, -, rfl⟩ := hN; exact ih _ _ _ _ h2
         case attemptNext h2 _ _ _ _ _ => obtain ⟨-, -, rfl⟩ := hN; exact ih _ _ _ _ h2
 
+/-- The act `g` is taken from a state in which no transaction is due, and the local states are those of `c`. -/
+def Commits (S : Sys Ag Atom Vol A) (c : Ag → Set Atom) (g : A) : Prop :=
+  ∃ s t x e, PReach S s ∧ PStep S s (.loc x (.commit e g)) t ∧ (sigma S s).conf = c
+
+theorem Commits.atVoters (wf : S.WF) (hΔ : S.HasDeliveries Δ) (h : Commits S c g) : S.AtVoters c g := by
+  obtain ⟨s, t, x, e, h1, h2, rfl⟩ := h
+  exact (((h1.good wf hΔ).step wf hΔ h2).2.2 _ _ _ rfl).2.1
+
 /-- After a round the state is quiet again, and the value of `σ` is as before, or is the next one by `g`. -/
-theorem Stage.after (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries Δ) (hsuf : S.Suffice) (F : Firsts S)
+theorem Stage.after (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries Δ) (F : Firsts S)
     (h : Stage S s c) (hc : ∀ x, ¬ S.person x → (c x).Nonempty → ∃ a ∈ c x, S.undertaking a)
     (P : Pre S g p s L t) (D : Did S g p t L' u)
     (h0 : Seg.takes L' = [] → (∀ x i, .willing i ∉ t.conf x) ∧ S.created g = ∅) :
     (Seg.takes L' = [] ∧ Stage S u c) ∨
-      Seg.takes L' = [g] ∧ S.firstTerm g ∧ S.Ready c g ∧ Stage S u (S.produce c g) := by
+      Seg.takes L' = [g] ∧ S.firstTerm g ∧ Commits S c g ∧ Stage S u (S.produce c g) := by
   have happ : ∀ x, (t.conf x).app = c x := fun x => (P.app x).trans (h.app x)
   have hps : ∀ x, S.person x → .joined ∈ u.conf x := fun x hx =>
     (D.path.joined wf M P.reach x).2 (P.keep x _ (by simp) (by simp) (h.person x hx))
@@ -214,19 +225,13 @@ theorem Stage.after (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries Δ) (hsuf :
     · exact h.from_ x h6
     · rw [h5] at h6; exact h6.elim
   · have e1 : (fun x => (t.conf x).app) = c := funext happ
-    have hr : S.Ready c g := by
-      have h6 := (safety wf hΔ hsuf k1 k4).2.2 _ _ _ rfl
-      have h7 : (sigma S a).conf = c := by
-        funext x; rw [← happ x, ← k3 x]; exact sigma_quiet k2 x
-      generalize sigma S a = a' at *
-      generalize sigma S b = b' at *
-      cases h6 with
-      | act h6 => rw [← h7]; exact h6.ready
+    have hr : Commits S c g := ⟨a, b, p, e, k1, k4, by
+      funext x; rw [← happ x, ← k3 x]; exact sigma_quiet k2 x⟩
     have hf : S.firstTerm g := by
       cases k4 with
       | loc _ hf => cases hf with
         | commit h6 => exact k1.asked_first _ _ _ _ h6
-    refine .inr ⟨h1, hf, hr, hq h2, fun x => (k5 hsuf x).trans (by rw [e1]), hps, fun x hx => ?_⟩
+    refine .inr ⟨h1, hf, hr, hq h2, fun x => (k5 x).trans (by rw [e1]), hps, fun x hx => ?_⟩
     by_cases hp : S.person x
     · exact .inl hp
     · right
@@ -237,19 +242,19 @@ theorem Stage.after (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries Δ) (hsuf :
         exact ⟨a, .inr h7⟩
 
 /-- The round of an act that has a guard, and is ready, takes it. -/
-theorem guarded_round [Finite Ag] (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries Δ) (hsuf : S.Suffice)
+theorem guarded_round [Finite Ag] (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries Δ)
     (hh : ∀ g x s, S.cond g x s → S.condHead g x s) (ha : Acts S) (F : Firsts S) (h : Stage S s c)
-    (hu : S.guards g ≠ ∅) (hg : S.firstTerm g) (W : Willed S c g) (hr : S.Ready c g) :
-    ∃ L t, Exec S s L t ∧ Seg.takes L = [g] ∧ Stage S t (S.produce c g) := by
+    (hu : S.guards g ≠ ∅) (hg : S.firstTerm g) (W : Willed S c g) (hr : S.AtVoters c g) :
+    ∃ L t, Exec S s L t ∧ Seg.takes L = [g] ∧ Commits S c g ∧ Stage S t (S.produce c g) := by
   obtain ⟨p, L, t, B⟩ := start wf M hΔ hh ha F h hu hg W hr
   obtain ⟨L', u, D⟩ := round wf M hΔ hh B.pre.reach B.pre.wills B.pre.only B.pre.due
   have h1 := D.commits wf M hΔ hh ha hg B.pre.reach B.proposer B.pre.due B.asked fun v hv =>
-    ⟨by rw [B.pre.app, h.app]; exact hr v (wf.voters_parts g hv), B.willing v⟩
-  rcases h.after wf M hΔ hsuf F W.undertook B.pre D (fun h2 => by rw [h1] at h2; exact absurd h2 (by simp)) with
-    ⟨h2, -⟩ | ⟨-, -, -, h2⟩
+    ⟨by rw [B.pre.app, h.app]; exact hr v hv, B.willing v⟩
+  rcases h.after wf M hΔ F W.undertook B.pre D (fun h2 => by rw [h1] at h2; exact absurd h2 (by simp)) with
+    ⟨h2, -⟩ | ⟨-, -, h3, h2⟩
   · rw [h1] at h2; exact absurd h2 (by simp)
   · exact ⟨_, u, B.pre.exec.append D.path.exec, by
-      rw [Seg.takes, List.flatMap_append]; exact congrArg₂ (· ++ ·) B.pre.takes h1, h2⟩
+      rw [Seg.takes, List.flatMap_append]; exact congrArg₂ (· ++ ·) B.pre.takes h1, h3, h2⟩
 
 /-! ## Fairness -/
 
@@ -286,12 +291,12 @@ theorem enabled_ask {x : Ag} (h : EnabledApart S ∅ (.ask x g) s) :
   | _ => simp [PLabel.cls] at h1
 
 /-- The round of an act with no guard, from a quiet state: its proposer asks if it may.  It takes the act exactly if the
-act is ready, and each liveness class of the act is not enabled in one of its states, or has a transition in it. -/
-theorem free_round [Finite Ag] (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries Δ) (hsuf : S.Suffice)
+act is ready at each voter, and each liveness class of the act is not enabled in one of its states, or has a transition in it. -/
+theorem free_round [Finite Ag] (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries Δ)
     (hh : ∀ g x s, S.cond g x s → S.condHead g x s) (ha : Acts S) (F : Firsts S) (h : Stage S s c)
     (hc : ∀ x, ¬ S.person x → (c x).Nonempty → ∃ a ∈ c x, S.undertaking a) (hu : S.guards g = ∅) :
-    ∃ L t, Exec S s L t ∧ (Seg.takes L = [] ∧ Stage S t c ∧ (S.firstTerm g → ¬ S.Ready c g) ∨
-        Seg.takes L = [g] ∧ S.firstTerm g ∧ S.Ready c g ∧ Stage S t (S.produce c g)) ∧
+    ∃ L t, Exec S s L t ∧ (Seg.takes L = [] ∧ Stage S t c ∧ (S.firstTerm g → ¬ S.AtVoters c g) ∨
+        Seg.takes L = [g] ∧ S.firstTerm g ∧ Commits S c g ∧ Stage S t (S.produce c g)) ∧
       ∀ κ : Cls Ag Vol A, (∃ x, κ = .ask x g) ∨ (∃ x e, κ = .consent x e g) → Fair S κ s L := by
   obtain ⟨p, hp⟩ : ∃ p, p = S.proposer g := ⟨_, rfl⟩
   have hP : IsProposer S g p := .inr ⟨hu, hp⟩
@@ -307,7 +312,7 @@ theorem free_round [Finite Ag] (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries 
   -- the proposer asks if it may
   obtain ⟨L, t, P, hw, hask, hq⟩ : ∃ L t, Pre S g p s L t ∧ (∀ x i, .willing i ∉ t.conf x) ∧
       ((∀ t, ¬ PStep S s (.loc p (.ask g)) t) ∨ ∃ x ∈ L, x.1.cls S = some (.ask p g)) ∧
-      (S.firstTerm g → S.Ready c g → ∃ k a, .asked k a g ∈ t.conf p) := by
+      (S.firstTerm g → S.AtVoters c g → ∃ k a, .asked k a g ∈ t.conf p) := by
     by_cases hA : ∃ t, PStep S s (.loc p (.ask g)) t
     · obtain ⟨t₀, hA⟩ := hA
       have hwills := hQ.wills
@@ -324,7 +329,7 @@ theorem free_round [Finite Ag] (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries 
     · refine ⟨[], s, .refl hQ.reach hQ.wills O nd, hQ.willing, .inl fun t ht => hA ⟨t, ht⟩, fun h1 h2 => ?_⟩
       by_contra h3
       push Not at h3
-      have h4 : S.cond g p (c p) := h2 p (wf.voters_parts g (hp ▸ wf.proposer_voter g hu))
+      have h4 : S.cond g p (c p) := h2 p (hp ▸ wf.proposer_voter g hu)
       have h5 : .joined ∈ s.conf p := h.joined wf M (.inr (ha.undertaken g p _ hu (hp ▸ wf.proposer g hu) h4))
       have hwills := hQ.wills
       have happ := h.app p
@@ -338,9 +343,9 @@ theorem free_round [Finite Ag] (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries 
   · have e1 : Seg.takes (L ++ L') = Seg.takes L' := by
       rw [Seg.takes, List.flatMap_append]; exact congrArg (· ++ _) P.takes
     rw [e1]
-    refine (h.after wf M hΔ hsuf F hc P D fun _ => ⟨hw, hcr⟩).imp (fun ⟨h1, h2⟩ => ⟨h1, h2, fun h3 h4 => ?_⟩) id
+    refine (h.after wf M hΔ F hc P D fun _ => ⟨hw, hcr⟩).imp (fun ⟨h1, h2⟩ => ⟨h1, h2, fun h3 h4 => ?_⟩) id
     have := D.commits wf M hΔ hh ha h3 P.reach hP P.due (hq h3 h4) fun v hv =>
-      ⟨by rw [P.app, h.app]; exact h4 v (wf.voters_parts g hv), fun h5 => absurd h5 (hu' v)⟩
+      ⟨by rw [P.app, h.app]; exact h4 v hv, fun h5 => absurd h5 (hu' v)⟩
     rw [h1] at this; exact absurd this (by simp)
   · rintro κ (⟨x, rfl⟩ | ⟨x, e, rfl⟩)
     · refine Fair.left ?_
