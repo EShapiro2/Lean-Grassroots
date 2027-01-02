@@ -1,0 +1,3 @@
+sh scripts/check.sh, run by Lean Paper T3 on the files of c04de4f, 2027-01-02 13:45 UTC
+Build completed successfully (2265 jobs).
+OK: 259 statements checked
