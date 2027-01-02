@@ -98,6 +98,21 @@ theorem Still.asked_ready [Finite Ag] {x : Ag} {k a : ℕ} {g : A} (h1 : .asked 
   · push Not at h4
     exact hs.loc hw hj (.cancel h1 h2 h3 h4) ⟨fun _ h => h, trivial⟩
 
+/-- No vote no is left: the abort has arrived, and its voter has taken Close. -/
+theorem Still.no_voted [Finite Ag] (x : Ag) (e : Att Ag) (g : A) : .voted e g ∉ s.conf x := by
+  intro h1
+  obtain ⟨H, I, K, R⟩ := h.facts wf
+  have hj := (h.joined wf M _ _ h1).1
+  have hsd := hs.no_send wf M h hw
+  obtain ⟨h2, h3, h4⟩ := K.voted_ok _ _ _ h1
+  have h5 : e ∈ H.abt := ((K.voted_sent _ _ _ h1).resolve_left
+    ((hs.no_attempt wf M h hw hΔ hh e.by_ e).1 x)).resolve_left (R.voted_com _ _ _ h1)
+  rcases K.aborted e g x h5 h4 (.inr (.inr (.inr h1))) with h6 | h6 | ⟨-, h6 | h6⟩
+  · exact hs.loc hw hj (.closeAbort h3 h4 h6 (.inr (.inr h1))) ⟨fun _ h => h, trivial⟩
+  · exact hsd _ _ _ h6
+  · exact hs.loc hw hj (.closeRetry h3 h4 h6 h1) ⟨fun _ h => h, trivial⟩
+  · exact hsd _ _ _ h6
+
 end Still
 
 /-! ## The requests of the other acts -/

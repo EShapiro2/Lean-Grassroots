@@ -43,6 +43,25 @@ structure Willed (S : Sys Ag Atom Vol A) (c : Ag → Set Atom) (g : A) : Prop wh
   undertook : ∀ x, ¬ S.person x → (c x).Nonempty → ∃ a ∈ c x, S.undertaking a
   reach : ∃ w, S.Reach ⟨c, w⟩
 
+/-- No agent has a request of `g`, or has received or sent one. -/
+structure Fresh (g : A) (c : PConf Ag Atom Vol A) : Prop where
+  free : Free g c
+  recd : ∀ x q k, .recd (.req q k g) ∉ c x
+  send : ∀ x q k y, .send (.req q k g) y ∉ c x
+
+theorem Fresh.step (F : Fresh g s.conf) {l : PLabel Ag Vol A} (hl : ∀ x h, l ≠ .loc x (.ask h)) (hs : PStep S s l t) :
+    Fresh g t.conf := by
+  refine ⟨F.free.step hl hs, fun x q k h1 => ?_, fun x q k y h1 => ?_⟩
+  · rcases hs.gained (F.recd x q k) h1 id with ⟨μ, w, -, e', h2⟩ | ⟨l', D, N', rfl, hf, hN⟩
+    · simp only [PAtom.recd.injEq] at e'; subst e'
+      exact F.send _ _ _ _ h2
+    · cases hf <;> simp [toGuards, cancelHead, eq_sendTo] at hN
+      all_goals exact hl _ _ rfl
+  · rcases hs.gained (F.send x q k y) h1 id with ⟨μ, w, -, e', -⟩ | ⟨l', D, N', rfl, hf, hN⟩
+    · exact absurd e' (by simp)
+    · cases hf <;> simp [toGuards, cancelHead, eq_sendTo] at hN
+      all_goals exact hl _ _ rfl
+
 /-- From `s` to `t` the round of `g` by `p` starts: no act is taken, and no atom but a message to send and a count is
 removed. -/
 structure Pre (S : Sys Ag Atom Vol A) (g : A) (p : Ag) (s : PState Ag Atom Vol A) (L : Seg Ag Atom Vol A)
@@ -87,9 +106,9 @@ theorem will_exec {c : PConf Ag Atom Vol A} {w : Set (Ag × PVol Ag Vol A)} {x :
 
 /-- "The agent `p` meets each guard `z` of `g` with `met(z)` in `B°_p`". -/
 theorem meets [Finite Ag] (wf : S.WF) (h : PReach S s) (hw : s.wills = ∅) (O : Only S g p s.conf) (nd : NoDue s.conf)
-    (F : Free g s.conf) (hj : .joined ∈ s.conf p) (Y : Set Ag)
+    (F : Fresh g s.conf) (hj : .joined ∈ s.conf p) (Y : Set Ag)
     (hY : ∀ z ∈ Y, z ≠ p ∧ S.person p ∧ S.person z ∧ .joined ∈ s.conf z) :
-    ∃ L t, Pre S g p s L t ∧ Free g t.conf ∧ (∀ z ∈ Y, .met z ∈ t.conf p) ∧ ∀ x ≠ p, t.conf x = s.conf x := by
+    ∃ L t, Pre S g p s L t ∧ Fresh g t.conf ∧ (∀ z ∈ Y, .met z ∈ t.conf p) ∧ ∀ x ≠ p, t.conf x = s.conf x := by
   induction Y, Set.toFinite Y using Set.Finite.induction_on with
   | empty => exact ⟨[], s, .refl h hw O nd, F, by simp, fun _ _ => rfl⟩
   | @insert z Y _ _ ih =>
@@ -110,8 +129,8 @@ theorem meets [Finite Ag] (wf : S.WF) (h : PReach S s) (hw : s.wills = ∅) (O :
       (happ := fun x a => by simp only [Function.update_apply]; split <;> simp_all)
       (keep := fun x b _ _ hb => by simp only [Function.update_apply]; split <;> simp_all)
       (join := fun x hb => .inl (by simp only [Function.update_apply] at hb; split at hb <;> simp_all))
-    have F1 : Free g c := F'
-    have F2 := Free.step (s := ⟨c, _⟩) F1 (l := .meet p z) (by simp) s3
+    have F1 : Fresh g c := F'
+    have F2 := Fresh.step (s := ⟨c, _⟩) F1 (l := .meet p z) (by simp) s3
     refine ⟨_, _, P.trans P', F2, ?_, fun x hx => ?_⟩
     · rintro z' (rfl | hz')
       · simp
@@ -122,12 +141,12 @@ theorem meets [Finite Ag] (wf : S.WF) (h : PReach S s) (hw : s.wills = ∅) (O :
 theorem wills_by {c : PConf Ag Atom Vol A} (wf : S.WF) (h : PReach S ⟨c, ∅⟩) (O : Only S g p c) (nd : NoDue c) {x : Ag}
     (hx : x ∈ S.guards g) (hj : .joined ∈ c x) (ho : S.person x ∨ S.operated x)
     (hf : Fires S x (c x) (.willing (S.vol g)) ∅ {.willing (S.vol g)}) :
-    ∃ L c', Pre S g p ⟨c, ∅⟩ L ⟨c', ∅⟩ ∧ .willing (S.vol g) ∈ c' x ∧ (Free g c → Free g c') := by
+    ∃ L c', Pre S g p ⟨c, ∅⟩ L ⟨c', ∅⟩ ∧ .willing (S.vol g) ∈ c' x ∧ (Fresh g c → Fresh g c') := by
   have s1 := PStep.loc (S := S) (w := insert (x, .willing x (S.vol g)) ∅) hj hf (by
     intro v hv; simp only [Rule.vol, Option.some.injEq] at hv; subst hv; exact .inl rfl)
   refine ⟨_, Function.update c x (c x \ ∅ ∪ {.willing (S.vol g)}), Pre.of (g := g) (p := p) wf h O nd
     (will_exec (.willing hx) (ho.imp id fun h => ⟨h, _, hj⟩) id) rfl s1 ?_ (l := .loc x (.willing _)) (by exact ⟨rfl, hx⟩) rfl (happ := ?_) (keep := ?_) (join := ?_), by simp,
-    fun F => Free.step (s := ⟨c, _⟩) F (l := .loc x (.willing _)) (by simp) s1⟩
+    fun F => Fresh.step (s := ⟨c, _⟩) F (l := .loc x (.willing _)) (by simp) s1⟩
   · ext z; simp [Rule.vol]; rintro rfl; rfl
   · intro x a; simp [mem_upd]; grind
   · intro x b _ _ hb; simp [mem_upd]; grind
