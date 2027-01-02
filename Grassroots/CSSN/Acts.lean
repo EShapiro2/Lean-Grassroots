@@ -1,7 +1,7 @@
 /-
 What an act of a contract given by data requires and changes: its body, its head, its guards and the agent
 that it creates, in the local states of its participants.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 05102100, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 06c348d1, sections/01b-contract-object.tex.
 -/
 import Grassroots.CSSN.Flat
 import Grassroots.Calculus.Projections

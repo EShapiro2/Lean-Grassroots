@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, Section 3.2: the run of eight steps of Identity, Acquaintance and
 Friendship over two persons, as theorems.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 05102100,
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 06c348d1,
 sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Examples

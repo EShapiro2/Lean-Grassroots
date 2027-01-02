@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 3: facts of the definitions that the proofs use.
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 05102100, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 06c348d1, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Semantics
 import Mathlib.Data.Set.Finite.Lattice

@@ -2,8 +2,8 @@
 A set of contracts with other canonical texts is as in Definition (Set of contracts) of the
 Calculus, if the set is.  So the contracts Digital `G`, for
 `G ∈ 𝒢`, are a set of contracts as `𝒢` is.
-Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit 9798f88, main.tex; and
-EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 05102100, sections/01b-contract-object.tex.
+Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit db67f26a, main.tex; and
+EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 06c348d1, sections/01b-contract-object.tex.
 -/
 import Grassroots.Digital.RetextSemantics
 
