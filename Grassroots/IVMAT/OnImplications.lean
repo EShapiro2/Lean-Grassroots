@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 6 (A Check of the Contracts),
 "The check on the implications".
-Source: EShapiro2/IVMAT, commit 48e5add, sections/check.tex.
+Source: EShapiro2/IVMAT, commit 32623e3, sections/check.tex.
 -/
 import Grassroots.IVMAT.Find
 
@@ -507,7 +507,7 @@ theorem implications_suffice (h : SCheck 𝒢 V) :
       have hr := h.recipient _ (kase_isCase g') _ (kase_lit_agent (.inl i1)) i3
       have hpd : l'.atom.pred = d.pred := congrArg Atom.pred i5
       have hnu := (hr.head l' i1 rfl).2.1
-      rcases hu.2 with ⟨-, hb⟩ | ⟨-, T, rfl⟩ | ⟨rfl, -⟩
+      rcases hu.2 with ⟨-, hb⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩
       · rw [← hxm] at hb
         obtain ⟨b, hb, he⟩ := kase_body (V := V) hS (voters_agents hx) hb
         exact hv.removes _ (kase_isCase g') l' i1 i2 i3 _ (.inr hb) rfl rfl
@@ -560,7 +560,7 @@ theorem implications_suffice (h : SCheck 𝒢 V) :
       have := (kase_agents hS (voters_agents hy)).2.2.2
       exact ⟨⟨_, g.2.2.1.1 this⟩, rfl, kase_voters.2 ⟨y, hy, rfl⟩⟩
     have hforb : ∀ s, Forbids W 𝒢 g.1 m.1 s → (⟨true, m.1, s⟩ : PLit Ag) ∈ g.1.body W := by
-      rintro s ⟨-, ⟨-, hb⟩ | ⟨hc, -⟩ | ⟨-, hc | ⟨⟨K, -, hK⟩, -⟩⟩⟩
+      rintro s ⟨-, ⟨-, hb⟩ | ⟨-, hc⟩ | ⟨-, hc | ⟨⟨K, -, hK⟩, -⟩⟩⟩
       · exact hb
       · exact absurd hc hnc
       · exact absurd hc hnc

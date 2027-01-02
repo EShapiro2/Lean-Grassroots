@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 6 (A Check of the Contracts),
 "Finding the voters".
-Source: EShapiro2/IVMAT, commit 48e5add, sections/check.tex, the paragraph "Finding the voters"
+Source: EShapiro2/IVMAT, commit 32623e3, sections/check.tex, the paragraph "Finding the voters"
 (decisions 170, 224).
 -/
 import Grassroots.IVMAT.FinitelyMany
@@ -42,7 +42,7 @@ def FailsBy (g : ActOver W 𝒢 P) (m : P) (d : GAtom Ag) : Prop :=
 
 variable (W 𝒢 P) in
 /-- A change of the voters by steps 1 and 3.
-"We make a voter of each participant that is a voter of another act with the same volition"
+"We make a voter of each participant that is a voter of a ground instance with the same volition"
 "If an act fails at one of its recipients, then we make this recipient a voter.  If an act fails at one of its voters by
 a delivery there, then we make this agent a voter of each act that adds the delivery at it."
 A change is of one act, and the changes are taken in any order.
