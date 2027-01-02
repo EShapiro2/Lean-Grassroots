@@ -1,0 +1,3 @@
+sh scripts/check.sh part, run by Lean Paper T3 on the files of c4ca59c, 2027-01-02 01:38 UTC
+OK: 177 statements checked
+exit 0
