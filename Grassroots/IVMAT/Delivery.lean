@@ -1,12 +1,9 @@
 /-
-Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): Lemma
-(Termination), Lemma (Delivery), and that the conditions of an act come
-to hold in the local state of each voter ((e) of the proof of Proposition Liveness in a Run with
-Stopped Agents).
-Source: EShapiro2/IVMAT, commit 48e5add, sections/cvgi-correct.tex.
+Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): Lemma (Delivery),
+Definitions (Holds) and (Free), and Lemma (Termination).
+Source: EShapiro2/IVMAT, commit 32623e3, sections/cvgi-correct.tex.
 -/
-import Grassroots.IVMAT.Stay
-import Grassroots.IVMAT.Refusals
+import Grassroots.IVMAT.Waiting
 
 set_option linter.unusedSectionVars false
 set_option linter.unusedVariables false
@@ -15,184 +12,74 @@ set_option linter.unusedSimpArgs false
 namespace Grassroots.IVMAT
 
 variable {Ag Atom Vol A : Type} {S : Sys Ag Atom Vol A} [LinearOrder Ag] {M : Names S}
-  {Δ : Ag → Set Atom} {r : PRun S} {T : Set Ag} {X : Set A}
-
-theorem PRun.refs_of (wf : S.WF) (r : PRun S) (n : ℕ) : Refs S (r.state n).conf (r.hist n) := by
-  induction n with
-  | zero => rw [r.init]; exact Refs.initial
-  | succ n ih =>
-    have h := (r.facts wf n).1
-    have K := (r.facts wf n).2
-    show Refs S _ ((r.hist n).after _ (r.label n))
-    cases hl : r.label n with
-    | none => rw [(r.stop n hl).1]; exact ih
-    | some l =>
-      have hs := r.step n l hl
-      generalize r.state n = s at *
-      generalize r.state (n + 1) = s' at *
-      cases hs with
-      | will => exact ih
-      | unwill => exact ih
-      | join =>
-        refine ih.other ?_
-        intro y b hb
-        simp only [Function.update_apply]
-        split
-        · subst_vars; cases b <;> simp_all [PAtom.Other]
-        · rfl
-      | meet =>
-        refine ih.other ?_
-        intro y b hb
-        simp only [Function.update_apply]
-        split
-        · subst_vars; cases b <;> simp_all [PAtom.Other]
-        · rfl
-      | create => exact ih.other (by intro y b hb; cases b <;> simp_all [PAtom.Other])
-      | communicate hxy _ _ hm => exact ih.communicate K h hxy hm
-      | loc _ hf => rw [Hist.after_loc h hf]; exact ih.loc wf h K hf
-
-theorem PRun.refs (L : Live S M Δ r T) (n : ℕ) : Refs S (r.state n).conf (r.hist n) :=
-  r.refs_of L.wf n
-
-/-- "Each proposal … ends", of an act that is not of `X`. -/
-theorem ends [Finite Ag] (L : Live S M Δ r T) (hX : Holding r T X) {k : ℕ} {p : Ag} {g : A}
-    (hact : ActOf r p k g) (hg : g ∉ X) (hp : p ∉ T) :
-    Ev fun n => ∀ a g', .prop k a g' ∉ r.at n p := by
-  obtain ⟨⟨B, hB⟩, h2, h3⟩ := stays L hX k p g hact hg
-  refine (r.prop_ends L hact).resolve_left fun h => h3 hp (h.and ?_)
-  refine (Ev.all (Set.finite_le_nat B) (P := fun a n => .recd (.att ⟨p, k, a⟩ g) ∉ r.at n p)
-    fun a _ => (r.rec_ends L p _ _).resolve_left (h2 p hp a)).mono ?_
-  intro n hn a g'' hh
-  have hat := ((r.inv L n).rec_att _ _ _ hh).1
-  have e := ActOf.unique L (r.atts_act L hat) hact
-  subst e
-  exact hn a (hB _ _ _ hat) hh
+  {Δ : Ag → Set Atom} {r : PRun S} {T : Set Ag}
 
 /-! ## Transactions that are due -/
-
-/-- An agent takes a transaction that is due at it by Close, and it is not due there later. -/
-theorem due_lost (L : Live S M Δ r T) {n : ℕ} {q : Ag} {r₁ : Att Ag} {g : A}
-    (h : Due (r.state n).conf q r₁ g) (h' : ¬ Due (r.state (n + 1)).conf q r₁ g) :
-    r.label n = some (.loc q (.closeCommit r₁ g)) := by
-  unfold Due at h'
-  push Not at h'
-  obtain ⟨h1, h2⟩ := h'
-  rcases h with h | ⟨y, h⟩
-  · rcases r.lost h h1 with ⟨μ, y, -, e⟩ | ⟨l, D, N, hl, hf, hD⟩
-    · exact absurd e (by simp)
-    · rw [hl]
-      cases hf <;> simp at hD <;> simp [*]
-      case clear h3 _ _ => subst hD; simp at h3
-  · exfalso
-    rcases r.lost h (h2 y) with ⟨μ, y', hl, e⟩ | ⟨l, D, N, hl, hf, hD⟩
-    · simp only [PAtom.send.injEq] at e
-      obtain ⟨rfl, rfl⟩ := e
-      refine h1 ?_
-      have hs := r.step n _ hl
-      generalize r.state n = s at *
-      generalize hs' : r.state (n + 1) = s' at *
-      cases hs with
-      | communicate hxy => simp [mem_comm hxy]
-    · exact send_not_removed hf _ _ hD
-
-theorem due_ends (L : Live S M Δ r T) (q : Ag) (r₁ : Att Ag) (g : A) :
-    Ev (fun n => Due (r.state n).conf q r₁ g) ∨ Ev (fun n => ¬ Due (r.state n).conf q r₁ g) := by
-  by_cases h0 : ∃ n, Due (r.state n).conf q r₁ g
-  · obtain ⟨n₀, h0⟩ := h0
-    by_cases hall : ∃ N, N ≥ n₀ ∧ ¬ Due (r.state N).conf q r₁ g
-    · obtain ⟨N, hN, h1⟩ := hall
-      right
-      refine ⟨N, fun n hn => ?_⟩
-      have hcom : r₁ ∈ (r.hist N).com := (r.hist_mono hN).2.1 ((r.inv L n₀).due h0).2.1
-      induction n, hn using Nat.le_induction with
-      | base => exact h1
-      | succ n hn ih =>
-        have hc := (r.hist_mono hn).2.1 hcom
-        have K := r.inv L n
-        have M' := r.msgs L n
-        unfold Due at ih ⊢
-        push Not at ih ⊢
-        constructor
-        · intro h2
-          rcases r.gained ih.1 h2 id with ⟨μ, y, -, e, h3⟩ | ⟨l, D, N, hl, hf, hN⟩
-          · simp only [PAtom.recd.injEq] at e; subst e; exact ih.2 _ h3
-          · cases hf <;> simp at hN
-        · intro y h2
-          rcases r.gained (ih.2 y) h2 id with ⟨μ, y, -, e, h3⟩ | ⟨l, D, N, hl, hf, hN⟩
-          · exact absurd e (by simp)
-          · cases hf <;> simp at hN
-            case commit h3 h4 _ _ _ _ _ =>
-              obtain ⟨-, -, rfl, rfl⟩ := hN
-              exact ((K.rec_att _ _ _ h4).2.2 h3.symm).1 hc
-    · push Not at hall
-      exact .inl ⟨n₀, hall⟩
-  · push Not at h0
-    exact .inr ⟨0, fun n _ => h0 n⟩
-
-/-- Lemma (Delivery), of a proposer that did not stop. -/
-theorem due_taken (L : Live S M Δ r T) {q : Ag} {r₁ : Att Ag} {g : A} (hq : q ∉ T)
-    (hp : r₁.by_ ∉ T) : ¬ Ev fun n => Due (r.state n).conf q r₁ g := by
-  rintro ⟨N, h⟩
-  -- it arrives
-  obtain ⟨m, hm, h1⟩ : ∃ m ≥ N, .recd (.commit r₁ g) ∈ r.at m q := by
-    rcases h N le_rfl with h1 | ⟨y, h1⟩
-    · exact ⟨N, le_rfl, h1⟩
-    · have e := ((r.inv L N).commit_send _ _ _ _ h1).1
-      subst e
-      exact L.correct.arrives L.wf M h1 hp hq
-  obtain ⟨n, hn, g', hl⟩ := commit_closed L hq ((r.inv L m).due (.inl h1)).2.2.1 h1
-  have h2 := h n (by omega)
-  have h3 := h (n + 1) (by omega)
-  obtain ⟨D, N', hf, he, -⟩ := r.at_loc hl
-  have I := r.inv L n
-  have hrec : .recd (.commit r₁ g') ∈ r.at n q := by cases hf <;> assumption
-  obtain ⟨h4, -, -, -, -, h5⟩ := I.commit_rec _ _ _ hrec
-  have e := I.atts_fun _ _ _ (I.due h2).1 h4
-  subst e
-  rcases h3 with h3 | ⟨y, h3⟩
-  · rw [he, mem_upd] at h3
-    cases hf <;> simp at h3
-  · by_cases h6 : .send (.commit r₁ g) q ∈ r.at n y
-    · exact h5 _ h6
-    · rcases r.gained h6 h3 id with ⟨μ, y, -, e, -⟩ | ⟨l, D, N, hl', hf', hN⟩
-      · exact absurd e (by simp)
-      · rw [hl] at hl'
-        simp only [Option.some.injEq, PLabel.loc.injEq] at hl'
-        obtain ⟨rfl, rfl⟩ := hl'
-        cases hf' <;> simp at hN
 
 /-- Lemma (Delivery).  "Let `q` and `m` be agents that are not in `S`.  Each transaction of an attempt by `q`
 that is due at `m` is taken by `m`."
 Difference: none. -/
-theorem delivery (L : Live S M Δ r T) {n : ℕ} {q : Ag} {r₁ : Att Ag} {g : A} (hp : r₁.by_ ∉ T)
-    (hq : q ∉ T) (h : Due (r.state n).conf q r₁ g) :
-    ∃ m ≥ n, r.label m = some (.loc q (.closeCommit r₁ g)) := by
-  by_contra hno
-  push Not at hno
-  refine due_taken (g := g) L hq hp ⟨n, fun m hm => ?_⟩
+theorem delivery (L : Live S M Δ r T) {n : ℕ} {q : Ag} {e : Att Ag} {g : A} (hp : e.by_ ∉ T)
+    (hq : q ∉ T) (h : Due (r.state n).conf q e g) :
+    ∃ m ≥ n, r.label m = some (.loc q (.closeCommit e g)) := by
+  obtain ⟨m, hm, h1⟩ : ∃ m ≥ n, .recd (.commit e g) ∈ r.at m q := by
+    rcases h with h | ⟨y, h⟩
+    · exact ⟨n, le_rfl, h⟩
+    · obtain rfl := ((r.inv L n).commit_send _ _ _ _ h).1
+      exact L.correct.arrives L.wf M h hp hq
+  obtain ⟨k, hk, hl, -⟩ := commit_closed L hq h1
+  exact ⟨k, by omega, hl⟩
+
+/-- A transaction that an agent took is not due at it later. -/
+theorem taken (L : Live S M Δ r T) {n : ℕ} {q : Ag} {e : Att Ag} {g : A}
+    (hl : r.label n = some (.loc q (.closeCommit e g))) : ∀ m > n, ¬ Due (r.state m).conf q e g := by
+  obtain ⟨D, N, hf, he, -⟩ := r.at_loc hl
+  have I := r.inv L n
+  have hrec : .recd (.commit e g) ∈ r.at n q := by cases hf <;> assumption
+  obtain ⟨-, hcom, -, -, -, h5⟩ := I.commit_rec _ _ _ hrec
+  intro m hm
   induction m, hm using Nat.le_induction with
-  | base => exact h
-  | succ m hm ih => exact by_contra fun h' => hno m hm (due_lost L ih h')
+  | base =>
+    rintro (h | ⟨y, h⟩)
+    · rw [he, mem_upd] at h
+      cases hf <;> simp at h
+    · rw [he, mem_upd] at h
+      have := h5 y
+      cases hf <;> simp at h <;> grind
+  | succ m hm ih =>
+    have hc := (r.hist_mono (n := m) (show n ≤ m from by omega)).2.1 hcom
+    have K := r.inv L m
+    unfold Due at ih ⊢
+    push Not at ih ⊢
+    constructor
+    · intro h2
+      rcases r.gained ih.1 h2 id with ⟨μ, y, -, e, h3⟩ | ⟨l, D, N, hl, hf, hN⟩
+      · simp only [PAtom.recd.injEq] at e; subst e; exact ih.2 _ h3
+      · cases hf <;> simp [toGuards, cancelHead, sendTo] at hN <;> (try split_ifs at hN) <;> (try simp at hN)
+    · intro y h2
+      rcases r.gained (ih.2 y) h2 id with ⟨μ, y, -, e, h3⟩ | ⟨l, D, N, hl, hf, hN⟩
+      · exact absurd e (by simp)
+      · cases hf <;> simp [toGuards, cancelHead, sendTo] at hN <;> (try split_ifs at hN) <;> (try simp at hN)
+        case commit h3 _ h4 _ _ =>
+          obtain ⟨-, -, rfl, rfl⟩ := hN
+          exact (K.own _ _ _ _ h4 rfl).2.2.1 hc
 
 /-! ## The acts that the stopped agents hold in a run -/
 
-/-- "The acts that `S` holds in `r` are the least set of acts of `𝒢` over `P` with three properties.  It has
-each act with a voter in `S` and with an attempt to which one agent that is not in `S` agreed in every state
-of a suffix of `r`.  It has each act with a voter in `S` and with a transaction that is due at one agent that
-is not in `S` in every state of a suffix of `r`.  Let an act `g` conflict, at a voter of `g` that is not in
-`S`, with an act of the set.  The set has `g` if `g` has a proposal, or an attempt in the record of one agent
-that is not in `S`, that is there in every state of a suffix of `r`."
+/-- "The acts that `S` holds in `r` are the least set of acts of `𝒢` over `P` with three properties.  It has each act with
+an attempt, by an agent in `S`, to which an agent that is not in `S` agreed in every state of a suffix of `r`.  It has each
+act with a transaction, of an attempt by an agent in `S`, that is due at an agent that is not in `S` in every state of a
+suffix of `r`.  Let an act `g` conflict, at a voter of `g` that is not in `S`, with an act of the set.  The set has `g` if
+an attempt of `g` is in line at an agent that is not in `S` in every state of a suffix of `r`."
 Difference: none. -/
 inductive Holds (r : PRun S) (T : Set Ag) : A → Prop
-  | agreed {m r₁ g v} : m ∉ T →
-      Ev (fun n => .busy r₁ ∈ r.at n m ∧ .recd (.att r₁ g) ∈ r.at n m) → v ∈ S.voters g → v ∈ T →
-      Holds r T g
-  | due {m r₁ g v} : m ∉ T → Ev (fun n => Due (r.state n).conf m r₁ g) → v ∈ S.voters g → v ∈ T →
-      Holds r T g
-  | waits {g g' q} : Holds r T g' → q ∈ S.voters g → q ∉ T → S.conflict g' g q → Lasts r T g → Holds r T g
+  | agreed {m e g} : e.by_ ∈ T → m ∉ T → Ev (fun n => Agreed (r.state n).conf m e g) → Holds r T g
+  | due {m e g} : e.by_ ∈ T → m ∉ T → Ev (fun n => Due (r.state n).conf m e g) → Holds r T g
+  | waits {g g' q x e} : Holds r T g' → q ∈ S.voters g → q ∉ T → S.conflict g' g q → x ∉ T →
+      Ev (fun n => ∃ k, .line e g k ∈ r.at n x) → Holds r T g
 
-/-- "An act is free in `r` if none of its voters is in `S` and it conflicts at none of them with an act that
-`S` holds in `r`."
+/-- "An act of `𝒢` over `P` is free in `r` if none of its voters is in `S` and it conflicts at none of them with an act
+that `S` holds in `r`."
 Difference: none. -/
 def FreeIn (r : PRun S) (T : Set Ag) (g : A) : Prop :=
   (∀ v ∈ S.voters g, v ∉ T) ∧ ∀ v ∈ S.voters g, ∀ g', S.conflict g' g v → ¬ Holds r T g'
@@ -206,33 +93,295 @@ theorem FreeIn.not_holds {g : A} (h : FreeIn r T g) (wf : S.WF) : ¬ Holds r T g
       exact ⟨x, wf.guards_voters g hx⟩
   exact h.2 v hv g (wf.conflict_refl hv)
 
-theorem holding_holds : Holding r T {g | Holds r T g} where
-  lasts g g' q h hl hq hT hc h' := h (.waits h' hq hT hc hl)
-  agreed m hm r₁ g h hg v hv ht := hg (.agreed hm h hv ht)
-
-/-- A transaction that is due without end at an agent that did not stop is of an attempt by an agent of `S`. -/
-theorem holds_due (L : Live S M Δ r T) {q : Ag} (hq : q ∉ T) {r₁ : Att Ag} {g : A}
-    (h : Ev fun n => Due (r.state n).conf q r₁ g) : Holds r T g := by
-  by_cases hp : r₁.by_ ∈ T
-  · obtain ⟨N, h1⟩ := id h
-    exact .due hq h ((r.inv L N).atts_voter _ _ ((r.inv L N).due (h1 N le_rfl)).1) hp
-  · exact (due_taken L hq hp h).elim
-
 /-- Agents of the empty set hold no act. -/
 theorem not_holds_empty (g : A) : ¬ Holds r ∅ g := by
   intro h
   induction h with
-  | agreed _ _ _ h => exact h
-  | due _ _ _ h => exact h
-  | waits _ _ _ _ _ ih => exact ih
+  | agreed h => exact h
+  | due h => exact h
+  | waits _ _ _ _ _ _ ih => exact ih
 
-/-- Lemma (Termination), items 1 to 3, of the proposal `k` of `p`, of an act that `S` does not hold in `r`. -/
-theorem termination [Finite Ag] (L : Live S M Δ r T) {p : Ag} {k : ℕ} {g : A} (hact : ActOf r p k g)
+/-- A transaction that is due without end at an agent that did not stop is of an act that `S` holds. -/
+theorem holds_due (L : Live S M Δ r T) {q : Ag} (hq : q ∉ T) {e : Att Ag} {g : A}
+    (h : Ev fun n => Due (r.state n).conf q e g) : Holds r T g := by
+  by_cases hp : e.by_ ∈ T
+  · exact .due hp hq h
+  · obtain ⟨N, h⟩ := h
+    obtain ⟨m, hm, hl⟩ := delivery L hp hq (h N le_rfl)
+    exact absurd (h (m + 1) (by omega)) (taken L hl _ (by omega))
+
+/-! ## Places in a line -/
+
+theorem tick_later (L : Live S M Δ r T) {n m : ℕ} (hm : n ≤ m) {x : Ag} {t : ℕ} (h : .tick t ∈ r.at n x) :
+    ∃ t' ≥ t, .tick t' ∈ r.at m x := by
+  induction m, hm using Nat.le_induction with
+  | base => exact ⟨t, le_rfl, h⟩
+  | succ m hm ih =>
+    obtain ⟨t', ht, h1⟩ := ih
+    by_cases h2 : .tick t' ∈ r.at (m + 1) x
+    · exact ⟨t', ht, h2⟩
+    rcases r.lost h1 h2 with ⟨μ', y', hl, he⟩ | ⟨l, D, N, hl, hf, hD⟩
+    · exact absurd he (by simp)
+    obtain ⟨D', N', hf', he, -⟩ := r.at_loc hl
+    cases hf <;> simp [clears] at hD
+    case lineUp =>
+      subst hD
+      cases hf' with
+      | @lineUp _ _ k _ _ h3 =>
+        have h4 : k = t' := by
+          rcases h3 with h3 | ⟨-, h3⟩
+          · exact (r.inv L m).tick_unique _ _ _ h3 h1
+          · exact absurd h1 (h3 _)
+        refine ⟨k + 1, by omega, ?_⟩
+        rw [PRun.at, he, mem_upd]
+        exact .inl ⟨rfl, .inr (.inr rfl)⟩
+
+/-- "no attempt takes an earlier place later" -/
+theorem line_old (L : Live S M Δ r T) {n m : ℕ} (hm : n ≤ m) {x : Ag} {t : ℕ} (ht : .tick t ∈ r.at n x) {e : Att Ag}
+    {g : A} {k : ℕ} (hk : k < t) (h : .line e g k ∈ r.at m x) : .line e g k ∈ r.at n x := by
+  induction m, hm using Nat.le_induction with
+  | base => exact h
+  | succ m hm ih =>
+    refine ih (by_contra fun h1 => ?_)
+    rcases r.gained h1 h id with ⟨μ, y, -, e, h3⟩ | ⟨l, D, N, hl, hf, hN⟩
+    · exact absurd e (by simp)
+    · obtain ⟨t', h4, h5⟩ := tick_later L hm ht
+      cases hf <;> simp [toGuards, cancelHead, sendTo] at hN <;> (try split_ifs at hN) <;> (try simp at hN)
+      case lineUp h3 =>
+        obtain ⟨-, -, rfl⟩ := hN
+        rcases h3 with h3 | ⟨-, h3⟩
+        · have := (r.inv L m).tick_unique _ _ _ h3 h5
+          omega
+        · exact h3 _ h5
+
+/-- What is not there in the next state is removed by the implication that was taken. -/
+theorem PRun.lost_loc (r : PRun S) {n : ℕ} {x : Ag} {b : PAtom Ag Atom Vol A} (h : b ∈ r.at n x)
+    (h' : b ∉ r.at (n + 1) x) (hb : ∀ μ y, b ≠ .send μ y) :
+    ∃ l D N, r.label n = some (.loc x l) ∧ Fires S x (r.at n x) l D N ∧ b ∈ D ∧
+      (r.state (n + 1)).conf = Function.update (r.state n).conf x ((r.at n x \ D) ∪ N) := by
+  rcases r.lost h h' with ⟨μ', y', hl, he⟩ | ⟨l, D, N, hl, -⟩
+  · exact absurd he (hb _ _)
+  · obtain ⟨D, N, hf, he, -⟩ := r.at_loc hl
+    refine ⟨l, D, N, hl, hf, by_contra fun h1 => h' ?_, he⟩
+    rw [PRun.at, he, mem_upd]
+    exact .inl ⟨rfl, .inl ⟨h, h1⟩⟩
+
+/-- While an attempt is in line at an agent that agreed to it, the agent stays agreed to it. -/
+theorem agreed_stays (L : Live S M Δ r T) {n : ℕ} {x : Ag} {e : Att Ag} {g : A}
+    (hw : ∀ m ≥ n, ∃ k, .line e g k ∈ r.at m x) (h : Agreed (r.state n).conf x e g) :
+    ∀ m ≥ n, Agreed (r.state m).conf x e g := by
+  intro m hm
+  induction m, hm using Nat.le_induction with
+  | base => exact h
+  | succ m hm ih =>
+    obtain ⟨b, hb⟩ := ih
+    by_contra hn
+    have hn' : .busy e g b ∉ r.at (m + 1) x := fun h => hn ⟨b, h⟩
+    have K := r.msgs L m
+    have I := r.inv L m
+    obtain ⟨k, hk⟩ := hw (m + 1) (by omega)
+    obtain ⟨k', hk'⟩ := hw m hm
+    have h1 := I.att_rec x e
+    have h2 := (K.line_once _ _ _ _ hk').1
+    have h3 := fun g' h => (K.att_once x e g' h).1 _ _ hk'
+    obtain ⟨l, D, N, hl, hf, hD, he⟩ := r.lost_loc hb hn' (by simp)
+    rw [PRun.at, he, mem_upd] at hk
+    cases hf <;> simp [clears] at hD <;> simp [clears, toGuards, cancelHead, sendTo] at hk <;> grind
+
+/-! ## Lemma (Termination) -/
+
+/-- Item 1 of Lemma (Termination), by induction on the rank of the attempt in the line of `x`. -/
+theorem not_in_line [Finite Ag] (L : Live S M Δ r T) (x : Ag) : x ∉ T → ∀ (k : ℕ) (e : Att Ag) (g : A), ¬ Holds r T g →
+    ¬ Ev fun n => .line e g k ∈ r.at n x := by
+  induction x using (wellFounded_gt (α := Ag)).induction with
+  | _ x ihx =>
+  intro hxT k
+  induction k using Nat.strong_induction_on with
+  | _ k ihk =>
+  rintro e g hg ⟨N, hN⟩
+  have I := r.inv L
+  have K := r.msgs L
+  obtain ⟨hat, hx, hown, t, ht, hkt⟩ := (I N).line_ok _ _ _ _ (hN N le_rfl)
+  have hat' : ∀ m ≥ N, (e, g) ∈ (r.hist m).atts := fun m hm => (r.hist_mono hm).1 hat
+  -- an attempt by an agent that did not stop does not end
+  have endless : e.by_ ∉ T → Endless r N e g := by
+    intro hp
+    refine ⟨hat', fun m hm hd => ?_⟩
+    obtain ⟨m', hm', h⟩ := decided_gone L (hat' m hm) hd hx hp hxT
+    exact h.2.2.1 _ _ (hN m' (by omega))
+  by_cases hb : ∃ m ≥ N, Agreed (r.state m).conf x e g
+  · -- "So `x` agrees to `e` in every state of a suffix."
+    obtain ⟨m, hm, hb⟩ := hb
+    have hb' := agreed_stays L (fun m' hm' => ⟨k, hN m' (by omega)⟩) hb
+    by_cases hp : e.by_ ∈ T
+    · exact hg (.agreed hp hxT ⟨m, hb'⟩)
+    obtain ⟨y, hy, hyT, N', hN', h1⟩ := (endless hp).waits L hp
+    obtain ⟨⟨k', h2⟩, h3, h4⟩ := h1 (max N' m) (le_max_left _ _)
+    have h5 : .sent e x ∈ r.at (max N' m) e.by_ := by
+      have := (endless hp).dec (max N' m) (by omega)
+      unfold PRun.Dec at this
+      have := (K _).line_sent _ _ _ _ (hN (max N' m) (by omega))
+      tauto
+    have hxy : x < y := by
+      refine lt_of_le_of_ne (h4 _ h5) ?_
+      rintro rfl
+      obtain ⟨b, hb⟩ := hb' (max N' m) (le_max_right _ _)
+      exact h3 _ hb
+    obtain ⟨-, -, -, t', ht', hkt'⟩ := (I _).line_ok _ _ _ _ h2
+    refine ihx y hxy hyT k' e g hg ⟨max N' m, fun n hn => ?_⟩
+    obtain ⟨⟨k'', h6⟩, -⟩ := h1 n (le_trans (le_max_left _ _) hn)
+    obtain ⟨t₂, ht₂, h7⟩ := tick_later L hn ht'
+    by_cases h8 : k'' < t'
+    · have h9 := line_old L hn ht' h8 h6
+      rw [((K _).line_once _ _ _ _ h2).1 _ _ h9] at h6; exact h6
+    · exfalso
+      -- the place of an attempt in line does not change
+      have key : ∀ m' ≥ max N' m, .line e g k' ∈ r.at m' y := by
+        intro m' hm'
+        induction m', hm' using Nat.le_induction with
+        | base => exact h2
+        | succ m' hm' ih =>
+          obtain ⟨⟨k₃, h10⟩, -⟩ := h1 (m' + 1) (by omega)
+          by_cases h11 : .line e g k₃ ∈ r.at m' y
+          · rw [((K _).line_once _ _ _ _ ih).1 _ _ h11] at h10; exact h10
+          · rcases r.gained h11 h10 id with ⟨μ, z, -, e, -⟩ | ⟨l, D, N, hl, hf, hN⟩
+            · exact absurd e (by simp)
+            · cases hf <;> simp [toGuards, cancelHead, sendTo] at hN <;> (try split_ifs at hN) <;> (try simp at hN)
+              case lineUp h12 _ =>
+                obtain ⟨rfl, rfl, -⟩ := hN
+                exact (((K _).att_once _ _ _ h12).1 _ _ ih).elim
+      rw [((K _).line_once _ _ _ _ (key n hn)).1 _ _ h6] at h8
+      omega
+  -- "let `x` agree to `e` in no state"
+  push Not at hb
+  obtain ⟨N₂, hN₂, first⟩ : ∃ N₂ ≥ N, ∀ m ≥ N₂, IsFirst S g x (r.at m x) k := by
+    refine (Ev.from (Ev.mono (Ev.all (Set.finite_lt_nat k)
+      (P := fun k' m => ∀ e' g', .line e' g' k' ∈ r.at m x → ¬ S.conflict g' g x) fun k' hk' => ?_)
+        fun n h e' g' k' h1 h2 => h k' h2 e' g' h1) N)
+    by_cases h1 : ∃ e' g', .line e' g' k' ∈ r.at N x ∧ S.conflict g' g x
+    · obtain ⟨e', g', h1, h2⟩ := h1
+      have h3 := ihk k' hk' e' g' (fun h => hg (.waits h hx hxT h2 hxT ⟨N, fun n hn => ⟨k, hN n hn⟩⟩))
+      have h4 : ∃ n₁ ≥ N, .line e' g' k' ∉ r.at n₁ x := by
+        by_contra h4
+        push Not at h4
+        exact h3 ⟨N, h4⟩
+      obtain ⟨n₁, hn₁, h4⟩ := h4
+      refine ⟨n₁, fun n hn e'' g'' h5 => ?_⟩
+      obtain ⟨t₁, ht₁, h6⟩ := tick_later L hn₁ ht
+      have h7 := line_old L hn h6 (show k' < t₁ from lt_of_lt_of_le (lt_trans hk' hkt) ht₁) h5
+      have h8 := line_old L hn₁ ht (lt_trans hk' hkt) h7
+      obtain rfl := (I N).line_place _ _ _ _ _ _ h8 h1
+      obtain rfl := (I N).atts_fun _ _ _ ((I N).line_ok _ _ _ _ h8).1 ((I N).line_ok _ _ _ _ h1).1
+      exact absurd h7 h4
+    · push Not at h1
+      exact ⟨N, fun n hn e' g' h2 => h1 _ _ (line_old L hn ht (lt_trans hk' hkt) h2)⟩
+  have nobusy : ∀ m ≥ N₂, .busy e g (bindOf S g x e) ∉ r.at m x := fun m hm h => hb m (by omega) ⟨_, h⟩
+  have hj := fun m hm => ((r.jn L m) _ _ (hN m hm)).1
+  by_cases hxp : x = e.by_
+  · -- "If `x` is `p`, it is that of the request of `e`"
+    subst hxp
+    have E := (endless hxT).mono hN₂
+    have hT := E.voters L hxT
+    obtain ⟨m, hm, -, l, hl, hc, -⟩ := L.correct.leads (.request e.by_ e.num g) (fun _ => True) (n := N₂) trivial
+      (fun _ _ _ _ => trivial)
+      (fun m hm _ => by
+        by_cases hr : IsReady S g e.by_ (r.at m e.by_)
+        · exact r.enabled_loc (l := .voteYes e g) hxT (hj m (by omega))
+            (.voteYes hx (hN m (by omega)) hr (nobusy m hm) (first m hm)) rfl (by simp [Rule.cls])
+        · exact E.cancel L hm hxT hr)
+      (ha := by intro g' h1; simp only [Cls.act, Option.some.injEq] at h1; subst h1; exact hT)
+    rcases E.request L hm hl hc with ⟨⟨b, h1⟩, -⟩ | ⟨y, z, h1, h2, h3, h4⟩
+    · exact hb (m + 1) (by omega) ⟨b, h1⟩
+    · have hs := ((I m).line_ok _ _ _ _ (hN m (by omega))).2.2.1 rfl
+      have hnd := E.dec m hm
+      unfold PRun.Dec at hnd
+      have agreed : .recd (.yes e e.by_) ∈ r.at m e.by_ → False := by
+        intro h5
+        obtain ⟨-, g', h6, -, h7⟩ := (I m).yes_rec _ _ _ h5
+        obtain rfl := (I m).atts_fun _ _ _ h6 (E.atts m hm)
+        have h7 : ∃ b, .busy e g' b ∈ r.at m e.by_ := by tauto
+        exact hb m (by omega) h7
+      obtain ⟨-, ⟨g', -, h6, h7⟩, -⟩ := (I m).sent_ok _ _ _ ((((I (m + 1)).sent_ok _ _ _ h4).1 ▸ hs))
+      rcases lt_trichotomy y e.by_ with h8 | h8 | h8
+      · rcases (h1.2.2 _ hx h8).eq_or_lt with h9 | h9
+        · exact h3 (h9 ▸ hs)
+        · exact h3 ((K m).sent_before _ _ _ _ _ hs (E.atts m hm) h1.1 h9).1
+      · exact agreed (h8 ▸ h2)
+      · obtain ⟨b, h9⟩ : ∃ b, .busy e g b ∈ r.at m y := by
+          obtain ⟨-, g', h6, -, h7⟩ := (I m).yes_rec _ _ _ h2
+          obtain rfl := (I m).atts_fun _ _ _ h6 (E.atts m hm)
+          tauto
+        obtain ⟨-, k₂, h10, -⟩ := (I m).busy_line _ _ _ _ h9
+        have h11 := (K m).line_sent _ _ _ _ h10
+        exact agreed ((K m).sent_before _ _ _ _ _ (by tauto : .sent e y ∈ r.at m e.by_) (E.atts m hm) hx h8).2
+  · -- "If `x` is not `p`, it is that of Vote on `e`"
+    obtain ⟨m, hm, -, l, hl, hc, -⟩ := L.correct.leads (.vote x e) (fun _ => True) (n := N₂) trivial
+      (fun _ _ _ _ => trivial)
+      (fun m hm _ => by
+        have h1 := hN m (by omega)
+        by_cases hr : IsReady S g x (r.at m x)
+        · exact r.enabled_loc (l := .voteYes e g) hxT (hj m (by omega)) (.voteYes hx h1 hr (nobusy m hm) (first m hm)) rfl
+            (by simp [Rule.cls, Ne.symm hxp])
+        · refine r.enabled_loc (l := .voteNo e) hxT (hj m (by omega))
+            (.voteNo hx hxp h1 hr (nobusy m hm) (first m hm)) rfl rfl ?_
+          rintro g' ⟨⟨k', h2⟩, h3⟩
+          obtain rfl := (I m).atts_fun _ _ _ ((I m).line_ok _ _ _ _ h2).1 ((I m).line_ok _ _ _ _ h1).1
+          exact hr h3)
+    have h1 := hN m (by omega)
+    have h1' := hN (m + 1) (by omega)
+    have h2 := hb (m + 1) (by omega)
+    cases l <;> simp [PLabel.cls] at hc
+    case loc x' l =>
+      cases l <;> simp only [Rule.cls] at hc <;> (try split at hc) <;> simp at hc
+      all_goals
+        obtain ⟨rfl, rfl⟩ := hc
+        obtain ⟨D, N', hf, he, -⟩ := r.at_loc hl
+      · cases hf with
+        | voteYes _ h3 =>
+          obtain rfl := (I m).atts_fun _ _ _ ((I m).line_ok _ _ _ _ h3).1 ((I m).line_ok _ _ _ _ h1).1
+          unfold Agreed at h2
+          push Not at h2
+          rw [he] at h2
+          exact h2 _ (mem_upd.2 (.inl ⟨rfl, .inr (.inl rfl)⟩))
+      · cases hf with
+        | voteNo _ _ h3 =>
+          obtain rfl := (I m).atts_fun _ _ _ ((I m).line_ok _ _ _ _ h3).1 ((I m).line_ok _ _ _ _ h1).1
+          have h4 := ((K m).line_once _ _ _ _ h3).1 _ _ h1
+          rw [PRun.at, he, mem_upd] at h1'
+          simp [h4] at h1'
+
+/-- "The attempt `e` ends": its proposer has no atom `sent` of it. -/
+def PRun.Ends (r : PRun S) (e : Att Ag) : Prop := Ev fun n => ∀ y, .sent e y ∉ r.at n e.by_
+
+/-- Lemma (Termination).  "Let `e` be an attempt in `r`, by an agent `p`, of an act `g` that `S` does not hold in `r`.
+1. The attempt `e` is in line at no agent that is not in `S` in every state of a suffix of `r`.  2. If `p` is not in `S`,
+then `e` ends."
+Difference: none. -/
+theorem termination [Finite Ag] (L : Live S M Δ r T) {n : ℕ} {e : Att Ag} {g : A} (he : (e, g) ∈ (r.hist n).atts)
     (hg : ¬ Holds r T g) :
-    (∃ B, ∀ n a g', ((⟨p, k, a⟩ : Att Ag), g') ∈ (r.hist n).atts → a ≤ B) ∧
-    (∀ m ∉ T, ∀ a, ¬ Ev fun n => .recd (.att ⟨p, k, a⟩ g) ∈ r.at n m) ∧
-    (p ∉ T → Ev fun n => ∀ a g', .prop k a g' ∉ r.at n p) := by
-  obtain ⟨h1, h2, -⟩ := stays L (holding_holds (r := r)) k p g hact hg
-  exact ⟨h1, h2, ends L holding_holds hact hg⟩
+    (∀ x ∉ T, ¬ Ev fun n => ∃ k, .line e g k ∈ r.at n x) ∧ (e.by_ ∉ T → r.Ends e) := by
+  have h1 : ∀ x ∉ T, ¬ Ev fun n => ∃ k, .line e g k ∈ r.at n x := by
+    rintro x hx ⟨N, h⟩
+    obtain ⟨k, h1⟩ := h N le_rfl
+    refine not_in_line L x hx k e g hg ⟨N, fun n hn => ?_⟩
+    induction n, hn using Nat.le_induction with
+    | base => exact h1
+    | succ m hm ih =>
+      obtain ⟨k', h2⟩ := h (m + 1) (by omega)
+      by_cases h3 : .line e g k' ∈ r.at m x
+      · rw [((r.msgs L m).line_once _ _ _ _ ih).1 _ _ h3] at h2; exact h2
+      · rcases r.gained h3 h2 id with ⟨μ, z, -, e, -⟩ | ⟨l, D, N, hl, hf, hN⟩
+        · exact absurd e (by simp)
+        · cases hf <;> simp [toGuards, cancelHead, sendTo] at hN <;> (try split_ifs at hN) <;> (try simp at hN)
+          case lineUp h12 _ =>
+            obtain ⟨rfl, rfl, -⟩ := hN
+            exact (((r.msgs L m).att_once _ _ _ h12).1 _ _ ih).elim
+  refine ⟨h1, fun hp => ?_⟩
+  by_contra hn
+  have E : Endless r n e g := by
+    refine ⟨fun m hm => (r.hist_mono hm).1 he, fun m hm hd => hn ⟨m, fun m' hm' => ?_⟩⟩
+    exact (r.dec_iff L ((r.hist_mono (hm.trans hm')).1 he)).1 (hd.mono hm')
+  obtain ⟨y, -, hy, N, -, h2⟩ := E.waits L hp
+  exact h1 y hy ⟨N, fun m hm => (h2 m hm).1⟩
 
 end Grassroots.IVMAT
