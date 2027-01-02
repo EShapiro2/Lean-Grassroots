@@ -523,10 +523,10 @@ def created(H, B, G):
 
 
 def check_once(imps):
-    """C3: an implication has one origin, so a contract has no implication twice: the same head, body, guards and pairs."""
+    """C3: an implication has one origin, so a contract has no implication twice: the same head, body and guards."""
     seen = {}
     for n, act, H, B, G, one in imps:
-        key = n, *(frozenset((l[0], l[1], tuple(l[2])) for l in s) for s in (H, B)), frozenset(G), frozenset(one)
+        key = n, *(frozenset((l[0], l[1], tuple(l[2])) for l in s) for s in (H, B)), frozenset(G)
         if key in seen:
             fail('C3, one implication in two acts', n, seen[key], 'and', act)
         seen.setdefault(key, act)

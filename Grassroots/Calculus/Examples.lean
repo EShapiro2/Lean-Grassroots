@@ -587,9 +587,9 @@ theorem wf_acquaintance : acquaintance.WellFormed 𝒢 where
     · exact distinct_names acquaintance (mem_𝒢.2 (Or.inr (Or.inl rfl)))
     · intro n hn m hm e
       simp only [acquaintance, own, List.mem_cons, List.not_mem_nil, or_false] at hn hm
-      have e := congrArg (fun C : Imp _ => (C.head.length, C.body.length, C.guards.length)) e
+      have e := Set.ext_iff.1 (congrArg Parts.head e) (aAtom knows "Bob" "Carol")
       rcases hn with rfl | rfl <;> rcases hm with rfl | rfl <;>
-        first | exact ⟨rfl, rfl⟩ | (exact absurd e (by decide))
+        first | exact ⟨rfl, rfl⟩ | (exact absurd e (by simp [Imp.parts, acquaintI, acquaint, knImp, introduce, aAtom]))
   c4 := by
     intro n hn l hl; simp [acquaintance, own] at hn
     rcases hn with rfl | rfl
@@ -637,9 +637,9 @@ theorem wf_friendship : friendship.WellFormed 𝒢 where
     · exact distinct_names friendship (mem_𝒢.2 (Or.inr (Or.inr rfl)))
     · intro n hn m hm e
       simp only [friendship, own, List.mem_cons, List.not_mem_nil, or_false] at hn hm
-      have e := congrArg (fun C : Imp _ => (C.head.length, C.body.length, C.guards.length)) e
+      have e := Set.ext_iff.1 (congrArg Parts.head e) (aAtom friend "Alice" "Bob")
       rcases hn with rfl | rfl <;> rcases hm with rfl | rfl <;>
-        first | exact ⟨rfl, rfl⟩ | (exact absurd e (by decide))
+        first | exact ⟨rfl, rfl⟩ | (exact absurd e (by simp [Imp.parts, befriend, unfriend, aAtom, nhAtom]))
   c4 := by
     intro n hn l hl; simp [friendship, own] at hn
     rcases hn with rfl | rfl

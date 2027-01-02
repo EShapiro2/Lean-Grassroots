@@ -164,11 +164,11 @@ theorem WellFormed.retext (h : G.WellFormed 𝒢) :
     · intro n' hn' m' hm' h
       obtain ⟨n, hn, rfl⟩ := List.mem_map.1 hn'
       obtain ⟨m, hm, rfl⟩ := List.mem_map.1 hm'
-      have h := congrArg (Imp.retext e.symm) h
+      have back : ∀ C : Imp TS, ((C.retext e).retext e.symm).parts = C.parts := fun C => by
+        rw [Imp.retext_cancel (e_cancel e)]
+      have h : (n.imp.retext e).parts = (m.imp.retext e).parts := h
       have h := h6 n hn m hm (by
-        have a := Imp.retext_cancel (TS := TS) (e_cancel e) n.imp
-        have b := Imp.retext_cancel (TS := TS) (e_cancel e) m.imp
-        exact a.symm.trans (h.trans b))
+        rw [← back n.imp, ← back m.imp, Imp.retext_parts, h, ← Imp.retext_parts])
       exact ⟨congrArg ν h.1, h.2⟩
   c4 := by
     intro n' hn' l' hl'

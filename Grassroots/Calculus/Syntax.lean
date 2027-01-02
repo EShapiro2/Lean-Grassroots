@@ -538,8 +538,8 @@ implication are a named act of `G`.  They have the same agents and the same pair
 Each universally quantified variable of one of their heads is in each of these implications, with one type."
 "Each predicate that it declares, other than `person`, has an origin, a
 contract that declares a predicate of the same name."
-The last condition is that an implication has one origin, and so is of one named act.
-Difference: reading.  Decisions 10, 97, 231, 234. -/
+The last condition is that an implication, its head, its body and its guards, has one origin, and so is of one named act.
+Difference: reading.  Decisions 10, 97, 231, 234, 237. -/
 def C3 (𝒢 : Set (Contract TS)) : Prop :=
   (∀ n ∈ G.imps, n.imp.Augments n.originImp ∧ ∀ v, v ∈ n.imp.one ↔ v ∈ n.originImp.one) ∧
   (∀ n ∈ G.imps, n.imp.Introductory ∨ n.originImp.Introductory → n.originImp.Same n.imp) ∧
@@ -547,7 +547,7 @@ def C3 (𝒢 : Set (Contract TS)) : Prop :=
   (∀ d ∈ G.decls, d.pred ≠ Pred.person → ∃ K : Contract TS, K.text = d.origin ∧
     ∃ name, K.Declares (Pred.decl K.text name) ∧ ∃ T, d.pred = Pred.decl T name) ∧
   (∀ T T' name, G.HasPred 𝒢 (Pred.decl T name) → G.HasPred 𝒢 (Pred.decl T' name) → T = T') ∧
-  (∀ n ∈ G.imps, ∀ m ∈ G.imps, n.imp = m.imp → n.SameAct m)
+  (∀ n ∈ G.imps, ∀ m ∈ G.imps, n.imp.parts = m.imp.parts → n.SameAct m)
 
 /-- (C4)
 "No head of its implications has a literal of `person`.  A head atom of `undertake`, a persistent

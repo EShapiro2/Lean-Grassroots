@@ -358,6 +358,13 @@ end FImp
 namespace FContract
 variable {F : FContract}
 
+/-- The two implications have the same head, the same body and the same guards, as sets. -/
+def _root_.Grassroots.CSSN.FImp.SameParts (C D : FImp) : Prop :=
+  ((∀ l ∈ C.head, l ∈ D.head) ∧ ∀ l ∈ D.head, l ∈ C.head) ∧ ((∀ l ∈ C.body, l ∈ D.body) ∧ ∀ l ∈ D.body, l ∈ C.body) ∧
+    (∀ x ∈ C.guards, x ∈ D.guards) ∧ ∀ x ∈ D.guards, x ∈ C.guards
+
+instance (C D : FImp) : Decidable (C.SameParts D) := by unfold FImp.SameParts; infer_instance
+
 /-- The conditions, on data, that imply that the contract is well-formed. -/
 structure Ok (F : FContract) : Prop where
   text : F.text ≠ "Identity"
@@ -366,8 +373,9 @@ structure Ok (F : FContract) : Prop where
   decl : ∀ d ∈ F.decls, d.computable = true → d.reflexive = false
   /-- Each named act has one implication, by C3 of the Calculus. -/
   acts : (F.acts.map fun a => (a.originContract, a.originName)).Nodup
-  /-- No implication is there twice, so each has one origin, by C3 of the Calculus. -/
-  once : (F.acts.map fun a => (a.imp.head, a.imp.body, a.imp.guards)).Nodup
+  /-- Each implication, its head, its body and its guards, has one origin, by C3 of the Calculus. -/
+  once : ∀ a ∈ F.acts, ∀ b ∈ F.acts, a.imp.SameParts b.imp →
+    a.originContract = b.originContract ∧ a.originName = b.originName
   imps : ∀ a ∈ F.acts, a.imp.Ok F
   preds : ∀ a ∈ F.acts, ∀ l ∈ a.imp.head ++ a.imp.body, l.pred ∈ "person" :: "undertake" :: F.decls.map FDecl.pred
   origin : ∀ a ∈ F.acts, (∀ l ∈ a.originImp.head, l ∈ a.imp.head) ∧ (∀ l ∈ a.originImp.body, l ∈ a.imp.body) ∧
@@ -621,7 +629,8 @@ instance : Decidable F.Ok := decidable_of_iff
   (F.text ≠ "Identity" ∧ (∀ d ∈ F.decls, d.pred ≠ "person" ∧ d.pred ≠ "undertake") ∧
     (F.decls.map FDecl.pred).Nodup ∧ (∀ d ∈ F.decls, d.computable = true → d.reflexive = false) ∧
     (F.acts.map fun a => (a.originContract, a.originName)).Nodup ∧
-    (F.acts.map fun a => (a.imp.head, a.imp.body, a.imp.guards)).Nodup ∧ ∀ a ∈ F.acts, ActOk F a)
+    (∀ a ∈ F.acts, ∀ b ∈ F.acts, a.imp.SameParts b.imp →
+      a.originContract = b.originContract ∧ a.originName = b.originName) ∧ ∀ a ∈ F.acts, ActOk F a)
   ⟨fun ⟨h1, h2, h3, h4, h6, h7, h5⟩ => ⟨h1, h2, h3, h4, h6, h7, fun a ha => (h5 a ha).1, fun a ha => (h5 a ha).2.1,
       fun a ha => (h5 a ha).2.2.1, fun a ha => (h5 a ha).2.2.2.1, fun a ha => (h5 a ha).2.2.2.2⟩,
     fun h => ⟨h.text, h.names, h.nodup, h.decl, h.acts, h.once, fun a ha => ⟨h.imps a ha, h.preds a ha, h.origin a ha,
@@ -740,11 +749,15 @@ theorem wf_contract : F.contract.WellFormed F.set where
         [], []⟩, rfl, f.pred, ⟨_, List.mem_singleton_self _, rfl⟩, F.text, rfl⟩
     · obtain ⟨a, ha, rfl⟩ := List.mem_map.1 hn
       obtain ⟨b, hb, rfl⟩ := List.mem_map.1 hm
-      have h1 := List.map_injective_iff.2 FLit.lit_inj (congrArg Imp.head e)
-      have h2 := List.map_injective_iff.2 FLit.lit_inj (congrArg Imp.body e)
-      have e3 : a.imp.guards = b.imp.guards := congrArg Imp.guards e
-      rw [List.inj_on_of_nodup_map hF.once ha hb (by simp only [h1, h2, e3])]
-      exact .refl _
+      have inj : ∀ l l' : List FLit, {k | k ∈ l.map (FLit.lit F.text)} = {k | k ∈ l'.map (FLit.lit F.text)} →
+          (∀ f ∈ l, f ∈ l') ∧ ∀ f ∈ l', f ∈ l := fun l l' h => by
+        have h' := fun k => Set.ext_iff.1 h k
+        simp only [Set.mem_setOf_eq] at h'
+        exact ⟨fun f hf => (List.mem_map_of_injective FLit.lit_inj).1 ((h' _).1 (List.mem_map_of_mem hf)),
+          fun f hf => (List.mem_map_of_injective FLit.lit_inj).1 ((h' _).2 (List.mem_map_of_mem hf))⟩
+      have h3 := fun x => Set.ext_iff.1 (congrArg Parts.guards e) x
+      exact hF.once a ha b hb ⟨inj _ _ (congrArg Parts.head e), inj _ _ (congrArg Parts.body e),
+        fun x => (h3 x).1, fun x => (h3 x).2⟩
   c4 := by
     intro n hn l hl
     obtain ⟨a, ha, rfl⟩ := List.mem_map.1 hn

@@ -826,7 +826,7 @@ theorem named_named (hG : G.C3 𝒢) (h : D ∈ G.named C) : G.named D = G.named
     · exact hE
     · rcases hE with rfl | ⟨n', hn', m', hm', hs', e, rfl⟩
       · exact Or.inr ⟨n, hn, m, hm, hs, rfl, rfl⟩
-      · have h1 := hG.2.2.2.2.2 m hm n' hn' (withUndertakings_inj e)
+      · have h1 := hG.2.2.2.2.2 m hm n' hn' (congrArg Imp.parts (withUndertakings_inj e))
         exact Or.inr ⟨n, hn, m', hm', ⟨hs.1.trans (h1.1.trans hs'.1), hs.2.trans (h1.2.trans hs'.2)⟩, rfl, rfl⟩
   exact (key h).antisymm (key (named_symm h))
 
