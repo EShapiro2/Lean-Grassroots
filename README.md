@@ -142,6 +142,7 @@ Source: `EShapiro2/IVMAT`, commit `32623e3` of its branch `revision` (2027-01-02
 |---|---|---|
 | Section 2, the runs of contracts; Definitions (Voters, Recipient), (Deliveries), (Sufficient Voters) | `Contracts.lean`: `Sys`, `Sys.WF`, `Sys.Step`, `Sys.HasDeliveries`, `Sys.Suffice`; `Check.lean`: `Deliveries`, `Deliveries.has` | defined (decision 210) |
 | Section 3, the rules, Figure 1 and "More implications" | `Protocol.lean`: `PAtom`, `Msg`, `Rule`, `Fires`, `PStep` | defined (decision 235) |
+| Observation (The Contract of the Protocol) | | not in Lean: Lean has `M(𝒢)` as rules, and not as a contract |
 | Definitions (Adds, Removes, Writes, Reads), (Conflict) | `Conflict.lean`: `ChangesAt`, `Concerns`, `Conflicts` | defined (decision 217) |
 | Lemma (Acts that do not Conflict) | `Conflict.lean`: `ready_iff_of_not_concerns`, `not_changes_of_not_conflicts`; `Sys.WF.indiff`, `Sys.WF.apart` | proved, over the Calculus |
 | Lemma (Invariants), items 1, 2 and 6 | `Invariants.lean`: `Inv`, `PReach.inv` | proved |
@@ -190,6 +191,7 @@ Source: `EShapiro2/IVMAT`, commit `32623e3` of its branch `revision` (2027-01-02
 | Theorem (Compilation), item 2 | `CorrectRun.lean`: `compilation_of`; "Each act is given up finitely many times in `r`": `PRun.attempt_between`, `Ctx.given` | proved, from the two properties |
 | Theorem (Compilation) and Corollary (Cascade), of the contracts of the Calculus | `Cascade.lean`: `compilation_contracts`, `cascade_contracts` | proved, the second sentence of each from the two properties |
 | The order in which the dispatch takes the own acts (Section 8) | `OwnActs.lean`: `Order`, `Order.Rules` | defined (decision 168) |
+| Lemma (Inputs) | | not in Lean: it holds of the model by definition |
 | Lemma (Own Acts) | `Order.Correct.reads_msg`, `Order.Correct.reads_ans`, `Order.Correct.own_acts` | proved (decision 168) |
 | "At each step the agent goal puts up finitely many own acts", in the proof of Lemma (Own Acts) | `PutUp.lean`: `CRun.up_finite`, `Order.Rules.correct` | proved, by W7 of the Calculus (decision 169) |
 

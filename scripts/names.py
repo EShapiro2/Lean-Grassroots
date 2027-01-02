@@ -7,7 +7,7 @@ statement of the paper is not in names.txt, unless it is in NOT_IN_LEAN, or if a
 """
 import os, re, sys, glob
 ROOT = os.path.join(os.path.dirname(os.path.abspath(__file__)), '..')
-NOT_IN_LEAN = {'lem:inputs'}
+NOT_IN_LEAN = {'lem:inputs', 'obs:wellformed'}
 KIND = r'(?:theorem|def|abbrev|structure|inductive|lemma)'
 def declarations(folder):
     out = {}
