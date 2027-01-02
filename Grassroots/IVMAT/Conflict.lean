@@ -177,7 +177,8 @@ not conflict with `g` at `x` changes there each atom in which they differ.  Then
 only if it is ready at `x` in `s′`."
 Difference: none. -/
 theorem ready_iff_of_not_concerns (hS : Setting W 𝒢) {g : Act TS Ag} {x : Ag} (hx : x ∈ g.participants W)
-    {s s' : LocalState Ag} (h : ∀ b, ¬ (b ∈ s ↔ b ∈ s') → ¬ Concerns W 𝒢 g x b) :
+    {s s' : LocalState Ag} (hp : ∀ b, ¬ (b ∈ s ↔ b ∈ s') → (sig 𝒢).primitive b.pred)
+    (h : ∀ b, ¬ (b ∈ s ↔ b ∈ s') → ¬ Concerns W 𝒢 g x b) :
     ReadyAt W 𝒢 g x s ↔ ReadyAt W 𝒢 g x s' := by
   rw [conditions hS.wf hx, conditions hS.wf hx]
   refine and_congr (and_congr ?_ ?_) ?_
@@ -185,9 +186,9 @@ theorem ready_iff_of_not_concerns (hS : Setting W 𝒢) {g : Act TS Ag} {x : Ag}
   · exact forall₂_congr fun u hu => not_congr (trueWith_congr h (.inr hu))
   · refine forall₂_congr fun l hl => forall₂_congr fun hag hn => ?_
     have h1 := litAt_union (𝒢 := 𝒢) (a := g) (m := x) (s := s) (D := s' \ s) hS
-      (fun d hd hf => h d (fun e => hd.2 (e.2 hd.1)) (.inr hf)) hl hag hn
+      (fun d hd => hp d fun e => hd.2 (e.2 hd.1)) (fun d hd hf => h d (fun e => hd.2 (e.2 hd.1)) (.inr hf)) hl hag hn
     have h2 := litAt_union (𝒢 := 𝒢) (a := g) (m := x) (s := s') (D := s \ s') hS
-      (fun d hd hf => h d (fun e => hd.2 (e.1 hd.1)) (.inr hf)) hl hag hn
+      (fun d hd => hp d fun e => hd.2 (e.1 hd.1)) (fun d hd hf => h d (fun e => hd.2 (e.1 hd.1)) (.inr hf)) hl hag hn
     rw [← h1, ← h2, Set.union_sdiff_self, Set.union_sdiff_self, Set.union_comm]
 
 /-- What an act changes is the same in two local states that differ only in atoms that it does not concern. -/
@@ -226,7 +227,7 @@ def InstOne (u : PatAtom Ag) (b : GAtom Ag) : Prop :=
   ∃ b', OneAtom 𝒢 b b' ∧ Atom.IsInstance u b'
 
 /-- An atom that makes `u` true is an instance of it. -/
-theorem instOne_of_trueIn {u : PatAtom Ag} {b : GAtom Ag} (h : TrueIn (sig 𝒢) {b} u) : InstOne 𝒢 u b := by
+theorem instOne_of_trueBy {u : PatAtom Ag} {b : GAtom Ag} (h : TrueBy (sig 𝒢) {b} u) : InstOne 𝒢 u b := by
   rcases h with ⟨c, hc, h⟩ | ⟨hk, c, hc, hp, ts, us, n, m, h1, h2, h3, h4⟩ <;> obtain rfl : c = b := hc
   · exact ⟨_, .inl rfl, h⟩
   · refine ⟨⟨c.pred, us ++ [Tm.const (.int n)]⟩, .inr ⟨hp ▸ hk, rfl, us, _, _, h2, rfl⟩, hp, ?_⟩
@@ -238,11 +239,20 @@ theorem instOne_of_trueIn {u : PatAtom Ag} {b : GAtom Ag} (h : TrueIn (sig 𝒢)
 /-- An act that changes an instance of an atom that `g` requires conflicts with `g`. -/
 theorem conflicts_of_requires {g g' : Act TS Ag} {x : Ag} (hx : x ∈ g.participants W)
     (hx' : x ∈ g'.participants W) {u : PatAtom Ag} (hu : Requires W 𝒢 g x u) {b : GAtom Ag}
-    (hb : TrueIn (sig 𝒢) {b} u) {s : LocalState Ag} (h : b ∈ adds W 𝒢 g' x s ∪ dels W 𝒢 g' x s) :
+    (hb : TrueBy (sig 𝒢) {b} u) {s : LocalState Ag} (h : b ∈ adds W 𝒢 g' x s ∪ dels W 𝒢 g' x s) :
     Conflicts W 𝒢 g' g x := by
   obtain ⟨c, h1, h2⟩ := changes_at h
-  obtain ⟨d, h3, h4⟩ := instOne_of_trueIn hb
+  obtain ⟨d, h3, h4⟩ := instOne_of_trueBy hb
   exact ⟨hx', hx, .inr ⟨c, .inl ⟨h2, .inl ⟨d, h1.symm.trans h3, .inr ⟨u, .inl hu, h4⟩⟩⟩⟩⟩
+
+/-- An act that changes an instance of an atom that `g` forbids conflicts with `g`. -/
+theorem conflicts_of_forbids {g g' : Act TS Ag} {x : Ag} (hx : x ∈ g.participants W)
+    (hx' : x ∈ g'.participants W) {u : PatAtom Ag} (hu : Forbids W 𝒢 g x u) {b : GAtom Ag}
+    (hb : TrueBy (sig 𝒢) {b} u) {s : LocalState Ag} (h : b ∈ adds W 𝒢 g' x s ∪ dels W 𝒢 g' x s) :
+    Conflicts W 𝒢 g' g x := by
+  obtain ⟨c, h1, h2⟩ := changes_at h
+  obtain ⟨d, h3, h4⟩ := instOne_of_trueBy hb
+  exact ⟨hx', hx, .inr ⟨c, .inl ⟨h2, .inl ⟨d, h1.symm.trans h3, .inr ⟨u, .inr hu, h4⟩⟩⟩⟩⟩
 
 /-- An act that changes an atom of a predicate from which `g` derives conflicts with `g`. -/
 theorem conflicts_of_derives {g g' : Act TS Ag} {x : Ag} (hx : x ∈ g.participants W)
@@ -251,89 +261,17 @@ theorem conflicts_of_derives {g g' : Act TS Ag} {x : Ag} (hx : x ∈ g.participa
   obtain ⟨c, h1, h2⟩ := changes_at h
   exact ⟨hx', hx, .inr ⟨c, .inl ⟨h2, .inr (h1.pred ▸ hu)⟩⟩⟩
 
-theorem isInstance_const {y : Tm (Option Ag)} {k : Const} (h : Tm.IsInstance y (Tm.const k)) :
-    y = Tm.leaf none ∨ y = Tm.const k := by
-  obtain ⟨r, rfl, h⟩ := h
-  cases r with
-  | leaf a =>
-    cases a with
-    | inl a => simp at h
-    | inr t => left; simp [Tm.map]
-  | const c => right; simp at h; subst h; simp [Tm.map]
-  | app f as => simp at h
-
-/-- An act after which no atom of the local state makes `u` true, though one did, removes an instance of `u`. -/
-theorem removes_of_lost (hS : Setting W 𝒢) {g : Act TS Ag} (hg : g.IsAct W 𝒢) {x : Ag}
-    {u : PatAtom Ag} (hu : (sig 𝒢).counted u.pred → ∃ ts y, u.args = ts ++ [y]) {s : LocalState Ag}
-    {b : GAtom Ag} (hb : b ∈ s) (ht : TrueIn (sig 𝒢) {b} u)
-    (hn : ∀ d ∈ newState W 𝒢 g x s, ¬ TrueIn (sig 𝒢) {d} u) :
-    ∃ b', InstOne 𝒢 u b' ∧ RemovesAt W 𝒢 g x b' := by
-  by_contra hno
-  push Not at hno
-  have hr : ∀ b', OneAtom 𝒢 b b' → ¬ RemovesAt W 𝒢 g x b' := fun b' h => by
-    obtain ⟨c, h1, h2⟩ := instOne_of_trueIn ht
-    exact hno b' ⟨c, h.symm.trans h1, h2⟩
-  have h1 : b ∈ remove (sig 𝒢) (g.head W (sig 𝒢)) x s := by
-    refine .inl ⟨hb, fun l hl hneg hag => ⟨fun hi => hr b (.inl rfl) ⟨l, hl, hneg, hag, hi⟩, fun n m hc => ?_⟩⟩
-    obtain ⟨b', h2, h3, -⟩ := CountsAt.one hc
-    exact hr b' h3 ⟨l, hl, hneg, hag, h2 ▸ Atom.isInstance_up b'⟩
-  by_cases h2 : ∀ l ∈ g.head W (sig 𝒢), l.neg = false → l.agent = x → ∀ n m, ¬ CountsAt (sig 𝒢) l.atom b n m
-  · exact hn b (.inl ⟨h1, h2⟩) ht
-  push Not at h2
-  obtain ⟨l, hl, hneg, hag, n, m, hc⟩ := h2
-  refine hn (b.setLast (m + n)) (.inr (.inr ⟨l, hl, hneg, hag, b, h1, n, m, hc, rfl⟩)) ?_
-  -- the number is greater
-  obtain ⟨l0, hl0, rfl, -⟩ := Act.mem_head.1 hl
-  obtain ⟨i1, i2, i3, i4⟩ := countsAt_iff.1 hc
-  have hpos : 0 < n := by
-    obtain ⟨ts, y, e, h3⟩ := Act.lit_counted hS.wf hg (Or.inl hl0) i1
-    have := (append_singleton_inj (e.symm.trans i3)).2
-    subst this
-    rcases h3 with h3 | ⟨k, hk, h3⟩
-    · cases h3
-    · cases h3; exact hk
-  have hk : (sig 𝒢).counted b.pred := i2 ▸ i1
-  rcases ht with ⟨_, rfl, hp, hi⟩ | ⟨hk', _, rfl, hp, ts, us, n1, m1, j1, j2, j3, j4⟩
-  · obtain ⟨ts, y, e⟩ := hu (hp ▸ hk)
-    rw [e, i4] at hi
-    obtain ⟨ys, z, k1, k2, k3⟩ := forall₂_append_right hi
-    obtain ⟨rfl, rfl⟩ := append_singleton_inj k1
-    rcases isInstance_const k3 with rfl | rfl
-    · refine .inl ⟨_, rfl, hp, ?_⟩
-      rw [e]; exact forall₂_append k2 (Tm.isInstance_anon _)
-    · exact .inr ⟨hp ▸ hk, _, rfl, hp, ts, _, m, m + n, e, rfl, k2, by omega⟩
-  · refine .inr ⟨hk', _, rfl, hp, ts, us, n1, m1 + n, j1, ?_, j3, by omega⟩
-    obtain ⟨rfl, h5⟩ := append_singleton_inj (i4.symm.trans j2)
-    have h6 : m = m1 := const_int_inj h5
-    subst h6; rfl
-
-/-- A computable predicate has no clause. -/
-theorem computable_no_clause (hS : ContractSet.WellFormed 𝒢) {φ : Pred} (hp : (sig 𝒢).computable φ)
-    (cl : Clause TS) : ¬ (sig 𝒢).clause φ cl := by
-  rintro ⟨G, hG, d, hd, rfl, hc⟩
-  obtain ⟨K, hK, d', hd', hpred, hc'⟩ := hp
-  rcases sig_decl_eq hS hK hG hd' hd hpred with h | rfl
-  · rw [((hS.wf G hG).c2.1 d hd (hpred ▸ h)).2.2.2.2] at hc; cases hc
-  · rw [(((hS.wf K hK).decls.1 d' hd').1 hc').2.2.2] at hc; cases hc
-
-/-- A literal of a computable predicate holds in two local states or in none, if they have the same atoms of the
-predicates on which it depends. -/
-theorem litAt_congr_comp (hS : Setting W 𝒢) {l : PLit Ag} (hc : (sig 𝒢).computable l.atom.pred) {x : Ag}
-    {s s' : LocalState Ag} (h : ∀ b : GAtom Ag, DependsOn W 𝒢 l.atom.pred b.pred → (b ∈ s ↔ b ∈ s')) :
+/-- A literal of a computable or of a defined predicate of an act holds in two sets of atoms or in none, if they differ only
+in atoms of primitive predicates from which the act does not derive. -/
+theorem litAt_congr_others (hS : Setting W 𝒢) {g : Act TS Ag} {x : Ag} {s s' : LocalState Ag}
+    (h : ∀ b : GAtom Ag, DerivesFrom W 𝒢 g x b.pred ∨ ¬ (sig 𝒢).primitive b.pred → (b ∈ s ↔ b ∈ s'))
+    {l : PLit Ag} (hl : l ∈ g.body W) (hag : l.agent = x) (hn : ¬ (sig 𝒢).primitive l.atom.pred) :
     LitAt W 𝒢 x s l ↔ LitAt W 𝒢 x s' l := by
-  have hn : ¬ (sig 𝒢).primitive l.atom.pred := fun hp => sig_primitive_not_computable hS.wf hp hc
-  have key : ∀ s s' : LocalState Ag, (∀ b : GAtom Ag, DependsOn W 𝒢 l.atom.pred b.pred → (b ∈ s ↔ b ∈ s')) →
-      (TrueAt W (sig 𝒢) (fun _ => s ∪ s' \ s) x l.atom ↔ TrueAt W (sig 𝒢) (fun _ => s) x l.atom) := by
-    intro s s' h
-    refine or_congr (or_congr (iff_of_false (fun h => hn h.1) (fun h => hn h.1))
-      (and_congr_right fun hc => exists_congr fun b => and_congr_right fun hb => ?_))
-      (exists_congr fun cl => and_congr_right fun hcl => absurd hcl (computable_no_clause hS.wf hc cl))
-    have e : b.pred = l.atom.pred := by rw [hb]; rfl
-    exact compTrue_union hS hc e fun d hd hdep => hd.2 ((h d hdep).2 hd.1)
-  have h1 := key s s' h
-  have h2 := key s' s fun b hb => (h b hb).symm
-  rw [Set.union_sdiff_self] at h1 h2
-  rw [Set.union_comm] at h2
-  simp only [LitAt, h1.symm.trans h2]
+  have key : ∀ s s' : LocalState Ag,
+      (∀ b : GAtom Ag, DerivesFrom W 𝒢 g x b.pred ∨ ¬ (sig 𝒢).primitive b.pred → (b ∈ s ↔ b ∈ s')) →
+        (LitAt W 𝒢 x (s ∪ s' \ s) l ↔ LitAt W 𝒢 x s l) := fun s s' h =>
+    litAt_union (D := s' \ s) hS (fun d hd => by_contra fun hp => hd.2 ((h d (.inr hp)).2 hd.1))
+      (fun d hd hf => hd.2 ((h d (.inl hf)).2 hd.1)) hl hag hn
+  rw [← key s s' h, ← key s' s fun b hb => (h b hb).symm, Set.union_sdiff_self, Set.union_sdiff_self, Set.union_comm]
 
 end Grassroots.IVMAT

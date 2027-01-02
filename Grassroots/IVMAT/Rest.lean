@@ -107,7 +107,7 @@ from such values.  So `i` is one of finitely many volitions, and `g` one of fini
 Difference: representation.  Decision 219. -/
 def Sys.Finitary (S : Sys Ag Atom Vol A) : Prop :=
   ∀ (p : Ag) (s : Set Atom) (I : Set Vol), s.Finite → I.Finite →
-    {g | p ∈ S.initiators g ∧ S.condInit g p s ∧ (S.guards g ≠ ∅ → S.vol g ∈ I)}.Finite
+    {g | p ∈ S.initiators g ∧ S.cond g p s ∧ (S.guards g ≠ ∅ → S.vol g ∈ I)}.Finite
 
 /-- "(2) An agent `p` makes finitely many requests of an act `g`." -/
 theorem asks_finitely (L : Given S r) (h : ∀ n ≥ N, Past r 2 n) (p : Ag) (g : A) :
@@ -181,7 +181,7 @@ theorem past_three [Finite Ag] (L : Given S r) (ha : Acts S) (hS : S.Finitary) (
     induction n, hn using Nat.le_induction with
     | base => rfl
     | succ n hn ih => exact (app_const L (h n hn) x).trans ih
-  let F : Set (Ag × A) := ⋃ x, Prod.mk x '' {g | x ∈ S.initiators g ∧ S.condInit g x (r.at N x).app ∧
+  let F : Set (Ag × A) := ⋃ x, Prod.mk x '' {g | x ∈ S.initiators g ∧ S.cond g x (r.at N x).app ∧
     (S.guards g ≠ ∅ → S.vol g ∈ {i | Wills r N x i})}
   have hF : F.Finite := Set.finite_iUnion fun x => (hS x _ _
     ((r.at_finite L.wf N x).preimage (f := PAtom.app) fun a _ b _ h => by simpa using h) (hI x)).image _
@@ -202,7 +202,7 @@ theorem past_three [Finite Ag] (L : Given S r) (ha : Acts S) (hS : S.Finitary) (
           rcases h3 with h3 | ⟨h3, rfl⟩
           exacts [h3.2, L.wf.proposer g h3]
         refine h1 (x, g) (Set.mem_iUnion.2 ⟨x, g, ⟨h5, ?_, fun h6 => ?_⟩, rfl⟩) hl
-        · rw [← happ n hn x]; exact ha.init_cond g x _ h5 h4.1
+        · rw [← happ n hn x]; exact h4.1
         · rcases h3 with h3 | h3
           · exact hw n hn x _ (h4.2 h3.1)
           · exact absurd h3.1 h6

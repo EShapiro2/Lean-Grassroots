@@ -44,22 +44,37 @@ theorem _root_.Grassroots.Calculus.Act.bare_agree (a : Act TS Ag) : a.Agree a.ba
 theorem _root_.Grassroots.Calculus.Act.bare_bare (a : Act TS Ag) : a.bare.Bare :=
   fun v hv => by simp only [Act.bare] at hv ⊢; simp [hv]
 
+/-- The two are one act with one set of its guards: an act "may have several sets of guards" (Definition (Act) of the
+Calculus). -/
+structure _root_.Grassroots.Calculus.Act.SameBy (S : Sig TS) (a b : Act TS Ag) : Prop where
+  same : a.Same W S b
+  guards : a.guards W = b.guards W
+
+variable {W} in
+theorem _root_.Grassroots.Calculus.Act.SameBy.symm {S : Sig TS} {a b : Act TS Ag} (h : a.SameBy W S b) :
+    b.SameBy W S a := ⟨h.1.symm, h.2.symm⟩
+
+variable {W} in
+theorem _root_.Grassroots.Calculus.Act.SameBy.trans {S : Sig TS} {a b c : Act TS Ag} (h : a.SameBy W S b)
+    (h' : b.SameBy W S c) : a.SameBy W S c := ⟨h.1.trans h'.1, h.2.trans h'.2⟩
+
 open Classical in
-/-- The ground instance that names an act: one of the bare ground instances that give the act, the same
-one for each of them.  "The first of the tuples of an act is its tuple, and the act is proposed with it only."  Decision 158. -/
+/-- The first of the terms of an act with the guards of `a`: one of its bare ground instances with these guards, the same
+one for each of them.  "We order the ground terms, and write an act with a set of its guards as the first of its terms with
+these guards."  Decisions 158, 235. -/
 noncomputable def _root_.Grassroots.Calculus.Act.first (a : Act TS Ag) : Act TS Ag :=
-  @Classical.epsilon _ ⟨a⟩ fun b => b.IsAct W 𝒢 ∧ b.Bare ∧ a.Same W (sig 𝒢) b
+  @Classical.epsilon _ ⟨a⟩ fun b => b.IsAct W 𝒢 ∧ b.Bare ∧ a.SameBy W (sig 𝒢) b
 
 variable {W 𝒢} in
 theorem _root_.Grassroots.Calculus.Act.first_spec (hS : ContractSet.WellFormed 𝒢) {a : Act TS Ag}
     (ha : a.IsAct W 𝒢) : (a.first W 𝒢).IsAct W 𝒢 ∧ (a.first W 𝒢).Bare ∧
-      a.Same W (sig 𝒢) (a.first W 𝒢) :=
-  Classical.epsilon_spec (p := fun b => b.IsAct W 𝒢 ∧ b.Bare ∧ a.Same W (sig 𝒢) b)
-    ⟨a.bare, a.bare_agree.isAct hS ha, a.bare_bare, a.bare_agree.same _⟩
+      a.SameBy W (sig 𝒢) (a.first W 𝒢) :=
+  Classical.epsilon_spec (p := fun b => b.IsAct W 𝒢 ∧ b.Bare ∧ a.SameBy W (sig 𝒢) b)
+    ⟨a.bare, a.bare_agree.isAct hS ha, a.bare_bare, ⟨a.bare_agree.same hS ha.mem _, a.bare_agree.guards⟩⟩
 
 variable {W 𝒢} in
-/-- Two ground instances of one act have one first. -/
-theorem _root_.Grassroots.Calculus.Act.Same.first {a b : Act TS Ag} (h : a.Same W (sig 𝒢) b) :
+/-- Two ground instances of one act with one set of guards have one first. -/
+theorem _root_.Grassroots.Calculus.Act.SameBy.first {a b : Act TS Ag} (h : a.SameBy W (sig 𝒢) b) :
     a.first W 𝒢 = b.first W 𝒢 := by
   unfold Act.first
   congr 1
@@ -67,15 +82,15 @@ theorem _root_.Grassroots.Calculus.Act.Same.first {a b : Act TS Ag} (h : a.Same 
   exact propext (and_congr_right fun _ => and_congr_right fun _ =>
     ⟨fun h' => h.symm.trans h', fun h' => h.trans h'⟩)
 
-/-- An act of `𝒢` over `P`, by the ground instance that names it.
+/-- An act of `𝒢` over `P` with a set of its guards, by the first of its terms with these guards.
 "The acts of `𝒢` over `P` are the acts of its contracts whose volition is over `P`"
-Difference: representation.  Decisions 147, 158. -/
+Difference: representation.  Decisions 147, 158, 235. -/
 abbrev ActOver : Type := {a : Act TS Ag // a.IsAct W 𝒢 ∧ (a.volition W (sig 𝒢)).Over P ∧
   a.first W 𝒢 = a}
 
 variable {W 𝒢 P} in
-/-- Two ground instances that name an act, and give one act, are equal: an act has one name. -/
-theorem ActOver.eq_of_same {g g' : ActOver W 𝒢 P} (h : g.1.Same W (sig 𝒢) g'.1) : g = g' :=
+/-- Two first terms of one act with one set of guards are equal. -/
+theorem ActOver.eq_of_same {g g' : ActOver W 𝒢 P} (h : g.1.SameBy W (sig 𝒢) g'.1) : g = g' :=
   Subtype.ext (g.2.2.2.symm.trans (h.first.trans g'.2.2.2))
 
 /-- A literal at `m` holds in the local state `s` of `m`. -/
@@ -86,21 +101,31 @@ def LitAt (m : Ag) (s : LocalState Ag) (l : PLit Ag) : Prop :=
 /-- The atom `person`. -/
 def personAtom {α : Type} : Atom (Tm α) := ⟨Pred.person, []⟩
 
+/-- The atom `undertake(_)`. -/
+def undertakeAny : Atom (Tm (Option Ag)) := ⟨Pred.undertake, [Tm.leaf none]⟩
+
 /-- The act is ready at `m` in the local state `s`: `B_m` holds in `s`.
-"`B_x`, the conditions of `C` on `x`, are the literals of `B` at `x`, with the literals of `person`
-and of `undertook` by which R2, R3 and R4 of the Calculus hold of `x`."
+"The conditions `B_x` of `C` on `x` are the literals of `B` at `x`, with the following literals at `x`: the atom
+`undertake(T)` of `G`, and of each supercontract of a contract that `x` undertakes by `C`, if `x` does not undertake that
+contract by `C`; `¬undertake(_)` and `¬person`, if `C` creates `x`; and `¬person` and the atom `undertake(T)` of `G`, if `x`
+undertakes a contract by `C`, is not a guard of `C`, and `C` does not create it."
 Difference: none. -/
 structure ReadyAt (a : Act TS Ag) (m : Ag) (s : LocalState Ag) : Prop where
   body : ∀ l ∈ a.body W, l.agent = m → LitAt W 𝒢 m s l
   r2 : undertakeAtom a.contract.text ∈ s ∨ a.Undertakes W (sig 𝒢) m a.contract.text
-  /-- "`B_z` has `¬person` and `¬undertake(_)`" -/
-  r3 : m ∈ a.created W → ¬ TrueAt W (sig 𝒢) (fun _ => s) m personAtom ∧ ∀ T, undertakeAtom T ∉ s
+  r3 : m ∈ a.created W → ¬ TrueAt W (sig 𝒢) (fun _ => s) m personAtom ∧
+    ¬ TrueAt W (sig 𝒢) (fun _ => s) m undertakeAny
   r4 : ∀ K ∈ 𝒢, a.Undertakes W (sig 𝒢) m K.text →
     (∀ T' ∈ K.supers, undertakeAtom T' ∈ s ∨ a.Undertakes W (sig 𝒢) m T') ∧
     (m ∉ a.guards W → m ∉ a.created W → ¬ TrueAt W (sig 𝒢) (fun _ => s) m personAtom ∧
       undertakeAtom a.contract.text ∈ s)
 
 variable {W 𝒢 P}
+
+/-- An agent at which `undertake(_)` is not true has no undertaking. -/
+theorem not_undertook {m : Ag} {s : LocalState Ag} (h : ¬ TrueAt W (sig 𝒢) (fun _ => s) m undertakeAny) (T : String) :
+    undertakeAtom T ∉ s := fun hT =>
+  h (trueAt_of_mem (c := fun _ => s) hT ⟨rfl, .cons (Tm.isInstance_anon _) .nil⟩)
 
 section
 variable (hS : Setting W 𝒢)
@@ -148,18 +173,23 @@ theorem locality (r : Run W 𝒢 P) (n : ℕ) (a : Act TS Ag) :
     exact ⟨TrueAt.person hS.wf (r.noPerson hS.wf n), trueAt_person⟩
   constructor
   · intro h x hx
-    refine ⟨?_, h.r2 x hx, fun hc => ⟨by rw [hper]; exact (h.r3 x hc).1, fun T hT => ?_⟩,
+    refine ⟨?_, h.r2 x hx, fun hc => ⟨by rw [hper]; exact (h.r3 x hc).1, fun hT => ?_⟩,
       fun K hK hu => by rw [hper]; exact h.r4 x _ hu K hK rfl⟩
     · rintro l hl rfl
       exact (hlit l).2 (h.body l hl)
-    · rw [(h.r3 x hc).2] at hT; exact hT
+    · obtain ⟨b, hb, hi⟩ := (trueAt_uncounted hS.wf sig_primitive_undertake (sig_not_counted_undertake hS.wf)).1 hT
+      rcases hb with hb | ⟨hb, -⟩ | ⟨-, hb, -⟩
+      · rw [(h.r3 x hc).2] at hb; exact hb
+      · refine sig_not_reflexive_undertake hS.wf ?_
+        rw [show b.pred = Pred.undertake from hi.1.symm] at hb; exact hb
+      · exact absurd (hi.1.trans hb) (by simp [undertakeAny, Pred.undertake, Pred.person])
   · intro h
     refine ⟨fun l hl => ?_, fun p hp => (h p hp).r2, fun p hp => ?_, fun p T hu K hK hT => ?_⟩
     · obtain ⟨l0, hl0, rfl⟩ := Act.mem_body.1 hl
       exact (hlit _).1 ((h _ ⟨l0.agent, Or.inr ⟨l0, hl0, rfl⟩, rfl⟩).body _ hl rfl)
     · obtain ⟨h1, h2⟩ := (h p (Act.created_subset hp)).r3 hp
       rw [hper] at h1
-      exact ⟨h1, empty_of_no_undertaking hS r n h2⟩
+      exact ⟨h1, empty_of_no_undertaking hS r n (not_undertook h2)⟩
     · subst hT
       have := (h p (Act.head_agent_mem hu)).r4 K hK hu
       rw [hper] at this
@@ -180,7 +210,6 @@ structure Rules where
   starter : ActOver W 𝒢 P → P
   proposer : ActOver W 𝒢 P → P
   condOther : ActOver W 𝒢 P → P → LocalState Ag → Prop
-  condInit : ActOver W 𝒢 P → P → LocalState Ag → Prop
   condHead : ActOver W 𝒢 P → P → LocalState Ag → Prop
   unnamed : ActOver W 𝒢 P → P → Set P
   conflict : ActOver W 𝒢 P → ActOver W 𝒢 P → P → Prop
@@ -221,7 +250,6 @@ noncomputable def sysOf (R : Rules W 𝒢 P) : Sys P (GAtom Ag) (Volition TS Ag)
   del g x := dels W 𝒢 g.1 x.1
   cond g x := ReadyAt W 𝒢 g.1 x.1
   condOther := R.condOther
-  condInit := R.condInit
   condHead := R.condHead
   unnamed := R.unnamed
   conflict := R.conflict
@@ -382,7 +410,7 @@ theorem sysOf_run_reach (r : Run W 𝒢 P) (n : ℕ) :
             p ∈ a.guards W ∧ a.first W 𝒢 = a := by
           obtain ⟨a, ha, h5, hg⟩ := h1
           obtain ⟨h6, -, h7⟩ := Act.first_spec hS.wf ha
-          exact ⟨_, h6, h7.volition ▸ h5, h7.guards ▸ hg, h7.first.symm⟩
+          exact ⟨_, h6, h7.same.volition ▸ h5, h7.guards ▸ hg, h7.first.symm⟩
         have hpP : p ∈ P := h2.1 (Act.guards_subset (ha.impIn.form hS.wf ha.mem) hg)
         refine ⟨_, _, .will (S := sysOf W 𝒢 P R) (p := ⟨p, hpP⟩) (g := ⟨a, ha, h2, hbare⟩) hg
           (Or.imp (id : W.person p → W.person p) (fun h => ⟨h.1, ?_⟩) h3)
@@ -398,16 +426,16 @@ theorem sysOf_run_reach (r : Run W 𝒢 P) (n : ℕ) :
         have : (x, j) ∈ w ↔ (x.1, j) ∈ w' := hs.wills x j
         simp only [Set.mem_sdiff, Set.mem_singleton_iff, Prod.mk.injEq, this, Subtype.ext_iff]
       | @act _ a h1 =>
-        obtain ⟨b, hbact, hsame, hbare⟩ : ∃ b : Act TS Ag, b.IsAct W 𝒢 ∧ a.Same W (sig 𝒢) b ∧
+        obtain ⟨b, hbact, hsame, hbare⟩ : ∃ b : Act TS Ag, b.IsAct W 𝒢 ∧ a.SameBy W (sig 𝒢) b ∧
             b.first W 𝒢 = b := by
           obtain ⟨h6, -, h7⟩ := Act.first_spec hS.wf h1.isAct
           exact ⟨_, h6, h7, h7.first.symm⟩
-        replace h1 := hsame.mayBeTaken hbact h1
-        rw [hsame.produce, hsame.volition]
+        replace h1 := hsame.same.mayBeTaken hS.wf hbact hsame.guards.ge h1
+        rw [hsame.same.produce, hsame.same.volition]
         clear hsame hl
         clear a
         rename' b => a
-        have hvo := h1.volition_over hS.wf hov hrec
+        have hvo := h1.volition_over hS.wf hrec
         have hm : (sysOf W 𝒢 P R).MayBeTaken ⟨c, w⟩ ⟨a, h1.isAct, hvo, hbare⟩ :=
           ⟨(hrd ⟨a, h1.isAct, hvo, hbare⟩).2 h1.ready, fun q hq => (hs.wills q _).2 (h1.willed q.1 hq)⟩
         refine ⟨_, _, .act hm, ?_, ?_⟩

@@ -26,9 +26,6 @@ structure Acts (S : Sys Ag Atom Vol A) : Prop where
   guard_initiator : ∀ g, S.guards g ≠ ∅ → ∃ x ∈ S.guards g, x ∈ S.initiators g
   /-- R2: each participant of an act with no guard has undertaken a contract. -/
   undertaken : ∀ g x s, S.guards g = ∅ → x ∈ S.initiators g → S.cond g x s → s.Nonempty
-  /-- "By W7 each value of `g` other than `p` is in the local state of `p`, is in `i` if `g` has a guard, or is computed
-  from such values": these conditions are of `B_p`. -/
-  init_cond : ∀ g x s, x ∈ S.initiators g → S.cond g x s → S.condInit g x s
   /-- An agent that an act creates is a participant of it. -/
   created_parts : ∀ g, S.created g ⊆ S.parts g
 

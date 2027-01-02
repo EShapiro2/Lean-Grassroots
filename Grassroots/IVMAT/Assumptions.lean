@@ -8,7 +8,6 @@ import Grassroots.Calculus.Countable
 import Grassroots.Calculus.NoGuard
 import Grassroots.IVMAT.Conflict
 import Grassroots.IVMAT.Complete
-import Grassroots.IVMAT.Eventual
 import Grassroots.IVMAT.Insufficient
 
 namespace Grassroots.IVMAT
@@ -117,9 +116,10 @@ include hS
 
 /-- Each agent of an act that the act does not create is in the value of a variable of the implication
 with one variable for each set. -/
-theorem agent_var {a : Act TS Ag} (ha : a.IsAct W 𝒢) {q : Ag}
+theorem agent_var {a : Act TS Ag} (h1 : a.contract.named a.imp = {a.imp}) (ha : a.IsAct W 𝒢) {q : Ag}
     (h : AgentOf (a.volition W (sig 𝒢)) q) :
     q ∈ a.created W ∨ ∃ v ∈ (a.merged (sig 𝒢)).vars, (a.val v).Occurs q := by
+  rw [Act.volition_eq h1] at h
   have hform := ha.impIn.form hS ha.mem
   rcases h with ⟨y, hy, rfl⟩ | ⟨l, hl, t, ht, ho⟩
   · have hval := Act.val_agent hform ha.wellTyped hy
@@ -166,13 +166,13 @@ theorem agent_var {a : Act TS Ag} (ha : a.IsAct W 𝒢) {q : Ag}
 
 /-- An initiator has each other agent of the act by its conditions, or the act creates the agent, or the
 two are of an introductory implication that the implication is or augments. -/
-theorem initiator_named {a : Act TS Ag} (ha : a.IsAct W 𝒢) {x : Var}
+theorem initiator_named {a : Act TS Ag} (h1 : a.contract.named a.imp = {a.imp}) (ha : a.IsAct W 𝒢) {x : Var}
     (hx : (a.merged (sig 𝒢)).Initiator (sig 𝒢) x) {z : Ag}
     (hz : AgentOf (a.volition W (sig 𝒢)) z) (hne : z ≠ W.agentOf (a.val x)) (hc : z ∉ a.created W) :
     NamedAt W 𝒢 a (W.agentOf (a.val x)) z ∨
       (x ∈ (a.merged (sig 𝒢)).guards ∧ ∃ I : Imp TS, I.Introductory ∧
         (a.merged (sig 𝒢)).Augments I ∧ x ∈ I.agents ∧ ∃ v ∈ I.agents, v ≠ x ∧ W.agentOf (a.val v) = z) := by
-  obtain ⟨v, hv, hq⟩ := (agent_var hS ha hz).resolve_left hc
+  obtain ⟨v, hv, hq⟩ := (agent_var hS h1 ha hz).resolve_left hc
   have hvx : v ≠ x := by
     rintro rfl
     rw [merged_val ha hx.1] at hq
@@ -193,7 +193,7 @@ theorem initiator_named {a : Act TS Ag} (ha : a.IsAct W 𝒢) {x : Var}
 each other agent `z` of `C` or of `H` that `C` does not create".  "The first of the two holds of `z` unless
 `C` is or augments an introductory implication with the agents `y` and `z`, and then the second holds."
 Difference: widening.  Decision 149. -/
-theorem firstProposer_of {a : Act TS Ag} (ha : a.IsAct W 𝒢) {x : Var}
+theorem firstProposer_of {a : Act TS Ag} (h1 : a.contract.named a.imp = {a.imp}) (ha : a.IsAct W 𝒢) {x : Var}
     (hg : x ∈ (a.merged (sig 𝒢)).guards) (hx : (a.merged (sig 𝒢)).Initiator (sig 𝒢) x) :
     FirstProposer W 𝒢 a (W.agentOf (a.val x)) := by
   have guard : ∀ {v}, v ∈ (a.merged (sig 𝒢)).guards → W.agentOf (a.val v) ∈ a.guards W := by
@@ -201,7 +201,7 @@ theorem firstProposer_of {a : Act TS Ag} (ha : a.IsAct W 𝒢) {x : Var}
     obtain ⟨y, hy, rfl⟩ := Imp.mem_merge_guards.1 hv
     exact ⟨y, hy, by rw [Imp.val_rep (C := a.imp) (val := a.val)]⟩
   refine ⟨guard hg, ⟨x, hx, rfl⟩, fun z hz hne hc => ?_⟩
-  refine (initiator_named hS ha hx hz hne hc).imp id ?_
+  refine (initiator_named hS h1 ha hx hz hne hc).imp id ?_
   rintro ⟨-, I, h2, h3, h5, v, h4, hvx, rfl⟩
   obtain ⟨p, r, -, hag, hgp, hgr, hb, -⟩ := h2
   have per : ∀ u ∈ I.agents, u ∈ (a.merged (sig 𝒢)).guards ∧ PersonIn W a (W.agentOf (a.val u)) := by
@@ -252,51 +252,29 @@ end
 
 /-! ## The choices of the mapping, and the rules -/
 
-/-- An initiator `x` has the variable `v` by the literals `B` of the body.  It has a variable of the
-volition `i`, if `C` has a guard, and itself.  It has a variable of a primitive atom of `B` at `x`, and one of
-the last argument of a functional computable atom of `B` at `x` if this argument has no variable over agents, and `x`
-has each variable of the others.
-"So Propose has also in its body the atoms of `B_p` by which `p` has the variables of `t` that are not in `i`
-(W7 of the Calculus)."
-Difference: reading.  Decision 209. -/
-inductive GivenVia (S : Sig TS) (C : Imp TS) (x : Var) (B : BLit → Prop) : Var → Prop
-  | self : GivenVia S C x B x
-  | volition {v : Var} : C.guards ≠ [] → v ∈ C.headVars ∨ v ∈ C.agents → GivenVia S C x B v
-  | body {l : BLit} {t : Tm (Option Var)} {v : Var} : B l → C.PrimBodyAtom S x l → t ∈ l.atom.args →
-      t.Occurs (some v) → GivenVia S C x B v
-  | comp {l : BLit} {ts : List (Tm (Option Var))} {u : Tm (Option Var)} {v : Var} : B l →
-      l ∈ C.body → l.neg = false → l.agent = x → S.computable l.atom.pred →
-      S.functional l.atom.pred → l.atom.args = ts ++ [u] →
-      (∀ w, u.Occurs (some w) → ¬ TS.includesAgent (C.ty w)) →
-      (∀ t ∈ ts, ∀ w, t.Occurs (some w) → GivenVia S C x B w) → u.Occurs (some v) → GivenVia S C x B v
+/-- "We consider contracts each of whose named acts has one implication."
+Difference: none. -/
+def OneEach (𝒢 : Set (Contract TS)) : Prop :=
+  ∀ G ∈ 𝒢, ∀ n ∈ G.imps, ∀ m ∈ G.imps, n.SameAct m → n.imp = m.imp
 
-/-- By W7 an initiator has each variable by the primitive and the computable atoms of the body at it. -/
-theorem _root_.Grassroots.Calculus.Imp.GivenBy.via {S : Sig TS} {C : Imp TS} {x v : Var}
-    (h : C.GivenBy S x v) : GivenVia S C x (fun l => l ∈ C.body ∧ l.neg = false ∧ l.agent = x ∧
-      (S.primitive l.atom.pred ∨ S.computable l.atom.pred)) v := by
-  induction h with
-  | body h1 h2 h3 => exact .body ⟨h1.1, h1.2.1, h1.2.2.1, .inl h1.2.2.2⟩ h1 h2 h3
-  | head h1 h2 _ => exact .volition (List.ne_nil_of_mem h1) (.inl h2)
-  | comp h1 h2 h3 h4 h5 h6 h7 _ h8 ih => exact .comp ⟨h1, h2, h3, .inr h4⟩ h1 h2 h3 h4 h5 h6 h7 ih h8
+/-- `F s` is that a literal of the conditions of `a` on `x` holds in the local state `s`: a literal of the body at `x`,
+or one that Definition (Changes, Conditions) adds.  A primitive atom is by `Requires`, and its negation by `Forbids`.
+Difference: representation.  Decision 217. -/
+inductive CondLit (a : Act TS Ag) (x : Ag) : (LocalState Ag → Prop) → Prop
+  | requires {u} : Requires W 𝒢 a x u → CondLit a x fun s => TrueWith W 𝒢 x s u
+  | forbids {u} : Forbids W 𝒢 a x u → CondLit a x fun s => ¬ TrueWith W 𝒢 x s u
+  | other {l} : l ∈ a.body W → l.agent = x → ¬ (sig 𝒢).primitive l.atom.pred → CondLit a x fun s => LitAt W 𝒢 x s l
 
-theorem GivenVia.mono {S : Sig TS} {C : Imp TS} {x v : Var} {B B' : BLit → Prop} (hB : ∀ l, B l → B' l)
-    (h : GivenVia S C x B v) : GivenVia S C x B' v := by
-  induction h with
-  | self => exact .self
-  | volition h1 h2 => exact .volition h1 h2
-  | body h1 h2 h3 h4 => exact .body (hB _ h1) h2 h3 h4
-  | comp h1 h2 h3 h4 h5 h6 h7 h8 _ h9 ih => exact .comp (hB _ h1) h2 h3 h4 h5 h6 h7 h8 ih h9
-
-/-- What the mapping chooses for each act: the voters, the guard that starts the agents that the act
-creates, the proposer of an act with no guard, the literals of the body of Propose by which an
-initiator has the values that the volition does not have, and which acts conflict.
-"Each implication `C` of a contract of `𝒢` has voters, a set of agents of `C` that has each guard of
-`C`."  "If `C` has no guard, it has an initiator of `C` and an agent `x` as in W5 of the Calculus."  "Each agent of `C`
-is a voter of `C` if `C` creates an agent."  "So is each agent at which the head of `C` has a negative literal or an
-atom of a functional or counted predicate."  "Two acts with the same volition have the same voters."  "The guard `y` is
-an initiator of `C`"  "If `C` has no guard, its proposer is an initiator of `C`."
-Difference: widening.  Decisions 150, 209, 217. -/
+/-- What the function `M` has of each act in addition to the Calculus: the voters, the guard that starts the agents that
+the act creates, the proposer of an act with no guard, and which acts conflict.  "The voters of an implication `C` of `𝒢`
+are a set of its agents that has: each guard of `C`; each agent that `C` updates; each agent of `C`, if `C` creates an
+agent; and an initiator of `C` and an agent at which `C` disables itself, if `C` has no guard.  Two ground instances with
+the same volition have the same voters."  "The guard `y` is an initiator of `C`, the same for each act of `C`."  "If `C` has
+no guard, one initiator that is a voter is the proposer."
+Difference: widening.  Decisions 150, 217, 235. -/
 structure Choice where
+  /-- "We consider contracts each of whose named acts has one implication." -/
+  one : OneEach 𝒢
   voters : ActOver W 𝒢 P → Set P
   starter : ActOver W 𝒢 P → P
   proposer : ActOver W 𝒢 P → P
@@ -308,29 +286,22 @@ structure Choice where
     l.neg = true ∨ (sig 𝒢).functional l.atom.pred ∨ (sig 𝒢).counted l.atom.pred →
       ∀ x : P, l.agent = x.1 → x ∈ voters g
   same : ∀ g g', g.1.volition W (sig 𝒢) = g'.1.volition W (sig 𝒢) → voters g = voters g'
-  /-- "By W7 of the Calculus `C` has one", a first proposer.  "If `C` creates an agent, then `y` is also the guard whose Willing creates it." -/
+  /-- "By W7 each implication `C` of `𝒢` has a proposer."  "If `C` creates an agent, then `y` is also the guard whose Willing
+  creates it." -/
   first : ∀ g, g.1.guards W ≠ ∅ → FirstProposer W 𝒢 g.1 (starter g).1
   init : ∀ g, g.1.guards W = ∅ → InitiatorAt W 𝒢 g.1 (proposer g).1
   init_voter : ∀ g, g.1.guards W = ∅ → proposer g ∈ voters g
-  /-- "the atoms of `B_p` by which `p` has the variables of `t` that are not in `i`" -/
-  gives : ActOver W 𝒢 P → P → BLit → Prop
-  gives_body : ∀ g x l, gives g x l → l ∈ (g.1.merged (sig 𝒢)).body
-  gives_atom : ∀ g x l, gives g x l → l.neg = false ∧ (g.1.bodyLit W l).agent = x.1 ∧
-    ((sig 𝒢).primitive l.atom.pred ∨ (sig 𝒢).computable l.atom.pred)
-  given : ∀ g (x : P) v₀, (g.1.merged (sig 𝒢)).Initiator (sig 𝒢) v₀ → W.agentOf (g.1.val v₀) = x.1 →
-    ∀ v ∈ (g.1.merged (sig 𝒢)).vars, GivenVia (sig 𝒢) (g.1.merged (sig 𝒢)) v₀ (gives g x) v
   /-- The acts that conflict at a participant: at least those of Definition (Conflict). -/
   conflict : ActOver W 𝒢 P → ActOver W 𝒢 P → P → Prop
   conflict_symm : ∀ g g' x, conflict g g' x → conflict g' g x
   conflict_of : ∀ g g' x, Conflicts W 𝒢 g.1 g'.1 x.1 → conflict g g' x
-  /-- "Let `a` be one of these atoms, and let two acts that change the state of `p` not conflict at `p`.  We assume that
-  `a` is true at `p` after the second alone, if it is true before the two, after the first, and after both."  Lean assumes
-  it only of two acts that `p` is a voter of, and in a local state in which both are ready at `p`. -/
-  skips : ∀ g x l, gives g x l → ∀ g₁ g₂, x ∈ voters g₁ → x ∈ voters g₂ → ¬ conflict g₂ g₁ x →
-    ∀ s, IsLocalState (sig 𝒢) s → ReadyAt W 𝒢 g₁.1 x.1 s → ReadyAt W 𝒢 g₂.1 x.1 s →
-      LitAt W 𝒢 x.1 s (g.1.bodyLit W l) → LitAt W 𝒢 x.1 (newState W 𝒢 g₁.1 x.1 s) (g.1.bodyLit W l) →
-        LitAt W 𝒢 x.1 (newState W 𝒢 g₂.1 x.1 (newState W 𝒢 g₁.1 x.1 s)) (g.1.bodyLit W l) →
-          LitAt W 𝒢 x.1 (newState W 𝒢 g₂.1 x.1 s) (g.1.bodyLit W l)
+  /-- "We assume the following of each voter `x` of an act `g`, each literal `l` of the conditions of `g` on `x`, and each
+  local state `s` of `x`.  Let `g₁` and `g₂` be two acts that `x` is a voter of, whose conditions on `x` hold in `s`, and that
+  do not conflict at `x`.  If `l` holds in `s`, after `g₁`, and after `g₁` and then `g₂`, then it holds after `g₂` from `s`." -/
+  skips : ∀ g x, x ∈ voters g → ∀ F, CondLit W 𝒢 g.1 x.1 F → ∀ g₁ g₂, x ∈ voters g₁ → x ∈ voters g₂ →
+    ¬ conflict g₂ g₁ x → ∀ s, IsLocalState (sig 𝒢) s → ReadyAt W 𝒢 g₁.1 x.1 s → ReadyAt W 𝒢 g₂.1 x.1 s →
+      F s → F (newState W 𝒢 g₁.1 x.1 s) → F (newState W 𝒢 g₂.1 x.1 (newState W 𝒢 g₁.1 x.1 s)) →
+        F (newState W 𝒢 g₂.1 x.1 s)
 
 /-- A literal of `B_x` that W2 or W3 of the Calculus requires for `H_x`: `x:s` for a literal `¬x:s` of
 `H` with no anonymous variable, and `¬x:φ(t₁, …, tₖ, _)` for an atom `x:φ(t₁, …, tₖ, v)` of a functional
@@ -341,14 +312,12 @@ def HeadLit (a : Act TS Ag) (l : PLit Ag) : Prop :=
     h.agent = l.agent ∧ h.atom.pred = l.atom.pred)
 
 variable {W 𝒢 P} in
-/-- The rules of the mapping for the acts of `𝒢` over `P`.
-"`B°_x` has the primitive atoms of `B_x` in which an agent other than `x` occurs.  It has also `met(z)`
-for each other agent `z` of `C` or of `H` that the conditions on `x` do not name and that `C` does not
-create."  "So Propose has also in its body the atoms of `B_p` by which `p` has the variables of `t` that
-are not in `i`"  "Decide with the commit has also
-in its body the literals of `B_p` that W2 and W3 of the Calculus require for `H_p`, and Close with the
-commit of a voter `x` those of `B_x` for `H_x`."
-Difference: reading.  Decisions 150, 209. -/
+/-- What the rules of `M` have of the acts of `𝒢` over `P`.
+"`B°_x` has the primitive atoms of `B_x` in which an agent other than `x` occurs.  It has also `met(z)` for each other agent
+`z` of `C` or of `H` that the conditions on `x` do not name, by a primitive atom of `B_x` in which `z` occurs, and that `C`
+does not create."  "Decide with the commit has also in its body the literals of `B_p` that W2 and W3 require for `H_p`, and
+Close with the commit of a voter `x` those of `B_x` for `H_x`."
+Difference: reading.  Decisions 150, 235. -/
 def Choice.rules (Ch : Choice W 𝒢 P) : Rules W 𝒢 P where
   voters := Ch.voters
   initiators g := {x | InitiatorAt W 𝒢 g.1 x.1}
@@ -356,7 +325,6 @@ def Choice.rules (Ch : Choice W 𝒢 P) : Rules W 𝒢 P where
   proposer := Ch.proposer
   condOther g x s := ∀ l ∈ g.1.body W, l.neg = false → l.agent = x.1 → (sig 𝒢).primitive l.atom.pred →
     (∃ z, z ≠ x.1 ∧ ∃ t ∈ l.atom.args, t.Occurs (some z)) → LitAt W 𝒢 x.1 s l
-  condInit g x s := ∀ l, Ch.gives g x l → LitAt W 𝒢 x.1 s (g.1.bodyLit W l)
   condHead g x s := ∀ l ∈ g.1.body W, l.agent = x.1 → HeadLit W 𝒢 g.1 l → LitAt W 𝒢 x.1 s l
   unnamed g x := {z | z ≠ x ∧ AgentOf (g.1.volition W (sig 𝒢)) z.1 ∧ z.1 ∉ g.1.created W ∧
     ¬ NamedAt W 𝒢 g.1 x.1 z.1}
@@ -370,23 +338,40 @@ theorem produce_congr_head {S : Sig TS} {c : Config Ag} {h h' : List (GLit Ag)}
   funext p
   simp only [Calculus.produce, add, remove, e]
 
-theorem head_iff {a b : Act TS Ag} (h : a.volition W (sig 𝒢) = b.volition W (sig 𝒢)) (l : GLit Ag) :
-    l ∈ a.head W (sig 𝒢) ↔ l ∈ b.head W (sig 𝒢) := by
-  have := congrArg Volition.head h
-  exact Set.ext_iff.1 this l
+/-- "The volition of an act is the triple `⟨C, A ⊢ η⟩` of its implication `C`, its participants `A` and its head `η`", as each
+named act has one implication. -/
+theorem volition_one (h1 : OneEach 𝒢) {a : Act TS Ag} (ha : a.contract ∈ 𝒢) :
+    a.volition W (sig 𝒢) = ⟨{a.imp.parts}, a.participants W, {l | l ∈ a.head W (sig 𝒢)}⟩ :=
+  Act.volition_eq (Contract.named_eq (h1 _ ha))
 
-theorem newState_congr {a b : Act TS Ag} (h : a.volition W (sig 𝒢) = b.volition W (sig 𝒢)) :
+theorem head_iff (h1 : OneEach 𝒢) {a b : Act TS Ag} (ha : a.contract ∈ 𝒢) (hb : b.contract ∈ 𝒢)
+    (h : a.volition W (sig 𝒢) = b.volition W (sig 𝒢)) (l : GLit Ag) :
+    l ∈ a.head W (sig 𝒢) ↔ l ∈ b.head W (sig 𝒢) := by
+  rw [volition_one h1 ha, volition_one h1 hb] at h
+  exact Set.ext_iff.1 (congrArg Volition.head h) l
+
+theorem newState_congr {a b : Act TS Ag} (h : ∀ l, l ∈ a.head W (sig 𝒢) ↔ l ∈ b.head W (sig 𝒢)) :
     newState W 𝒢 a = newState W 𝒢 b := by
   funext x s
-  exact congrFun (produce_congr_head (head_iff h)) x
+  exact congrFun (produce_congr_head h) x
 
-theorem adds_congr {a b : Act TS Ag} (h : a.volition W (sig 𝒢) = b.volition W (sig 𝒢)) (x : Ag)
+theorem adds_congr {a b : Act TS Ag} (h : ∀ l, l ∈ a.head W (sig 𝒢) ↔ l ∈ b.head W (sig 𝒢)) (x : Ag)
     (s : LocalState Ag) : adds W 𝒢 a x s = adds W 𝒢 b x s := by
-  simp only [adds, newState_congr h, head_iff h]
+  simp only [adds, newState_congr h, h]
 
-theorem dels_congr {a b : Act TS Ag} (h : a.volition W (sig 𝒢) = b.volition W (sig 𝒢)) (x : Ag)
+theorem dels_congr {a b : Act TS Ag} (h : ∀ l, l ∈ a.head W (sig 𝒢) ↔ l ∈ b.head W (sig 𝒢)) (x : Ag)
     (s : LocalState Ag) : dels W 𝒢 a x s = dels W 𝒢 b x s := by
-  simp only [dels, newState_congr h, head_iff h]
+  simp only [dels, newState_congr h, h]
+
+/-- An implication has guards or has none, and a volition has the implication. -/
+theorem guards_of_volition (h1 : OneEach 𝒢) {a b : Act TS Ag} (ha : a.contract ∈ 𝒢) (hb : b.contract ∈ 𝒢)
+    (h : a.volition W (sig 𝒢) = b.volition W (sig 𝒢)) (hg : a.guards W = ∅) : b.guards W = ∅ := by
+  rw [volition_one h1 ha, volition_one h1 hb] at h
+  have hp : a.imp.parts = b.imp.parts := Set.singleton_injective (congrArg Volition.named h)
+  refine Set.eq_empty_of_forall_notMem ?_
+  rintro _ ⟨y, hy, rfl⟩
+  have h2 : y ∈ a.imp.parts.guards := by rw [hp]; exact hy
+  exact (Set.eq_empty_iff_forall_notMem.1 hg) _ ⟨y, h2, rfl⟩
 
 theorem newState_outside {a : Act TS Ag} {x : Ag} (hx : x ∉ a.participants W) (s : LocalState Ag) :
     newState W 𝒢 a x s = s := produce_of_not_participant hx
@@ -418,10 +403,27 @@ theorem guards_empty (Ch : Choice W 𝒢 P) {g : ActOver W 𝒢 P}
   have h1 : (⟨q, hqP⟩ : P) ∈ (sysOf W 𝒢 P Ch.rules).guards g := hq
   rw [h] at h1; exact h1
 
+omit hS in
+theorem participants_finite (a : Act TS Ag) : (a.participants W).Finite := by
+  obtain ⟨L, hL⟩ := a.imp.exists_vars
+  refine ((List.finite_toSet L).image fun x => W.agentOf (a.val x)).subset ?_
+  rintro _ ⟨x, hx, rfl⟩
+  exact ⟨x, hL x (Imp.agents_subset_vars hx), rfl⟩
+
+/-- An act changes only atoms of primitive predicates. -/
+theorem changes_primitive {a : Act TS Ag} (ha : a.IsAct W 𝒢) {x : Ag} {s : LocalState Ag} {b : GAtom Ag}
+    (h : b ∈ adds W 𝒢 a x s ∪ dels W 𝒢 a x s) : (sig 𝒢).primitive b.pred := by
+  obtain ⟨c, h1, h2⟩ := changes_at h
+  rw [h1.pred]
+  rcases h2 with h2 | ⟨l, hl, -, -, hi⟩
+  · exact Act.head_primitive hS.wf ha h2
+  · exact hi.1 ▸ Act.head_primitive hS.wf ha hl
+
 /-- The acts of `𝒢` over `P` are as Definition (Voters, Recipient) and the Calculus have them. -/
 theorem contracts_wf (Ch : Choice W 𝒢 P) : (sysOf W 𝒢 P Ch.rules).WF where
   guards_voters g x hx := Ch.guards g x hx
   voters_parts g x hx := Ch.parts g x hx
+  voters_finite g := ((participants_finite g.1).preimage Subtype.val_injective.injOn).subset (Ch.parts g)
   creating g h := by
     refine Set.Subset.antisymm (Ch.parts g) (Ch.creating g fun h0 => h ?_)
     refine Set.eq_empty_of_forall_notMem fun q (hq : q.1 ∈ g.1.created W) => ?_
@@ -432,16 +434,19 @@ theorem contracts_wf (Ch : Choice W 𝒢 P) : (sysOf W 𝒢 P Ch.rules).WF where
     exact Ch.init g h0
   proposer_voter g h := Ch.init_voter g (guards_empty hS Ch h)
   vol_voters g g' h := Ch.same g g' h
+  vol_guards g g' h hg := by
+    have := guards_of_volition Ch.one g.2.1.mem g'.2.1.mem h (guards_empty hS Ch hg)
+    exact Set.eq_empty_of_forall_notMem fun q hq => (Set.eq_empty_iff_forall_notMem.1 this) _ hq
   vol_parts g g' h := by
     have := congrArg Volition.parts h
     ext x
     exact Set.ext_iff.1 this x.1
   vol_add g g' h := by
     funext x s
-    exact adds_congr h x.1 s
+    exact adds_congr (head_iff Ch.one g.2.1.mem g'.2.1.mem h) x.1 s
   vol_del g g' h := by
     funext x s
-    exact dels_congr h x.1 s
+    exact dels_congr (head_iff Ch.one g.2.1.mem g'.2.1.mem h) x.1 s
   add_parts g x s hx := by
     refine Set.eq_empty_of_forall_notMem ?_
     rintro b (⟨-, h⟩ | ⟨-, h, h'⟩)
@@ -486,7 +491,7 @@ theorem contracts_wf (Ch : Choice W 𝒢 P) : (sysOf W 𝒢 P Ch.rules).WF where
     show IsLocalState (sig 𝒢) ((s \ dels W 𝒢 g.1 x.1 s) ∪ adds W 𝒢 g.1 x.1 s)
     rw [newState_eq]
     exact Act.produce_isLocalState hS.wf g.2.1 (c := fun _ => s) (fun l hl hag hn => (hc.body l hl hag).2 hn)
-      (fun hcr b hb => (hd (fun a ha ⟨T, hT⟩ => (hc.r3 hcr).2 T (hT ▸ ha)) b hb).2.1) hs
+      (fun hcr b hb => (hd (fun a ha ⟨T, hT⟩ => not_undertook (hc.r3 hcr).2 T (hT ▸ ha)) b hb).2.1) hs
   undertaken_put g x s hx hc := by
     have hc : ReadyAt W 𝒢 g.1 x.1 s := hc
     have hn := sig_not_counted_undertake hS.wf
@@ -518,7 +523,10 @@ theorem contracts_wf (Ch : Choice W 𝒢 P) : (sysOf W 𝒢 P Ch.rules).WF where
     have h1 : ∀ b, ¬ (b ∈ s ↔ b ∈ s') → ¬ Concerns W 𝒢 g.1 x.1 b := fun b hb => by
       obtain ⟨g', t, h2, h3, h4⟩ := h b hb
       exact not_concerns (Ch.parts g x hx) (Ch.parts g' x h2) (fun h => h3 (Ch.conflict_of g' g x h)) h4
-    refine ⟨ready_iff_of_not_concerns hS (Ch.parts g x hx) h1, ?_, changes_same h1⟩
+    have h2 : ∀ b, ¬ (b ∈ s ↔ b ∈ s') → (sig 𝒢).primitive b.pred := fun b hb => by
+      obtain ⟨g', t, -, -, h4⟩ := h b hb
+      exact changes_primitive hS g'.2.1 h4
+    refine ⟨ready_iff_of_not_concerns hS (Ch.parts g x hx) h2 h1, ?_, changes_same h1⟩
     refine forall₂_congr fun l hl => forall₂_congr fun hag hh => ?_
     obtain ⟨neg, ag, u⟩ := l
     simp only at hag
@@ -550,16 +558,16 @@ theorem adds_agents {a : Act TS Ag} {x : Ag} {s : LocalState Ag} {b : GAtom Ag}
     obtain ⟨-, -, ts, h1, h2⟩ := hc
     rw [h2] at htd
     rcases List.mem_append.1 htd with h | h
-    · exact Or.inr ⟨l, hl, Tm.map some t, by
+    · exact Or.inr ⟨l, Act.head_subset_volition hl, Tm.map some t, by
         rw [h1]; exact List.mem_append_left _ (List.mem_map_of_mem h), Tm.occurs_map_of_occurs hq⟩
     · rw [List.mem_singleton.1 h] at hq; exact absurd hq Tm.not_occurs_const
   rcases hb with ⟨-, h⟩ | ⟨hk, h, h'⟩
-  · exact Or.inr ⟨_, h, _, List.mem_map_of_mem ht, Tm.occurs_map_of_occurs hq⟩
+  · exact Or.inr ⟨_, Act.head_subset_volition h, _, List.mem_map_of_mem ht, Tm.occurs_map_of_occurs hq⟩
   · rcases h with ⟨h, -⟩ | ⟨l, hl, -, -, he, -⟩ | ⟨l, hl, -, -, d, -, n, m, hc, rfl⟩
     · rcases h with ⟨h, -⟩ | ⟨l, hl, -, -, d, -, n, m, hc, -, rfl⟩
       · exact absurd h h'
       · exact up hl hc (Atom.setLast_occurs ht hq)
-    · exact Or.inr ⟨l, hl, _, by rw [he]; exact List.mem_map_of_mem ht, Tm.occurs_map_of_occurs hq⟩
+    · exact Or.inr ⟨l, Act.head_subset_volition hl, _, by rw [he]; exact List.mem_map_of_mem ht, Tm.occurs_map_of_occurs hq⟩
     · exact up hl hc (Atom.setLast_occurs ht hq)
 
 /-- The agents of the acts, with what W7 has of them. -/
@@ -583,39 +591,20 @@ def contracts_names (Ch : Choice W 𝒢 P) : Names (sysOf W 𝒢 P Ch.rules) whe
     have h0 := guards_empty hS Ch h
     have hne : z.1 ≠ x.1 := fun h => hzx (Subtype.ext h)
     obtain ⟨v₀, hv, hvx⟩ := (hx : InitiatorAt W 𝒢 g.1 x.1)
-    obtain ⟨v, h1, h2⟩ := (agent_var hS.wf g.2.1 hz).resolve_left (by rw [created_empty h0]; exact id)
-    cases Ch.given g x v₀ hv hvx v h1 with
-    | self =>
-      rw [merged_val g.2.1 hv.1] at h2
-      exact absurd ((Tm.occurs_leaf.1 h2).trans hvx) hne
-    | volition h3 => exact absurd (Act.merged_guards_nil h0) h3
-    | @body l t _ h3 h4 h5 h6 =>
-      exact named_occurs (a := g.1) hS h4.2.2.2 h4.2.1 (hc l h3) hne (List.mem_map_of_mem h5)
-        (Tm.occurs_bind.2 ⟨some v, h6, Tm.occurs_map_of_occurs h2⟩)
-    | comp _ _ _ _ _ _ _ h3 _ h4 =>
-      exact absurd h2 (W.no_agent _ (not_not.1 fun hi => h3 v h4 (not_not.1 hi)) _
-        (g.2.1.wellTyped v (merged_vars h1)) z.1)
+    have h1 := Contract.named_eq (C := g.1.imp) (Ch.one _ g.2.1.mem)
+    rcases initiator_named hS.wf h1 g.2.1 hv hz (hvx ▸ hne) (by rw [created_empty h0]; exact id) with h2 | ⟨h2, -⟩
+    · rw [hvx] at h2
+      obtain ⟨l, hl, hn, hag, hp, t, ht, ho⟩ := h2
+      exact named_occurs (a := g.1) hS hp hn (hc.body l hl hag) hne ht ho
+    · rw [Act.merged_guards_nil h0] at h2; simp at h2
 
-/-- The literals that W2 and W3 require are of the conditions, and hold with deliveries added. -/
-theorem contracts_heads (Ch : Choice W 𝒢 P) {Δ : P → Set (GAtom Ag)}
-    (hΔ : ∀ m, ∀ d ∈ Δ m, ¬ (sig 𝒢).functional d.pred) : Heads (sysOf W 𝒢 P Ch.rules) Δ where
-  of_cond g x s h l hl hag _ := h.body l hl hag
-  keeps g x _ s D hD h := by
-    intro l hl hag hh
-    have h1 := h l hl hag hh
-    have hprim : (sig 𝒢).primitive l.atom.pred := headLit_primitive hS g.2.1 hh
-    simp only [LitAt, trueAt_primitive hS.wf hprim] at h1 ⊢
-    refine ⟨fun hn => TrueIn.mono (fun b hb => Or.imp .inl id hb) (h1.1 hn), fun hn ht => h1.2 hn ?_⟩
-    have hf : (sig 𝒢).functional l.atom.pred := by
-      rcases hh with ⟨h2, -⟩ | ⟨-, h2, -⟩
-      · rw [hn] at h2; cases h2
-      · exact h2
-    refine (trueIn_congr_pred fun b hb => ?_).1 ht
-    have : b ∉ D := fun hd => hΔ x b (hD hd) (hb ▸ hf)
-    simp only [model, Set.mem_ofPred_eq, Set.mem_union, this, or_false]
+omit hS in
+/-- The literals that W2 and W3 require are of the conditions. -/
+theorem contracts_heads (Ch : Choice W 𝒢 P) (g : ActOver W 𝒢 P) (x : P) (s : LocalState Ag)
+    (h : (sysOf W 𝒢 P Ch.rules).cond g x s) : (sysOf W 𝒢 P Ch.rules).condHead g x s :=
+  fun l hl hag _ => h.body l hl hag
 
-/-- What Definition (Runs of Contracts) and the paragraphs The first proposer and The proposer have of the
-acts. -/
+/-- What the proof of Completeness needs of the acts: W7, R2 to R4, and that an act that creates an agent has a guard. -/
 theorem contracts_firsts (Ch : Choice W 𝒢 P) : Firsts (sysOf W 𝒢 P Ch.rules) where
   first g h := by
     have h0 : g.1.guards W ≠ ∅ := by
@@ -635,12 +624,11 @@ theorem contracts_firsts (Ch : Choice W 𝒢 P) : Firsts (sysOf W 𝒢 P Ch.rule
       exact TrueAt.person hS.wf (r.noPerson hS.wf n) this
     exact fun h4 h5 => ⟨per _ h2 h4, per _ h3 h5⟩
   other g x s h l hl hn hag hp _ := h.body l hl hag
-  init g x s h l hl := h.body _ (Act.mem_body_merged.2 ⟨l, Ch.gives_body g x l hl, rfl⟩) (Ch.gives_atom g x l hl).2.1
   created g z s hz h := by
     obtain ⟨h1, h2⟩ := h.r3 hz
     refine ⟨fun hp => h1 (trueAt_person hp), ?_⟩
     rintro b hb ⟨T, rfl⟩
-    exact h2 T hb
+    exact not_undertook h2 T hb
   guarded g h := by
     refine Set.eq_empty_of_forall_notMem fun q (hq : q.1 ∈ g.1.created W) => ?_
     rw [created_empty (guards_empty hS Ch h)] at hq; exact hq
@@ -680,7 +668,6 @@ theorem contracts_acts (Ch : Choice W 𝒢 P) : Acts (sysOf W 𝒢 P Ch.rules) w
     rw [show s.conf = fun x : P => (r.state n).conf x.1 from funext hst.conf, sysOf_produce Ch.rules]
     exact this
   guard_initiator g h := (contracts_firsts hS Ch).first g h |>.imp fun y hy => ⟨hy.1, hy.2.1⟩
-  init_cond g x s _ h l hl := h.body _ (Act.mem_body_merged.2 ⟨l, Ch.gives_body g x l hl, rfl⟩) (Ch.gives_atom g x l hl).2.1
   undertaken g x s h hx hc := by
     have h0 := guards_empty hS Ch h
     rcases (contracts_firsts hS Ch).part g x s (initiator_part hx) hc with h1 | h1 | ⟨b, hb, -⟩
@@ -696,7 +683,8 @@ theorem countable_acts : Countable (ActOver W 𝒢 P) := by
   have := W.countable
   choose f hf using fun g : ActOver W 𝒢 P => exists_actOf hS.wf g.2.1
   refine Function.Injective.countable (f := f) fun g g' h => Subtype.ext ?_
-  exact congrArg Subtype.val (ActOver.eq_of_same (((hf g).trans (h ▸ (hf g').symm)).same _))
+  have h1 : g.1.Agree g'.1 := (hf g).trans (h ▸ (hf g').symm)
+  exact congrArg Subtype.val (ActOver.eq_of_same ⟨h1.same hS.wf g.2.1.mem _, h1.guards⟩)
 
 /-! ## The theorems of Section 4, of the contracts of the Calculus -/
 
@@ -725,120 +713,105 @@ theorem requires_finite (a : Act TS Ag) (m : Ag) : {u | Requires W 𝒢 a m u}.F
 omit hS in
 /-- A local state with the atoms in `a` present makes `u` true, by one of them. -/
 theorem trueWith_iff_exists {m : Ag} {s : LocalState Ag} {u : PatAtom Ag} :
-    TrueWith W 𝒢 m s u ↔ (∃ b, AtomOf W 𝒢 m b ∧ TrueIn (sig 𝒢) {b} u) ∨
-      ∃ b ∈ s, TrueIn (sig 𝒢) {b} u := by
+    TrueWith W 𝒢 m s u ↔ (∃ b, AtomOf W 𝒢 m b ∧ TrueBy (sig 𝒢) {b} u) ∨
+      ∃ b ∈ s, TrueBy (sig 𝒢) {b} u := by
   constructor
   · rintro (⟨b, hb, hi⟩ | ⟨hk, b, hb, hi⟩)
     · exact hb.elim (fun h => Or.inr ⟨b, h, Or.inl ⟨b, rfl, hi⟩⟩) (fun h => Or.inl ⟨b, h, Or.inl ⟨b, rfl, hi⟩⟩)
     · exact hb.elim (fun h => Or.inr ⟨b, h, Or.inr ⟨hk, b, rfl, hi⟩⟩)
         (fun h => Or.inl ⟨b, h, Or.inr ⟨hk, b, rfl, hi⟩⟩)
   · rintro (⟨b, hb, h⟩ | ⟨b, hb, h⟩)
-    · exact TrueIn.mono (by rintro _ rfl; exact Or.inr hb) h
-    · exact TrueIn.mono (by rintro _ rfl; exact Or.inl hb) h
+    · exact TrueBy.mono (by rintro _ rfl; exact Or.inr hb) h
+    · exact TrueBy.mono (by rintro _ rfl; exact Or.inl hb) h
 
-/-- The atoms by which the conditions at a voter test the deliveries. -/
-def contracts_tests (Ch : Choice W 𝒢 P) {Δ : P → Set (GAtom Ag)} (hD : Deliveries Ch.voters Δ) :
-    Tests (sysOf W 𝒢 P Ch.rules) Δ where
-  atoms g q := (fun u => {b | TrueIn (sig 𝒢) {b} u}) '' {u | Requires W 𝒢 g.1 q.1 u}
-  finite g q := (requires_finite hS g.1 q.1).image _
-  tests g q hq s D hDΔ hl0 hc hw := by
-    have hp := Ch.parts g q hq
-    obtain ⟨⟨h1, h2⟩, h3⟩ := (conditions hS.wf hp).1 hc
-    refine (conditions hS.wf hp).2 ⟨⟨fun u hu => ?_, fun u hu ht => ?_⟩, fun l hl hag hn => ?_⟩
-    · rcases trueWith_iff_exists.1 (h1 u hu) with h | ⟨b, hb, h⟩
-      · exact trueWith_iff_exists.2 (Or.inl h)
-      · exact trueWith_iff_exists.2 (Or.inr (by
-          obtain ⟨d, h4, h5⟩ := hw _ ⟨u, hu, rfl⟩ ⟨b, h, hb⟩
-          exact ⟨d, h5, h4⟩))
-    · exact h2 u hu (TrueIn.mono (fun b hb => Or.imp .inl id hb) ht)
-    · exact (hD.others_union hq hl0 hDΔ hl hag hn).1 (h3 l hl hag hn)
-  conflict g q hq a ha g' s hq' d hd h := by
-    obtain ⟨u, hu, rfl⟩ := ha
-    exact Ch.conflict_of g' g q (conflicts_of_requires (Ch.parts g q hq) hq' hu hd h)
+omit hS in
+/-- The atoms that an act forbids at a voter are finitely many. -/
+theorem forbids_finite (a : Act TS Ag) (m : Ag) : {u | Forbids W 𝒢 a m u}.Finite := by
+  refine ((((List.finite_toSet (a.body W)).image fun l : PLit Ag => l.atom).union
+    (Set.finite_singleton (undertakeAny : PatAtom Ag))).union (Set.finite_singleton (personAtom : PatAtom Ag))).subset ?_
+  rintro u ⟨-, ⟨-, h⟩ | ⟨rfl, -⟩ | ⟨rfl, -⟩⟩
+  · exact .inl (.inl ⟨_, h, rfl⟩)
+  · exact .inl (.inr rfl)
+  · exact .inr rfl
 
-/-- "the atoms of `B_p` by which `p` has the variables of `t` that are not in `i`", as the proof of Liveness reads
-them.  An atom that is true by the atoms of `p` is true in each local state. -/
-def contracts_inits (Ch : Choice W 𝒢 P) {Δ : P → Set (GAtom Ag)} (hD : Deliveries Ch.voters Δ) :
-    Inits (sysOf W 𝒢 P Ch.rules) Δ where
-  prims g p := {a | ∃ l, Ch.gives g p l ∧ (sig 𝒢).primitive l.atom.pred ∧
-    ¬ (∃ b, AtomOf W 𝒢 p.1 b ∧ TrueIn (sig 𝒢) {b} (g.1.bodyLit W l).atom) ∧
-    a = {b | TrueIn (sig 𝒢) {b} (g.1.bodyLit W l).atom}}
-  comps g p := {c | ∃ l, Ch.gives g p l ∧ (sig 𝒢).computable l.atom.pred ∧
-    c = ({b | DependsOn W 𝒢 l.atom.pred b.pred}, fun s => LitAt W 𝒢 p.1 s (g.1.bodyLit W l))}
-  prims_finite g p := by
-    refine ((List.finite_toSet (g.1.merged (sig 𝒢)).body).image fun l =>
-      {b | TrueIn (sig 𝒢) {b} (g.1.bodyLit W l).atom}).subset ?_
-    rintro _ ⟨l, hl, -, -, rfl⟩
-    exact ⟨l, Ch.gives_body g p l hl, rfl⟩
-  comps_finite g p := by
-    refine ((List.finite_toSet (g.1.merged (sig 𝒢)).body).image fun l =>
-      ({b : GAtom Ag | DependsOn W 𝒢 l.atom.pred b.pred}, fun s => LitAt W 𝒢 p.1 s (g.1.bodyLit W l))).subset ?_
-    rintro _ ⟨l, hl, -, rfl⟩
-    exact ⟨l, Ch.gives_body g p l hl, rfl⟩
-  of_all g p s _ _ h1 h2 l hl := by
-    obtain ⟨hn, hag, hp | hc⟩ := Ch.gives_atom g p l hl
-    · refine ⟨fun _ => ?_, fun hn' => absurd (hn.symm.trans hn') (by simp)⟩
-      rw [trueWith_iff hS.wf (u := (g.1.bodyLit W l).atom) hp, trueWith_iff_exists]
-      by_cases h : ∃ b, AtomOf W 𝒢 p.1 b ∧ TrueIn (sig 𝒢) {b} (g.1.bodyLit W l).atom
+/-- The literals of the conditions of the acts: an atom, as the set of the atoms by which it is true, and each other
+literal, with the atoms that it reads.  An atom that is true by the atoms of `q` is true in each local state. -/
+def contracts_lits (Ch : Choice W 𝒢 P) {Δ : P → Set (GAtom Ag)} (hD : Deliveries Ch.voters Δ) :
+    Lits (sysOf W 𝒢 P Ch.rules) Δ where
+  prims g q := {a | ∃ u, Requires W 𝒢 g.1 q.1 u ∧ ¬ (∃ b, AtomOf W 𝒢 q.1 b ∧ TrueBy (sig 𝒢) {b} u) ∧
+    a = {b | TrueBy (sig 𝒢) {b} u}}
+  comps g q := {c | ∃ u, Forbids W 𝒢 g.1 q.1 u ∧ c = ({b | TrueBy (sig 𝒢) {b} u}, fun s => ¬ TrueWith W 𝒢 q.1 s u)} ∪
+    {c | ∃ l ∈ g.1.body W, l.agent = q.1 ∧ ¬ (sig 𝒢).primitive l.atom.pred ∧
+      c = ({b | DerivesFrom W 𝒢 g.1 q.1 b.pred ∨ ¬ (sig 𝒢).primitive b.pred}, fun s => LitAt W 𝒢 q.1 s l)}
+  prims_finite g q := by
+    refine ((requires_finite hS g.1 q.1).image fun u => {b | TrueBy (sig 𝒢) {b} u}).subset ?_
+    rintro _ ⟨u, hu, -, rfl⟩
+    exact ⟨u, hu, rfl⟩
+  comps_finite g q := by
+    refine (((forbids_finite (W := W) (𝒢 := 𝒢) g.1 q.1).image fun u => (({b | TrueBy (sig 𝒢) {b} u}, fun s => ¬ TrueWith W 𝒢 q.1 s u) :
+      Set (GAtom Ag) × (LocalState Ag → Prop))).subset ?_).union
+      (((List.finite_toSet (g.1.body W)).image fun l =>
+        ({b : GAtom Ag | DerivesFrom W 𝒢 g.1 q.1 b.pred ∨ ¬ (sig 𝒢).primitive b.pred},
+          fun s => LitAt W 𝒢 q.1 s l)).subset ?_)
+    · rintro _ ⟨u, hu, rfl⟩; exact ⟨u, hu, rfl⟩
+    · rintro _ ⟨l, hl, -, -, rfl⟩; exact ⟨l, hl, rfl⟩
+  cond_iff g q s hq := by
+    refine (conditions hS.wf (Ch.parts g q hq)).trans ⟨fun ⟨⟨h1, h2⟩, h3⟩ => ⟨?_, ?_⟩, fun ⟨h1, h2⟩ =>
+      ⟨⟨fun u hu => ?_, fun u hu => ?_⟩, fun l hl hag hn => ?_⟩⟩
+    · rintro _ ⟨u, hu, hno, rfl⟩
+      obtain ⟨b, h4, h5⟩ := (trueWith_iff_exists.1 (h1 u hu)).resolve_left hno
+      exact ⟨b, h5, h4⟩
+    · rintro _ (⟨u, hu, rfl⟩ | ⟨l, hl, hag, hn, rfl⟩)
+      · exact h2 u hu
+      · exact h3 l hl hag hn
+    · rw [trueWith_iff_exists]
+      by_cases h : ∃ b, AtomOf W 𝒢 q.1 b ∧ TrueBy (sig 𝒢) {b} u
       · exact .inl h
-      · obtain ⟨d, h3, h4⟩ := h1 _ ⟨l, hl, hp, h, rfl⟩
+      · obtain ⟨d, h3, h4⟩ := h1 _ ⟨u, hu, h, rfl⟩
         exact .inr ⟨d, h4, h3⟩
-    · exact h2 _ ⟨l, hl, hc, rfl⟩
-  of_cond g p s _ _ h := by
-    have key : ∀ l, Ch.gives g p l → LitAt W 𝒢 p.1 s (g.1.bodyLit W l) := fun l hl =>
-      h.body _ (Act.mem_body_merged.2 ⟨l, Ch.gives_body g p l hl, rfl⟩) (Ch.gives_atom g p l hl).2.1
-    constructor
-    · rintro _ ⟨l, hl, hp, hno, rfl⟩
-      have h1 := (key l hl).1 (Ch.gives_atom g p l hl).1
-      rw [trueWith_iff hS.wf (u := (g.1.bodyLit W l).atom) hp, trueWith_iff_exists] at h1
-      obtain ⟨b, h2, h3⟩ := h1.resolve_left hno
-      exact ⟨b, h3, h2⟩
-    · rintro _ ⟨l, hl, -, rfl⟩
-      exact key l hl
-  prim_conflict g p hp := by
-    rintro _ ⟨l, hl, hpr, -, rfl⟩ g₁ s hq d hd h
-    obtain ⟨hn, hag, -⟩ := Ch.gives_atom g p l hl
-    refine Ch.conflict_of g₁ g p (conflicts_of_requires (Ch.parts g p hp) hq (u := (g.1.bodyLit W l).atom)
-      ⟨Ch.parts g p hp, .inl ⟨hpr, ?_⟩⟩ hd h)
-    have := Act.mem_body_merged (a := g.1) (W := W).2 ⟨l, Ch.gives_body g p l hl, rfl⟩
-    rwa [show g.1.bodyLit W l = ⟨false, p.1, (g.1.bodyLit W l).atom⟩ by rw [← hag, ← hn]; rfl] at this
-  comp_conflict g p hp := by
-    rintro _ ⟨l, hl, hc, rfl⟩ g₁ s hq d hd h
-    exact Ch.conflict_of g₁ g p (conflicts_of_derives (Ch.parts g p hp) hq
-      ⟨_, Act.mem_body_merged.2 ⟨l, Ch.gives_body g p l hl, rfl⟩, (Ch.gives_atom g p l hl).2.1, .inl hd⟩ h)
-  prim_skips g p hp := by
-    rintro _ ⟨l, hl, hpr, hno, rfl⟩ g₁ g₂ s h1 h2 h3 hs hr₁ hr₂ h4 h5 h6
-    have lit : ∀ t, LitAt W 𝒢 p.1 t (g.1.bodyLit W l) ↔ ∃ d ∈ {b | TrueIn (sig 𝒢) {b} (g.1.bodyLit W l).atom}, d ∈ t := by
-      intro t
-      have hn := (Ch.gives_atom g p l hl).1
-      have e : LitAt W 𝒢 p.1 t (g.1.bodyLit W l) ↔ TrueAt W (sig 𝒢) (fun _ => t) p.1 (g.1.bodyLit W l).atom :=
-        ⟨fun h => h.1 hn, fun h => ⟨fun _ => h, fun hn' => absurd (hn.symm.trans hn') (by simp)⟩⟩
-      rw [e, trueWith_iff hS.wf (u := (g.1.bodyLit W l).atom) hpr, trueWith_iff_exists, or_iff_right hno]
+    · exact h2 _ (.inl ⟨u, hu, rfl⟩)
+    · exact h2 _ (.inr ⟨l, hl, hag, hn, rfl⟩)
+  prim_conflict g q hq := by
+    rintro _ ⟨u, hu, -, rfl⟩ g₁ s hq' d hd h
+    exact Ch.conflict_of g₁ g q (conflicts_of_requires (Ch.parts g q hq) hq' hu hd h)
+  comp_conflict g q hq := by
+    rintro _ (⟨u, hu, rfl⟩ | ⟨l, hl, hag, hn, rfl⟩) g₁ s hq' d hd h
+    · exact Ch.conflict_of g₁ g q (conflicts_of_forbids (Ch.parts g q hq) hq' hu hd h)
+    · exact Ch.conflict_of g₁ g q (conflicts_of_derives (Ch.parts g q hq) hq'
+        (hd.resolve_right fun hp => hp (changes_primitive hS g₁.2.1 h)) h)
+  prim_skips g q hq := by
+    rintro _ ⟨u, hu, hno, rfl⟩ g₁ g₂ s h1 h2 h3 hs hr₁ hr₂ h4 h5 h6
+    have e : ∀ t, TrueWith W 𝒢 q.1 t u ↔ ∃ d ∈ {b | TrueBy (sig 𝒢) {b} u}, d ∈ t := fun t => by
+      rw [trueWith_iff_exists, or_iff_right hno]
       exact exists_congr fun d => and_comm
-    have e : ∀ (k : ActOver W 𝒢 P) t, (sysOf W 𝒢 P Ch.rules).put p t k = newState W 𝒢 k.1 p.1 t := fun k t =>
-      newState_eq k.1 p.1 t
-    rw [e] at h5 h6
-    rw [e] at h6
-    rw [e]
-    exact (lit _).1 (Ch.skips g p l hl g₁ g₂ h1 h2 h3 s hs hr₁ hr₂ ((lit _).2 h4) ((lit _).2 h5) ((lit _).2 h6))
-  comp_skips g p hp := by
-    rintro _ ⟨l, hl, hc, rfl⟩ g₁ g₂ s h1 h2 h3 hs hr₁ hr₂ h4 h5 h6
-    have e : ∀ (k : ActOver W 𝒢 P) t, (sysOf W 𝒢 P Ch.rules).put p t k = newState W 𝒢 k.1 p.1 t := fun k t =>
-      newState_eq k.1 p.1 t
-    rw [e] at h5 h6
-    rw [e] at h6
-    rw [e]
-    exact Ch.skips g p l hl g₁ g₂ h1 h2 h3 s hs hr₁ hr₂ h4 h5 h6
-  comp_only g p := by
-    rintro _ ⟨l, hl, hc, rfl⟩ s s' h
-    exact litAt_congr_comp hS (l := g.1.bodyLit W l) hc h
-  comp_delivery g p hp := by
-    rintro _ ⟨l, hl, hc, rfl⟩ s hs d hd
-    exact hD.others g p hp d hd s hs _ (Act.mem_body_merged.2 ⟨l, Ch.gives_body g p l hl, rfl⟩)
-      (Ch.gives_atom g p l hl).2.1 fun h => sig_primitive_not_computable hS.wf h hc
+    have e' : ∀ (k : ActOver W 𝒢 P) t, (sysOf W 𝒢 P Ch.rules).put q t k = newState W 𝒢 k.1 q.1 t := fun k t =>
+      newState_eq k.1 q.1 t
+    simp only [e'] at h5 h6 ⊢
+    exact (e _).1 (Ch.skips g q hq _ (.requires hu) g₁ g₂ h1 h2 h3 s hs hr₁ hr₂ ((e _).2 h4) ((e _).2 h5) ((e _).2 h6))
+  comp_skips g q hq := by
+    have e' : ∀ (k : ActOver W 𝒢 P) t, (sysOf W 𝒢 P Ch.rules).put q t k = newState W 𝒢 k.1 q.1 t := fun k t =>
+      newState_eq k.1 q.1 t
+    rintro _ (⟨u, hu, rfl⟩ | ⟨l, hl, hag, hn, rfl⟩) g₁ g₂ s h1 h2 h3 hs hr₁ hr₂ h4 h5 h6 <;>
+      simp only [e'] at h5 h6 ⊢
+    · exact Ch.skips g q hq _ (.forbids hu) g₁ g₂ h1 h2 h3 s hs hr₁ hr₂ h4 h5 h6
+    · exact Ch.skips g q hq _ (.other hl hag hn) g₁ g₂ h1 h2 h3 s hs hr₁ hr₂ h4 h5 h6
+  comp_only g q := by
+    rintro _ (⟨u, hu, rfl⟩ | ⟨l, hl, hag, hn, rfl⟩) s s' h
+    · refine not_congr (trueWith_iff_exists.trans (Iff.trans ?_ trueWith_iff_exists.symm))
+      exact or_congr_right (exists_congr fun b => and_congr_left fun hb => h b hb)
+    · exact litAt_congr_others hS h hl hag hn
+  comp_delivery g q hq := by
+    rintro _ (⟨u, hu, rfl⟩ | ⟨l, hl, hag, hn, rfl⟩) s hs d hd
+    · refine ⟨fun h h' => h (TrueBy.mono (fun b hb => Or.imp .inl id hb) h'), fun s' h1 h2 h3 h4 => ?_⟩
+      rcases trueWith_iff_exists.1 h4 with h | ⟨b, hb | rfl, h⟩
+      · exact h3 (trueWith_iff_exists.2 (.inl h))
+      · exact h3 (trueWith_iff_exists.2 (.inr ⟨b, hb, h⟩))
+      · exact h2 (trueWith_iff_exists.2 (.inr ⟨b, h1, h⟩))
+    · have := hD.others g q hq d hd s hs l hl hag hn
+      exact ⟨this.1, fun _ _ _ => this.2⟩
 
-/-- Theorem (Sufficient Voters), item 1, of the contracts of the Calculus: "Let the voters have
-deliveries."  "If the voters suffice, then the mapping with `σ` is a correct and complete implementation of `𝒢`."
+/-- Theorem (Sufficient Voters), item 1, of the contracts of the Calculus: "Let the voters have deliveries."  "If the
+voters suffice, then `M` with `σ` is a correct and complete implementation of `𝒢`."
 Difference: representation.  Decision 150. -/
 theorem sufficient_voters_contracts [Finite P] [LinearOrder P] (Ch : Choice W 𝒢 P)
     {Δ : P → Set (GAtom Ag)} (hD : Deliveries Ch.voters Δ) (hs : (sysOf W 𝒢 P Ch.rules).Suffice) :
@@ -848,23 +821,21 @@ theorem sufficient_voters_contracts [Finite P] [LinearOrder P] (Ch : Choice W �
     ∀ ρ lab, S.IsRun ρ lab → S.CorrectFor ρ lab Set.univ →
       ∃ r : PRun S, r.CorrectWith ∅ ∧ SameActs ρ lab (induced r) (inducedLab r) := by
   have := countable_acts (P := P) hS
-  exact sufficient_voters (contracts_wf hS Ch) (contracts_heads hS Ch fun m d hd => (hD.atoms m d hd).2.1)
-    (hD.has hS Ch.rules) ⟨contracts_acts hS Ch, ⟨contracts_tests hS Ch hD⟩, ⟨contracts_inits hS Ch hD⟩, hs⟩ (contracts_firsts hS Ch)
-    (contracts_names hS Ch)
+  exact sufficient_voters (contracts_wf hS Ch) (contracts_heads Ch) (hD.has hS Ch.rules)
+    ⟨contracts_acts hS Ch, ⟨contracts_lits hS Ch hD⟩, hs⟩ (contracts_firsts hS Ch) (contracts_names hS Ch)
 
-/-- Theorem (Sufficient Voters), item 2, of the contracts of the Calculus: "If the voters do not suffice,
-then the implementation is not correct."
+/-- Theorem (Sufficient Voters), item 2, of the contracts of the Calculus: "Let the voters have deliveries."  "If the
+voters do not suffice, then the implementation is not correct."
 Difference: representation.  Decision 150. -/
 theorem insufficient_voters_contracts [Finite P] [LinearOrder P] (Ch : Choice W 𝒢 P)
-    (hs : ¬ (sysOf W 𝒢 P Ch.rules).Suffice) :
+    {Δ : P → Set (GAtom Ag)} (hD : Deliveries Ch.voters Δ) (hs : ¬ (sysOf W 𝒢 P Ch.rules).Suffice) :
     let S := sysOf W 𝒢 P Ch.rules
     ∃ r : PRun S, ¬ S.IsRun (induced r) (inducedLab r) :=
-  insufficient_voters (contracts_wf hS Ch)
-    (contracts_heads (Δ := fun _ => ∅) hS Ch fun _ _ h => absurd h id).of_cond (contracts_acts hS Ch)
-    (contracts_firsts hS Ch) (contracts_names hS Ch) hs
+  insufficient_voters (contracts_wf hS Ch) (contracts_names hS Ch) (hD.has hS Ch.rules) (contracts_heads Ch)
+    (contracts_acts hS Ch) (contracts_firsts hS Ch) hs
 
-/-- Corollary (Strong Consistency), of the contracts of the Calculus: "With each participant of
-each act a voter of it, the mapping with `σ` is a correct and complete implementation of `𝒢`."
+/-- Corollary (Strong Consistency), of the contracts of the Calculus: "With each participant of each act a voter of it,
+`M` with `σ` is a correct and complete implementation of `𝒢`."
 Difference: representation.  Decision 150. -/
 theorem strong_consistency_contracts [Finite P] [LinearOrder P] (Ch : Choice W 𝒢 P)
     (hv : ∀ g, ∀ x : P, x.1 ∈ g.1.participants W → x ∈ Ch.voters g) :
@@ -875,9 +846,8 @@ theorem strong_consistency_contracts [Finite P] [LinearOrder P] (Ch : Choice W �
       ∃ r : PRun S, r.CorrectWith ∅ ∧ SameActs ρ lab (induced r) (inducedLab r) := by
   have := countable_acts (P := P) hS
   exact strong_consistency_complete (contracts_wf hS Ch) (contracts_acts hS Ch) (contracts_firsts hS Ch)
-    (contracts_names hS Ch) (contracts_heads (Δ := fun _ => ∅) hS Ch fun _ _ h => absurd h id).of_cond
-    (fun g => Set.Subset.antisymm (Ch.parts g) (hv g))
-    (contracts_inits (Δ := fun _ => ∅) hS Ch ⟨fun _ _ h => absurd h id, fun g m hm hm' => absurd (hv g m hm) hm',
+    (contracts_names hS Ch) (contracts_heads Ch) (fun g => Set.Subset.antisymm (Ch.parts g) (hv g))
+    (contracts_lits (Δ := fun _ => ∅) hS Ch ⟨fun _ _ h => absurd h id, fun g m hm hm' => absurd (hv g m hm) hm',
       fun _ _ _ _ _ _ h => absurd h id, fun _ _ _ _ _ _ h => absurd h id, fun _ _ _ _ h => absurd h id⟩)
 
 /-- Section 6, after Proposition (The Check): "So the mapping with `σ` is a correct and

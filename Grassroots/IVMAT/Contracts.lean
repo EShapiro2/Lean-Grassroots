@@ -47,8 +47,6 @@ structure Sys (Ag Atom Vol A : Type) where
   cond : A → Ag → Set Atom → Prop
   /-- The primitive atoms of `B_x` in which an agent other than `x` occurs hold. -/
   condOther : A → Ag → Set Atom → Prop
-  /-- The atoms of `B_p` by which an initiator `p` has the variables of `t` that are not in `i`. -/
-  condInit : A → Ag → Set Atom → Prop
   /-- The literals of `B_x` that W2 and W3 of the Calculus require for `H_x`. -/
   condHead : A → Ag → Set Atom → Prop
   /-- The other agents of `C` or of `H` that the conditions on `x` do not name and that `C` does
