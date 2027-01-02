@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): finite sequences of
 transitions by which no agent wills or asks, for the proof of Proposition (Completeness).
-Source: EShapiro2/IVMAT, commit 59d396a, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit faf0462, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Stages
 
@@ -257,12 +257,12 @@ theorem Still.enabled (h : Still S G s) (hw : s.wills = ∅) {κ : Cls Ag Vol A}
 theorem Still.near (h : Still S G s) (hw : s.wills = ∅) {r : PRun S} {n : ℕ} (hn : r.state n = s)
     (hl : r.label n = none) : r.NearCorrect ∅ where
   stops := ⟨0, fun _ _ _ _ _ _ => id⟩
-  ends _ _ _ h := by obtain ⟨_, _, h⟩ := h; exact h.elim
-  fair κ N h1 h2 h3 _ := by
+  ends _ _ _ _ h := h.elim
+  fair κ N h1 h2 h3 := by
     have h4 := h3 (max n N) (le_max_right _ _)
     rw [(r.stopped hl _ (le_max_left _ _)).2, hn] at h4
     rcases h.enabled hw h4 with ⟨x, g, rfl⟩ | ⟨x, e, g, rfl, -⟩
-    · exact absurd rfl (h1 x g)
+    · simp [Cls.act] at h1
     · exact absurd rfl (h2 x e g)
 
 end Grassroots.IVMAT

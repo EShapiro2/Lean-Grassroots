@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): (e) of the proof of
 Proposition (Liveness with Stopped Agents): "The run `r₀` has a suffix `r₁` in each state of which `B_q` holds in
 the local state of each voter `q` of `g`."
-Source: EShapiro2/IVMAT, commit 59d396a, sections/cvgi-correct.tex, and sections/cvgi.tex for the assumption
+Source: EShapiro2/IVMAT, commit faf0462, sections/cvgi-correct.tex, and sections/cvgi.tex for the assumption
 (decision 223).
 -/
 import Grassroots.IVMAT.Delivery

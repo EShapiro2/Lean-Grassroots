@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4, from the proof of Lemma (Termination): an agent
 has a message to send to an agent at most once.  Section 9 needs it: a message that is read is then not still to be sent.
-Source: EShapiro2/IVMAT, commit 59d396a, sections/cvgi-correct.tex and sections/proofs.tex.
+Source: EShapiro2/IVMAT, commit faf0462, sections/cvgi-correct.tex and sections/proofs.tex.
 -/
 import Grassroots.IVMAT.RequestsRun
 import Grassroots.IVMAT.Quiet

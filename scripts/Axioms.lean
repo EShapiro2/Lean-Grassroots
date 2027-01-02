@@ -80,8 +80,6 @@ open Grassroots.IVMAT
 #print axioms Grassroots.IVMAT.skips_ground
 #print axioms Grassroots.IVMAT.ready_at
 #print axioms Grassroots.IVMAT.compilation_of
-#print axioms Grassroots.IVMAT.PRun.attempt_between
-#print axioms Grassroots.IVMAT.Ctx.given
 #print axioms Grassroots.IVMAT.Ctx.taken
 #print axioms Grassroots.IVMAT.Order.Rules.correct
 #print axioms Grassroots.IVMAT.guarded_round

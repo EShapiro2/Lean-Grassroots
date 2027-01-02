@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): the last step of the proof of
 Proposition (Liveness with Stopped Agents), its two cases in which an agent has a request of the act.
-Source: EShapiro2/IVMAT, commit 59d396a, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit faf0462, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Undone
 
@@ -50,7 +50,6 @@ theorem Undone.request [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectOn T g) 
       obtain ⟨D, N', hf⟩ := he m hm
       have h1 := U.asked_stays L hn hm h
       exact r.enabled_loc (U.free _ ((r.inv L m).asked_voter _ _ _ _ h1)) ((r.jn L m) _ _ h1).1 hf rfl rfl)
-    (by rintro g' h1; simp [Cls.act] at h1; subst h1; exact U.free)
   exact U.no_request L (le_trans hn hm) (U.asked_stays L hn hm h) (hs m hm) hl hc
 
 /-- "In a state of `r₁` an agent `p` has a request of `g`, and in no state of `r₁` a request of `g` has an attempt." -/

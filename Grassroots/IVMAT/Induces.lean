@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 9 (The Compilation is
 Correct): Theorem (Compilation), item 1.
-Source: EShapiro2/IVMAT, commit 59d396a, sections/compilation-correct.tex.
+Source: EShapiro2/IVMAT, commit faf0462, sections/compilation-correct.tex.
 -/
 import Grassroots.IVMAT.Compiled
 

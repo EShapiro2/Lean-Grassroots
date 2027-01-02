@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters):
 Definition (Implementation, Correct, Complete), and the parts Correct and Liveness of the theorem
 for the sequence that a run induces.
-Source: EShapiro2/IVMAT, commit 59d396a, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit faf0462, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Liveness
 import Grassroots.Calculus.Destutter

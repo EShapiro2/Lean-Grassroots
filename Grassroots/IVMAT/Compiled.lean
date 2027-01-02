@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 8 (Compiling the Protocol
 into vGLP), and the function `τ` of Section 9.
-Source: EShapiro2/IVMAT, commit 59d396a, sections/compilation.tex and
+Source: EShapiro2/IVMAT, commit faf0462, sections/compilation.tex and
 sections/compilation-correct.tex.
 -/
 import Grassroots.IVMAT.Once
@@ -150,8 +150,9 @@ def AGoal.make (a : AGoal Ag Atom Vol A) (D N : PLoc Ag Atom Vol A) (L : List (N
   { a with st := (a.st \ D) ∪ {b ∈ N | ¬ b.IsSend}, pend := none, out := a.out ++ L }
 
 /-- The own acts that the agent goal puts up: "It puts up Ask of an act of the machine only if the act is found."  In the
-program of `M⁺(𝒢)` "the agent goal gives up an act with an open attempt that is late".  Lean has no clock, so there it may
-give up each act with an open attempt.
+program of `M⁺(𝒢)` "the agent goal gives up an act with an open attempt that waits for the vote of a silent agent", and
+"puts up Ask of no act with a silent voter".  Lean has no clock, so there it may give up each act with an open attempt, and
+take each Ask.
 Difference: widening.  Decision 243. -/
 def PutsUp (P : Dispatch S) (x : Ag) (a : AGoal Ag Atom Vol A) : Rule Ag Vol A → Prop
   | .ask g => g ∈ P.mach → g ∈ a.found

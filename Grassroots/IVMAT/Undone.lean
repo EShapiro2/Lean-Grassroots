@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): the steps of the proof of
 Proposition (Liveness with Stopped Agents) after (e), for an act that is ready at each of its voters from a
 state on, and is not taken.
-Source: EShapiro2/IVMAT, commit 59d396a, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit faf0462, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.RequestsRun
 import Grassroots.IVMAT.Delivery

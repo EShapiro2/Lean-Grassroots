@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): item (c) of the proof of
 Lemma (Termination).
-Source: EShapiro2/IVMAT, commit 59d396a, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit faf0462, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Decided
 
@@ -141,24 +141,34 @@ theorem Endless.cancel (L : Live S M Δ r T) {n : ℕ} {e : Att Ag} {g : A} (h :
   obtain ⟨y, hy⟩ := h.isAt L hm
   exact r.enabled_loc (l := .cancel e.num g) hp ((r.jn L m) _ _ h1).1 (.cancelAt h1 hr hy) rfl rfl
 
-/-- "If `e'` does not end, no voter of its act is in `S`, by item 2 of Definition (Correct with Stopped Agents)". -/
-theorem Endless.voters (L : Live S M Δ r T) {n : ℕ} {e : Att Ag} {g : A} (h : Endless r n e g) (hp : e.by_ ∉ T) :
-    ∀ v ∈ S.voters g, v ∉ T := by
-  intro v hv hT
-  obtain ⟨h1, y, h2⟩ := h.opened L le_rfl
-  obtain ⟨m, hm, h3⟩ := L.correct.ends e g hp ⟨v, hv, hT⟩ n y h2 h1
-  obtain ⟨-, z, h4⟩ := h.opened L hm
-  exact h3 z h4
+/-- "The voter `x'` of its proof is not in `S`, by item 2 of Definition (Correct with Stopped Agents)."  The voter is the
+last to which the proposer sends the attempt. -/
+theorem Endless.last_apart (L : Live S M Δ r T) {n : ℕ} {e : Att Ag} {g : A} (h : Endless r n e g) (hp : e.by_ ∉ T)
+    {y : Ag} {N : ℕ} (hN : n ≤ N) (hs : ∀ m ≥ N, .sent e y ∈ r.at m e.by_ ∧ ∀ z, .sent e z ∈ r.at m e.by_ → z ≤ y) :
+    y ∉ T := by
+  intro hT
+  obtain ⟨m, hm, h3⟩ := L.correct.ends e hp N y hT (hs N le_rfl).1 (by
+    intro m z hz
+    rcases le_total N m with h1 | h1
+    · exact (hs m h1).2 z hz
+    obtain ⟨-, ⟨g', -, h2, -⟩, -⟩ := (r.inv L m).sent_ok _ _ _ hz
+    obtain rfl := (r.inv L N).atts_fun _ _ _ ((r.hist_mono h1).1 h2) (h.atts N hN)
+    have E : Endless r m e g' := by
+      refine ⟨fun k hk => (r.hist_mono hk).1 h2, fun k hk hd => ?_⟩
+      rcases le_total n k with h4 | h4
+      · exact h.dec k h4 hd
+      · exact h.dec n le_rfl (hd.mono h4)
+    exact (hs N le_rfl).2 z (E.sent_stays L le_rfl h1 hz))
+  exact h3 y (hs m hm).1
 
 /-- "(c) Let `e'` not end.  Then `e'` is in line at a voter that does not vote on it, in every state of a suffix of `r`."  The voter is the last
 to which the proposer sends the attempt. -/
 theorem Endless.waits (L : Live S M Δ r T) {n : ℕ} {e : Att Ag} {g : A} (h : Endless r n e g) (hp : e.by_ ∉ T) :
     ∃ y ∈ S.voters g, y ∉ T ∧ ∃ N ≥ n, ∀ m ≥ N, (∃ k, .line e g k ∈ r.at m y) ∧ (∀ b, .busy e g b ∉ r.at m y) ∧
       ∀ z, .sent e z ∈ r.at m e.by_ → z ≤ y := by
-  have hT := h.voters L hp
   obtain ⟨y, hy, N, hN, hs⟩ := h.last L
+  have hyT := h.last_apart L hp hN hs
   by_contra hno
-  have hyT := hT y hy
   have V : ∀ m ≥ N, .send (.att e g) y ∈ r.at m e.by_ ∨ .recd (.att e g) ∈ r.at m y ∨
       ((∃ k, .line e g k ∈ r.at m y) ∧ ∀ b, .busy e g b ∉ r.at m y) ∨
       (.recd (.yes e y) ∈ r.at m e.by_ ∨ .send (.yes e y) e.by_ ∈ r.at m y) ∨
@@ -337,7 +347,6 @@ theorem Endless.waits (L : Live S M Δ r T) {n : ℕ} {e : Att Ag} {g : A} (h : 
         obtain ⟨h4, h5, h6⟩ := I.bound h3
         have h7 : e' ≠ e := by rintro rfl; exact h5 rfl
         exact I.busy_apart L.wf ⟨_, h3⟩ ⟨_, hb⟩ h7 (L.wf.conflict_vol _ _ _ (L.wf.guards_voters _ h4) h6))
-    (ha := by intro g' h1; simp only [Cls.act, Option.some.injEq] at h1; subst h1; exact hT)
   rcases h.request L (m := m) (by omega) hl hc with ⟨-, ⟨k, h1⟩, h2⟩ | ⟨y', z, h1, -, h3, h4⟩
   · have I := r.inv L m
     obtain ⟨-, h3, h4, -⟩ := I.line_ok _ _ _ _ h1

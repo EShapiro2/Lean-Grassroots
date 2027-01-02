@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 9 (The Compilation is
 Correct), of the proof of Lemma (Own Acts): "At each step the agent goal puts up finitely many own
 acts."
-Source: EShapiro2/IVMAT, commit 59d396a, sections/compilation-correct.tex.
+Source: EShapiro2/IVMAT, commit faf0462, sections/compilation-correct.tex.
 -/
 import Grassroots.IVMAT.OwnActs
 import Grassroots.IVMAT.Rest

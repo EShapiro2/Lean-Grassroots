@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): Lemma (Delivery),
 Definitions (Holds) and (Free), and Lemma (Termination).
-Source: EShapiro2/IVMAT, commit 59d396a, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit faf0462, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Waiting
 
@@ -89,20 +89,23 @@ Difference: representation.  Decision 242. -/
 structure PRun.CorrectWith (r : PRun S) (T : Set Ag) : Prop where
   stops : ∃ N, ∀ n ≥ N, ∀ l, r.label n = some l → ∀ x ∈ l.agents S, x ∉ T
   /-- "it has no suffix in every state of which some liveness class is enabled apart from `S` and in which no transition
-  of that class is taken, other than a class of item 2 or of item 6 of Definition (Equivalent Acts), of an act with a voter
-  in `S`" -/
+  of that class is taken, other than a class of item 2 of Definition (Equivalent Acts), of an act with a voter in `S`" -/
   fair : ∀ κ N, (∀ n ≥ N, EnabledApart S T κ (r.state n)) →
     (∀ n ≥ N, ∀ l, r.label n = some l → ¬ InCls S κ l) → ∃ g, κ.act = some g ∧ ∃ v ∈ S.voters g, v ∈ T
-  /-- "each attempt of an act with a voter in `S`, by an agent that is not in `S`, ends" -/
-  ends : ∀ e g, e.by_ ∉ T → (∃ v ∈ S.voters g, v ∈ T) → ∀ n y, .sent e y ∈ r.at n e.by_ →
-    .asked e.num e.try_ g ∈ r.at n e.by_ → ∃ m ≥ n, ∀ z, .sent e z ∉ r.at m e.by_
+  /-- "each attempt by an agent that is not in `S` ends, if the last voter to which the agent sends it is in `S`" -/
+  ends : ∀ e, e.by_ ∉ T → ∀ n, ∀ y ∈ T, .sent e y ∈ r.at n e.by_ → (∀ m z, .sent e z ∈ r.at m e.by_ → z ≤ y) →
+    ∃ m ≥ n, ∀ z, .sent e z ∉ r.at m e.by_
   /-- "each act that is free in `r`, and that `σ(r)` takes finitely many times, is given up in `r` finitely many times":
   `σ(r)` takes an act by each Decide of `r` with the commit. -/
   given : ∀ g, FreeIn r T g → (Ev fun n => ∀ x e, r.label n ≠ some (.loc x (.commit e g))) →
     Ev fun n => ∀ l, r.label n = some l → ¬ GivesUp g l
 
 theorem PRun.CorrectWith.near (h : r.CorrectWith T) : r.NearCorrect T :=
-  ⟨h.stops, fun κ N _ _ h1 h2 => h.fair κ N h1 h2, h.ends⟩
+  ⟨h.stops, fun κ N hκ _ h1 => by
+    by_contra hno
+    push Not at hno
+    obtain ⟨g, h2, -⟩ := h.fair κ N h1 hno
+    simp [hκ] at h2, h.ends⟩
 
 theorem PRun.CorrectWith.on (h : r.CorrectWith T) (g : A) : r.CorrectOn T g :=
   fun κ N _ _ => h.fair κ N
@@ -113,7 +116,7 @@ theorem PRun.Correct.with (h : r.Correct) : r.CorrectWith ∅ where
   fair κ N h1 h2 := by
     obtain ⟨n, hn, l, hl, h3⟩ := h.fair κ N h1
     exact absurd h3 (h2 n hn l hl)
-  ends _ _ _ := fun ⟨_, _, h⟩ => h.elim
+  ends _ _ _ _ h := h.elim
   given g _ _ := ⟨0, fun n _ l hl => h.none n l hl g⟩
 
 /-- An act that is free in `r` is not one that `S` holds in `r`: it conflicts with itself at its voters. -/
@@ -313,7 +316,6 @@ theorem not_in_line [Finite Ag] (L : Live S M Δ r T) (x : Ag) : x ∉ T → ∀
   · -- "If `x` is `p`, it is that of the request of `e`"
     subst hxp
     have E := (endless hxT).mono hN₂
-    have hT := E.voters L hxT
     obtain ⟨m, hm, -, l, hl, hc⟩ := L.correct.leads (.request e.by_ e.num g) (fun _ => True) (n := N₂) trivial
       (fun _ _ _ _ => trivial)
       (fun m hm _ => by
@@ -321,7 +323,6 @@ theorem not_in_line [Finite Ag] (L : Live S M Δ r T) (x : Ag) : x ∉ T → ∀
         · exact r.enabled_loc (l := .voteYes e g) hxT (hj m (by omega))
             (.voteYes hx (hN m (by omega)) hr (nobusy m hm) (first m hm)) rfl (by simp [Rule.cls])
         · exact E.cancel L hm hxT hr)
-      (ha := by intro g' h1; simp only [Cls.act, Option.some.injEq] at h1; subst h1; exact hT)
     rcases E.request L hm hl hc with ⟨⟨b, h1⟩, -⟩ | ⟨y, z, h1, h2, h3, h4⟩
     · exact hb (m + 1) (by omega) ⟨b, h1⟩
     · have hs := ((I m).line_ok _ _ _ _ (hN m (by omega))).2.2.1 rfl

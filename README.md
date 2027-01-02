@@ -136,7 +136,7 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 
 ## Implementing Volition-Guarded Multiagent Atomic Transactions (IVMAT)
 
-Source: `EShapiro2/IVMAT`, commit `59d396a` of its branch `revision-async` (2027-01-02), which the Lean files name.  Its protocol is requests, and the votes one after another (decisions 235, 236, 238, 239).  No agent stops and no agent gives up an act in its Sections 3 to 9, and its Section 10 has both (decisions 241 to 243).  The Lean files are of its Sections 2 to 10 and its Appendix of proofs.  Udi has not yet approved the paper.  Lean: `Grassroots/IVMAT/`.
+Source: `EShapiro2/IVMAT`, commit `faf0462` of its branch `revision-async` (2027-01-02), which the Lean files name.  Its protocol is requests, and the votes one after another (decisions 235, 236, 238, 239).  No agent stops and no agent gives up an act in its Sections 3 to 9, and its Section 10 has both (decisions 241 to 243).  The Lean files are of its Sections 2 to 10 and its Appendix of proofs.  Udi has not yet approved the paper.  Lean: `Grassroots/IVMAT/`.
 
 | Statement of the paper | Lean | State |
 |---|---|---|

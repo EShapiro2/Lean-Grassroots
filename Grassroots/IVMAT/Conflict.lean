@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 3 (Conflicts): Definition
 (Conflict) and Lemma (Acts that do not Conflict).
-Source: EShapiro2/IVMAT, commit 59d396a, sections/cvgi.tex and
+Source: EShapiro2/IVMAT, commit faf0462, sections/cvgi.tex and
 sections/cvgi-correct.tex.
 -/
 import Grassroots.Calculus.NoGuard

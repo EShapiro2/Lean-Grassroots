@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 6 (A Check of the Contracts):
 Definitions (Plain), (Rests On) and (Check of the Voters), Lemma (Rests), and Proposition (The Check).
 Definition (Adds, Removes, Writes, Reads) of Section 3.
-Source: EShapiro2/IVMAT, commit 59d396a, sections/check.tex, sections/cvgi.tex and sections/proofs.tex.
+Source: EShapiro2/IVMAT, commit faf0462, sections/check.tex, sections/cvgi.tex and sections/proofs.tex.
 -/
 import Mathlib.Data.Set.Finite.Lattice
 import Grassroots.IVMAT.OfCalculus

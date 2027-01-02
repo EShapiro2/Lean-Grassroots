@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Sections 3 and 4: runs of the protocol, its liveness
 classes, correct runs with stopped agents, and what a run has done.
-Source: EShapiro2/IVMAT, commit 59d396a, sections/cvgi.tex and sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit faf0462, sections/cvgi.tex and sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.MessagesKept
 import Grassroots.IVMAT.Safety
@@ -61,9 +61,9 @@ inductive Cls (Ag Vol A : Type)
   | request (x : Ag) (k : ℕ) (g : A)
   | clear (x : Ag) (μ : Msg Ag A)
 
-/-- The act of a class of item 2 or of item 6. -/
+/-- The act of a class of item 2, of Ask. -/
 def Cls.act : Cls Ag Vol A → Option A
-  | .ask _ g | .request _ _ g => some g
+  | .ask _ g => some g
   | _ => none
 
 section
@@ -161,11 +161,11 @@ structure PRun.NearCorrect (r : PRun S) (T : Set Ag) : Prop where
   /-- "The agents of `S` stop in a run of `M⁺(𝒢)` over `P` if the run has a state after which none of its transitions is of
   an agent of `S`." -/
   stops : ∃ N, ∀ n ≥ N, ∀ l, r.label n = some l → ∀ x ∈ l.agents S, x ∉ T
-  fair : ∀ κ N, (∀ x g, κ ≠ .ask x g) → (∀ x e g, κ ≠ .consent x e g) → (∀ n ≥ N, EnabledApart S T κ (r.state n)) →
-    (∀ n ≥ N, ∀ l, r.label n = some l → ¬ InCls S κ l) → ∃ g, κ.act = some g ∧ ∃ v ∈ S.voters g, v ∈ T
-  /-- "each attempt of an act with a voter in `S`, by an agent that is not in `S`, ends" -/
-  ends : ∀ e g, e.by_ ∉ T → (∃ v ∈ S.voters g, v ∈ T) → ∀ n y, .sent e y ∈ r.at n e.by_ →
-    .asked e.num e.try_ g ∈ r.at n e.by_ → ∃ m ≥ n, ∀ z, .sent e z ∉ r.at m e.by_
+  fair : ∀ κ N, κ.act = none → (∀ x e g, κ ≠ .consent x e g) → (∀ n ≥ N, EnabledApart S T κ (r.state n)) →
+    ∃ n ≥ N, ∃ l, r.label n = some l ∧ InCls S κ l
+  /-- "each attempt by an agent that is not in `S` ends, if the last voter to which the agent sends it is in `S`" -/
+  ends : ∀ e, e.by_ ∉ T → ∀ n, ∀ y ∈ T, .sent e y ∈ r.at n e.by_ → (∀ m z, .sent e z ∈ r.at m e.by_ → z ≤ y) →
+    ∃ m ≥ n, ∀ z, .sent e z ∉ r.at m e.by_
 
 /-- Each liveness class of no act, or of the act `g`, has what a correct run has: what the proof of Proposition
 (Liveness with Stopped Agents) uses for `g`. -/
@@ -204,12 +204,11 @@ theorem PRun.NearCorrect.leads {r : PRun S} {T : Set Ag} (hr : r.NearCorrect T) 
     (P : ℕ → Prop) {n : ℕ} (h0 : P n)
     (hst : ∀ m ≥ n, P m → (∀ l, r.label m = some l → ¬ InCls S κ l) → P (m + 1))
     (hen : ∀ m ≥ n, P m → EnabledApart S T κ (r.state m))
-    (hκ : (∀ x g, κ ≠ .ask x g) ∧ ∀ x e g, κ ≠ .consent x e g := by simp)
-    (ha : ∀ g, κ.act = some g → ∀ v ∈ S.voters g, v ∉ T := by simp [Cls.act]) :
+    (hκ : κ.act = none ∧ ∀ x e g, κ ≠ .consent x e g := by simp [Cls.act]) :
     ∃ m ≥ n, P m ∧ ∃ l, r.label m = some l ∧ l.cls S = some κ :=
   r.leads_of κ (fun N h1 h2 => by
-    obtain ⟨g, h3, v, h4, h5⟩ := hr.fair κ N hκ.1 hκ.2 h1 h2
-    exact ha g h3 v h4 h5) P h0 hst hen
+    obtain ⟨n, hn, l, hl, h3⟩ := hr.fair κ N hκ.1 hκ.2 h1
+    exact h2 n hn l hl h3) P h0 hst hen
 
 theorem PRun.CorrectOn.leads {r : PRun S} {T : Set Ag} {g₀ : A} (hr : r.CorrectOn T g₀) (κ : Cls Ag Vol A)
     (P : ℕ → Prop) {n : ℕ} (h0 : P n)
