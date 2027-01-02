@@ -1,0 +1,6 @@
+sh scripts/check.sh at 733b268, by Lean Paper T3, in the cloud, with the build of Mathlib from its sources; 2027-01-02 04:20 UTC
+Hint: Replace the deprecated name:
+  i̵f̵_̵n̵e̵g̵i̲t̲e̲_̲e̲q̲_̲r̲i̲g̲h̲t̲
+Build completed successfully (2265 jobs).
+OK: 258 statements checked
+exit 0
