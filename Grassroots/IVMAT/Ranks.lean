@@ -14,8 +14,7 @@ set_option linter.unusedSimpArgs false
 
 namespace Grassroots.IVMAT
 
-variable {Ag Atom Vol A : Type} {S : Sys Ag Atom Vol A} [LinearOrder Ag] {M : Names S}
-  {Δ : Ag → Set Atom} {r : PRun S}
+variable {Ag Atom Vol A : Type} {S : Sys Ag Atom Vol A} [LinearOrder Ag] {r : PRun S}
 
 /-! ## Finite sets that only shrink -/
 
@@ -116,11 +115,19 @@ theorem PRun.wills_finite (r : PRun S) (n : ℕ) : (r.state n).wills.Finite := b
       | _ => exact ih.subset (Set.sep_subset _ _)
 
 /-- The atoms of the state, each with its agent. -/
-theorem pairs_finite [Finite Ag] (L : Live S M Δ r ∅) (n : ℕ) :
+theorem pairs_finite [Finite Ag] (wf : S.WF) (r : PRun S) (n : ℕ) :
     {q : Ag × PAtom Ag Atom Vol A | q.2 ∈ r.at n q.1}.Finite := by
-  refine (Set.finite_iUnion (fun x => (r.at_finite L.wf n x).image (Prod.mk x))).subset ?_
+  refine (Set.finite_iUnion (fun x => (r.at_finite wf n x).image (Prod.mk x))).subset ?_
   rintro ⟨x, b⟩ h
   exact Set.mem_iUnion.2 ⟨x, b, h, rfl⟩
+
+/-- What the proof uses of a correct run: "each act is given up in it finitely many times". -/
+structure Given (S : Sys Ag Atom Vol A) (r : PRun S) : Prop where
+  wf : S.WF
+  given : ∀ g, ∃ N, ∀ n ≥ N, ∀ l, r.label n = some l → ¬ GivesUp S (r.state n).conf g l
+
+theorem Given.inv (L : Given S r) (n : ℕ) : Inv S (r.state n).conf (r.hist n) := (r.facts L.wf n).1
+theorem Given.msgs (L : Given S r) (n : ℕ) : Msgs S (r.state n).conf (r.hist n) := (r.facts L.wf n).2
 
 /-! ## A suffix in which no act is taken -/
 
@@ -235,14 +242,14 @@ theorem PRun.at_comm (r : PRun S) {n : ℕ} {x y : Ag} {μ : Msg Ag A} (hl : r.l
   | communicate hxy _ _ hm => exact ⟨hm, by rw [mem_comm hxy]; simp [hxy]⟩
 
 /-- The step from one rank to the next, by a finite set of atoms that only shrinks. -/
-theorem past_next [Finite Ag] (L : Live S M Δ r ∅) {k : ℕ} {B : ℕ → Prop} (h : Ev fun n => Past r k n ∧ B n)
+theorem past_next [Finite Ag] (L : Given S r) {k : ℕ} {B : ℕ → Prop} (h : Ev fun n => Past r k n ∧ B n)
     (P : Ag → PAtom Ag Atom Vol A → Prop)
     (hadd : ∀ n, Past r k n → B n → ∀ x b, P x b → b ∉ r.at n x → b ∉ r.at (n + 1) x)
     (hlose : ∀ n, Past r k n → B n → ∀ l, r.label n = some l → l.rank = k + 1 →
       ∃ x b, P x b ∧ b ∈ r.at n x ∧ b ∉ r.at (n + 1) x) : Ev fun n => Past r (k + 1) n ∧ B n := by
   refine (h.strict (C := fun n => ∃ l, r.label n = some l ∧ l.rank = k + 1)
     (Q := fun n => {q : Ag × PAtom Ag Atom Vol A | P q.1 q.2 ∧ q.2 ∈ r.at n q.1})
-    (fun n => (pairs_finite L n).subset fun q hq => hq.2) ?_ ?_).mono ?_
+    (fun n => (pairs_finite L.wf r n).subset fun q hq => hq.2) ?_ ?_).mono ?_
   · rintro n ⟨h1, h2⟩ ⟨x, b⟩ ⟨h3, h4⟩
     exact ⟨h3, by_contra fun h5 => hadd n h1 h2 x b h3 h5 h4⟩
   · rintro n ⟨h1, h2⟩ ⟨l, hl, hr⟩

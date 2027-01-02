@@ -147,6 +147,15 @@ structure PRun.NearCorrect (r : PRun S) (T : Set Ag) : Prop where
 theorem PRun.CorrectWith.near {r : PRun S} {T : Set Ag} (h : r.CorrectWith T) : r.NearCorrect T :=
   ⟨h.stops, fun κ N _ _ h1 h2 => h.fair κ N h1 h2, h.given, h.ends⟩
 
+/-- Each liveness class of no act, or of the act `g`, has what a correct run has: what the proof of Proposition
+(Liveness in a Run with Stopped Agents) uses for `g`. -/
+def PRun.CorrectOn (r : PRun S) (T : Set Ag) (g : A) : Prop :=
+  ∀ κ N, (∀ g', κ.act = some g' → g' = g) → (∀ n ≥ N, EnabledApart S T κ (r.state n)) →
+    (∀ n ≥ N, ∀ l, r.label n = some l → ¬ InCls S κ (r.state n) l) → ∃ g, κ.act = some g ∧ ∃ v ∈ S.voters g, v ∈ T
+
+theorem PRun.CorrectWith.on {r : PRun S} {T : Set Ag} (h : r.CorrectWith T) (g : A) : r.CorrectOn T g :=
+  fun κ N _ => h.fair κ N
+
 theorem PRun.reach (r : PRun S) (n : ℕ) : PReach S (r.state n) := by
   induction n with
   | zero => rw [r.init]; exact .init
@@ -184,14 +193,15 @@ theorem PRun.NearCorrect.leads {r : PRun S} {T : Set Ag} (hr : r.NearCorrect T) 
     obtain ⟨g, h3, v, h4, h5⟩ := hr.fair κ N hκ.1 hκ.2 h1 h2
     exact ha g h3 v h4 h5) P h0 hst hen
 
-theorem PRun.CorrectWith.leads {r : PRun S} {T : Set Ag} (hr : r.CorrectWith T) (κ : Cls Ag Vol A)
+theorem PRun.CorrectOn.leads {r : PRun S} {T : Set Ag} {g₀ : A} (hr : r.CorrectOn T g₀) (κ : Cls Ag Vol A)
     (P : ℕ → Prop) {n : ℕ} (h0 : P n)
     (hst : ∀ m ≥ n, P m → (∀ l, r.label m = some l → ¬ InCls S κ (r.state m) l) → P (m + 1))
     (hen : ∀ m ≥ n, P m → EnabledApart S T κ (r.state m))
-    (ha : ∀ g, κ.act = some g → ∀ v ∈ S.voters g, v ∉ T := by simp [Cls.act]) :
+    (ha : ∀ g, κ.act = some g → ∀ v ∈ S.voters g, v ∉ T := by simp [Cls.act])
+    (hκ : ∀ g', κ.act = some g' → g' = g₀ := by simp [Cls.act]) :
     ∃ m ≥ n, P m ∧ ∃ l, r.label m = some l ∧ InCls S κ (r.state m) l :=
   r.leads_of κ (fun N h1 h2 => by
-    obtain ⟨g, h3, v, h4, h5⟩ := hr.fair κ N h1 h2
+    obtain ⟨g, h3, v, h4, h5⟩ := hr κ N hκ h1 h2
     exact ha g h3 v h4 h5) P h0 hst hen
 
 /-! ## What a transition removes and adds -/

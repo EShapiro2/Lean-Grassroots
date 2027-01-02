@@ -11,12 +11,11 @@ set_option linter.unusedSimpArgs false
 
 namespace Grassroots.IVMAT
 
-variable {Ag Atom Vol A : Type} {S : Sys Ag Atom Vol A} [LinearOrder Ag] {M : Names S}
-  {Δ : Ag → Set Atom} {r : PRun S} {N : ℕ}
+variable {Ag Atom Vol A : Type} {S : Sys Ag Atom Vol A} [LinearOrder Ag] {r : PRun S} {N : ℕ}
 
 /-- "So `r` has finitely many of these transitions.  Each participant of an act takes Close of its transaction at most
 once." -/
-theorem past_two [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 0)) : Ev (Past r 2) := by
+theorem past_two [Finite Ag] (L : Given S r) (h : Ev (Past r 0)) : Ev (Past r 2) := by
   have h1 : Ev fun n => Past r 1 n ∧ True := by
     refine past_next L (h.mono fun n h => ⟨h, trivial⟩) (fun _ b => ∃ e g y, b = .send (.commit e g) y) ?_ ?_
     · rintro n hp - x b ⟨e, g, y, rfl⟩ h0 h1
@@ -52,7 +51,7 @@ theorem past_two [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 0)) : Ev (P
 /-! ## What changes no more -/
 
 /-- "In `r′` no local state changes". -/
-theorem app_const (L : Live S M Δ r ∅) {n : ℕ} (h : Past r 2 n) (x : Ag) : (r.at (n + 1) x).app = (r.at n x).app := by
+theorem app_const (L : Given S r) {n : ℕ} (h : Past r 2 n) (x : Ag) : (r.at (n + 1) x).app = (r.at n x).app := by
   by_contra hne
   rcases app_rule hne with ⟨e, g, hl⟩ | ⟨e, g, hl⟩ <;> exact absurd (h _ hl) (by simp [PLabel.rank, Rule.rank])
 
@@ -61,7 +60,7 @@ def Wills (r : PRun S) (n : ℕ) (x : Ag) (i : Vol) : Prop :=
   .willing i ∈ r.at n x ∨ ∃ e g, .busy e g (some i) ∈ r.at n x
 
 /-- "An agent becomes bound to a volition `i` by a vote yes.  It is then willing `i`". -/
-theorem wills_old (L : Live S M Δ r ∅) {n : ℕ} (h : Past r 2 n) {x : Ag} {i : Vol} (h1 : Wills r (n + 1) x i) :
+theorem wills_old (L : Given S r) {n : ℕ} (h : Past r 2 n) {x : Ag} {i : Vol} (h1 : Wills r (n + 1) x i) :
     Wills r n x i := by
   by_contra h0
   simp only [Wills, not_or, not_exists] at h0
@@ -95,7 +94,7 @@ theorem wills_old (L : Live S M Δ r ∅) {n : ℕ} (h : Past r 2 n) {x : Ag} {i
         · exact h0.2 _ _ h5
 
 /-- "So an agent that is not ready for an act in a state of `r′` is not ready for it in a later state." -/
-theorem unready (L : Live S M Δ r ∅) {n : ℕ} (h : Past r 2 n) {x : Ag} {g : A} (h1 : ¬ IsReady S g x (r.at n x)) :
+theorem unready (L : Given S r) {n : ℕ} (h : Past r 2 n) {x : Ag} {g : A} (h1 : ¬ IsReady S g x (r.at n x)) :
     ¬ IsReady S g x (r.at (n + 1) x) := by
   rintro ⟨h2, h3⟩
   rw [app_const L h] at h2
@@ -111,9 +110,9 @@ def Sys.Finitary (S : Sys Ag Atom Vol A) : Prop :=
     {g | p ∈ S.initiators g ∧ S.condInit g p s ∧ (S.guards g ≠ ∅ → S.vol g ∈ I)}.Finite
 
 /-- "(2) An agent `p` makes finitely many requests of an act `g`." -/
-theorem asks_finitely (L : Live S M Δ r ∅) (h : ∀ n ≥ N, Past r 2 n) (p : Ag) (g : A) :
+theorem asks_finitely (L : Given S r) (h : ∀ n ≥ N, Past r 2 n) (p : Ag) (g : A) :
     Ev fun n => r.label n ≠ some (.loc p (.ask g)) := by
-  obtain ⟨N₁, hg⟩ := L.correct.given g
+  obtain ⟨N₁, hg⟩ := L.given g
   by_contra hno
   have hinf : ∀ m, ∃ n ≥ m, r.label n = some (.loc p (.ask g)) := by
     intro m
@@ -158,7 +157,7 @@ theorem asks_finitely (L : Live S M Δ r ∅) (h : ∀ n ≥ N, Past r 2 n) (p :
     · exact h3 h1
 
 /-- "(1) Requests are made of finitely many acts in `r`." -/
-theorem past_three [Finite Ag] (L : Live S M Δ r ∅) (ha : Acts S) (hS : S.Finitary) (h : Ev (Past r 2)) :
+theorem past_three [Finite Ag] (L : Given S r) (ha : Acts S) (hS : S.Finitary) (h : Ev (Past r 2)) :
     Ev (Past r 3) := by
   obtain ⟨N, h⟩ := h
   have hI : ∀ x, {i | Wills r N x i}.Finite := by
@@ -211,7 +210,7 @@ theorem past_three [Finite Ag] (L : Live S M Δ r ∅) (ha : Acts S) (hS : S.Fin
 /-! ## (3): finitely many attempts -/
 
 /-- An answer is to a request, or names an attempt that was made. -/
-theorem ready_att (L : Live S M Δ r ∅) (n : ℕ) : ∀ x e y, .recd (.ready e y) ∈ r.at n x ∨
+theorem ready_att (L : Given S r) (n : ℕ) : ∀ x e y, .recd (.ready e y) ∈ r.at n x ∨
     (∃ z, .send (.ready e y) z ∈ r.at n x) → e.try_ = 0 ∨ ∃ g, (e, g) ∈ (r.hist n).atts := by
   induction n with
   | zero => simp [PRun.at, r.init, PState.initial]
@@ -239,14 +238,14 @@ theorem ready_att (L : Live S M Δ r ∅) (n : ℕ) : ∀ x e y, .recd (.ready e
 
 /-- "Let an attempt of it end by Decide with the abort, for a vote no that was cast in `r′`.  Its voter was then not
 ready, so it is not ready later, and does not answer.  So the request has no later attempt." -/
-theorem last_attempt (L : Live S M Δ r ∅) {g : A} (h : ∀ n ≥ N, Past r 3 n)
+theorem last_attempt (L : Given S r) {g : A} (h : ∀ n ≥ N, Past r 3 n)
     (hg : ∀ n ≥ N, ∀ l, r.label n = some l → ¬ GivesUp S (r.state n).conf g l) {n₁ : ℕ} (hn₁ : N ≤ n₁) {e : Att Ag}
     (h1 : (e, g) ∈ (r.hist (n₁ + 1)).atts) (h0 : (e, g) ∉ (r.hist n₁).atts) :
     ∀ n ≥ n₁ + 1, ∀ e', e'.by_ = e.by_ → e'.num = e.num → (e', g) ∈ (r.hist (n + 1)).atts → (e', g) ∈ (r.hist n).atts := by
   have hfun : ∀ n g', (e, g') ∈ (r.hist n).atts → g' = g := fun n g' h2 =>
-    (r.inv L (max n (n₁ + 1))).atts_fun _ _ _ ((r.hist_mono (le_max_left _ _)).1 h2)
+    (L.inv (max n (n₁ + 1))).atts_fun _ _ _ ((r.hist_mono (le_max_left _ _)).1 h2)
       ((r.hist_mono (le_max_right _ _)).1 h1)
-  have hpos := (r.inv L (n₁ + 1)).atts_pos _ _ h1
+  have hpos := (L.inv (n₁ + 1)).atts_pos _ _ h1
   have hp2 : ∀ n ≥ N, Past r 2 n := fun n hn l hl => lt_trans (by decide) (h n hn l hl)
   have J : ∀ n ≥ n₁, (∀ y, .voted e g ∈ r.at n y ∨ .again e g ∈ r.at n y → ¬ IsReady S g y (r.at n y)) ∧
       ∀ x y, .recd (.ready e y) ∉ r.at n x ∧ ∀ z, .send (.ready e y) z ∉ r.at n x := by
@@ -255,7 +254,7 @@ theorem last_attempt (L : Live S M Δ r ∅) {g : A} (h : ∀ n ≥ N, Past r 3 
     | base =>
       refine ⟨fun y h2 => absurd ?_ h0, fun x y => ?_⟩
       · rcases h2 with h2 | h2
-        · exact ((r.msgs L n₁).voted_ok _ _ _ h2).1
+        · exact ((L.msgs n₁).voted_ok _ _ _ h2).1
         · exact ((r.reqs L.wf n₁).again_ok _ _ _ h2).1
       · have h2 : ¬ (.recd (.ready e y) ∈ r.at n₁ x ∨ ∃ z, .send (.ready e y) z ∈ r.at n₁ x) := by
           intro h2
@@ -296,7 +295,7 @@ theorem last_attempt (L : Live S M Δ r ∅) {g : A} (h : ∀ n ≥ N, Past r 3 
   have hB : ∀ n ≥ n₁ + 1, ∀ a g', .asked e.num a g' ∈ r.at n e.by_ → a = e.try_ := by
     intro n hn
     induction n, hn using Nat.le_induction with
-    | base => exact fun a g' h2 => ((r.inv L (n₁ + 1)).asked_unique _ _ _ _ _ _ h2 (atts_label h1 h0).2).1
+    | base => exact fun a g' h2 => ((L.inv (n₁ + 1)).asked_unique _ _ _ _ _ _ h2 (atts_label h1 h0).2).1
     | succ n hn ih =>
       intro a g' h2
       by_cases h3 : .asked e.num a g' ∈ r.at n e.by_
@@ -323,7 +322,7 @@ theorem last_attempt (L : Live S M Δ r ∅) {g : A} (h : ∀ n ≥ N, Past r 3 
   exact h5 ((r.hist_mono hn).1 h1)
 
 /-- "(3) A request has finitely many attempts." -/
-theorem past_steady [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 3)) : Ev fun n => Past r 3 n ∧ Steady r n := by
+theorem past_steady [Finite Ag] (L : Given S r) (h : Ev (Past r 3)) : Ev fun n => Past r 3 n ∧ Steady r n := by
   obtain ⟨N, h⟩ := h
   have back : ∀ n ≥ N, ∀ p k g, (∃ a, .asked k a g ∈ r.at n p) → ∃ a, .asked k a g ∈ r.at N p := by
     intro n hn
@@ -341,7 +340,7 @@ theorem past_steady [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 3)) : Ev
         case attempt h4 _ _ _ => obtain ⟨rfl, -, rfl⟩ := hN; exact h2 _ h4
         case attemptNext h4 _ _ _ h5 _ => obtain ⟨rfl, -, rfl⟩ := hN; exact h2 _ h4
   have hF : {q : Ag × ℕ × A | ∃ a, .asked q.2.1 a q.2.2 ∈ r.at N q.1}.Finite := by
-    have h1 := ((pairs_finite L N).preimage (f := fun q : Ag × ℕ × ℕ × A => (q.1, PAtom.asked q.2.1 q.2.2.1 q.2.2.2))
+    have h1 := ((pairs_finite L.wf r N).preimage (f := fun q : Ag × ℕ × ℕ × A => (q.1, PAtom.asked q.2.1 q.2.2.1 q.2.2.2))
       fun a _ b _ h => by
         simp at h; exact Prod.ext h.1 (Prod.ext h.2.1 (Prod.ext h.2.2.1 h.2.2.2))).image fun q => (q.1, q.2.1, q.2.2.2)
     refine h1.subset ?_
@@ -350,7 +349,7 @@ theorem past_steady [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 3)) : Ev
   have key := Ev.all hF (P := fun q n => ∀ e : Att Ag, e.by_ = q.1 → e.num = q.2.1 →
       (e, q.2.2) ∈ (r.hist (n + 1)).atts → (e, q.2.2) ∈ (r.hist n).atts) (by
     rintro ⟨p, k, g⟩ -
-    obtain ⟨N₁, hg⟩ := L.correct.given g
+    obtain ⟨N₁, hg⟩ := L.given g
     by_contra hno
     obtain ⟨n₁, hn₁, e, h1, h2, h3, h4⟩ : ∃ n ≥ max N N₁, ∃ e : Att Ag, e.by_ = p ∧ e.num = k ∧
         (e, g) ∈ (r.hist (n + 1)).atts ∧ (e, g) ∉ (r.hist n).atts := by
@@ -370,7 +369,7 @@ theorem past_steady [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 3)) : Ev
 
 /-! ## (4): finitely many transitions for one request, attempt or message -/
 
-theorem no_open_new (L : Live S M Δ r ∅) {n : ℕ} (h : Steady r n) {x : Ag} {k a : ℕ} {g : A}
+theorem no_open_new (L : Given S r) {n : ℕ} (h : Steady r n) {x : Ag} {k a : ℕ} {g : A}
     (hl : r.label n = some (.loc x (.attempt k g))) (h1 : .asked k a g ∈ r.at n x) :
     .asked k (a + 1) g ∉ r.at (n + 1) x := by
   intro h2
@@ -378,7 +377,7 @@ theorem no_open_new (L : Live S M Δ r ∅) {n : ℕ} (h : Steady r n) {x : Ag} 
     apply h
     obtain ⟨D, N', hf, he, -⟩ := r.at_loc hl
     by_cases h4 : .asked k (a + 1) g ∈ r.at n x
-    · exact absurd ((r.inv L n).asked_unique _ _ _ _ _ _ h1 h4).1 (by omega)
+    · exact absurd ((L.inv n).asked_unique _ _ _ _ _ _ h1 h4).1 (by omega)
     · have h5 := h2
       rw [PRun.at, he, mem_upd] at h5
       simp only [PRun.hist, hl, Hist.after, he, Hist.next]
@@ -387,11 +386,11 @@ theorem no_open_new (L : Live S M Δ r ∅) {n : ℕ} (h : Steady r n) {x : Ag} 
         rcases h5 with ⟨-, h5 | h5⟩ | ⟨h5, -⟩
         exacts [absurd h5.1 h4, h5, absurd rfl h5]
       simp [h6]
-  have := ((r.inv L n).atts_asked _ _ _ _ h3 h1).1
+  have := ((L.inv n).atts_asked _ _ _ _ h3 h1).1
   simp at this
 
 /-- The attempt of a run with no new attempt is to the next voter. -/
-theorem attempt_on (L : Live S M Δ r ∅) {n : ℕ} (h : Steady r n) {x : Ag} {k : ℕ} {g : A}
+theorem attempt_on (L : Given S r) {n : ℕ} (h : Steady r n) {x : Ag} {k : ℕ} {g : A}
     (hl : r.label n = some (.loc x (.attempt k g))) :
     ∃ a z, .sent ⟨x, k, a⟩ z ∉ r.at n x ∧ ((⟨x, k, a⟩ : Att Ag), g) ∈ (r.hist n).atts ∧
       (r.state (n + 1)).conf = Function.update (r.state n).conf x
@@ -401,8 +400,8 @@ theorem attempt_on (L : Live S M Δ r ∅) {n : ℕ} (h : Steady r n) {x : Ag} {
   | attempt h1 => exact absurd (by rw [PRun.at, he, mem_upd]; simp) (no_open_new L h hl h1)
   | attemptNext h1 => exact absurd (by rw [PRun.at, he, mem_upd]; simp) (no_open_new L h hl h1)
   | @attemptOn _ _ a y z h1 _ _ h2 _ _ h3 =>
-    obtain ⟨-, ⟨g', h4, h5, -⟩, -⟩ := (r.inv L n).sent_ok _ _ _ h2
-    obtain ⟨-, rfl⟩ := (r.inv L n).asked_unique _ _ _ _ _ _ h4 h1
+    obtain ⟨-, ⟨g', h4, h5, -⟩, -⟩ := (L.inv n).sent_ok _ _ _ h2
+    obtain ⟨-, rfl⟩ := (L.inv n).asked_unique _ _ _ _ _ _ h4 h1
     exact ⟨a, z, h3, h5, he⟩
 
 /-- An atom is added by Communicate or by a rule of a higher rank. -/
@@ -414,7 +413,7 @@ theorem gain_rank {n k : ℕ} (hp : Past r k n) {x : Ag} {b : PAtom Ag Atom Vol 
   · exact .inl ⟨μ, e, hp _ hl⟩
   · exact .inr ⟨l, D, N', hl, hf, hN, hp _ hl⟩
 
-theorem past_four [Finite Ag] (L : Live S M Δ r ∅) (h : Ev fun n => Past r 3 n ∧ Steady r n) :
+theorem past_four [Finite Ag] (L : Given S r) (h : Ev fun n => Past r 3 n ∧ Steady r n) :
     Ev fun n => Past r 4 n ∧ Steady r n := by
   refine past_next L h (fun _ b => ∃ k a g, b = .asked k a g) ?_ ?_
   · rintro n hp hs x b ⟨k, a, g, rfl⟩ h0 h1
@@ -434,11 +433,11 @@ theorem past_four [Finite Ag] (L : Live S M Δ r ∅) (h : Ev fun n => Past r 3 
         cases hf <;> refine ⟨x, _, ⟨_, _, _, rfl⟩, by assumption, ?_⟩ <;> rw [PRun.at, he, mem_upd] <;>
           simp [toGuards, cancelHead]
 
-theorem past_five [Finite Ag] (L : Live S M Δ r ∅) (h : Ev fun n => Past r 4 n ∧ Steady r n) :
+theorem past_five [Finite Ag] (L : Given S r) (h : Ev fun n => Past r 4 n ∧ Steady r n) :
     Ev fun n => Past r 5 n ∧ Steady r n := by
   refine (h.strict (C := fun n => ∃ l, r.label n = some l ∧ l.rank = 5)
     (Q := fun n => {q | q ∈ (r.hist n).atts ∧ q.1 ∉ (r.hist n).abt})
-    (fun n => (atts_finite L n).subset fun q hq => hq.1) ?_ ?_).mono ?_
+    (fun n => (atts_finite L.wf r n).subset fun q hq => hq.1) ?_ ?_).mono ?_
   · rintro n ⟨-, hs⟩ q ⟨h1, h2⟩
     exact ⟨hs h1, fun h3 => h2 ((r.hist_mono (Nat.le_succ n)).2.2 h3)⟩
   · rintro n ⟨-, hs⟩ ⟨l, hl, hr⟩
@@ -451,16 +450,16 @@ theorem past_five [Finite Ag] (L : Live S M Δ r ∅) (h : Ev fun n => Past r 4 
         obtain ⟨D, N', hf, he, -⟩ := r.at_loc hl
         cases hf with
         | abort h1 _ _ h2 =>
-          obtain ⟨-, ⟨g', -, h3, -⟩, -, h4⟩ := (r.inv L n).sent_ok _ _ _ h2
+          obtain ⟨-, ⟨g', -, h3, -⟩, -, h4⟩ := (L.inv n).sent_ok _ _ _ h2
           refine ⟨(_, g'), ⟨h3, h4⟩, fun h5 => h5.2 ?_⟩
           simp [PRun.hist, hl, Hist.after, Hist.next]
   · rintro n ⟨⟨h1, h2⟩, h3⟩
     exact ⟨fun l hl => lt_of_le_of_ne (h1 l hl) fun e => h3 ⟨l, hl, e.symm⟩, h2⟩
 
-theorem past_six [Finite Ag] (L : Live S M Δ r ∅) (h : Ev fun n => Past r 5 n ∧ Steady r n) : Ev (Past r 6) := by
+theorem past_six [Finite Ag] (L : Given S r) (h : Ev fun n => Past r 5 n ∧ Steady r n) : Ev (Past r 6) := by
   refine (h.strict (C := fun n => ∃ l, r.label n = some l ∧ l.rank = 6)
     (Q := fun n => {q : (Att Ag × A) × Ag | q.1 ∈ (r.hist n).atts ∧ .sent q.1.1 q.2 ∉ r.at n q.1.1.by_})
-    (fun n => ((atts_finite L n).prod Set.finite_univ).subset fun q hq => ⟨hq.1, trivial⟩) ?_ ?_).mono ?_
+    (fun n => ((atts_finite L.wf r n).prod Set.finite_univ).subset fun q hq => ⟨hq.1, trivial⟩) ?_ ?_).mono ?_
   · rintro n ⟨hp, hs⟩ q ⟨h1, h2⟩
     refine ⟨hs h1, fun h3 => h2 (by_contra fun h4 => ?_)⟩
     obtain ⟨l, D, N', hl, hf, hD, -⟩ := r.lost_loc h3 h4 (by simp)
@@ -481,7 +480,7 @@ theorem past_six [Finite Ag] (L : Live S M Δ r ∅) (h : Ev fun n => Past r 5 n
     exact fun l hl => lt_of_le_of_ne (h1 l hl) fun e => h3 ⟨l, hl, e.symm⟩
 
 /-- The messages of a proposer are not sent again, when it takes no transition more. -/
-theorem past_sends [Finite Ag] (L : Live S M Δ r ∅) {k : ℕ} (h : Ev (Past r k))
+theorem past_sends [Finite Ag] (L : Given S r) {k : ℕ} (h : Ev (Past r k))
     (hadd : ∀ n x l D N, Fires S x (r.at n x) l D N → k < l.rank → ∀ μ y, .send μ y ∈ N → μ.rank ≠ k + 1)
     (hrule : ∀ l : Rule Ag Vol A, l.rank ≠ k + 1) (h0 : k ≠ 0) : Ev (Past r (k + 1)) := by
   refine (past_next L (B := fun _ => True) (h.mono fun n h => ⟨h, trivial⟩)
@@ -501,20 +500,20 @@ theorem past_sends [Finite Ag] (L : Live S M Δ r ∅) {k : ℕ} (h : Ev (Past r
 theorem Rule.rank_ne (l : Rule Ag Vol A) : l.rank ≠ 7 ∧ l.rank ≠ 14 := by
   cases l <;> simp [Rule.rank] <;> split <;> simp
 
-theorem past_seven [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 6)) : Ev (Past r 7) := by
+theorem past_seven [Finite Ag] (L : Given S r) (h : Ev (Past r 6)) : Ev (Past r 7) := by
   refine past_sends L h ?_ (fun l => l.rank_ne.1) (by simp)
   rintro n x l D N hf hr μ y hN
   cases hf <;> simp [toGuards, cancelHead, eq_sendTo, Rule.rank] at hN hr <;>
     grind [Msg.rank]
 
-theorem past_fourteen [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 13)) : Ev (Past r 14) := by
+theorem past_fourteen [Finite Ag] (L : Given S r) (h : Ev (Past r 13)) : Ev (Past r 14) := by
   refine past_sends L h ?_ (fun l => l.rank_ne.2) (by simp)
   rintro n x l D N hf hr μ y hN
   cases hf <;> simp [toGuards, cancelHead, eq_sendTo, Rule.rank] at hN hr
   all_goals split at hr <;> simp at hr
 
 /-- The step by the atoms `P`, for rules. -/
-theorem past_rule [Finite Ag] (L : Live S M Δ r ∅) {k : ℕ} (h : Ev (Past r k)) (P : PAtom Ag Atom Vol A → Prop)
+theorem past_rule [Finite Ag] (L : Given S r) {k : ℕ} (h : Ev (Past r k)) (P : PAtom Ag Atom Vol A → Prop)
     (ho : ∀ b, P b → ¬ b.Other) (hm : ∀ μ : Msg Ag A, P (.recd μ) → μ.rank ≤ k) (hk : ∀ μ : Msg Ag A, μ.rank ≠ k + 1)
     (hk0 : k ≠ 0)
     (hadd : ∀ n x l D N, Fires S x (r.at n x) l D N → k < l.rank → ∀ b, P b → b ∉ N)
@@ -536,7 +535,7 @@ theorem past_rule [Finite Ag] (L : Live S M Δ r ∅) {k : ℕ} (h : Ev (Past r 
       simp [h3, h4]
     | _ => simp [PLabel.rank] at hr
 
-theorem past_eight [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 7)) : Ev (Past r 8) := by
+theorem past_eight [Finite Ag] (L : Given S r) (h : Ev (Past r 7)) : Ev (Past r 8) := by
   refine past_rule L h (fun b => ∃ e g, b = .recd (.att e g)) ?_ ?_ ?_ (by simp) ?_ ?_
   · rintro b ⟨e, g, rfl⟩; exact id
   · rintro μ ⟨e, g, h⟩; cases h; simp [Msg.rank]
@@ -548,7 +547,7 @@ theorem past_eight [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 7)) : Ev 
     case lineUp => exact ⟨_, ⟨_, _, rfl⟩, by assumption, by simp, by simp⟩
     all_goals split at hr <;> simp at hr
 
-theorem past_nine [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 8)) : Ev (Past r 9) := by
+theorem past_nine [Finite Ag] (L : Given S r) (h : Ev (Past r 8)) : Ev (Past r 9) := by
   refine past_rule L h (fun b => ∃ e g m, b = .line e g m) ?_ ?_ ?_ (by simp) ?_ ?_
   · rintro b ⟨e, g, m, rfl⟩; exact id
   · rintro μ ⟨e, g, m, h⟩; cases h
@@ -560,11 +559,11 @@ theorem past_nine [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 8)) : Ev (
     case voteNo => exact ⟨_, ⟨_, _, _, rfl⟩, by assumption, by simp, by simp⟩
     all_goals split at hr <;> simp at hr
 
-theorem past_ten [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 9)) : Ev (Past r 10) := by
+theorem past_ten [Finite Ag] (L : Given S r) (h : Ev (Past r 9)) : Ev (Past r 10) := by
   refine (h.strict (C := fun n => ∃ l, r.label n = some l ∧ l.rank = 10)
     (Q := fun n => {q : Ag × Att Ag × A × ℕ | .line q.2.1 q.2.2.1 q.2.2.2 ∈ r.at n q.1 ∧
       .busy q.2.1 q.2.2.1 (bindOf S q.2.2.1 q.1 q.2.1) ∉ r.at n q.1}) (fun n => ?_) ?_ ?_).mono ?_
-  · refine ((pairs_finite L n).preimage
+  · refine ((pairs_finite L.wf r n).preimage
       (f := fun q : Ag × Att Ag × A × ℕ => (q.1, PAtom.line q.2.1 q.2.2.1 q.2.2.2)) ?_).subset fun q hq => hq.1
     intro a _ b _ h
     simp at h; exact Prod.ext h.1 (Prod.ext h.2.1 (Prod.ext h.2.2.1 h.2.2.2))
@@ -595,7 +594,7 @@ theorem past_ten [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 9)) : Ev (P
   · rintro n ⟨h1, h3⟩
     exact fun l hl => lt_of_le_of_ne (h1 l hl) fun e => h3 ⟨l, hl, e.symm⟩
 
-theorem past_eleven [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 10)) : Ev (Past r 11) := by
+theorem past_eleven [Finite Ag] (L : Given S r) (h : Ev (Past r 10)) : Ev (Past r 11) := by
   refine past_rule L h (fun b => ∃ e, b = .recd (.retry e)) ?_ ?_ ?_ (by simp) ?_ ?_
   · rintro b ⟨e, rfl⟩; exact id
   · rintro μ ⟨e, h⟩; cases h; simp [Msg.rank]
@@ -607,7 +606,7 @@ theorem past_eleven [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 10)) : E
     case closeRetry => exact ⟨_, ⟨_, rfl⟩, by assumption, by simp, by simp⟩
     all_goals split at hr <;> simp at hr
 
-theorem past_twelve [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 11)) : Ev (Past r 12) := by
+theorem past_twelve [Finite Ag] (L : Given S r) (h : Ev (Past r 11)) : Ev (Past r 12) := by
   refine past_rule L h (fun b => ∃ e g, b = .again e g) ?_ ?_ ?_ (by simp) ?_ ?_
   · rintro b ⟨e, g, rfl⟩; exact id
   · rintro μ ⟨e, g, h⟩; cases h
@@ -618,11 +617,11 @@ theorem past_twelve [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 11)) : E
     cases hf <;> simp [Rule.rank] at hr
     case consentAgain => exact ⟨_, ⟨_, _, rfl⟩, by assumption, by simp, by simp⟩
 
-theorem past_thirteen [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 12)) : Ev (Past r 13) := by
+theorem past_thirteen [Finite Ag] (L : Given S r) (h : Ev (Past r 12)) : Ev (Past r 13) := by
   refine (h.strict (C := fun n => ∃ l, r.label n = some l ∧ l.rank = 13)
     (Q := fun n => {q : Ag × Ag × ℕ × A | .recd (.req q.2.1 q.2.2.1 q.2.2.2) ∈ r.at n q.1 ∧
       .recd (.ready ⟨q.2.1, q.2.2.1, 0⟩ q.1) ∉ r.at n q.1}) (fun n => ?_) ?_ ?_).mono ?_
-  · refine ((pairs_finite L n).preimage
+  · refine ((pairs_finite L.wf r n).preimage
       (f := fun q : Ag × Ag × ℕ × A => (q.1, PAtom.recd (Msg.req q.2.1 q.2.2.1 q.2.2.2))) ?_).subset fun q hq => hq.1
     intro a _ b _ h
     simp at h; exact Prod.ext h.1 (Prod.ext h.2.1 (Prod.ext h.2.2.1 h.2.2.2))
@@ -650,12 +649,12 @@ theorem past_thirteen [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 12)) :
         rw [PRun.at, he, mem_upd]
         simp
       case consentAgain h1 _ =>
-        have := (r.inv L n).atts_pos _ _ ((r.reqs L.wf n).again_ok _ _ _ h1).1
+        have := (L.inv n).atts_pos _ _ ((r.reqs L.wf n).again_ok _ _ _ h1).1
         omega
   · rintro n ⟨h1, h3⟩
     exact fun l hl => lt_of_le_of_ne (h1 l hl) fun e => h3 ⟨l, hl, e.symm⟩
 
-theorem past_fifteen [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 14)) : Ev (Past r 15) := by
+theorem past_fifteen [Finite Ag] (L : Given S r) (h : Ev (Past r 14)) : Ev (Past r 15) := by
   refine past_rule L h (fun b => ∃ μ, b = .recd μ) ?_ ?_ ?_ (by simp) ?_ ?_
   · rintro b ⟨e, rfl⟩; exact id
   · rintro μ -; cases μ <;> simp [Msg.rank]
@@ -667,15 +666,9 @@ theorem past_fifteen [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 14)) : 
     case consentAgain => split at hr <;> simp at hr
     all_goals exact ⟨_, ⟨_, rfl⟩, by assumption, by simp, by simp⟩
 
-/-- Proposition (Rest).  "A correct run of `M(𝒢)` over `P` with finitely many transitions by Will and by Decide with the
-commit is finite."
-Difference: reading.  Decision 219. -/
-theorem rest [Finite Ag] (L : Live S M Δ r ∅) (ha : Acts S) (hS : S.Finitary)
-    (hw : Ev fun n => ∀ x v, r.label n ≠ some (.will x v))
-    (hc : Ev fun n => ∀ x e g, r.label n ≠ some (.loc x (.commit e g))) : ∃ n, r.label n = none := by
+theorem ends_of_three [Finite Ag] (L : Given S r) (h : Ev (Past r 3)) : ∃ n, r.label n = none := by
   obtain ⟨n, hn⟩ := past_fifteen L (past_fourteen L (past_thirteen L (past_twelve L (past_eleven L (past_ten L
-    (past_nine L (past_eight L (past_seven L (past_six L (past_five L (past_four L (past_steady L
-      (past_three L ha hS (past_two L (past_zero hw hc)))))))))))))))
+    (past_nine L (past_eight L (past_seven L (past_six L (past_five L (past_four L (past_steady L h))))))))))))
   refine ⟨n, ?_⟩
   cases hl : r.label n with
   | none => rfl
@@ -685,5 +678,56 @@ theorem rest [Finite Ag] (L : Live S M Δ r ∅) (ha : Acts S) (hS : S.Finitary)
     cases l <;> simp [PLabel.rank] at h
     case communicate x μ y => cases μ <;> simp [Msg.rank] at h
     case loc x l => cases l <;> simp [Rule.rank] at h <;> split at h <;> simp at h
+
+/-- Proposition (Rest).  "A correct run of `M(𝒢)` over `P` with finitely many transitions by Will and by Decide with the
+commit is finite."
+Difference: reading.  Decision 219. -/
+theorem rest [Finite Ag] (wf : S.WF) (ha : Acts S) (hS : S.Finitary) (hr : r.CorrectWith ∅)
+    (hw : Ev fun n => ∀ x v, r.label n ≠ some (.will x v))
+    (hc : Ev fun n => ∀ x e g, r.label n ≠ some (.loc x (.commit e g))) : ∃ n, r.label n = none :=
+  let L : Given S r := ⟨wf, hr.given⟩
+  ends_of_three L (past_three L ha hS (past_two L (past_zero hw hc)))
+
+/-- A run in which no agent wills or asks from some state on is finite: each commit ends a request. -/
+theorem rest_of_no_ask [Finite Ag] (L : Given S r) (hw : Ev fun n => ∀ x v, r.label n ≠ some (.will x v))
+    (ha : Ev fun n => ∀ x g, r.label n ≠ some (.loc x (.ask g))) : ∃ n, r.label n = none := by
+  refine ends_of_three L (((past_two L (past_zero hw ?_)).and ha).mono ?_)
+  · refine (ha.strict (C := fun n => ∃ x e g, r.label n = some (.loc x (.commit e g)))
+      (Q := fun n => {q : Ag × ℕ | ∃ a g, .asked q.2 a g ∈ r.at n q.1}) (fun n => ?_) ?_ ?_).mono ?_
+    · refine (((pairs_finite L.wf r n).preimage
+        (f := fun q : Ag × ℕ × ℕ × A => (q.1, PAtom.asked q.2.1 q.2.2.1 q.2.2.2)) ?_).image
+          fun q => (q.1, q.2.1)).subset ?_
+      · intro a _ b _ h
+        simp at h; exact Prod.ext h.1 (Prod.ext h.2.1 (Prod.ext h.2.2.1 h.2.2.2))
+      · rintro ⟨x, k⟩ ⟨a, g, h⟩; exact ⟨(x, k, a, g), h, rfl⟩
+    · rintro n h0 ⟨x, k⟩ ⟨a, g, h1⟩
+      by_contra h2
+      simp only [Set.mem_ofPred_eq, not_exists] at h2
+      rcases r.gain (h2 a g) h1 id with ⟨μ, w, -, e', -⟩ | ⟨l, D, N', hl, hf, hN, -⟩
+      · exact absurd e' (by simp)
+      · cases hf <;> simp [toGuards, cancelHead, eq_sendTo] at hN
+        case ask => exact h0 _ _ hl
+        case attempt h4 _ _ _ => obtain ⟨rfl, -, rfl⟩ := hN; exact h2 _ _ h4
+        case attemptNext h4 _ _ _ h5 _ => obtain ⟨rfl, -, rfl⟩ := hN; exact h2 _ _ h4
+    · rintro n - ⟨x, e, g, hl⟩
+      obtain ⟨D, N', hf, he, -⟩ := r.at_loc hl
+      cases hf with
+      | @commit _ k a h1 =>
+        refine ⟨(x, k), ⟨a, g, h1⟩, ?_⟩
+        rintro ⟨a', g', h2⟩
+        rw [PRun.at, he, mem_upd] at h2
+        simp at h2
+        obtain ⟨h2, h3⟩ := h2
+        obtain ⟨rfl, rfl⟩ := (L.inv n).asked_unique _ _ _ _ _ _ h1 h2
+        simp at h3
+    · rintro n ⟨-, h⟩ x e g hl; exact h ⟨x, e, g, hl⟩
+  · rintro n ⟨h1, h2⟩ l hl
+    refine lt_of_le_of_ne (h1 l hl) fun hr => ?_
+    cases l <;> simp [PLabel.rank] at hr
+    case communicate x μ y => cases μ <;> simp [Msg.rank] at hr
+    case loc x l =>
+      cases l <;> simp [Rule.rank] at hr
+      case consent => split at hr <;> simp at hr
+      case ask => exact h2 _ _ hl
 
 end Grassroots.IVMAT

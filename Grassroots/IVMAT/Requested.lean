@@ -41,7 +41,7 @@ theorem Undone.stays [Finite Ag] (L : Live S M Δ r T) (U : Undone r T g N) {n :
 
 /-- "Then the liveness class of the request is enabled, by Attempt, since `p` is ready.  So a transition of the class is
 taken." -/
-theorem Undone.request [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectWith T) (U : Undone r T g N) {n : ℕ} (hn : N ≤ n)
+theorem Undone.request [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectOn T g) (U : Undone r T g N) {n : ℕ} (hn : N ≤ n)
     {p : Ag} {k a : ℕ} (h : .asked k a g ∈ r.at n p) (hs : ∀ m ≥ n, ∀ y, .sent ⟨p, k, a⟩ y ∉ r.at m p)
     (he : ∀ m ≥ n, ∃ D N', Fires S p (r.at m p) (.attempt k g) D N') : False := by
   obtain ⟨m, hm, -, l, hl, hc, -⟩ := hr.leads (.request p k g) (fun _ => True) (n := n) trivial
@@ -54,7 +54,7 @@ theorem Undone.request [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectWith T) 
   exact U.no_request L (le_trans hn hm) (U.asked_stays L hn hm h) (hs m hm) hl hc
 
 /-- "Some agent has a request of `g` in `r₃`", and it has no attempt. -/
-theorem Undone.no_first [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectWith T) (U : Undone r T g N) {n : ℕ}
+theorem Undone.no_first [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectOn T g) (U : Undone r T g N) {n : ℕ}
     (hn : N ≤ n) {p : Ag} {k : ℕ} : .asked k 0 g ∉ r.at n p := by
   intro h
   have hA : ∀ m ≥ n, .asked k 0 g ∈ r.at m p := fun m hm => U.asked_stays L hn hm h
@@ -126,7 +126,7 @@ theorem Undone.no_first [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectWith T)
     (fun z hz hzp => h0 m (by omega) z ⟨hz, hzp⟩) hy⟩
 
 /-- "Some request of `g` in `r₃`, by an agent `p`, has an attempt." -/
-theorem Undone.no_later [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectWith T) (U : Undone r T g N) {n : ℕ}
+theorem Undone.no_later [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectOn T g) (U : Undone r T g N) {n : ℕ}
     (hn : N ≤ n) {p : Ag} {k a : ℕ} (ha : a ≠ 0) : .asked k a g ∉ r.at n p := by
   intro h
   have hA : ∀ m ≥ n, .asked k a g ∈ r.at m p := fun m hm => U.asked_stays L hn hm h
@@ -220,7 +220,7 @@ theorem Undone.no_later [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectWith T)
   exact ⟨_, _, .attemptNext (hA m' (by omega)) (U.ready m' (by omega) p hv) hzv (hw m' (by omega)) (h3 m' hm') hy⟩
 
 /-- From the state `N` on no agent has a request of `g`. -/
-theorem Undone.no_asked [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectWith T) (U : Undone r T g N) {n : ℕ}
+theorem Undone.no_asked [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectOn T g) (U : Undone r T g N) {n : ℕ}
     (hn : N ≤ n) (p : Ag) (k a : ℕ) : .asked k a g ∉ r.at n p := by
   by_cases ha : a = 0
   · subst ha; exact U.no_first L hr hn

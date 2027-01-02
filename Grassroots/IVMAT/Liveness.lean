@@ -55,7 +55,7 @@ theorem atts_label {n : ℕ} {e : Att Ag} {g : A} (h : (e, g) ∈ (r.hist (n + 1
       | _ => exact absurd (by simpa [PRun.hist, hl, Hist.after, Hist.next] using h) h0
     | _ => exact absurd (by simpa [PRun.hist, hl, Hist.after] using h) h0
 
-theorem atts_finite (L : Live S M Δ r T) (n : ℕ) : (r.hist n).atts.Finite := by
+theorem atts_finite (wf : S.WF) (r : PRun S) (n : ℕ) : (r.hist n).atts.Finite := by
   induction n with
   | zero => exact Set.finite_empty
   | succ n ih =>
@@ -67,10 +67,10 @@ theorem atts_finite (L : Live S M Δ r T) (n : ℕ) : (r.hist n).atts.Finite := 
     simp only [Option.some.injEq, PLabel.loc.injEq, Rule.attempt.injEq] at h3
     obtain ⟨h3, h5, rfl⟩ := h3
     rw [← h3, ← h5] at h4
-    exact Prod.ext (Att.ext h3 h5 ((r.inv L (n + 1)).asked_unique _ _ _ _ _ _ h2 h4).1) rfl
+    exact Prod.ext (Att.ext h3 h5 ((r.facts wf (n + 1)).1.asked_unique _ _ _ _ _ _ h2 h4).1) rfl
 
 /-- A vote no on an attempt of `g` is removed: the abort arrives at the voter, and the voter takes Close of it. -/
-theorem Undone.no_voted [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectWith T) (U : Undone r T g N) {q : Ag}
+theorem Undone.no_voted [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectOn T g) (U : Undone r T g N) {q : Ag}
     (hq : q ∈ S.voters g) (e : Att Ag) : Ev fun n => .voted e g ∉ r.at n q := by
   have hqT := U.free _ hq
   have back : ∀ n ≥ N, .voted e g ∉ r.at n q → ∀ m ≥ n, .voted e g ∉ r.at m q := by
@@ -142,7 +142,7 @@ def ReqAt (r : PRun S) (g : A) (q p : Ag) (k n : ℕ) : Prop :=
   .send (.req p k g) q ∈ r.at n p ∨ .recd (.req p k g) ∈ r.at n q
 
 /-- "Then `y` removes the request by Close, once it closed the attempts of the request". -/
-theorem Undone.req_leaves [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectWith T) (U : Undone r T g N) {q : Ag}
+theorem Undone.req_leaves [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectOn T g) (U : Undone r T g N) {q : Ag}
     (p : Ag) (k : ℕ) : Ev fun n => ¬ ReqAt r g q p k n := by
   have noask : ∀ n ≥ N, ∀ x, r.label n ≠ some (.loc x (.ask g)) := by
     intro n hn x hl
@@ -191,7 +191,7 @@ theorem Undone.req_leaves [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectWith 
       refine (ha (n + 1) (by omega)).resolve_left (nosend n (by omega) fun h => ?_)
       exact ((r.reqs L.wf n).req_ok _ _ _ _ _ h).2.2.2.1 ih
   obtain ⟨n₁, hn₁, h1⟩ : ∃ n₁ ≥ n₀, ∀ n ≥ n₁, ∀ a g', .voted ⟨p, k, a⟩ g' ∉ r.at n q := by
-    obtain ⟨n₁, h1⟩ := Ev.all (s := (r.hist N).atts) (atts_finite L N) (P := fun z n => PAtom.voted z.1 g ∉ r.at n q)
+    obtain ⟨n₁, h1⟩ := Ev.all (s := (r.hist N).atts) (atts_finite L.wf r N) (P := fun z n => PAtom.voted z.1 g ∉ r.at n q)
       fun z _ => U.no_voted L hr hq z.1
     refine ⟨max n₀ n₁, le_max_left _ _, fun n hn a g' h => ?_⟩
     have hn2 : n₀ ≤ n := by omega
@@ -241,7 +241,7 @@ theorem Undone.req_leaves [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectWith 
 
 /-- There is no act that is ready at each of its voters from a state on, and that is neither given up nor taken.  This is
 the last case of the proof: "No agent has a request of `g` in `r₃`." -/
-theorem Undone.contra [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectWith T) (ha : Acts S) (hg : S.firstTerm g)
+theorem Undone.contra [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectOn T g) (ha : Acts S) (hg : S.firstTerm g)
     (U : Undone r T g N) : False := by
   obtain ⟨q, hq⟩ := ha.proposer L.wf g
   have hqv := hq.voter L.wf
@@ -339,7 +339,7 @@ theorem live_freeIn [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectWith T) (C 
         (h.mono fun n h => h.1.ready q (L.wf.voters_parts g hq))
   obtain ⟨n₁, h1⟩ := h.and hc
   obtain ⟨n₂, h2⟩ := hr.given g
-  refine Undone.contra (N := max n₁ n₂) L hr C.acts hf ⟨?_, ?_, ?_, hg.1, hg.not_holds L.wf⟩
+  refine Undone.contra (N := max n₁ n₂) L (hr.on g) C.acts hf ⟨?_, ?_, ?_, hg.1, hg.not_holds L.wf⟩
   · intro n hn v hv
     obtain ⟨⟨h3, -⟩, h4⟩ := h1 n (by omega)
     exact ⟨h4 v hv, fun hvg => (h3.willed v hvg).1⟩
