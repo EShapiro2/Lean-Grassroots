@@ -309,7 +309,7 @@ theorem Did.commits [Finite Ag] (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries
   have hqt := U.asked_stays LL le_rfl h01 (p := p) (k := k) (a := a) (by rw [PRun.at, e0]; exact hq)
   rw [PRun.at, e1] at hqt
   obtain ⟨H, I, -, R⟩ := D.reach.facts wf
-  refine U.contra LL (fun κ N h1 h2 h3 => ?_) ha
+  refine U.contra LL (fun κ N h1 h1' h2 h3 => ?_) ha
   exfalso
   have h4 := h2 (max n₁ N) (le_max_right _ _)
   rw [(r.stopped hl _ (le_max_left _ _)).2, e1] at h4
@@ -335,6 +335,6 @@ theorem Did.commits [Finite Ag] (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries
             · exact D.still.no_send wf M D.reach D.wills _ _ _ h9
       all_goals split at c1 <;> simp at c1
     | _ => simp [PLabel.cls] at c1
-  · exact h5 (h1 g' rfl)
+  · exact h5 (h1' _ _ g' rfl)
 
 end Grassroots.IVMAT

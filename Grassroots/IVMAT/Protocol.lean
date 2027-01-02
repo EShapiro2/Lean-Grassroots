@@ -140,10 +140,6 @@ def IsAt (g : A) (s : PLoc Ag Atom Vol A) (e : Att Ag) (y : Ag) : Prop :=
 def cancelHead (g : A) (x : Ag) (k a : ℕ) (y : Ag) : PLoc Ag Atom Vol A :=
   toGuards S g x (.cancel x k g) ∪ {b | ∃ z ∈ S.voters g, z ≠ x ∧ z ≤ y ∧ b = .send (.abort ⟨x, k, a⟩) z}
 
-/-- The test of the vote no.  In 32623e3 the voter is not ready.  The text on the vote that waits for Udi's yes takes
-the test out, and then this definition goes. -/
-def VoteNoTest (g : A) (x : Ag) (s : PLoc Ag Atom Vol A) : Prop := ¬ IsReady S g x s
-
 /-- `Fires S x s l D N`: an implication of the rule `l` has a ground instance whose one agent is
 `x`, whose body holds in the local state `s` of `x`, and whose head removes `D` and adds `N`.  The
 implications are those of Figure 1 and of the paragraphs More implications and An act that creates an agent.
@@ -205,7 +201,7 @@ inductive Fires (x : Ag) (s : PLoc Ag Atom Vol A) :
   | voteYes {g e m} : x ∈ S.voters g → .line e g m ∈ s → IsReady S g x s → .busy e g (bindOf S g x e) ∉ s →
       IsFirst S g x s m →
       Fires x s (.voteYes e g) ∅ {.busy e g (bindOf S g x e), sendTo x (.yes e x) e.by_}
-  | voteNo {g e m} : x ∈ S.voters g → x ≠ e.by_ → .line e g m ∈ s → VoteNoTest S g x s →
+  | voteNo {g e m} : x ∈ S.voters g → x ≠ e.by_ → .line e g m ∈ s → ¬ IsReady S g x s →
       .busy e g (bindOf S g x e) ∉ s → IsFirst S g x s m →
       Fires x s (.voteNo e) {.line e g m} {.voted e g, .send (.no e x) e.by_}
   /-- Decide, the commit. -/

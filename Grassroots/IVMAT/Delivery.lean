@@ -322,11 +322,8 @@ theorem not_in_line [Finite Ag] (L : Live S M Δ r T) (x : Ag) : x ∉ T → ∀
         by_cases hr : IsReady S g x (r.at m x)
         · exact r.enabled_loc (l := .voteYes e g) hxT (hj m (by omega)) (.voteYes hx h1 hr (nobusy m hm) (first m hm)) rfl
             (by simp [Rule.cls, Ne.symm hxp])
-        · refine r.enabled_loc (l := .voteNo e) hxT (hj m (by omega))
-            (.voteNo hx hxp h1 hr (nobusy m hm) (first m hm)) rfl rfl ?_
-          rintro g' ⟨⟨k', h2⟩, h3⟩
-          obtain rfl := (I m).atts_fun _ _ _ ((I m).line_ok _ _ _ _ h2).1 ((I m).line_ok _ _ _ _ h1).1
-          exact hr h3)
+        · exact r.enabled_loc (l := .voteNo e) hxT (hj m (by omega))
+            (.voteNo hx hxp h1 hr (nobusy m hm) (first m hm)) rfl rfl)
     have h1 := hN m (by omega)
     have h1' := hN (m + 1) (by omega)
     have h2 := hb (m + 1) (by omega)

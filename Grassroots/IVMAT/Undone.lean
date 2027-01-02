@@ -20,7 +20,7 @@ variable {Ag Atom Vol A : Type} {S : Sys Ag Atom Vol A} [LinearOrder Ag] {M : Na
 voter of `g` stopped. -/
 structure Undone (r : PRun S) (T : Set Ag) (g : A) (N : ℕ) : Prop where
   ready : ∀ n ≥ N, ∀ v ∈ S.voters g, IsReady S g v (r.at n v)
-  given : ∀ n ≥ N, ∀ l, r.label n = some l → ¬ GivesUp S (r.state n).conf g l
+  given : ∀ n ≥ N, ∀ l, r.label n = some l → ¬ GivesUp g l
   nocommit : ∀ n ≥ N, ∀ x e, r.label n ≠ some (.loc x (.commit e g))
   free : ∀ v ∈ S.voters g, v ∉ T
   holds : ¬ Holds r T g
@@ -28,7 +28,19 @@ structure Undone (r : PRun S) (T : Set Ag) (g : A) (N : ℕ) : Prop where
 /-- "Hence in `r₁` no agent votes no on an attempt of `g`". -/
 theorem Undone.no_vote (L : Live S M Δ r T) (U : Undone r T g N) {n : ℕ} (hn : N ≤ n) {x : Ag} {e : Att Ag}
     (hl : r.label n = some (.loc x (.voteNo e))) {k : ℕ} (hk : .line e g k ∈ r.at n x) : False :=
-  U.given n hn _ hl ⟨⟨k, hk⟩, U.ready n hn x ((r.inv L n).line_ok _ _ _ _ hk).2.1⟩
+by
+  have I := r.inv L n
+  have h2 := U.ready n hn x (I.line_ok _ _ _ _ hk).2.1
+  have hs := r.step n _ hl
+  simp only [PRun.at] at hk h2
+  generalize r.state n = s at hk h2 hs I
+  generalize r.state (n + 1) = s' at hs
+  cases hs with
+  | loc _ hf =>
+    cases hf with
+    | voteNo _ _ h3 h4 =>
+      obtain rfl := I.atts_fun _ _ _ (I.line_ok _ _ _ _ hk).1 (I.line_ok _ _ _ _ h3).1
+      exact h4 h2
 
 /-- An attempt is decided by Decide or by Cancel. -/
 theorem dec_new (L : Live S M Δ r T) {n : ℕ} {e : Att Ag} (h : ¬ r.Dec n e) (h' : r.Dec (n + 1) e) :

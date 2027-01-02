@@ -17,14 +17,14 @@ variable {Ag Atom Vol A : Type} {S : Sys Ag Atom Vol A} [LinearOrder Ag]
 for an act with no guard that is not in `G`. -/
 def PLabel.In (S : Sys Ag Atom Vol A) (G : Set A) (c : PConf Ag Atom Vol A) : PLabel Ag Vol A → Prop
   | .communicate _ _ _ => True
-  | .loc x l => (∀ g, ¬ GivesUp S c g (.loc x l)) ∧ match l with
+  | .loc x l => (∀ g, ¬ GivesUp g (.loc x l)) ∧ match l with
     | .willing _ | .withdraw _ | .ask _ => False
     | .consent _ h => h ∈ G ∨ S.guards h ≠ ∅
     | _ => True
   | _ => False
 
 theorem PLabel.In.keeps {G : Set A} {c : PConf Ag Atom Vol A} {l : PLabel Ag Vol A} (h : l.In S G c) :
-    ∀ g, ¬ GivesUp S c g l := by
+    ∀ g, ¬ GivesUp g l := by
   cases l with
   | loc => exact h.1
   | communicate => exact fun _ h => h
@@ -255,7 +255,6 @@ theorem Still.enabled (h : Still S G s) (hw : s.wills = ∅) {κ : Cls Ag Vol A}
 theorem Still.near (h : Still S G s) (hw : s.wills = ∅) {r : PRun S} {n : ℕ} (hn : r.state n = s)
     (hl : r.label n = none) : r.NearCorrect ∅ where
   stops := ⟨0, fun _ _ _ _ _ _ => id⟩
-  given g := ⟨n, fun m hm l h => by rw [(r.stopped hl m hm).1] at h; exact absurd h (by simp)⟩
   ends _ _ _ h := by obtain ⟨_, _, h⟩ := h; exact h.elim
   fair κ N h1 h2 h3 _ := by
     have h4 := h3 (max n N) (le_max_right _ _)

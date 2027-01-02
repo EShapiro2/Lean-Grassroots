@@ -136,7 +136,7 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 
 ## Implementing Volition-Guarded Multiagent Atomic Transactions (IVMAT)
 
-Source: `EShapiro2/IVMAT`, commit `32623e3` of its branch `revision` (2027-01-02), which the Lean files name.  Its protocol is new: requests, and the votes one after another (decisions 235, 236, 238).  The Lean files are of its Sections 2 to 9 and its Appendix of proofs.  Two things wait for the text on the vote, which Udi has not yet approved: the definition of "the machines find each act", and the step from it to the two properties that item 2 of Theorem (Compilation) uses.  Udi has not yet approved the paper.  Lean: `Grassroots/IVMAT/`.
+Source: `EShapiro2/IVMAT`, commit `32623e3` of its branch `revision` (2027-01-02), which the Lean files name.  Its protocol is new: requests, and the votes one after another (decisions 235, 236, 238, 239).  The Lean files are of its Sections 2 to 9 and its Appendix of proofs.  Udi has not yet approved the paper.  Lean: `Grassroots/IVMAT/`.
 
 | Statement of the paper | Lean | State |
 |---|---|---|
@@ -186,10 +186,10 @@ Source: `EShapiro2/IVMAT`, commit `32623e3` of its branch `revision` (2027-01-02
 | Theorem (Compilation), item 1 | `Induces.lean`: `CStep.moves`; `InducedRun.lean`: `CRun.induces`, `CRun.induces_once` | proved |
 | Corollary (Cascade), its first sentence | `InducedRun.lean`: `cascade_isRun` | proved |
 | The correct runs of the compiled program | `CorrectRun.lean`: `CRun.Correct` | defined (decision 166) |
-| Two properties that the proof has from "the machines find each act in `r`" | `CRun.PutsUpEach`, `CRun.FindsAttempted` | defined (decision 238); that they follow is not in Lean |
+| "The machines find each act in `r`" | `CRun.FindsEach`; that the agent goal then puts up each act of a class that is enabled in a suffix: `CRun.FindsEach.puts_up` | defined; proved (decision 239) |
 | Lemma (Ready), items 1 and 2 | `Induces.lean`: `ready_at`; `CorrectRun.lean`: `ready_of` | proved |
-| Theorem (Compilation), item 2 | `CorrectRun.lean`: `compilation_of`; "Each act is given up finitely many times in `r`": `PRun.attempt_between`, `Ctx.given` | proved, from the two properties |
-| Theorem (Compilation) and Corollary (Cascade), of the contracts of the Calculus | `Cascade.lean`: `compilation_contracts`, `cascade_contracts` | proved, the second sentence of each from the two properties |
+| Theorem (Compilation), item 2 | `CorrectRun.lean`: `compilation_of`; "Each act is given up finitely many times in `r`": `PRun.attempt_between`, `Ctx.given` | proved |
+| Theorem (Compilation) and Corollary (Cascade), of the contracts of the Calculus | `Cascade.lean`: `compilation_contracts`, `cascade_contracts` | proved |
 | The order in which the dispatch takes the own acts (Section 8) | `OwnActs.lean`: `Order`, `Order.Rules` | defined (decision 168) |
 | Lemma (Inputs) | | not in Lean: it holds of the model by definition |
 | Lemma (Own Acts) | `Order.Correct.reads_msg`, `Order.Correct.reads_ans`, `Order.Correct.own_acts` | proved (decision 168) |
@@ -216,7 +216,7 @@ Source: `EShapiro2/SGLP`, commit `36b771d` of its branch `revision` (2026-12-31)
 | Section 3.3, the transactions Children befriend and Child unfriend | `Transactions.lean`: `comp`, `childrenBefriend`, `childUnfriend`; `childrenBefriend_carries`, `childUnfriend_carries`, `childrenBefriend_can`, `childUnfriend_can` | defined; the acts of the contract carry them out, and each can be taken when its conditions hold, proved |
 | Section 3.7, the transactions Allow, Disallow and Of age | `allow`, `disallow`, `ofAge`; `allow_carries`, `disallow_carries`, `ofAge_carries`, `allow_can`, `disallow_can`, `ofAge_can` | the same |
 | A run in which the statements have an instance: two children, their guardians, friends and groups, a retired child, and a child with a site | `Play.lean`: `exists_run`, `world_setting`; `Family.lean`: `children_family`, `children_retired`, `browsing_family` | proved |
-| Section 3.6, "By Corollary Cascade of that paper, each run of the program that it defines, in which the agents created are new, induces a run of the contract", and its next sentence | `Cascade.lean`: `children_cascade`, `children_voters` | proved, for voters that pass the check of that paper; Children has such voters; the next sentence from two properties of the run (decision 238) |
+| Section 3.6, "By Corollary Cascade of that paper, each run of the program that it defines, in which the agents created are new, induces a run of the contract", and its next sentence | `Cascade.lean`: `children_cascade`, `children_voters` | proved, for voters that pass the check of that paper; Children has such voters; and the next sentence |
 | The compiler and its voters, the simulation and the app | | not in Lean |
 
 ### The prohibitions of the clauses of Children

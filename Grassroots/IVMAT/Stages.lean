@@ -26,7 +26,7 @@ none of which gives up an act. -/
 def Exec (S : Sys Ag Atom Vol A) : PState Ag Atom Vol A → List (PLabel Ag Vol A × PState Ag Atom Vol A) →
     PState Ag Atom Vol A → Prop
   | s, [], s' => s = s'
-  | s, (l, t) :: L, s' => (PStep S s l t ∧ ∀ g, ¬ GivesUp S s.conf g l) ∧ Exec S t L s'
+  | s, (l, t) :: L, s' => (PStep S s l t ∧ ∀ g, ¬ GivesUp g l) ∧ Exec S t L s'
 
 theorem Exec.append {s t u : PState Ag Atom Vol A} {L L' : List (PLabel Ag Vol A × PState Ag Atom Vol A)}
     (h : Exec S s L t) (h' : Exec S t L' u) : Exec S s (L ++ L') u := by
@@ -47,7 +47,7 @@ theorem Goes.trans {s t u : PState Ag Atom Vol A} {as bs : List A} (h : Goes S s
   exact ⟨L ++ L', h1.append h2, by simp⟩
 
 theorem Goes.one {s t : PState Ag Atom Vol A} {l : PLabel Ag Vol A} (h : PStep S s l t)
-    (hk : ∀ g, ¬ GivesUp S s.conf g l := by exact fun _ => id) : Goes S s l.takes t := ⟨[(l, t)], ⟨⟨h, hk⟩, rfl⟩, by simp⟩
+    (hk : ∀ g, ¬ GivesUp g l := by exact fun _ => id) : Goes S s l.takes t := ⟨[(l, t)], ⟨⟨h, hk⟩, rfl⟩, by simp⟩
 
 theorem Goes.quietly {s t u : PState Ag Atom Vol A} {as : List A} (h : Goes S s [] t)
     (h' : Goes S t as u) : Goes S s as u := h.trans h'
@@ -121,7 +121,7 @@ theorem machs_step (h0 : U 0 = .initial) (hU : ∀ j, Exec S (U j) (segs j) (U (
 
 /-- No transition of the stages gives up an act. -/
 theorem machs_keeps (h0 : U 0 = .initial) (hU : ∀ j, Exec S (U j) (segs j) (U (j + 1))) (n : ℕ)
-    {l : PLabel Ag Vol A} (h : (machs segs n).lab = some l) : ∀ g, ¬ GivesUp S (machs segs n).cur.conf g l := by
+    {l : PLabel Ag Vol A} (h : (machs segs n).lab = some l) : ∀ g, ¬ GivesUp g l := by
   have ih := machs_exec h0 hU n
   generalize machs segs n = m at *
   obtain ⟨c, L, k⟩ := m

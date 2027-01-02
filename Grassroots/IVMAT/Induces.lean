@@ -37,7 +37,7 @@ theorem Fires.congr {x : Ag} {s s' D N : PLoc Ag Atom Vol A} {l : Rule Ag Vol A}
   have e13 : ∀ r g, PAtom.again r g ∈ s ↔ PAtom.again r g ∈ s' := fun r g => (e (.again r g) id).symm
   have ea : s.app = s'.app := by ext a; exact e0 a
   clear e
-  cases h <;> simp only [VoteNoTest, IsReady, IsFirst, IsAt, NoReq, Present, Knows, e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, ea] at * <;>
+  cases h <;> simp only [IsReady, IsFirst, IsAt, NoReq, Present, Knows, e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, ea] at * <;>
     first
     | (apply Fires.willing <;> assumption)
     | (apply Fires.willingReq <;> assumption)

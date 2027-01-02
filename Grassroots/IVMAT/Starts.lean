@@ -88,7 +88,7 @@ theorem Pre.trans (P : Pre S g p s L t) (P' : Pre S g p t L' u) : Pre S g p s (L
 theorem Pre.of {c c' : PConf Ag Atom Vol A} {w : Set (Ag × PVol Ag Vol A)} {l : PLabel Ag Vol A} (wf : S.WF)
     (h : PReach S ⟨c, ∅⟩) (O : Only S g p c) (nd : NoDue c) (E : Exec S ⟨c, ∅⟩ L ⟨c, w⟩) (hL : Seg.takes L = [])
     {w' : Set (Ag × PVol Ag Vol A)} (hs : PStep S ⟨c, w⟩ l ⟨c', w'⟩) (hw : w' = ∅) (hl : l.Of S g p c)
-    (ht : l.takes = []) (hk : ∀ g, ¬ GivesUp S c g l := by exact fun _ => id)
+    (ht : l.takes = []) (hk : ∀ g, ¬ GivesUp g l := by exact fun _ => id)
     (happ : ∀ x a, .app a ∈ c' x ↔ .app a ∈ c x := by simp)
     (keep : ∀ x b, (∀ μ y, b ≠ .send μ y) → (∀ k, b ≠ .count k) → b ∈ c x → b ∈ c' x)
     (join : ∀ x, .joined ∈ c' x → .joined ∈ c x ∨ x ∈ S.created g) :

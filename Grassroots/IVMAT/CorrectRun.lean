@@ -465,21 +465,43 @@ theorem Ctx.own_class (C : Ctx S M r) {κ : Cls Ag Vol A} {x : Ag} {N : ℕ}
     exact ⟨.loc x l, ⟨.loc (h4 n (by omega)) h7 h8, h3 n (by omega) hp l D N h8 h6⟩, h6⟩
   exact ⟨n, by omega, h6⟩
 
-/-- The agent goals put up each own act of a class that is enabled in every state of a suffix, from some step on.  The
-theorem below has it of the machines that find each act.
-Difference: representation.  Decision 238. -/
-def CRun.PutsUpEach (r : CRun P) : Prop :=
-  ∀ x κ N, (∀ n ≥ N, EnabledApart S ∅ κ (tau P (r.state n))) →
-    Ev fun n => r.Step n x → ∀ l D N, Fires S x (r.state n x).st l D N → Rule.cls x l = some κ →
-      PutsUp P x (r.state n x) l
-
-/-- An act of two voters or more "that is attempted infinitely often in `r` is found from some configuration on". -/
-def CRun.FindsAttempted (r : CRun P) : Prop :=
-  ∀ x g, S.Shared g → (∀ m, ∃ n ≥ m, ∃ k, r.label n = some (.loc x (.attempt k g))) →
+/-- "The machines *find each act* in `r` if the following holds of each act that is of the machine or has two voters or
+more.  If the liveness class of its Ask or of a request of it is enabled in every state of a suffix of `τ(r)`, or its
+proposer attempts it infinitely often in `r`, then it is found in every configuration of a suffix of `r`."  It is found at
+the proposer `x`.
+Difference: none.  Decision 239. -/
+def CRun.FindsEach (r : CRun P) : Prop :=
+  ∀ x g, g ∈ P.mach ∨ S.Shared g →
+    ((∃ κ N, (κ = .ask x g ∨ ∃ k, κ = .request x k g) ∧ ∀ n ≥ N, EnabledApart S ∅ κ (tau P (r.state n))) ∨
+      ∀ m, ∃ n ≥ m, ∃ k, r.label n = some (.loc x (.attempt k g))) →
     Ev fun n => g ∈ (r.state n x).found
 
+/-- "The agent goal puts it up, unless it is Ask of an act of the machine, or the first or the next attempt of an act with
+two voters or more, that is not found.  If the class is of Ask of an act of the machine, or of a request of an act with two
+voters or more, the act is found at all steps but finitely many, since the machines find each act in `r`." -/
+theorem CRun.FindsEach.puts_up {r : CRun P} (h : r.FindsEach) {x : Ag} {κ : Cls Ag Vol A} {N : ℕ}
+    (hκ : ∀ n ≥ N, EnabledApart S ∅ κ (tau P (r.state n))) :
+    Ev fun n => ∀ l, Rule.cls x l = some κ → PutsUp P x (r.state n x) l := by
+  have key : ∀ g, (g ∈ P.mach ∨ S.Shared g) → (κ = .ask x g ∨ ∃ k, κ = .request x k g) →
+      Ev fun n => g ∈ (r.state n x).found := fun g hg e => h x g hg (.inl ⟨κ, N, e, hκ⟩)
+  have all : ∀ g, (κ = .ask x g ∨ ∃ k, κ = .request x k g) →
+      Ev fun n => (g ∈ P.mach ∨ S.Shared g) → g ∈ (r.state n x).found := fun g e => by
+    by_cases hg : g ∈ P.mach ∨ S.Shared g
+    · exact (key g hg e).mono fun n h _ => h
+    · exact ⟨0, fun n _ h => absurd h hg⟩
+  by_cases e : ∃ g, κ = .ask x g ∨ ∃ k, κ = .request x k g
+  · obtain ⟨g, e⟩ := e
+    refine (all g e).mono fun n h1 l h2 => ?_
+    cases l <;> simp only [PutsUp, Rule.cls, Option.some.injEq, reduceCtorEq] at h2 ⊢
+    · subst h2; simp at e; subst e; exact fun h => h1 (.inl h)
+    · subst h2; simp at e; subst e; exact fun h _ => h1 (.inr h)
+  · refine ⟨0, fun n _ l h2 => ?_⟩
+    cases l <;> simp only [PutsUp, Rule.cls, Option.some.injEq, reduceCtorEq] at h2 ⊢
+    · exact absurd ⟨_, .inl h2.symm⟩ e
+    · exact absurd ⟨_, .inr ⟨_, h2.symm⟩⟩ e
+
 /-- Each liveness class that is enabled in every state of a suffix is taken in it. -/
-theorem Ctx.taken (C : Ctx S M r) (hu : r.PutsUpEach) {κ : Cls Ag Vol A} {N : ℕ}
+theorem Ctx.taken (C : Ctx S M r) (hu : r.FindsEach) {κ : Cls Ag Vol A} {N : ℕ}
     (h : ∀ n ≥ N, EnabledApart S ∅ κ (tau P (r.state n))) :
     ∃ n ≥ N, ∃ l, r.label n = some l ∧ l.cls S = some κ := by
   cases κ with
@@ -489,7 +511,8 @@ theorem Ctx.taken (C : Ctx S M r) (hu : r.PutsUpEach) {κ : Cls Ag Vol A} {N : �
   | meet x q => exact C.meets h
   | comm x μ y => exact C.communicates (h N le_rfl)
   | _ x =>
-    refine C.own_class (x := x) h ?_ (by simp) (hu x _ N h)
+    refine C.own_class (x := x) h ?_ (by simp)
+      ((hu.puts_up h).mono fun n h _ l _ _ _ e => h l e)
     intro l y h; cases l <;> simp [Rule.cls] at h <;> first | exact ⟨h.1, rfl⟩ | (split at h <;> simp at h <;> exact ⟨h.1, rfl⟩)
 
 /-- "Each request is given up at most once": between two transitions by which `x` gives up an act, `x` attempts it. -/
@@ -578,7 +601,7 @@ theorem CRun.puts_up (r : CRun P) {n : ℕ} {x : Ag} {l : Rule Ag Vol A} (hl : r
   | _ => simp at hl
 
 /-- "Each act is given up finitely many times in `r`." -/
-theorem Ctx.given [Finite Ag] (C : Ctx S M r) (hf : r.FindsAttempted) (g : A) :
+theorem Ctx.given [Finite Ag] (C : Ctx S M r) (hf : r.FindsEach) (g : A) :
     Ev fun n => ∀ x k, (r.induces C.wf M C.new).label n ≠ some (.loc x (.giveUp k g)) := by
   have tr : ∀ k l, (r.induces C.wf M C.new).label k = some l → ∃ m ≥ k, r.label m = some l := by
     intro k l hl
@@ -601,7 +624,7 @@ theorem Ctx.given [Finite Ag] (C : Ctx S M r) (hf : r.FindsAttempted) (g : A) :
       obtain ⟨m, hm, h⟩ := tr n _ h
       exact ⟨m, by omega, k, h⟩
     obtain ⟨m, -, k, h⟩ := up 0
-    obtain ⟨N, h1⟩ := hf x g (r.puts_up h rfl).1 fun N => by
+    obtain ⟨N, h1⟩ := hf x g (.inr (r.puts_up h rfl).1) <| .inr fun N => by
       obtain ⟨n₁, hn₁, k₁, h1⟩ := inf N
       obtain ⟨n₂, hn₂, k₂, h2⟩ := inf (n₁ + 1)
       obtain ⟨n, hn, k, h3⟩ := PRun.attempt_between C.wf _ (by omega) h1 h2
@@ -611,39 +634,24 @@ theorem Ctx.given [Finite Ag] (C : Ctx S M r) (hf : r.FindsAttempted) (g : A) :
     exact (r.puts_up h rfl).2 (h1 m hm)
   exact (Ev.all (s := Set.univ) Set.finite_univ fun x _ => one x).mono fun n h x => h x trivial
 
-/-- Theorem (Compilation), item 2, for a correct run whose agent goals put up each act of a class that is enabled in a
-suffix, and in which an act that is attempted infinitely often is found. -/
+/-- Theorem (Compilation), item 2: "If also `r` is correct, and the machines find each act in `r`, then `τ(r)` is a correct
+run of `M(𝒢)` over `P`."  Here of any contract `M(𝒢)` with the properties `wf`. -/
 theorem compilation_of [Finite Ag] (wf : S.WF) (M : Names S) (r : CRun P) (hn : r.CreatesNew) (hc : r.Correct)
-    (hu : r.PutsUpEach) (hf : r.FindsAttempted) : (r.induces wf M hn).CorrectWith ∅ := by
+    (hf : r.FindsEach) : (r.induces wf M hn).CorrectWith ∅ := by
   have C : Ctx S M r := ⟨wf, hn, hc⟩
-  have give : ∀ n l, (r.induces wf M hn).label n = some l → ∀ g, GivesUp S ((r.induces wf M hn).state n).conf g l →
-      ∃ x k, l = .loc x (.giveUp k g) := by
-    intro n l hl g hg
-    have hs := (r.induces wf M hn).step _ _ hl
+  have give : ∀ (l : PLabel Ag Vol A) g, GivesUp g l → ∃ x k, l = .loc x (.giveUp k g) := by
+    intro l g hg
     cases l with
-    | loc x l =>
-      cases l <;> simp [GivesUp] at hg
-      · exact ⟨_, _, by rw [hg]⟩
-      · obtain ⟨⟨m, h1⟩, h2⟩ := hg
-        have I := ((r.induces wf M hn).facts wf n).1
-        generalize r.induces wf M hn = R at *
-        generalize R.state n = s at *
-        generalize R.state (n + 1) = s' at *
-        cases hs with
-        | loc _ hf =>
-          cases hf with
-          | voteNo h3 h4 h5 h6 =>
-            have := I.atts_fun _ _ _ (I.line_ok _ _ _ _ h1).1 (I.line_ok _ _ _ _ h5).1
-            subst this; exact absurd h2 h6
+    | loc x l => cases l <;> simp [GivesUp] at hg; exact ⟨_, _, by rw [hg]⟩
     | _ => exact absurd hg id
   refine ⟨⟨0, fun _ _ _ _ _ _ => id⟩, fun κ N h1 h2 => ?_, fun g => ?_, fun _ _ _ ⟨_, _, h⟩ => h.elim⟩
-  · refine (C.fair_of (Q := fun _ => True) (fun κ N _ h => C.taken hu h) trivial h1 fun n hn' l hl hl' => ?_).elim
+  · refine (C.fair_of (Q := fun _ => True) (fun κ N _ h => C.taken hf h) trivial h1 fun n hn' l hl hl' => ?_).elim
     refine h2 n hn' l hl ⟨hl', fun g hg => ?_⟩
-    obtain ⟨x, k, rfl⟩ := give n l hl g hg
+    obtain ⟨x, k, rfl⟩ := give l g hg
     cases hl'
   · obtain ⟨N, h⟩ := C.given hf g
     refine ⟨N, fun n hn' l hl hg => ?_⟩
-    obtain ⟨x, k, rfl⟩ := give n l hl g hg
+    obtain ⟨x, k, rfl⟩ := give l g hg
     exact h n hn' x k hl
 
 end Run

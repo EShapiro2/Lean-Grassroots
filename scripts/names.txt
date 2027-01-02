@@ -43,8 +43,8 @@ IVMAT | prop:logs | 2 | eventual_consistency_state |
 IVMAT | lem:ready-at | 1 | ready_at | Lean has a model of the agent goal, by the acts of the protocol, and not its GLP program
 IVMAT | lem:ready-at | 2 | ready_of | Lean has a model of the agent goal, by the acts of the protocol, and not its GLP program
 IVMAT | lem:own | | Order.Correct.reads_msg, Order.Correct.reads_ans, Order.Correct.own_acts | Lean has a model of the agent goal, by the acts of the protocol, and not its GLP program; it assumes that the merge is fair
-IVMAT | thm:compilation | | compilation_contracts | Lean has a model of the agent goal, by the acts of the protocol, and not its GLP program; it assumes that the merge is fair; it has two properties of the run in place of "the machines find each act"
-IVMAT | cor:cascade | | cascade_contracts | Lean has a model of the agent goal, by the acts of the protocol, and not its GLP program; it assumes that the merge is fair; it has two properties of the run in place of "the machines find each act"
+IVMAT | thm:compilation | | compilation_contracts | Lean has a model of the agent goal, by the acts of the protocol, and not its GLP program; it assumes that the merge is fair
+IVMAT | cor:cascade | | cascade_contracts | Lean has a model of the agent goal, by the acts of the protocol, and not its GLP program; it assumes that the merge is fair
 CSSN | lem:parenting-mutuality | | mutuality |
 CSSN | prop:child-safety | 1 | comes_to_know |
 CSSN | prop:child-safety | 2 | befriends |

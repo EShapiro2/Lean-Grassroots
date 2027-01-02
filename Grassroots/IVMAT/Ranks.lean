@@ -124,7 +124,7 @@ theorem pairs_finite [Finite Ag] (wf : S.WF) (r : PRun S) (n : ℕ) :
 /-- What the proof uses of a correct run: "each act is given up in it finitely many times". -/
 structure Given (S : Sys Ag Atom Vol A) (r : PRun S) : Prop where
   wf : S.WF
-  given : ∀ g, ∃ N, ∀ n ≥ N, ∀ l, r.label n = some l → ¬ GivesUp S (r.state n).conf g l
+  given : ∀ g, ∃ N, ∀ n ≥ N, ∀ l, r.label n = some l → ¬ GivesUp g l
 
 theorem Given.inv (L : Given S r) (n : ℕ) : Inv S (r.state n).conf (r.hist n) := (r.facts L.wf n).1
 theorem Given.msgs (L : Given S r) (n : ℕ) : Msgs S (r.state n).conf (r.hist n) := (r.facts L.wf n).2

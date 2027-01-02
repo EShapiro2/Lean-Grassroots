@@ -239,7 +239,7 @@ theorem ready_att (L : Given S r) (n : ℕ) : ∀ x e y, .recd (.ready e y) ∈ 
 /-- "Let an attempt of it end by Decide with the abort, for a vote no that was cast in `r′`.  Its voter was then not
 ready, so it is not ready later, and does not answer.  So the request has no later attempt." -/
 theorem last_attempt (L : Given S r) {g : A} (h : ∀ n ≥ N, Past r 3 n)
-    (hg : ∀ n ≥ N, ∀ l, r.label n = some l → ¬ GivesUp S (r.state n).conf g l) {n₁ : ℕ} (hn₁ : N ≤ n₁) {e : Att Ag}
+    {n₁ : ℕ} (hn₁ : N ≤ n₁) {e : Att Ag}
     (h1 : (e, g) ∈ (r.hist (n₁ + 1)).atts) (h0 : (e, g) ∉ (r.hist n₁).atts) :
     ∀ n ≥ n₁ + 1, ∀ e', e'.by_ = e.by_ → e'.num = e.num → (e', g) ∈ (r.hist (n + 1)).atts → (e', g) ∈ (r.hist n).atts := by
   have hfun : ∀ n g', (e, g') ∈ (r.hist n).atts → g' = g := fun n g' h2 =>
@@ -272,9 +272,7 @@ theorem last_attempt (L : Given S r) {g : A} (h : ∀ n ≥ N, Past r 3 n)
           · rcases r.gain h3.1 h2 id with ⟨μ, w, -, e', -⟩ | ⟨l, D, N', hl, hf, hN, -⟩
             · exact absurd e' (by simp)
             · cases hf <;> simp [toGuards, cancelHead, eq_sendTo] at hN
-              case voteNo h4 _ _ _ =>
-                obtain ⟨rfl, rfl⟩ := hN
-                exact fun h5 => hg n (by omega) _ hl ⟨⟨_, h4⟩, h5⟩
+              case voteNo h4 _ _ => obtain ⟨rfl, rfl⟩ := hN; exact h4
           · rcases r.gain h3.2 h2 id with ⟨μ, w, -, e', -⟩ | ⟨l, D, N', hl, hf, hN, -⟩
             · exact absurd e' (by simp)
             · cases hf <;> simp [toGuards, cancelHead, eq_sendTo] at hN
@@ -349,15 +347,14 @@ theorem past_steady [Finite Ag] (L : Given S r) (h : Ev (Past r 3)) : Ev fun n =
   have key := Ev.all hF (P := fun q n => ∀ e : Att Ag, e.by_ = q.1 → e.num = q.2.1 →
       (e, q.2.2) ∈ (r.hist (n + 1)).atts → (e, q.2.2) ∈ (r.hist n).atts) (by
     rintro ⟨p, k, g⟩ -
-    obtain ⟨N₁, hg⟩ := L.given g
     by_contra hno
-    obtain ⟨n₁, hn₁, e, h1, h2, h3, h4⟩ : ∃ n ≥ max N N₁, ∃ e : Att Ag, e.by_ = p ∧ e.num = k ∧
+    obtain ⟨n₁, hn₁, e, h1, h2, h3, h4⟩ : ∃ n ≥ N, ∃ e : Att Ag, e.by_ = p ∧ e.num = k ∧
         (e, g) ∈ (r.hist (n + 1)).atts ∧ (e, g) ∉ (r.hist n).atts := by
       by_contra h1
       push Not at h1
       exact hno ⟨_, h1⟩
     refine hno ⟨n₁ + 1, fun n hn e' h5 h6 => ?_⟩
-    exact last_attempt L (N := max N N₁) (fun n hn => h n (by omega)) (fun n hn => hg n (by omega)) hn₁ h3 h4 n hn e'
+    exact last_attempt L h hn₁ h3 h4 n hn e'
       (h5.trans h1.symm) (h6.trans h2.symm))
   refine (key.and ⟨N, fun n hn => And.intro (h n hn) hn⟩).mono ?_
   rintro n ⟨h1, h2, hn⟩

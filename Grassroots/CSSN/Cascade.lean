@@ -16,16 +16,15 @@ variable {Ag : Type} {W : World TS Ag} {P : Set Ag}
 /-- Section 3.6, of Children: "By Corollary Cascade of that paper, each run of the program that it defines, in which
 the agents created are new, induces a run of the contract.  A correct run induces a correct run if each approval
 question is answered or decided, and the machines find each act."  The voters pass the check of that paper, `h`.  Since
-IVMAT 32623e3 the corollary has no condition on the questions, and the condition on the machines is here as in
-`cascade_contracts`.
-Decisions 199, 238. -/
+IVMAT 32623e3 the corollary has no condition on the questions.
+Decisions 199, 239. -/
 theorem children_cascade [Finite P] [LinearOrder P] (hS : Setting W children.set) (Ch : Choice W children.set P)
     {Δ : P → Set (GAtom Ag)} (h : PassCheck Ch.voters Δ) {D : Dispatch (sysOf W children.set P Ch.rules)}
     (r : CRun D) (σ : Order r) (hn : r.CreatesNew) :
     ∃ R : PRun (sysOf W children.set P Ch.rules),
       (∀ k s, once (fun n => tau D (r.state n)) k = some s → R.state k = s) ∧
       (sysOf W children.set P Ch.rules).IsRun (induced R) (inducedLab R) ∧
-      (σ.Rules → r.PutsUpEach → r.FindsAttempted →
+      (σ.Rules → r.FindsEach →
         (sysOf W children.set P Ch.rules).CorrectFor (induced R) (inducedLab R) Set.univ) := by
   obtain ⟨h1, h2⟩ := the_check hS Ch.rules h Ch.parts
   exact cascade_contracts hS ((Set.finite_singleton _).insert _) Ch h1 h2 r σ hn

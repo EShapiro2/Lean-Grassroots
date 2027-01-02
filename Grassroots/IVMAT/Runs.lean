@@ -34,9 +34,9 @@ inductive Cls (Ag Vol A : Type)
   | request (x : Ag) (k : ℕ) (g : A)
   | clear (x : Ag) (μ : Msg Ag A)
 
-/-- The act of a class of item 2, of item 3 or of item 6. -/
+/-- The act of a class of item 2 or of item 6. -/
 def Cls.act : Cls Ag Vol A → Option A
-  | .ask _ g | .consent _ _ g | .request _ _ g => some g
+  | .ask _ g | .request _ _ g => some g
   | _ => none
 
 section
@@ -72,12 +72,9 @@ def PLabel.cls (S : Sys Ag Atom Vol A) : PLabel Ag Vol A → Option (Cls Ag Vol 
   | .communicate x μ y => some (.comm x μ y)
   | .loc x l => l.cls x
 
-/-- The transitions by which an agent gives up the act `g`: of a proposer, by Cancel with no test; and of a voter that is
-ready, by the vote no.  The second is of the text on the vote that waits for Udi's yes; in 32623e3 no voter that is ready
-votes no. -/
-def GivesUp (S : Sys Ag Atom Vol A) (c : PConf Ag Atom Vol A) (g : A) : PLabel Ag Vol A → Prop
+/-- The transitions by which an agent gives up the act `g`: by Cancel with no test. -/
+def GivesUp (g : A) : PLabel Ag Vol A → Prop
   | .loc _ (.giveUp _ g') => g' = g
-  | .loc x (.voteNo e) => (∃ m, .line e g m ∈ c x) ∧ IsReady S g x (c x)
   | _ => False
 
 /-- "A transition of `M(𝒢)` over `P` by Will or by Unwill of `(x, i)` is of the agent `x`, and a
@@ -106,55 +103,54 @@ structure PRun where
 
 /-- "The transitions that take equivalent acts, other than those by which an agent gives up an act, are a liveness
 class." -/
-def InCls (κ : Cls Ag Vol A) (s : PState Ag Atom Vol A) (l : PLabel Ag Vol A) : Prop :=
-  l.cls S = some κ ∧ ∀ g, ¬ GivesUp S s.conf g l
+def InCls (κ : Cls Ag Vol A) (l : PLabel Ag Vol A) : Prop :=
+  l.cls S = some κ ∧ ∀ g, ¬ GivesUp g l
 
 /-- "A liveness class is enabled apart from `S` in a state if a transition of the class that is of
 no agent of `S` may be taken in it."  The set `S` of the paper is here `T`. -/
 def EnabledApart (T : Set Ag) (κ : Cls Ag Vol A) (s : PState Ag Atom Vol A) : Prop :=
-  ∃ l s', InCls S κ s l ∧ PStep S s l s' ∧ ∀ x ∈ l.agents S, x ∉ T
+  ∃ l s', InCls S κ l ∧ PStep S s l s' ∧ ∀ x ∈ l.agents S, x ∉ T
 
 variable {S}
 
 /-- The local state of an agent in a state of a run. -/
 abbrev PRun.at (r : PRun S) (n : ℕ) (x : Ag) : PLoc Ag Atom Vol A := (r.state n).conf x
 
-/-- "correct with `S` stopped" (Definition Correct with Stopped Agents), with the third exception of item 1, the class of
-item 3, which a7e0c72 adds.  So a run that is correct by 32623e3 is correct here. -/
+/-- "correct with `S` stopped" (Definition Correct with Stopped Agents).  Difference: none.  Decision 239. -/
 structure PRun.CorrectWith (r : PRun S) (T : Set Ag) : Prop where
   stops : ∃ N, ∀ n ≥ N, ∀ l, r.label n = some l → ∀ x ∈ l.agents S, x ∉ T
   /-- "it has no suffix in every state of which some liveness class is enabled apart from `S` and in which no transition
   of that class is taken, other than a class of item 2 or of item 6 of Definition (Equivalent Acts), of an act with a voter
-  in `S`"; here also a class of item 3.  Difference: widening.  Decision 236. -/
+  in `S`". -/
   fair : ∀ κ N, (∀ n ≥ N, EnabledApart S T κ (r.state n)) →
-    (∀ n ≥ N, ∀ l, r.label n = some l → ¬ InCls S κ (r.state n) l) → ∃ g, κ.act = some g ∧ ∃ v ∈ S.voters g, v ∈ T
+    (∀ n ≥ N, ∀ l, r.label n = some l → ¬ InCls S κ l) → ∃ g, κ.act = some g ∧ ∃ v ∈ S.voters g, v ∈ T
   /-- "each act is given up in it finitely many times" -/
-  given : ∀ g, ∃ N, ∀ n ≥ N, ∀ l, r.label n = some l → ¬ GivesUp S (r.state n).conf g l
+  given : ∀ g, ∃ N, ∀ n ≥ N, ∀ l, r.label n = some l → ¬ GivesUp g l
   /-- "each attempt of an act with a voter in `S`, by an agent that is not in `S`, ends" -/
   ends : ∀ e g, e.by_ ∉ T → (∃ v ∈ S.voters g, v ∈ T) → ∀ n y, .sent e y ∈ r.at n e.by_ →
     .asked e.num e.try_ g ∈ r.at n e.by_ → ∃ m ≥ n, ∀ z, .sent e z ∉ r.at m e.by_
 
 /-- What the proof of Lemma (Termination) uses of a run that is correct with `T` stopped: no class of Ask or of
-Consent, which Section 9 needs. -/
+Consent, which Section 9 needs, and not that each act is given up finitely many times. -/
 structure PRun.NearCorrect (r : PRun S) (T : Set Ag) : Prop where
   stops : ∃ N, ∀ n ≥ N, ∀ l, r.label n = some l → ∀ x ∈ l.agents S, x ∉ T
   fair : ∀ κ N, (∀ x g, κ ≠ .ask x g) → (∀ x e g, κ ≠ .consent x e g) → (∀ n ≥ N, EnabledApart S T κ (r.state n)) →
-    (∀ n ≥ N, ∀ l, r.label n = some l → ¬ InCls S κ (r.state n) l) → ∃ g, κ.act = some g ∧ ∃ v ∈ S.voters g, v ∈ T
-  given : ∀ g, ∃ N, ∀ n ≥ N, ∀ l, r.label n = some l → ¬ GivesUp S (r.state n).conf g l
+    (∀ n ≥ N, ∀ l, r.label n = some l → ¬ InCls S κ l) → ∃ g, κ.act = some g ∧ ∃ v ∈ S.voters g, v ∈ T
   ends : ∀ e g, e.by_ ∉ T → (∃ v ∈ S.voters g, v ∈ T) → ∀ n y, .sent e y ∈ r.at n e.by_ →
     .asked e.num e.try_ g ∈ r.at n e.by_ → ∃ m ≥ n, ∀ z, .sent e z ∉ r.at m e.by_
 
 theorem PRun.CorrectWith.near {r : PRun S} {T : Set Ag} (h : r.CorrectWith T) : r.NearCorrect T :=
-  ⟨h.stops, fun κ N _ _ h1 h2 => h.fair κ N h1 h2, h.given, h.ends⟩
+  ⟨h.stops, fun κ N _ _ h1 h2 => h.fair κ N h1 h2, h.ends⟩
 
 /-- Each liveness class of no act, or of the act `g`, has what a correct run has: what the proof of Proposition
 (Liveness in a Run with Stopped Agents) uses for `g`. -/
 def PRun.CorrectOn (r : PRun S) (T : Set Ag) (g : A) : Prop :=
-  ∀ κ N, (∀ g', κ.act = some g' → g' = g) → (∀ n ≥ N, EnabledApart S T κ (r.state n)) →
-    (∀ n ≥ N, ∀ l, r.label n = some l → ¬ InCls S κ (r.state n) l) → ∃ g, κ.act = some g ∧ ∃ v ∈ S.voters g, v ∈ T
+  ∀ κ N, (∀ g', κ.act = some g' → g' = g) → (∀ x e g', κ = .consent x e g' → g' = g) →
+    (∀ n ≥ N, EnabledApart S T κ (r.state n)) →
+    (∀ n ≥ N, ∀ l, r.label n = some l → ¬ InCls S κ l) → ∃ g, κ.act = some g ∧ ∃ v ∈ S.voters g, v ∈ T
 
 theorem PRun.CorrectWith.on {r : PRun S} {T : Set Ag} (h : r.CorrectWith T) (g : A) : r.CorrectOn T g :=
-  fun κ N _ => h.fair κ N
+  fun κ N _ _ => h.fair κ N
 
 theorem PRun.reach (r : PRun S) (n : ℕ) : PReach S (r.state n) := by
   induction n with
@@ -168,11 +164,11 @@ theorem PRun.reach (r : PRun S) (n : ℕ) : PReach S (r.state n) := by
 transition of the class. -/
 theorem PRun.leads_of {r : PRun S} {T : Set Ag} (κ : Cls Ag Vol A)
     (hr : ∀ N, (∀ n ≥ N, EnabledApart S T κ (r.state n)) →
-      ¬ ∀ n ≥ N, ∀ l, r.label n = some l → ¬ InCls S κ (r.state n) l)
+      ¬ ∀ n ≥ N, ∀ l, r.label n = some l → ¬ InCls S κ l)
     (P : ℕ → Prop) {n : ℕ} (h0 : P n)
-    (hst : ∀ m ≥ n, P m → (∀ l, r.label m = some l → ¬ InCls S κ (r.state m) l) → P (m + 1))
+    (hst : ∀ m ≥ n, P m → (∀ l, r.label m = some l → ¬ InCls S κ l) → P (m + 1))
     (hen : ∀ m ≥ n, P m → EnabledApart S T κ (r.state m)) :
-    ∃ m ≥ n, P m ∧ ∃ l, r.label m = some l ∧ InCls S κ (r.state m) l := by
+    ∃ m ≥ n, P m ∧ ∃ l, r.label m = some l ∧ InCls S κ l := by
   by_contra hno
   push Not at hno
   have hP : ∀ m ≥ n, P m := by
@@ -184,24 +180,25 @@ theorem PRun.leads_of {r : PRun S} {T : Set Ag} (κ : Cls Ag Vol A)
 
 theorem PRun.NearCorrect.leads {r : PRun S} {T : Set Ag} (hr : r.NearCorrect T) (κ : Cls Ag Vol A)
     (P : ℕ → Prop) {n : ℕ} (h0 : P n)
-    (hst : ∀ m ≥ n, P m → (∀ l, r.label m = some l → ¬ InCls S κ (r.state m) l) → P (m + 1))
+    (hst : ∀ m ≥ n, P m → (∀ l, r.label m = some l → ¬ InCls S κ l) → P (m + 1))
     (hen : ∀ m ≥ n, P m → EnabledApart S T κ (r.state m))
     (hκ : (∀ x g, κ ≠ .ask x g) ∧ ∀ x e g, κ ≠ .consent x e g := by simp)
     (ha : ∀ g, κ.act = some g → ∀ v ∈ S.voters g, v ∉ T := by simp [Cls.act]) :
-    ∃ m ≥ n, P m ∧ ∃ l, r.label m = some l ∧ InCls S κ (r.state m) l :=
+    ∃ m ≥ n, P m ∧ ∃ l, r.label m = some l ∧ InCls S κ l :=
   r.leads_of κ (fun N h1 h2 => by
     obtain ⟨g, h3, v, h4, h5⟩ := hr.fair κ N hκ.1 hκ.2 h1 h2
     exact ha g h3 v h4 h5) P h0 hst hen
 
 theorem PRun.CorrectOn.leads {r : PRun S} {T : Set Ag} {g₀ : A} (hr : r.CorrectOn T g₀) (κ : Cls Ag Vol A)
     (P : ℕ → Prop) {n : ℕ} (h0 : P n)
-    (hst : ∀ m ≥ n, P m → (∀ l, r.label m = some l → ¬ InCls S κ (r.state m) l) → P (m + 1))
+    (hst : ∀ m ≥ n, P m → (∀ l, r.label m = some l → ¬ InCls S κ l) → P (m + 1))
     (hen : ∀ m ≥ n, P m → EnabledApart S T κ (r.state m))
     (ha : ∀ g, κ.act = some g → ∀ v ∈ S.voters g, v ∉ T := by simp [Cls.act])
-    (hκ : ∀ g', κ.act = some g' → g' = g₀ := by simp [Cls.act]) :
-    ∃ m ≥ n, P m ∧ ∃ l, r.label m = some l ∧ InCls S κ (r.state m) l :=
+    (hκ : ∀ g', κ.act = some g' → g' = g₀ := by simp [Cls.act])
+    (hκ' : ∀ x e g', κ = .consent x e g' → g' = g₀ := by intro _ _ _ h; cases h <;> rfl) :
+    ∃ m ≥ n, P m ∧ ∃ l, r.label m = some l ∧ InCls S κ l :=
   r.leads_of κ (fun N h1 h2 => by
-    obtain ⟨g, h3, v, h4, h5⟩ := hr κ N hκ h1 h2
+    obtain ⟨g, h3, v, h4, h5⟩ := hr κ N hκ hκ' h1 h2
     exact ha g h3 v h4 h5) P h0 hst hen
 
 /-! ## What a transition removes and adds -/
@@ -375,7 +372,7 @@ theorem PRun.at_loc (r : PRun S) {n : ℕ} {x : Ag} {l : Rule Ag Vol A}
 theorem PRun.enabled_loc (r : PRun S) {T : Set Ag} {n : ℕ} {x : Ag} {l : Rule Ag Vol A}
     {D N : PLoc Ag Atom Vol A} (hx : x ∉ T) (hj : .joined ∈ r.at n x)
     (hf : Fires S x (r.at n x) l D N) (hv : l.vol x = none) {κ : Cls Ag Vol A} (hκ : l.cls x = some κ)
-    (hg : ∀ g, ¬ GivesUp S (r.state n).conf g (.loc x l) := by intro g h; exact h) :
+    (hg : ∀ g, ¬ GivesUp g (.loc x l) := by intro g h; exact h) :
     EnabledApart S T κ (r.state n) :=
   ⟨.loc x l, _, ⟨hκ, hg⟩, PStep.loc (c := (r.state n).conf) (w := (r.state n).wills) hj hf
     (by simp [hv]), by rintro z rfl; exact hx⟩

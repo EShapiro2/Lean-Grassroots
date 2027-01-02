@@ -97,7 +97,6 @@ theorem Undone.no_first [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectOn T g)
           intro m₁ hm₁ _
           exact r.enabled_loc hyT ((r.jn L m₁) _ _ (h2 m₁ hm₁)).1
             (.consent hy hyp (h2 m₁ hm₁) (U.ready m₁ (by omega) y hyv) (hno m₁ hm₁)) rfl rfl)
-        (by rintro g' h1; simp [Cls.act] at h1; subst h1; exact U.free)
       cases l <;> simp [PLabel.cls] at hc
       case loc x l =>
         cases l <;> simp [Rule.cls] at hc
@@ -202,7 +201,6 @@ theorem Undone.no_later [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectOn T g)
       (by
         intro m' hm' h3
         exact r.enabled_loc hzT ((r.jn L m') _ _ h3).1 (.consentAgain hzv hzp h3 (U.ready m' (by omega) z hzv)) rfl rfl)
-      (by rintro g' h1; simp [Cls.act] at h1; subst h1; exact U.free)
     cases l <;> simp [PLabel.cls] at hc
     case loc x l =>
       cases l <;> simp [Rule.cls] at hc
