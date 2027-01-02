@@ -41,7 +41,7 @@ def CRun.Taken (r : CRun P) (n : ℕ) (x : Ag) (κ : OCls Ag Vol A) : Prop :=
 def CRun.Reads (r : CRun P) (n : ℕ) (x : Ag) : Prop :=
   (r.state n x).pend = none ∧ (r.state (n + 1) x).pend ≠ none
 
-/-- "The agent may take an act of the class." -/
+/-- "the agent may take an act of a given class of own acts" -/
 def CRun.May (r : CRun P) (n : ℕ) (x : Ag) (κ : OCls Ag Vol A) : Prop :=
   ∃ l, OwnAct S (r.state n) x l ∧ l.ocls S = some κ
 
@@ -305,8 +305,7 @@ theorem Order.Correct.taken_finite (C : σ.Correct) {x : Ag} {b M : ℕ} (hM : b
 
 /-! ## Lemma (Own Acts) -/
 
-/-- "The agent goal takes own acts by finitely many reductions before it reads the next input, if the
-stream has one." -/
+/-- "the agent goal takes finitely many own acts after it reads an input and before it is to read the next". -/
 theorem Order.Correct.reads_on (C : σ.Correct) {x : Ag}
     (h : ∀ n, ∃ m ≥ n, r.Step m x ∧ σ.Input m x) (k : ℕ) : ∃ m ≥ k, r.Reads m x := by
   by_contra hno

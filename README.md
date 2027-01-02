@@ -2,7 +2,7 @@
 
 The Lean 4 formalisation of the Grassroots papers.  `CLAUDE.md` has the rules of this repo, and `docs/decisions.md` how each definition is written in Lean.
 
-Check: `sh scripts/check.sh`; `sh scripts/check.sh part` checks all but IVMAT and CSSN over it, while the proofs of IVMAT are brought to its new protocol.
+Check: `sh scripts/check.sh`; `sh scripts/check.sh part` checks all but IVMAT and CSSN over it.
 
 ## Grassroots Contracts Calculus
 
@@ -136,65 +136,62 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 
 ## Implementing Volition-Guarded Multiagent Atomic Transactions (IVMAT)
 
-Source: `EShapiro2/IVMAT`, commit `48e5add` of its branch `revision` (2026-12-31), which the Lean files name.  From `d09b717` it differs in the conflicts of acts, in `unchanged(e)`, in Proposition (Rest), in the acts with no guard that wait for the machine of another agent, and in the check of the voters (decisions 217 to 220).  The Lean files are of its Sections 2 to 9 and its Appendix A of proofs.  Udi has not yet approved it.  Lean: `Grassroots/IVMAT/`.
+Source: `EShapiro2/IVMAT`, commit `32623e3` of its branch `revision` (2027-01-02), which the Lean files name.  Its protocol is new: requests, and the votes one after another (decisions 235, 236, 238).  The Lean files are of its Sections 2 to 9 and its Appendix of proofs.  Two things wait for the text on the vote, which Udi has not yet approved: the definition of "the machines find each act", and the step from it to the two properties that item 2 of Theorem (Compilation) uses.  Udi has not yet approved the paper.  Lean: `Grassroots/IVMAT/`.
 
 | Statement of the paper | Lean | State |
 |---|---|---|
 | Section 2, the runs of contracts; Definitions (Voters, Recipient), (Deliveries), (Sufficient Voters) | `Contracts.lean`: `Sys`, `Sys.WF`, `Sys.Step`, `Sys.HasDeliveries`, `Sys.Suffice`; `Check.lean`: `Deliveries`, `Deliveries.has` | defined (decision 210) |
-| Section 3, volition-guarded two-phase commit, Figure 1 and "More implications" | `Protocol.lean`: `PAtom`, `Msg`, `Fires`, `PStep`; `Unchanged.lean`: `PRun.not_busy` | defined (decision 218) |
-| Definition (Conflict) | `Conflict.lean`: `Conflicts` | defined (decision 217) |
+| Section 3, the rules, Figure 1 and "More implications" | `Protocol.lean`: `PAtom`, `Msg`, `Rule`, `Fires`, `PStep` | defined (decision 235) |
+| Definitions (Adds, Removes, Writes, Reads), (Conflict) | `Conflict.lean`: `ChangesAt`, `Concerns`, `Conflicts` | defined (decision 217) |
 | Lemma (Acts that do not Conflict) | `Conflict.lean`: `ready_iff_of_not_concerns`, `not_changes_of_not_conflicts`; `Sys.WF.indiff`, `Sys.WF.apart` | proved, over the Calculus |
 | Lemma (Invariants), items 1, 2 and 6 | `Invariants.lean`: `Inv`, `PReach.inv` | proved |
 | Definition (The Function sigma) | `Safety.lean`: `sigma` | defined |
 | Lemma (Invariants), item 3 | `Safety.lean`: `sigma_local`, `sigma_puts`; `Exchange.lean`: `Sys.WF.puts_perm` | proved, with no assumption that the voters suffice (decision 222) |
-| Lemma (Invariants), item 4 | `Conditions.lean`: `agreed_ready`; `Safety.lean`: `agreed_ready_sigma` | proved, with no assumption that the voters suffice (decision 222) |
+| Lemma (Invariants), item 4 | `Ready.lean`: `agreed_ready`; `Safety.lean`: `agreed_ready_sigma` | proved, with no assumption that the voters suffice (decision 222) |
 | Proposition (Safety) | `safety`, `induced_isRun` | proved, of each transition and of the sequence `sigma(r)` |
-| Definition (Stops, Correct with Stopped Agents), the liveness classes | `Runs.lean`: `PRun`, `Cls`, `PRun.CorrectWith` | defined (decision 228) |
-| Such a run exists from each state: a proposal of an act with no guard and with a voter that stopped can end; its attempt then holds no act | `StoppedVoter.lean`: `gives_up`, `attempt_gone` | proved, not in the paper |
-| Lemma (Invariants), item 5 | `PRun.joined` | proved |
-| Lemma (Termination), (a) and (b) of its proof | `PRun.CorrectWith.arrives`, `decided`, `decided_gone` | proved |
-| Lemma (Termination) | `Stay.lean`: `Holding`, `Stays`, `stays`, `ends`; `Delivery.lean`: `termination` | proved |
+| Definitions (Equivalent Acts), (Runs of the Protocol), (Stops), (Correct with Stopped Agents) | `Runs.lean`: `Cls`, `PRun`, `InCls`, `GivesUp`, `PRun.CorrectWith` | defined (decision 236) |
+| Lemma (Invariants), item 5 | `Arrive.lean`: `PRun.joined` | proved |
+| Lemma (Termination), (a), (b) and (c) of its proof | `PRun.NearCorrect.arrives`; `Decided.lean`: `decided_gone`; `Waiting.lean`; `Delivery.lean`: `not_in_line` | proved |
+| Lemma (Termination) | `Delivery.lean`: `PRun.Ends`, `termination` | proved |
 | Definition (Holds, Free) | `Holds`, `FreeIn` | defined |
 | Lemma (Delivery) | `delivery` | proved |
-| Lemma (Votes Unwilling) | `votes_unwilling` | proved |
-| Proposition (Liveness in a Run with Stopped Agents) | `liveness_in_run`; the exchanges: `Exchange.lean`: `Sys.Skips`, `Sys.Along.take`; `Conditions.lean`: `Lined.step`, `atom_comes` | proved, with the assumption of "The proposer" (decision 223) |
+| Proposition (Liveness in a Run with Stopped Agents) | `liveness_in_run`; the exchanges: `Exchange.lean`: `Sys.Skips`, `Sys.Along.take`; `Conditions.lean`: `atom_comes`, `cond_comes`; `Undone.lean`, `Requested.lean`, `Liveness.lean` | proved, with the assumption of Section 3, and with no step (f) |
 | Corollary (Liveness) | `liveness` | proved |
-| Proposition (Rest) | `Rest.lean`: `rest`; `Cascade.lean`: `rest_contracts` | proved (decision 219) |
-| Proposition (Completeness) | `completeness` | proved |
+| Proposition (Rest) | `Rest.lean`: `rest`; `FinitelyMany.lean`: `rest_contracts` | proved (decision 219) |
+| Proposition (Completeness) | `Complete.lean`: `completeness`; the rounds: `Turns.lean`: `guarded_round`, `free_round` | proved, by rounds from quiet states |
 | Theorem (Sufficient Voters), item 1 | `sufficient_voters` | proved |
 | Theorem (Sufficient Voters), item 2 | `insufficient_voters` | proved |
 | Corollary (Strong Consistency) | `strong_consistency_complete` | proved |
 | The assumptions have an example | `Example.example_implemented` | proved |
 | Section 2 over the Calculus: the acts of `𝒢` over `P` as a system, with the states of the runs of `𝒢` over `P` | `OfCalculus.lean`: `sysOf`, `sysOf_reach_run`, `sysOf_run_reach` | proved |
 | Lemma (Locality) | `locality` | proved, over the Calculus |
-| Definitions (Requires, Forbids, Plain), (Rests On), (Check of the Voters) | `Check.lean`: `Requires`, `Forbids`, `DerivesFrom`, `Plain`, `Rests`, `PassCheck` | defined |
-| Lemma (Conditions) | `conditions` | proved |
+| Section 6, "requires", "forbids", "derives"; Definitions (Plain), (Rests On), (Check of the Voters) | `Check.lean`: `Requires`, `Forbids`, `DerivesFrom`, `Plain`, `Rests`, `PassCheck` | defined |
+| An act is ready at a participant if its conditions hold there, by what it requires and forbids | `conditions` | proved |
 | Lemma (Rests) | `rests` | proved |
 | Proposition (The Check) | `the_check` | proved |
-| The first proposer, before Proposition (Completeness), and its two items | `Assumptions.lean`: `FirstProposer`, `firstProposer_of`, `introductory_initiator`; `FirstProposers.lean`: `first_proposer_cases`, `exists_choice` | proved, over the Calculus |
-| "The proposer", in Section 3: the atoms of `B_p` in the body of Propose | `Assumptions.lean`: `GivenVia`, `Choice.gives`; `FirstProposers.lean`: `exists_choice_gives`; `FinitelyMany.lean`: `acts_finite` | proved, over the Calculus (decision 209) |
-| The acts of the contracts of the Calculus have what Sections 4 and 5 assume | `Choice`, `contracts_wf`, `contracts_names`, `contracts_heads`, `contracts_firsts`, `contracts_acts`, `contracts_tests`, `countable_acts` | proved |
+| The agents that a proposer records, before Proposition (Completeness), and the two items | `Assumptions.lean`: `FirstProposer`, `firstProposer_of`, `introductory_initiator`; `FirstProposers.lean`: `first_proposer_cases`, `exists_choice` | proved, over the Calculus |
+| "Requests are made of finitely many acts in `r`", in the proof of Proposition (Rest) | `FinitelyMany.lean`: `acts_finite`, `contracts_finitary` | proved, by W7 of the Calculus |
+| The assumption of Section 3 is so "of each literal of a primitive predicate, other than an atom with an anonymous variable" | `Literals.lean`: `skips_neg`, `skips_ground` | proved |
+| The acts of the contracts of the Calculus have what Sections 4 and 5 assume | `Choice`, `contracts_wf`, `contracts_names`, `contracts_heads`, `contracts_firsts`, `contracts_acts`, `contracts_lits`, `countable_acts` | proved |
 | Theorem (Sufficient Voters), items 1 and 2, of the contracts of the Calculus | `sufficient_voters_contracts`, `insufficient_voters_contracts` | proved |
 | Corollary (Strong Consistency), of the contracts of the Calculus | `strong_consistency_contracts` | proved |
 | Section 6, the sentence after Proposition (The Check) | `check_contracts` | proved |
 | The paragraph "Finding the voters" | `Find.lean`: `changes_finite`, `reached_pass`, `find_voters` | proved, of the check of the acts (decisions 170, 224) |
 | The paragraph "The check on the implications" | `OnImplications.lean`: `SDirect`, `SCheck`, `implications_suffice` | proved, for every `P` (decisions 171, 172) |
 | Proposition (Eventual Consistency) | `Eventual.lean`: `eventual_consistency_taken`, `eventual_consistency_state` | proved |
-| "An agent has a message to send to an agent at most once", in the proof of Lemma (Termination) | `Once.lean`: `PReach.send_new` | proved |
-| Section 8, the agent goal and its dispatch | `Compiled.lean`: `AGoal`, `Dispatch`, `CStep` | defined, over the acts of the protocol (decision 163) |
+| "An agent has a message to send to an agent at most once", in the proof of Lemma (Termination) | `Once.lean`: `PRun.once`, `PReach.send_new` | proved |
+| Section 8, the agent goal and its dispatch | `Compiled.lean`: `AGoal`, `Dispatch`, `PutsUp`, `CStep` | defined, over the acts of the protocol (decisions 163, 238) |
 | Definitions (The Function tau: Local States), (Wills) | `tauConf`, `tauWills`, `tau` | defined |
 | Theorem (Compilation), item 1 | `Induces.lean`: `CStep.moves`; `InducedRun.lean`: `CRun.induces`, `CRun.induces_once` | proved |
-| Corollary (Cascade), its first part | `cascade_isRun` | proved |
-| The runs of the compiled program that are correct, and in which each approval question is answered or decided and the machines find each act | `CorrectRun.lean`: `CRun.Correct`, `CRun.Answered`, `CRun.FindsEach` | defined (decision 166) |
-| Lemma (Ready), item 2 | `CorrectRun.lean`: `ready_of`, `Ctx.joins` | proved |
-| A guard of an attempt comes to be present, a step of the proof of Theorem (Compilation), item 2 | `Begun.lean`: `PReach.begun`; `Suffix.present` | proved |
-| Theorem (Compilation), item 2 | `compilation_correct` | proved (decision 165) |
-| Corollary (Cascade), its second part | `cascade_correct` | proved, as item 2 of the theorem |
-| Theorem (Compilation) and Corollary (Cascade), of the contracts of the Calculus | `Cascade.lean`: `compilation_contracts`, `cascade_contracts` | proved, as item 2 of the theorem; `compilation_of_c4`, `cascade_of_c4` have no hypothesis on the guards (decision 167) |
+| Corollary (Cascade), its first sentence | `InducedRun.lean`: `cascade_isRun` | proved |
+| The correct runs of the compiled program | `CorrectRun.lean`: `CRun.Correct` | defined (decision 166) |
+| Two properties that the proof has from "the machines find each act in `r`" | `CRun.PutsUpEach`, `CRun.FindsAttempted` | defined (decision 238); that they follow is not in Lean |
+| Lemma (Ready), items 1 and 2 | `Induces.lean`: `ready_at`; `CorrectRun.lean`: `ready_of` | proved |
+| Theorem (Compilation), item 2 | `CorrectRun.lean`: `compilation_of`; "Each act is given up finitely many times in `r`": `PRun.attempt_between`, `Ctx.given` | proved, from the two properties |
+| Theorem (Compilation) and Corollary (Cascade), of the contracts of the Calculus | `Cascade.lean`: `compilation_contracts`, `cascade_contracts` | proved, the second sentence of each from the two properties |
 | The order in which the dispatch takes the own acts (Section 8) | `OwnActs.lean`: `Order`, `Order.Rules` | defined (decision 168) |
 | Lemma (Own Acts) | `Order.Correct.reads_msg`, `Order.Correct.reads_ans`, `Order.Correct.own_acts` | proved (decision 168) |
-| "At each step the agent goal puts up finitely many own acts", in the proof of Lemma (Own Acts) | `FinitelyMany.lean`: `acts_finite`; `PutUp.lean`: `CRun.up_finite`; `Cascade.lean`: `contracts_finitary` | proved, by W7 of the Calculus (decision 169) |
-| A guard of an act is not an agent that an act with the same volition creates | `GuardsApart.lean`: `guards_apart` | proved, from C4 (`undertakers_apart`, decision 167) |
+| "At each step the agent goal puts up finitely many own acts", in the proof of Lemma (Own Acts) | `PutUp.lean`: `CRun.up_finite`, `Order.Rules.correct` | proved, by W7 of the Calculus (decision 169) |
 
 ## Child-Safe Social Networking (CSSN)
 
@@ -217,7 +214,7 @@ Source: `EShapiro2/SGLP`, commit `36b771d` of its branch `revision` (2026-12-31)
 | Section 3.3, the transactions Children befriend and Child unfriend | `Transactions.lean`: `comp`, `childrenBefriend`, `childUnfriend`; `childrenBefriend_carries`, `childUnfriend_carries`, `childrenBefriend_can`, `childUnfriend_can` | defined; the acts of the contract carry them out, and each can be taken when its conditions hold, proved |
 | Section 3.7, the transactions Allow, Disallow and Of age | `allow`, `disallow`, `ofAge`; `allow_carries`, `disallow_carries`, `ofAge_carries`, `allow_can`, `disallow_can`, `ofAge_can` | the same |
 | A run in which the statements have an instance: two children, their guardians, friends and groups, a retired child, and a child with a site | `Play.lean`: `exists_run`, `world_setting`; `Family.lean`: `children_family`, `children_retired`, `browsing_family` | proved |
-| Section 3.6, "By Corollary Cascade of that paper, each run of the program that it defines, in which the agents created are new, induces a run of the contract", and its next sentence | `Cascade.lean`: `children_cascade`, `children_voters` | proved, for voters that pass the check of that paper; Children has such voters |
+| Section 3.6, "By Corollary Cascade of that paper, each run of the program that it defines, in which the agents created are new, induces a run of the contract", and its next sentence | `Cascade.lean`: `children_cascade`, `children_voters` | proved, for voters that pass the check of that paper; Children has such voters; the next sentence from two properties of the run (decision 238) |
 | The compiler and its voters, the simulation and the app | | not in Lean |
 
 ### The prohibitions of the clauses of Children

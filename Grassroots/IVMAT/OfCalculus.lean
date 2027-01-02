@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Sections 2 to 4 over the contracts of
 the Calculus: the acts of `𝒢` over `P`, the conditions of an act on a participant, and Lemma
 (Locality).
-Source: EShapiro2/IVMAT, commit 48e5add, sections/digital-contracts.tex, sections/cvgi.tex and
+Source: EShapiro2/IVMAT, commit 32623e3, sections/digital-contracts.tex, sections/cvgi.tex and
 sections/cvgi-correct.tex.
 -/
 import Grassroots.Calculus.Records
@@ -131,9 +131,9 @@ section
 variable (hS : Setting W 𝒢)
 include hS
 
-/-- "In a configuration of a run, an agent that is not a person and has no undertaking has the empty
-local state.  The first act with that agent as a participant creates it, and adds an undertaking at
-it (the Calculus, Observation “First act”)."  It holds of a person too. -/
+/-- "In a configuration of a run, an agent that is not a person and has undertaken no contract has the
+empty local state.  The first act with that agent as a participant creates it, and the agent undertakes a contract by it
+(Observation)."  It holds of a person too. -/
 theorem empty_of_no_undertaking (r : Run W 𝒢 P) (n : ℕ) {p : Ag}
     (hu : ∀ T, undertakeAtom T ∉ (r.state n).conf p) : (r.state n).conf p = ∅ := by
   classical

@@ -19,7 +19,6 @@ Calculus | prop:anonymity | | no_privileged_agent, no_privileged_agent_onto |
 Calculus | lem:sides | | sides |
 Digital | thm:realisation | | digital_realisation |
 Digital | cor:atomic | | atomic_transactions |
-IVMAT | lem:tests | | conditions |
 IVMAT | lem:commute | 1 | ready_iff_of_not_concerns |
 IVMAT | lem:commute | 2 | not_changes_of_not_conflicts |
 IVMAT | lem:locality | | locality |
@@ -30,7 +29,6 @@ IVMAT | lem:invariants | 5 | PRun.joined |
 IVMAT | prop:safety | | induced_isRun |
 IVMAT | lem:termination | | termination |
 IVMAT | lem:delivery | | delivery |
-IVMAT | lem:unwilling | | votes_unwilling |
 IVMAT | prop:stopsrun | | liveness_in_run |
 IVMAT | prop:liveness | | liveness |
 IVMAT | prop:rest | | rest_contracts |
@@ -45,8 +43,8 @@ IVMAT | prop:logs | 2 | eventual_consistency_state |
 IVMAT | lem:ready-at | 1 | ready_at | Lean has a model of the agent goal, by the acts of the protocol, and not its GLP program
 IVMAT | lem:ready-at | 2 | ready_of | Lean has a model of the agent goal, by the acts of the protocol, and not its GLP program
 IVMAT | lem:own | | Order.Correct.reads_msg, Order.Correct.reads_ans, Order.Correct.own_acts | Lean has a model of the agent goal, by the acts of the protocol, and not its GLP program; it assumes that the merge is fair
-IVMAT | thm:compilation | | compilation_of_c4 | Lean has a model of the agent goal, by the acts of the protocol, and not its GLP program; it assumes that the merge is fair
-IVMAT | cor:cascade | | cascade_of_c4 | Lean has a model of the agent goal, by the acts of the protocol, and not its GLP program; it assumes that the merge is fair
+IVMAT | thm:compilation | | compilation_contracts | Lean has a model of the agent goal, by the acts of the protocol, and not its GLP program; it assumes that the merge is fair; it has two properties of the run in place of "the machines find each act"
+IVMAT | cor:cascade | | cascade_contracts | Lean has a model of the agent goal, by the acts of the protocol, and not its GLP program; it assumes that the merge is fair; it has two properties of the run in place of "the machines find each act"
 CSSN | lem:parenting-mutuality | | mutuality |
 CSSN | prop:child-safety | 1 | comes_to_know |
 CSSN | prop:child-safety | 2 | befriends |

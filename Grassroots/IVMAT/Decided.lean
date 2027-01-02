@@ -66,7 +66,7 @@ def PRun.Dec (r : PRun S) (n : ℕ) (e : Att Ag) : Prop := e ∈ (r.hist n).com 
 theorem PRun.Dec.mono {n m : ℕ} {e : Att Ag} (h : r.Dec n e) (hm : n ≤ m) : r.Dec m e :=
   h.imp (fun h => (r.hist_mono hm).2.1 h) fun h => (r.hist_mono hm).2.2 h
 
-/-- "An attempt is *open* while its proposer has an atom `sent` of it, and it *ends*" when it has none. -/
+/-- "An attempt of `p` is open while `p` has an atom `sent` of it, and it ends when `p` decides it or cancels its request." -/
 theorem PRun.dec_iff (L : Live S M Δ r T) {n : ℕ} {e : Att Ag} {g : A} (hat : (e, g) ∈ (r.hist n).atts) :
     r.Dec n e ↔ ∀ y, .sent e y ∉ r.at n e.by_ := by
   constructor

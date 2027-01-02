@@ -299,8 +299,8 @@ theorem sigma_puts_voters (L : Live S M Δ r T) (n : ℕ) (q : Ag) {l : List (At
       · exact .inr ⟨r₁, g, h1.1, h2⟩
       · exact .inr ⟨r₁, g, h1, h2⟩
 
-/-- "From `c′_m` in `u₀`, `a` is true at `m` after each of them": the transactions that are due at `q`, and that `q` is a
-voter of, in two lists.  The first has those that were due in state `N` too, and `F` is true after them, and after each of the
+/-- "Let `D` be the set of those that were due at `q` in `u` too, and `t₁, …, t_n` the others, in the order in which they were
+decided": the transactions that are due at `q`, and that `q` is a voter of, in two lists.  The first is `D`, and `F` is true after them, and after each of the
 second list. -/
 structure Lined (r : PRun S) (q : Ag) (F : Set Atom → Prop) (N n : ℕ) (old new : List (Att Ag × A)) : Prop where
   nodup : (old ++ new).Nodup
@@ -462,8 +462,7 @@ theorem delivery_comes (L : Live S M Δ r T) {n : ℕ} {a : Atom}
     obtain ⟨m, hm, hd, hl⟩ := due_then L (hdue r₁ g₁ (hc g₁ _ hp (.inl h1))) h
     exact ⟨m + 1, by omega, by rw [taken_app L hl]; exact .inr ((due_same_then L hm hd).1 ▸ h1)⟩
 
-/-- "We show that each such atom `a` comes to be true at `m`, with the values of `g`, in the local state of `m`,
-and stays so."  Its truth in a local state is `F`, which depends only on the atoms in `K`.  From the state `N` on, `F` is true
+/-- "We show that `r₀` has a state from which `l` holds in the local state of `q`."  Its truth in a local state is `F`, which depends only on the atoms in `K`.  From the state `N` on, `F` is true
 in `c′_q`, and in each set that has the same atoms but some deliveries. -/
 theorem atom_comes (L : Live S M Δ r T) {K : Set Atom} {F : Set Atom → Prop}
     (hc : ∀ g₁ s, q ∈ S.parts g₁ → ∀ d ∈ K, d ∈ S.changes g₁ q s → S.conflict g₁ g q) (hF : S.Skips q F)

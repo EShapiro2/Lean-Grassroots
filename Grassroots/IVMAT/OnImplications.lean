@@ -103,8 +103,8 @@ structure Case (TS : TypeSystem) where
   agents : Set Var
   voters : Set Var
 
-/-- "one variable in place of each set": the variables of `C` with one value in `val` are one variable.
-"The one variable is a voter if a variable of its set is a voter of `C`." -/
+/-- "It then has one variable in place of each set, which is a voter if a variable of its set is a voter of `C`": the
+variables of `C` with one value in `val` are one variable. -/
 noncomputable def caseOf (𝒢 : Set (Contract TS)) (V : ImpVoters TS) (G : Contract TS) (C : Imp TS) {Z : Type}
     (val : Var → Tm Z) : Case TS where
   contract := G
@@ -185,7 +185,7 @@ structure SDirect (V : ImpVoters TS) (K : Case TS) (x y : Var × VAtom) : Prop w
 def SRests (V : ImpVoters TS) (K : Case TS) : Var × VAtom → Var × VAtom → Prop :=
   Relation.ReflTransGen (SDirect 𝒢 V K)
 
-/-- "A computable predicate depends on the predicates whose atoms its algorithm is given."
+/-- "A computable atom depends on the predicates whose atoms its algorithm is given."
 The algorithm is given the atoms of the predicates of the contract that declares it. -/
 def Given' (ψ φ : Pred) : Prop :=
   ∃ G ∈ 𝒢, (∃ d ∈ G.decls, d.pred = ψ ∧ d.computable = true) ∧ G.HasPred 𝒢 φ

@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 2 (Grassroots Contracts) and
 the definitions of voters and deliveries of Sections 3 and 4.
-Source: EShapiro2/IVMAT, commit 48e5add, sections/digital-contracts.tex, sections/cvgi.tex and
+Source: EShapiro2/IVMAT, commit 32623e3, sections/digital-contracts.tex, sections/cvgi.tex and
 sections/cvgi-correct.tex.
 -/
 import Mathlib.Data.Set.Finite.Basic
@@ -28,7 +28,7 @@ structure Sys (Ag Atom Vol A : Type) where
   loose : Atom → Prop
   parts : A → Set Ag
   guards : A → Set Ag
-  /-- "Each implication `C` of a contract of `𝒢` has voters". -/
+  /-- "The voters of an implication `C` of `𝒢`". -/
   voters : A → Set Ag
   /-- The participants for the initiators of the implication (W7 of the Calculus). -/
   initiators : A → Set Ag
@@ -36,7 +36,8 @@ structure Sys (Ag Atom Vol A : Type) where
   created : A → Set Ag
   starter : A → Ag
   vol : A → Vol
-  /-- "If `C` has no guard, its proposer is an initiator of `C`." -/
+  /-- "The proposer `p` of `g`", of an act with no guard.  Each guard of an act that is an initiator of its implication is a
+  proposer of it. -/
   proposer : A → Ag
   /-- The atoms that the head adds at `x`, and those that it removes there, for the local state `s`
   of `x` in which the act is taken.  If the head has `x:a` of a counted predicate, it adds in place
@@ -72,8 +73,8 @@ inductive SLabel (Ag Vol A : Type)
   | act (g : A)
 
 /-- `c ⊕ η`: "the local state of each `p` is `c_p` with `s` removed for each `¬p:s ∈ η`, and then
-`s` added for each `p:s ∈ η`".  "To add the atom is to add the number, and to remove the atom is to
-subtract the number." -/
+`s` added for each `p:s ∈ η`".  Of an atom of a counted predicate the number is added or subtracted (the Calculus,
+Definition (Produces)). -/
 def Sys.produce (S : Sys Ag Atom Vol A) (c : Ag → Set Atom) (g : A) : Ag → Set Atom :=
   fun x => (c x \ S.del g x (c x)) ∪ S.add g x (c x)
 
@@ -87,7 +88,7 @@ Difference: representation.  Decision 116. -/
 def Sys.Ready (S : Sys Ag Atom Vol A) (c : Ag → Set Atom) (g : A) : Prop :=
   ∀ x ∈ S.parts g, S.cond g x (c x)
 
-/-- "If the premises of Act hold of an act in a state, then the act may be taken in it." -/
+/-- An act may be taken in a state if the premises of Act hold of it there (the Calculus, Definition (Runs of Contracts)). -/
 structure Sys.MayBeTaken (S : Sys Ag Atom Vol A) (s : SState Ag Atom Vol) (g : A) : Prop where
   ready : S.Ready s.conf g
   willed : ∀ q ∈ S.guards g, (q, S.vol g) ∈ s.wills
@@ -118,28 +119,28 @@ def Sys.Suffice (S : Sys Ag Atom Vol A) : Prop :=
 
 namespace Sys
 
-/-- "It changes the atoms that it adds or removes." -/
+/-- "and writes the atoms that it adds or removes." -/
 def changes (S : Sys Ag Atom Vol A) (g : A) (x : Ag) (s : Set Atom) : Set Atom := S.add g x s ∪ S.del g x s
 
-/-- "some act that does not conflict with `g` at `x` changes there each atom in which they differ" -/
+/-- "some act that does not conflict with `g` at `x` writes there each atom in which they differ" -/
 def Indiff (S : Sys Ag Atom Vol A) (g : A) (x : Ag) (s s' : Set Atom) : Prop :=
   ∀ a, ¬ (a ∈ s ↔ a ∈ s') → ∃ g' t, x ∈ S.voters g' ∧ ¬ S.conflict g' g x ∧ a ∈ S.changes g' x t
 
 /-- What Definition (Voters, Recipient) and the Calculus have of the acts. -/
 structure WF (S : Sys Ag Atom Vol A) : Prop where
-  /-- "a set of agents of `C` that has each guard of `C`" -/
+  /-- "a set of its agents that has:" "each guard of `C`" -/
   guards_voters : ∀ g, S.guards g ⊆ S.voters g
   voters_parts : ∀ g, S.voters g ⊆ S.parts g
   /-- An implication has finitely many agents. -/
   voters_finite : ∀ g, (S.voters g).Finite
-  /-- "Each agent of `C` is a voter of `C` if `C` creates an agent." -/
+  /-- "each agent of `C`, if `C` creates an agent" -/
   creating : ∀ g, S.created g ≠ ∅ → S.voters g = S.parts g
   initiators_parts : ∀ g, S.initiators g ⊆ S.parts g
-  /-- "If `C` has no guard, its proposer is an initiator of `C`." -/
+  /-- "If `C` has no guard, `p` is an initiator of `C`". -/
   proposer : ∀ g, S.guards g = ∅ → S.proposer g ∈ S.initiators g
-  /-- "If `C` has no guard, `p` is an initiator of `C` that is a voter." -/
+  /-- "If `C` has no guard, `p` is an initiator of `C` that is a voter". -/
   proposer_voter : ∀ g, S.guards g = ∅ → S.proposer g ∈ S.voters g
-  /-- "Two acts with the same volition have the same voters." -/
+  /-- "Two ground instances with the same volition have the same voters." -/
   vol_voters : ∀ g g', S.vol g = S.vol g' → S.voters g = S.voters g'
   /-- An implication has guards or has none, and a volition has the implication. -/
   vol_guards : ∀ g g', S.vol g = S.vol g' → S.guards g = ∅ → S.guards g' = ∅
@@ -163,7 +164,7 @@ structure WF (S : Sys Ag Atom Vol A) : Prop where
   the act creates `x`, then `x` has no undertaking in `s`, and an agent with no undertaking has only deliveries. -/
   local_put : ∀ g x s, x ∈ S.voters g → S.isLocal s → ((∀ a ∈ s, ¬ S.undertaking a) → ∀ a ∈ s, S.loose a) →
     S.cond g x s → S.isLocal (S.put x s g)
-  /-- "By R2 of the Calculus each participant of an act has undertaken" its contract, "or undertakes it by the act." -/
+  /-- By R2 of the Calculus each participant of an act has undertaken its contract, or undertakes it by the act. -/
   undertaken_put : ∀ g x s, x ∈ S.voters g → S.cond g x s → ∃ a ∈ S.put x s g, S.undertaking a
   add_finite : ∀ g x s, s.Finite → (S.add g x s).Finite
   conflict_symm : ∀ g g' x, S.conflict g g' x → S.conflict g' g x
@@ -190,7 +191,7 @@ theorem WF.conflict_refl {S : Sys Ag Atom Vol A} (h : S.WF) {g : A} {x : Ag} (hx
 voters have these deliveries if": items 1 and 2.
 Difference: representation.  Decision 210. -/
 structure HasDeliveries (S : Sys Ag Atom Vol A) (Δ : Ag → Set Atom) : Prop where
-  /-- "if `m` is a recipient of `g`, then each atom that `g` changes at `m` is a delivery at `m`,
+  /-- "if `m` is a recipient of `g`, then each atom that `g` writes at `m` is a delivery at `m`,
   and `g` adds it" -/
   recipient_del : ∀ g m s, m ∈ S.parts g → m ∉ S.voters g → S.del g m s = ∅
   recipient_add : ∀ g m s, m ∈ S.parts g → m ∉ S.voters g → S.add g m s ⊆ Δ m

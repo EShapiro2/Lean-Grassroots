@@ -18,7 +18,8 @@ def main(argv):
         repo, commit, top = a.split(":")
         p = tables.Paper()
         for f in tables.paper_files(repo, commit, top):
-            p.add_file(f, tables.git_show(repo, commit, f))
+            # A word in backticks is no word of a quotation, and \verb|hello| of the paper is such a word.
+            p.add_file(f, re.sub(r"\\verb(\W)(.*?)\1", " ", tables.git_show(repo, commit, f)))
         papers.append(p)
     found, missing = 0, 0
     for name in sorted(os.listdir(folder)):

@@ -1,8 +1,8 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 6 (A Check of the Contracts):
-Definitions (Requires, Forbids, Plain), (Rests On) and (Check of the Voters), Lemmas (Conditions) and
-(Rests), and Proposition (The Check).
-Source: EShapiro2/IVMAT, commit 48e5add, sections/check.tex and sections/proofs.tex.
+Definitions (Plain), (Rests On) and (Check of the Voters), Lemma (Rests), and Proposition (The Check).
+Definition (Adds, Removes, Writes, Reads) of Section 3.
+Source: EShapiro2/IVMAT, commit 32623e3, sections/check.tex, sections/cvgi.tex and sections/proofs.tex.
 -/
 import Mathlib.Data.Set.Finite.Lattice
 import Grassroots.IVMAT.OfCalculus
@@ -24,25 +24,25 @@ def AtomOf (m : Ag) (b : GAtom Ag) : Prop :=
   ((sig 𝒢).reflexive b.pred ∧ b.args = [Tm.leaf m]) ∨
     (W.person m ∧ b.pred = Pred.person ∧ b.args = [])
 
-/-- "The act `g` adds an atom `s` at `m` if its head has `m:s`"
+/-- "At `x` the act `g` adds each atom of `H_x`", here at `m`.
 Difference: none. -/
 def AddsAt (a : Act TS Ag) (m : Ag) (b : GAtom Ag) : Prop :=
   (⟨false, m, b.up⟩ : GLit Ag) ∈ a.head W (sig 𝒢)
 
-/-- "and removes `s` at `m` if `s` is a ground instance of an atom `s′` with `¬m:s′` in its head."
+/-- "removes each ground instance of the atom of a negated literal of `H_x`", here at `m`.
 Difference: none. -/
 def RemovesAt (a : Act TS Ag) (m : Ag) (b : GAtom Ag) : Prop :=
   ∃ l ∈ a.head W (sig 𝒢), l.neg = true ∧ l.agent = m ∧ Atom.IsInstance l.atom b
 
-/-- "`m` undertakes `G` by an act if the head of the act has `m:undertake(T_G)`", for some contract
-`G` of `𝒢`. -/
+/-- "`x` undertakes a contract by `C`" (Definition (Changes, Conditions), item 3): the head has the atom `undertake(T)` of a
+contract of `𝒢` at `m`. -/
 def UndertakesOne (a : Act TS Ag) (m : Ag) : Prop :=
   ∃ K ∈ 𝒢, a.Undertakes W (sig 𝒢) m K.text
 
-/-- "The act `g` requires at `m`:" "each primitive atom `s` with `m:s` in the body of `g`;"
-"the undertaking of each of the following contracts that `m` does not undertake by `g`: the contract
-`G`, and each supercontract of a contract that `m` undertakes by `g`; and" "the undertaking of `G`, if
-`m` undertakes a contract by `g` and neither guards `g` nor is created by it."
+/-- "The act `g` requires at `m` each primitive atom of `B_m`".  By Definition (Changes, Conditions) these are the
+primitive atoms of the body at `m`, and by its items 1 and 3: "the atom `undertake(T)` of `G`, and of each supercontract of
+a contract that `x` undertakes by `C`, if `x` does not undertake that contract by `C`"; "and the atom `undertake(T)` of `G`,
+if `x` undertakes a contract by `C`, is not a guard of `C`, and `C` does not create it".
 Difference: none. -/
 def Requires (a : Act TS Ag) (m : Ag) (s : PatAtom Ag) : Prop :=
   m ∈ a.participants W ∧
@@ -51,8 +51,8 @@ def Requires (a : Act TS Ag) (m : Ag) (s : PatAtom Ag) : Prop :=
       (T = a.contract.text ∨ ∃ K ∈ 𝒢, a.Undertakes W (sig 𝒢) m K.text ∧ T ∈ K.supers)) ∨
    (s = undertakeAtom a.contract.text ∧ UndertakesOne W 𝒢 a m ∧ m ∉ a.guards W ∧ m ∉ a.created W))
 
-/-- "The act `g` forbids at `m` each primitive atom `u` with `¬u` in `B_m`": of a literal of the body, or `undertake(_)`
-or `person` by Definition (Changes, Conditions).
+/-- "and forbids at `m` each primitive atom `u` with `¬u` in `B_m`": of a literal of the body, or `undertake(_)`
+or `person` by items 2 and 3 of Definition (Changes, Conditions).
 Difference: none. -/
 def Forbids (a : Act TS Ag) (m : Ag) (s : PatAtom Ag) : Prop :=
   m ∈ a.participants W ∧
@@ -69,24 +69,22 @@ def TrueBy (S : Sig TS) (M : Set (GAtom Ag)) (u : PatAtom Ag) : Prop :=
     u.args = ts ++ [Tm.const (.int n)] ∧ a.args = us ++ [Tm.const (.int m)] ∧
       List.Forall₂ Tm.IsInstance ts us ∧ n ≤ m ∧ 1 ≤ n)
 
-/-- A primitive atom is true in `s′`, "the set `s` with the atoms of `m`".
-"A primitive atom is true in `s′` as in a model of the Calculus."
-Difference: none. -/
+/-- A primitive atom is true in the set `s` with the atoms of `m`, as in a model of the Calculus.  Of the atoms of `m`:
+"They are true at `m` in every configuration." -/
 def TrueWith (m : Ag) (s : LocalState Ag) (u : PatAtom Ag) : Prop :=
   TrueBy (sig 𝒢) (model W (sig 𝒢) (fun _ => s) m) u
 
-/-- "The set `s` meets the conditions of `g` at `m` if each atom that `g` requires at `m` is true in
-`s′`, and no atom that `g` forbids at `m` is true in `s′`."
-Difference: none. -/
+/-- The literals of `B_m` of primitive predicates hold in `s`: each atom that `g` requires at `m` is true in `s` with the
+atoms of `m`, and no atom that `g` forbids at `m` is. -/
 def Meets (a : Act TS Ag) (m : Ag) (s : LocalState Ag) : Prop :=
   (∀ u, Requires W 𝒢 a m u → TrueWith W 𝒢 m s u) ∧ (∀ u, Forbids W 𝒢 a m u → ¬ TrueWith W 𝒢 m s u)
 
-/-- "Each literal of a computable or of a derived predicate of the body of `g` at `m` holds in `s`."
+/-- Each literal of a computable or of a defined predicate of the body of `g` at `m` holds in `s`.
 Each other literal of a body is of a primitive predicate. -/
 def OthersHold (a : Act TS Ag) (m : Ag) (s : LocalState Ag) : Prop :=
   ∀ l ∈ a.body W, l.agent = m → ¬ (sig 𝒢).primitive l.atom.pred → LitAt W 𝒢 m s l
 
-/-- "A computable predicate depends on the predicates whose atoms its algorithm is given."  Here it depends on `φ` if
+/-- "A computable atom depends on the predicates whose atoms its algorithm is given."  Here it depends on `φ` if
 one of its atoms is true at an agent in one of two local states that differ only in atoms of `φ`, and is not true
 there in the other.  Such a `φ` is one of the paper's (`depends_given`).
 Difference: widening.  Decisions 144, 217. -/
@@ -94,9 +92,9 @@ def DependsOn (ψ φ : Pred) : Prop :=
   (sig 𝒢).computable ψ ∧ ∃ (p : Ag) (s s' : LocalState Ag) (b : GAtom Ag), b.pred = ψ ∧
     (∀ d : GAtom Ag, d.pred ≠ φ → (d ∈ s ↔ d ∈ s')) ∧ W.compTrue p s b ∧ ¬ W.compTrue p s' b
 
-/-- "The act `g` derives from a predicate `φ` at `m` if the body of `g` has at `m` a literal of one of
-two kinds.  The first is of a computable predicate that depends on `φ`.  The second is of a derived
-predicate whose clause has an atom of `φ` or of such a computable predicate."
+/-- "It derives at `m` from each predicate on which a computable or a defined atom of a literal of `B_m` depends."
+"A defined atom depends on the predicates of the primitive atoms of its clause, and on those that a computable atom of its
+clause depends on."
 Difference: none. -/
 def DerivesFrom (a : Act TS Ag) (m : Ag) (φ : Pred) : Prop :=
   ∃ l ∈ a.body W, l.agent = m ∧ (DependsOn W 𝒢 l.atom.pred φ ∨
@@ -129,10 +127,8 @@ theorem trueWith_person {m : Ag} {s : LocalState Ag} :
     TrueWith W 𝒢 m s personAtom ↔ TrueAt W (sig 𝒢) (fun _ => s) m personAtom :=
   (trueWith_iff hS (u := personAtom) sig_primitive_person).symm
 
-/-- Lemma (Conditions).
-"An act `g` of `𝒢` over `P` is ready at a participant `m` in a local state `s` if and only if `s` meets the
-conditions of `g` at `m` and each literal of a computable or of a derived predicate of the body of `g` at `m` holds in `s`."
-Difference: none. -/
+/-- "An act `g` of `𝒢` is ready at a participant `x` in a local state if the conditions of `g` on `x` hold in it", by the
+literals of `B_x` of primitive predicates and the others. -/
 theorem conditions {a : Act TS Ag} {m : Ag} (hm : m ∈ a.participants W) {s : LocalState Ag} :
     ReadyAt W 𝒢 a m s ↔ Meets W 𝒢 a m s ∧ OthersHold W 𝒢 a m s := by
   constructor
@@ -436,7 +432,7 @@ theorem trueIn_base_union {m : Ag} {s D : LocalState Ag} {u : PatAtom Ag} (h1 : 
   · exact and_congr_right fun hc => exists_congr fun b => and_congr_left fun hb =>
       compTrue_union hS hc hb.1.symm h2
 
-/-- A literal of a computable or of a derived predicate of an act that derives from no predicate of `D`
+/-- A literal of a computable or of a defined predicate of an act that derives from no predicate of `D`
 keeps its truth with `D` added. -/
 theorem litAt_union {a : Act TS Ag} {m : Ag} {s D : LocalState Ag}
     (hD : ∀ d ∈ D, (sig 𝒢).primitive d.pred) (h : ∀ d ∈ D, ¬ DerivesFrom W 𝒢 a m d.pred) {l : PLit Ag} (hl : l ∈ a.body W) (hag : l.agent = m)
@@ -489,7 +485,7 @@ Difference: none. -/
 structure Deliveries (V : ActOver W 𝒢 P → Set P) (Δ : P → Set (GAtom Ag)) : Prop where
   atoms : ∀ m, ∀ d ∈ Δ m, (sig 𝒢).primitive d.pred ∧ ¬ (sig 𝒢).functional d.pred ∧
     ¬ (sig 𝒢).counted d.pred
-  /-- "if `m` is a recipient of `g`, then each atom that `g` changes at `m` is a delivery at `m`, and `g`
+  /-- "if `m` is a recipient of `g`, then each atom that `g` writes at `m` is a delivery at `m`, and `g`
   adds it" -/
   recipient : ∀ (g : ActOver W 𝒢 P) (m : P), m.1 ∈ g.1.participants W → m ∉ V g →
     ∀ s, IsLocalState (sig 𝒢) s → dels W 𝒢 g.1 m s = ∅ ∧ adds W 𝒢 g.1 m s ⊆ Δ m
@@ -500,8 +496,8 @@ structure Deliveries (V : ActOver W 𝒢 P → Set P) (Δ : P → Set (GAtom Ag)
   delivery `d` at `m`." -/
   keeps : ∀ g m, m ∈ V g → ∀ s, IsLocalState (sig 𝒢) s → ∀ d ∈ Δ m, ReadyAt W 𝒢 g.1 m s →
     ReadyAt W 𝒢 g.1 m (s ∪ {d})
-  /-- "Also, let `d` be a delivery at `m`, and `s` a local state.  A literal of a computable or of a derived
-  predicate of the body of `g` at `m` holds in `s ∪ {d}` if and only if it holds in `s`." -/
+  /-- "Also, let `d` be a delivery at `m`, and `s` a local state.  A literal of `B_m` of a computable or of a
+  defined predicate holds in `s ∪ {d}` if and only if it holds in `s`." -/
   others : ∀ g m, m ∈ V g → ∀ d ∈ Δ m, ∀ s, IsLocalState (sig 𝒢) s → ∀ l ∈ g.1.body W, l.agent = m.1 →
     ¬ (sig 𝒢).primitive l.atom.pred → (LitAt W 𝒢 m (s ∪ {d}) l ↔ LitAt W 𝒢 m s l)
 

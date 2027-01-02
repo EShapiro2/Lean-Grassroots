@@ -375,8 +375,9 @@ def Parts.map {α β γ δ : Type} (f : α → γ) (g : β → δ) (p : Parts α
 def Imp.parts {TS : TypeSystem} (C : Imp TS) : Parts BLit BLit :=
   ⟨{l | l ∈ C.head}, {l | l ∈ C.body}, {x | x ∈ C.guards}⟩
 
-/-- `C` and `D` are one implication: they have the same literals, guards, types of the variables and pairs of
-variables possibly one. -/
+/-- `C` and `D` have the same literals and guards, the same types of the variables of `C`, and the same pairs of variables
+possibly one.  They are then one implication, and for this the same head, body and guards suffice (`Imp.parts`, decision
+237). -/
 def Imp.Same {TS : TypeSystem} (C D : Imp TS) : Prop :=
   ((∀ l, l ∈ C.head ↔ l ∈ D.head) ∧ (∀ l, l ∈ C.body ↔ l ∈ D.body) ∧ ∀ x, x ∈ C.guards ↔ x ∈ D.guards) ∧
     (∀ x ∈ C.vars, C.ty x = D.ty x) ∧ ∀ v, v ∈ C.one ↔ v ∈ D.one

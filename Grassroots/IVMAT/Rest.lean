@@ -102,8 +102,8 @@ theorem unready (L : Given S r) {n : ℕ} (h : Past r 2 n) {x : Ag} {g : A} (h1 
 
 /-! ## (1) and (2): finitely many requests -/
 
-/-- "Each value of `g` other than `p` is in the local state of `p`, is in `i` if `g` has a guard, or is computed
-from such values.  So `i` is one of finitely many volitions, and `g` one of finitely many acts."
+/-- "By W7 each value of `g` other than `p` is in the local state of `p`, is in `i` if `g` has a guard, or is computed
+from such values."  "So `i` is one of finitely many volitions, and `g` one of finitely many acts."
 Difference: representation.  Decision 219. -/
 def Sys.Finitary (S : Sys Ag Atom Vol A) : Prop :=
   ∀ (p : Ag) (s : Set Atom) (I : Set Vol), s.Finite → I.Finite →

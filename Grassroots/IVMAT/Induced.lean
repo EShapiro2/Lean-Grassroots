@@ -27,9 +27,10 @@ structure Sys.IsRun (S : Sys Ag Atom Vol A) (ρ : ℕ → Option (SState Ag Atom
   step : ∀ k s s', ρ k = some s → ρ (k + 1) = some s' → ∃ l, lab k = some l ∧ S.Step s l s'
 
 /-- "A run of `𝒢` over `P` is correct for a set of acts if it has no suffix in every state of which
-an act of the set may be taken and in which that act is not taken."  "The last state of a finite run
-is a suffix of it."
-Difference: none. -/
+an act of the set may be taken by the same set of its guards and in which that act is not taken."  The last state of a
+finite run is a suffix of it.
+Difference: representation.  An act of Lean has a set of its guards.  Once it is taken by another set of its guards, no agent
+wills it, so it may not be taken by the first.  Decision 235. -/
 def Sys.CorrectFor (S : Sys Ag Atom Vol A) (ρ : ℕ → Option (SState Ag Atom Vol))
     (lab : ℕ → Option (SLabel Ag Vol A)) (Y : Set A) : Prop :=
   ¬ ∃ g ∈ Y, ∃ k₀, ρ k₀ ≠ none ∧ ∀ k ≥ k₀,

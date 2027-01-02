@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 3 (Conflicts): Definition
 (Conflict) and Lemma (Acts that do not Conflict).
-Source: EShapiro2/IVMAT, commit 48e5add, sections/cvgi.tex and
+Source: EShapiro2/IVMAT, commit 32623e3, sections/cvgi.tex and
 sections/cvgi-correct.tex.
 -/
 import Grassroots.Calculus.NoGuard
@@ -13,25 +13,26 @@ open Grassroots.Calculus
 
 variable {TS : TypeSystem} {Ag : Type} (W : World TS Ag) (𝒢 : Set (Contract TS)) (P : Set Ag)
 
-/-- "Two atoms of a counted predicate that differ only in the number are one atom here."
+/-- "Two atoms of a counted predicate that differ in the number are one atom here."
 Difference: none. -/
 def OneAtom (b b' : GAtom Ag) : Prop :=
   b = b' ∨ ((sig 𝒢).counted b.pred ∧ b.pred = b'.pred ∧
     ∃ ts u u', b.args = ts ++ [u] ∧ b'.args = ts ++ [u'])
 
-/-- "It changes the atoms that it adds or removes."
+/-- "and writes the atoms that it adds or removes."
 Difference: none. -/
 def ChangesAt (a : Act TS Ag) (m : Ag) (b : GAtom Ag) : Prop := AddsAt W 𝒢 a m b ∨ RemovesAt W 𝒢 a m b
 
-/-- "one of three holds of the other.  It changes `s` at `x`, it requires or forbids at `x` an atom that `s` is
-an instance of, or it derives from the predicate of `s` at `x`."
+/-- "the other writes or reads there", of an atom `b`.  "It reads at `x` each ground instance of a primitive atom of a
+literal of `B_x`, and each ground atom of a predicate on which a computable or a defined atom of a literal of `B_x`
+depends."  The primitive atoms of `B_x` are those that the act requires or forbids.
 Difference: none. -/
 def Concerns (a : Act TS Ag) (m : Ag) (b : GAtom Ag) : Prop :=
   (∃ b', OneAtom 𝒢 b b' ∧ (ChangesAt W 𝒢 a m b' ∨
     ∃ u, (Requires W 𝒢 a m u ∨ Forbids W 𝒢 a m u) ∧ Atom.IsInstance u b')) ∨ DerivesFrom W 𝒢 a m b.pred
 
 /-- Definition (Conflict).  "Two acts conflict at a participant `x` of both if they have the same volition, or if
-one of them changes an atom `s` at `x` and one of three holds of the other."
+one of them writes at `x` an atom that the other writes or reads there."
 Difference: none. -/
 def Conflicts (a b : Act TS Ag) (m : Ag) : Prop :=
   m ∈ a.participants W ∧ m ∈ b.participants W ∧ (a.volition W (sig 𝒢) = b.volition W (sig 𝒢) ∨
@@ -131,8 +132,8 @@ theorem newState_one {a : Act TS Ag} {x : Ag} {s s' : LocalState Ag} {b : GAtom 
   · obtain ⟨-, -, -, h3⟩ := CountsAt.one hct
     exact .inr (.inr ⟨l, hl, hn, hag, d, r1 d (h3 _).symm hd, n, m, hct, rfl⟩)
 
-/-- Lemma (Acts that do not Conflict), item 2: "An act that does not conflict with `g` at `x` changes no atom
-there that `g` changes there."
+/-- Lemma (Acts that do not Conflict), item 2: "An act that does not conflict with `g` at `x` writes no atom
+there that `g` writes there."
 Difference: none. -/
 theorem not_changes_of_not_conflicts {g g' : Act TS Ag} {x : Ag} (hx : x ∈ g.participants W)
     (hx' : x ∈ g'.participants W) (hn : ¬ Conflicts W 𝒢 g' g x) {s s' : LocalState Ag} {b : GAtom Ag}
@@ -173,7 +174,7 @@ theorem trueWith_congr {g : Act TS Ag} {x : Ag} {s s' : LocalState Ag}
   exact ⟨key h, key fun b hb => h b fun e => hb e.symm⟩
 
 /-- Lemma (Acts that do not Conflict), item 1: "Let `s` and `s′` be local states such that some act that does
-not conflict with `g` at `x` changes there each atom in which they differ.  Then `g` is ready at `x` in `s` if and
+not conflict with `g` at `x` writes there each atom in which they differ.  Then `g` is ready at `x` in `s` if and
 only if it is ready at `x` in `s′`."
 Difference: none. -/
 theorem ready_iff_of_not_concerns (hS : Setting W 𝒢) {g : Act TS Ag} {x : Ag} (hx : x ∈ g.participants W)
@@ -221,8 +222,8 @@ theorem changes_same {g : Act TS Ag} {x : Ag} {s s' : LocalState Ag}
 /-! ## The conflicts by the atoms that an act requires, and by an atom of which one removes an instance -/
 
 variable (𝒢) in
-/-- `b` is an instance of `u`, where "two atoms of a counted predicate that differ only in the number are one
-atom". -/
+/-- `b` is an instance of `u`, where "Two atoms of a counted predicate that differ in the number are one
+atom here". -/
 def InstOne (u : PatAtom Ag) (b : GAtom Ag) : Prop :=
   ∃ b', OneAtom 𝒢 b b' ∧ Atom.IsInstance u b'
 

@@ -145,7 +145,7 @@ theorem CRun.mono (r : CRun P) {n m : ℕ} (h : n ≤ m) (x : Ag) :
     obtain ⟨a, b, c⟩ := (r.step m).mono x
     exact ⟨a ∘ ih.1, ih.2.1.trans b, ih.2.2.trans c⟩
 
-/-- "The agent goal dispatches each input that it reads", with the agent state that it had at the
+/-- "The agent goal of `x` dispatches each input that it reads", with the agent state that it had at the
 reading. -/
 theorem Ctx.dispatched (C : Ctx S M r) {n : ℕ} {x : Ag} {i : Input Ag Vol A}
     (hp : (r.state n x).pend = some i) : ∃ m ≥ n, (r.state m x).pend = some i ∧
@@ -198,7 +198,7 @@ theorem Ctx.out_done (C : Ctx S M r) {n : ℕ} {x y : Ag} {m : NMsg Ag A}
   obtain ⟨j, hj, h2⟩ := C.pend_done h1
   exact ⟨j, by omega, h2⟩
 
-/-- "The agent goal reads each message `started`". -/
+/-- The agent goal "reads each message `started`". -/
 theorem Ctx.joins (C : Ctx S M r) {n : ℕ} {x : Ag} (h : .joined ∈ tauConf (r.state n) x) :
     ∃ N ≥ n, ∀ m ≥ N, .joined ∈ (r.state m x).st := by
   suffices ∃ N ≥ n, .joined ∈ (r.state N x).st by
@@ -252,7 +252,7 @@ theorem ready_of {c : CConf Ag Atom Vol A} (I : CInv S c) {x : Ag} (hj : .joined
 
 /-! ## The classes other than those of own acts -/
 
-/-- "So the agent goal of `x` has read an answer whose dispatch takes an act with that volition, and
+/-- "So the agent goal of `x` has read an answer whose dispatch takes an act with that volition (Definition), and
 the reduction of the dispatch clause is enabled until it is taken." -/
 theorem Ctx.answer (C : Ctx S M r) {n : ℕ} {x : Ag} {a : Ans Ag Vol A} {t : Take Ag Atom Vol A}
     (hp : (r.state n x).pend = some (.ans a))

@@ -122,7 +122,7 @@ structure HasValues (W : World TS Ag) (𝒢 : Set (Contract TS)) (C : Imp TS) (v
 theorem map_some_inj {l l' : List (Tm Ag)} (h : l.map (Tm.map some) = l'.map (Tm.map some)) : l = l' :=
   List.map_injective_iff.2 Tm.map_some_injective h
 
-/-- A derived predicate is not computable. -/
+/-- A defined predicate is not computable. -/
 theorem sig_clause_not_computable (hS : ContractSet.WellFormed 𝒢) {φ : Pred} {cl : Clause TS}
     (h : (sig 𝒢).clause φ cl) : ¬ (sig 𝒢).computable φ := by
   rintro ⟨G, hG, d, hd, rfl, hc⟩

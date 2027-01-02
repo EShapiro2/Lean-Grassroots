@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 over the contracts of the
 Calculus: the acts of `𝒢` over `P` have what the proofs of Section 4 assume of them, so its theorems
 hold of the contracts of the Calculus.
-Source: EShapiro2/IVMAT, commit 48e5add, sections/cvgi.tex and sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 32623e3, sections/cvgi.tex and sections/cvgi-correct.tex.
 -/
 import Grassroots.Calculus.Countable
 import Grassroots.Calculus.NoGuard
@@ -22,7 +22,7 @@ variable {TS : TypeSystem} {Ag : Type} (W : World TS Ag) (𝒢 : Set (Contract T
 def AgentOf (i : Volition TS Ag) (q : Ag) : Prop :=
   q ∈ i.parts ∨ ∃ l ∈ i.head, ∃ t ∈ l.atom.args, t.Occurs (some q)
 
-/-- "The conditions on `x` name an agent `z` if `z` occurs in a primitive atom of `B_x`."
+/-- "that the conditions on `x` do not name, by a primitive atom of `B_x` in which `z` occurs".
 Difference: none. -/
 def NamedAt (a : Act TS Ag) (x z : Ag) : Prop :=
   ∃ l ∈ a.body W, l.neg = false ∧ l.agent = x ∧ (sig 𝒢).primitive l.atom.pred ∧
@@ -36,7 +36,7 @@ def InitiatorAt (a : Act TS Ag) (x : Ag) : Prop :=
 /-- The body has `x:person`. -/
 def PersonIn (a : Act TS Ag) (x : Ag) : Prop := (⟨false, x, personAtom⟩ : PLit Ag) ∈ a.body W
 
-/-- "A guard of `C` that is an initiator of `C` is a first proposer of `C`."  "By W7 also, one of two holds of
+/-- "The proposer `p` of `g` is an initiator of `C` that is a guard of `C`."  "By W7 also, one of two holds of
 each other agent `z` of `C` or of `H` that `C` does not create:" "the conditions on `y` name `z`; or" "`z` is
 a guard of `C` and `B` has `y:person` and `z:person`, so `y` and `z` meet."  Lean has the second sentence in the definition, and `firstProposer_of` proves it.
 Difference: representation.  Decision 149. -/
@@ -189,7 +189,7 @@ theorem initiator_named {a : Act TS Ag} (h1 : a.contract.named a.imp = {a.imp}) 
     rw [merged_val ha hva] at hq
     exact (Tm.occurs_leaf.1 hq).symm
 
-/-- "A guard of `C` that is an initiator of `C` is a first proposer of `C`."  "By W7 also, one of two holds of
+/-- "The proposer `p` of `g` is an initiator of `C` that is a guard of `C`."  "By W7 also, one of two holds of
 each other agent `z` of `C` or of `H` that `C` does not create".  "The first of the two holds of `z` unless
 `C` is or augments an introductory implication with the agents `y` and `z`, and then the second holds."
 Difference: widening.  Decision 149. -/
@@ -315,8 +315,8 @@ variable {W 𝒢 P} in
 /-- What the rules of `M` have of the acts of `𝒢` over `P`.
 "`B°_x` has the primitive atoms of `B_x` in which an agent other than `x` occurs.  It has also `met(z)` for each other agent
 `z` of `C` or of `H` that the conditions on `x` do not name, by a primitive atom of `B_x` in which `z` occurs, and that `C`
-does not create."  "Decide with the commit has also in its body the literals of `B_p` that W2 and W3 require for `H_p`, and
-Close with the commit of a voter `x` those of `B_x` for `H_x`."
+does not create."  "Decide with the commit has also in its body the literals of `B_p` that W2 and W3 (Definition) require
+for `H_p`, and Close with the commit of a voter `x` those of `B_x` for `H_x`."
 Difference: reading.  Decisions 150, 235. -/
 def Choice.rules (Ch : Choice W 𝒢 P) : Rules W 𝒢 P where
   voters := Ch.voters
@@ -850,8 +850,8 @@ theorem strong_consistency_contracts [Finite P] [LinearOrder P] (Ch : Choice W �
     (contracts_lits (Δ := fun _ => ∅) hS Ch ⟨fun _ _ h => absurd h id, fun g m hm hm' => absurd (hv g m hm) hm',
       fun _ _ _ _ _ _ h => absurd h id, fun _ _ _ _ _ _ h => absurd h id, fun _ _ _ _ h => absurd h id⟩)
 
-/-- Section 6, after Proposition (The Check): "So the mapping with `σ` is a correct and
-complete implementation of `𝒢`".
+/-- Section 6, after Proposition (The Check): "So `M` with `σ` is a correct and
+complete implementation of `𝒢`, by Theorem".
 Difference: representation.  Decision 150. -/
 theorem check_contracts [Finite P] [LinearOrder P] (Ch : Choice W 𝒢 P) {Δ : P → Set (GAtom Ag)}
     (h : PassCheck Ch.voters Δ) :

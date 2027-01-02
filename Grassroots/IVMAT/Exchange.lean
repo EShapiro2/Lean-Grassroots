@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): the transactions that are
 due at an agent, one after the other, in each order; and Lemma (Invariants), items 3 and 4, with no assumption that the
 voters suffice.
-Source: EShapiro2/IVMAT, commit 48e5add, sections/cvgi-correct.tex, and sections/cvgi.tex for the assumption of "The proposer"
+Source: EShapiro2/IVMAT, commit 32623e3, sections/cvgi-correct.tex, and sections/cvgi.tex for the assumption of "The proposer"
 (decision 223).
 -/
 import Grassroots.IVMAT.Contracts
@@ -187,16 +187,16 @@ theorem along_snoc {F : Set Atom → Prop} {s : Set Atom} {g : A} {l : List A} (
     obtain ⟨e, -⟩ := List.append_inj' e rfl
     exact h l₁ l₂ e
 
-/-- "Let `a` be one of these atoms, and let two acts that change the state of `p` not conflict at `p`.  We assume that `a`
-is true at `p` after the second alone, if it is true before the two, after the first, and after both."  Here `F s` is that
-`a` is true in the local state `s`.
-Difference: narrower.  Lean assumes it only of two acts that `x` is a voter of, and that are ready at `x`. -/
+/-- "Let `g₁` and `g₂` be two acts that `x` is a voter of, whose conditions on `x` hold in `s`, and that do not conflict at
+`x`.  If `l` holds in `s`, after `g₁`, and after `g₁` and then `g₂`, then it holds after `g₂` from `s`."  Here `F s` is that `l`
+holds in the local state `s`.
+Difference: none. -/
 def Skips (S : Sys Ag Atom Vol A) (x : Ag) (F : Set Atom → Prop) : Prop :=
   ∀ g h s, x ∈ S.voters g → x ∈ S.voters h → ¬ S.conflict h g x → S.isLocal s → S.cond g x s → S.cond h x s →
     F s → F (S.put x s g) → F (S.put x (S.put x s g) h) → F (S.put x s h)
 
-/-- "So we exchange neighbours until the acts whose transactions `m` took come first.  After each exchange `a` is still
-true after each act, by the assumption": of one act `h` that is taken before those before it. -/
+/-- "We exchange `t_k` with `t_{k-1}`, and so on to `t₁`."  "So `l` holds after `t_k` from `s_{m-1}`, by the assumption":
+of one act `h` that is taken before those before it. -/
 theorem Along.take (wf : S.WF) {F : Set Atom → Prop} (hF : S.Skips x F) {h : A} {l₁ l₂ : List A} {s : Set Atom}
     (hr : S.Rdy x s (l₁ ++ h :: l₂)) (ha : S.Along x F s (l₁ ++ h :: l₂)) : S.Along x F (S.put x s h) (l₁ ++ l₂) := by
   induction l₁ generalizing s with

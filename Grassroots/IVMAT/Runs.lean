@@ -124,8 +124,8 @@ item 3, which a7e0c72 adds.  So a run that is correct by 32623e3 is correct here
 structure PRun.CorrectWith (r : PRun S) (T : Set Ag) : Prop where
   stops : ∃ N, ∀ n ≥ N, ∀ l, r.label n = some l → ∀ x ∈ l.agents S, x ∉ T
   /-- "it has no suffix in every state of which some liveness class is enabled apart from `S` and in which no transition
-  of that class is taken, other than a class of item 2, of item 3 or of item 6 of Definition (Equivalent Acts), of an act
-  with a voter in `S`" -/
+  of that class is taken, other than a class of item 2 or of item 6 of Definition (Equivalent Acts), of an act with a voter
+  in `S`"; here also a class of item 3.  Difference: widening.  Decision 236. -/
   fair : ∀ κ N, (∀ n ≥ N, EnabledApart S T κ (r.state n)) →
     (∀ n ≥ N, ∀ l, r.label n = some l → ¬ InCls S κ (r.state n) l) → ∃ g, κ.act = some g ∧ ∃ v ∈ S.voters g, v ∈ T
   /-- "each act is given up in it finitely many times" -/
