@@ -64,12 +64,12 @@ inductive Rule (Ag Vol A : Type)
   | willing (i : Vol)
   | withdraw (i : Vol)
   | ask (g : A)
-  | consent (e : Att Ag)
+  | consent (e : Att Ag) (g : A)
   | cancel (k : ℕ) (g : A)
   | giveUp (k : ℕ) (g : A)
-  | attempt (k : ℕ)
+  | attempt (k : ℕ) (g : A)
   | lineUp (e : Att Ag)
-  | voteYes (e : Att Ag)
+  | voteYes (e : Att Ag) (g : A)
   | voteNo (e : Att Ag)
   | commit (e : Att Ag) (g : A)
   | abort (e : Att Ag) (g : A)
@@ -167,9 +167,9 @@ inductive Fires (x : Ag) (s : PLoc Ag Atom Vol A) :
       Fires x s (.ask g) {.count k} ({.asked (k + 1) 0 g, .count (k + 1)} ∪ toGuards S g x (.req x (k + 1) g))
   | consent {g p k} : x ∈ S.guards g → x ≠ p → .recd (.req p k g) ∈ s → IsReady S g x s →
       .recd (.ready ⟨p, k, 0⟩ x) ∉ s →
-      Fires x s (.consent ⟨p, k, 0⟩) ∅ {.recd (.ready ⟨p, k, 0⟩ x), .send (.ready ⟨p, k, 0⟩ x) p}
+      Fires x s (.consent ⟨p, k, 0⟩ g) ∅ {.recd (.ready ⟨p, k, 0⟩ x), .send (.ready ⟨p, k, 0⟩ x) p}
   | consentAgain {g e} : x ∈ S.voters g → x ≠ e.by_ → .again e g ∈ s → IsReady S g x s →
-      Fires x s (.consent e) {.again e g} {.send (.ready e x) e.by_}
+      Fires x s (.consent e g) {.again e g} {.send (.ready e x) e.by_}
   /-- Cancel, with no attempt. -/
   | cancel {g k a} : .asked k a g ∈ s → ¬ IsReady S g x s → (∀ y, .sent ⟨x, k, a⟩ y ∉ s) →
       (∀ y, .waits ⟨x, k, a⟩ y ∉ s) →
@@ -188,23 +188,23 @@ inductive Fires (x : Ag) (s : PLoc Ag Atom Vol A) :
   /-- Attempt, the first. -/
   | attempt {g k y} : .asked k 0 g ∈ s → IsReady S g x s →
       (∀ z ∈ S.guards g, z ≠ x → .recd (.ready ⟨x, k, 0⟩ z) ∈ s) → FirstVoter S g y →
-      Fires x s (.attempt k) ({.asked k 0 g} ∪ {b | ∃ z ∈ S.guards g, z ≠ x ∧ b = .recd (.ready ⟨x, k, 0⟩ z)})
+      Fires x s (.attempt k g) ({.asked k 0 g} ∪ {b | ∃ z ∈ S.guards g, z ≠ x ∧ b = .recd (.ready ⟨x, k, 0⟩ z)})
         {.asked k 1 g, .sent ⟨x, k, 1⟩ y, sendTo x (.att ⟨x, k, 1⟩ g) y}
   /-- Attempt, the next, after a vote no of `x_j`. -/
   | attemptNext {g k a y z} : .asked k a g ∈ s → IsReady S g x s → z ∈ S.voters g → .waits ⟨x, k, a⟩ z ∈ s →
       .recd (.ready ⟨x, k, a⟩ z) ∈ s → FirstVoter S g y →
-      Fires x s (.attempt k) {.asked k a g, .waits ⟨x, k, a⟩ z, .recd (.ready ⟨x, k, a⟩ z)}
+      Fires x s (.attempt k g) {.asked k a g, .waits ⟨x, k, a⟩ z, .recd (.ready ⟨x, k, a⟩ z)}
         {.asked k (a + 1) g, .sent ⟨x, k, a + 1⟩ y, sendTo x (.att ⟨x, k, a + 1⟩ g) y}
   /-- Attempt, to the next voter. -/
   | attemptOn {g k a y z} : .asked k a g ∈ s → IsReady S g x s → y ∈ S.voters g → .sent ⟨x, k, a⟩ y ∈ s →
       .recd (.yes ⟨x, k, a⟩ y) ∈ s → NextVoter S g y z → .sent ⟨x, k, a⟩ z ∉ s →
-      Fires x s (.attempt k) ∅ {.sent ⟨x, k, a⟩ z, sendTo x (.att ⟨x, k, a⟩ g) z}
+      Fires x s (.attempt k g) ∅ {.sent ⟨x, k, a⟩ z, sendTo x (.att ⟨x, k, a⟩ g) z}
   /-- Line up.  An agent with no atom of `tick` has the number `0`. -/
   | lineUp {g e m} : x ∈ S.voters g → .recd (.att e g) ∈ s → (.tick m ∈ s ∨ m = 0 ∧ ∀ m', .tick m' ∉ s) →
       Fires x s (.lineUp e) {.recd (.att e g), .tick m} {.line e g m, .tick (m + 1)}
   | voteYes {g e m} : x ∈ S.voters g → .line e g m ∈ s → IsReady S g x s → .busy e g (bindOf S g x e) ∉ s →
       IsFirst S g x s m →
-      Fires x s (.voteYes e) ∅ {.busy e g (bindOf S g x e), sendTo x (.yes e x) e.by_}
+      Fires x s (.voteYes e g) ∅ {.busy e g (bindOf S g x e), sendTo x (.yes e x) e.by_}
   | voteNo {g e m} : x ∈ S.voters g → x ≠ e.by_ → .line e g m ∈ s → VoteNoTest S g x s →
       .busy e g (bindOf S g x e) ∉ s → IsFirst S g x s m →
       Fires x s (.voteNo e) {.line e g m} {.voted e g, .send (.no e x) e.by_}

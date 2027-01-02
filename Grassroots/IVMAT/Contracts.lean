@@ -135,6 +135,8 @@ structure WF (S : Sys Ag Atom Vol A) : Prop where
   /-- "a set of agents of `C` that has each guard of `C`" -/
   guards_voters : ∀ g, S.guards g ⊆ S.voters g
   voters_parts : ∀ g, S.voters g ⊆ S.parts g
+  /-- An implication has finitely many agents. -/
+  voters_finite : ∀ g, (S.voters g).Finite
   /-- "Each agent of `C` is a voter of `C` if `C` creates an agent." -/
   creating : ∀ g, S.created g ≠ ∅ → S.voters g = S.parts g
   initiators_parts : ∀ g, S.initiators g ⊆ S.parts g

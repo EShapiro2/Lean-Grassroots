@@ -351,7 +351,7 @@ set_option maxHeartbeats 1000000 in
 theorem loc_quiet (wf : S.WF) (h : Inv S c H) (h4 : Holds4 S c) {x : Ag} {l : Rule Ag Vol A} {D N : PLoc Ag Atom Vol A}
     (hf : Fires S x (c x) l D N)
     (hl : match l with
-      | .willing _ | .withdraw _ | .voteYes _ | .commit _ _ | .closeCommit _ _ | .closeAbort _ => False
+      | .willing _ | .withdraw _ | .voteYes _ _ | .commit _ _ | .closeCommit _ _ | .closeAbort _ => False
       | _ => True) :
     Holds4 S (Function.update c x ((c x \ D) ∪ N)) ∧
       Matches S ⟨c, w⟩ (.loc x l) ⟨Function.update c x ((c x \ D) ∪ N), w'⟩ := by
@@ -446,9 +446,9 @@ theorem loc_withdraw (h4 : Holds4 S c) {x : Ag} {i : Vol} {D N : PLoc Ag Atom Vo
 /-- Vote with the vote yes: `x` agrees to an attempt of `g`. -/
 theorem loc_voteYes (wf : S.WF) (hΔ : S.HasDeliveries Δ)
     (hl : ∀ y, S.isLocal (sigmaConf S c y)) (h : Inv S c H) (h4 : Holds4 S c) {x : Ag}
-    {r : Att Ag} {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) (.voteYes r) D N) :
+    {r : Att Ag} {g : A} {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) (.voteYes r g) D N) :
     Holds4 S (Function.update c x ((c x \ D) ∪ N)) ∧
-      Matches S ⟨c, w⟩ (.loc x (.voteYes r)) ⟨Function.update c x ((c x \ D) ∪ N), w'⟩ := by
+      Matches S ⟨c, w⟩ (.loc x (.voteYes r g)) ⟨Function.update c x ((c x \ D) ∪ N), w'⟩ := by
   cases hf with
   | @voteYes g r m hx hli hre hnb hfi =>
   -- no attempt that `x` agreed to is of an act that conflicts with `g` there

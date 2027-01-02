@@ -68,7 +68,7 @@ structure Inv [LinearOrder Ag] (S : Sys Ag Atom Vol A) (c : PConf Ag Atom Vol A)
 
 /-- What the run has done after a transition of `x`, from the local state `s`, that adds `N`. -/
 def Hist.next (H : Hist Ag A) (x : Ag) (s N : PLoc Ag Atom Vol A) : Rule Ag Vol A → Hist Ag A
-  | .attempt _ => { H with atts := H.atts ∪ {q | q.1.by_ = x ∧ .asked q.1.num q.1.try_ q.2 ∈ N} }
+  | .attempt _ _ => { H with atts := H.atts ∪ {q | q.1.by_ = x ∧ .asked q.1.num q.1.try_ q.2 ∈ N} }
   | .commit e _ => { H with com := insert e H.com }
   | .abort e _ => { H with abt := insert e H.abt }
   | .cancel k _ | .giveUp k _ => { H with abt := H.abt ∪ {e | e.by_ = x ∧ e.num = k ∧ ∃ y, .sent e y ∈ s} }
@@ -353,9 +353,9 @@ theorem Inv.ask (wf : S.WF) (h : Inv S c H) {x : Ag} (g : A)
       exact ⟨n, .inr ⟨hy, hn⟩, hle⟩
 
 set_option maxHeartbeats 0 in
-theorem Inv.consent (wf : S.WF) (h : Inv S c H) {x : Ag} (e : Att Ag)
-    {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) (.consent e) D N) :
-    Inv S (Function.update c x ((c x \ D) ∪ N)) (H.next x (c x) N (.consent e)) := by
+theorem Inv.consent (wf : S.WF) (h : Inv S c H) {x : Ag} (e : Att Ag) (g : A)
+    {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) (.consent e g) D N) :
+    Inv S (Function.update c x ((c x \ D) ∪ N)) (H.next x (c x) N (.consent e g)) := by
   have w1 := wf.guards_voters; have w2 := wf.voters_parts
   have w3 := fun g p => IsProposer.voter (S := S) wf (g := g) (p := p)
   have w4 := wf.conflict_symm; have w5 := fun g x => wf.conflict_refl (g := g) (x := x); clear wf
@@ -396,9 +396,9 @@ theorem Inv.giveUp (wf : S.WF) (h : Inv S c H) {x : Ag} (k : ℕ) (g : A)
       exact ⟨h1, ⟨g', .inr ⟨hy, h2⟩⟩, .inl h3⟩
 
 set_option maxHeartbeats 0 in
-theorem Inv.attempt (wf : S.WF) (h : Inv S c H) {x : Ag} (k : ℕ)
-    {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) (.attempt k) D N) :
-    Inv S (Function.update c x ((c x \ D) ∪ N)) (H.next x (c x) N (.attempt k)) := by
+theorem Inv.attempt (wf : S.WF) (h : Inv S c H) {x : Ag} (k : ℕ) (g : A)
+    {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) (.attempt k g) D N) :
+    Inv S (Function.update c x ((c x \ D) ∪ N)) (H.next x (c x) N (.attempt k g)) := by
   have w1 := wf.guards_voters; have w2 := wf.voters_parts
   have w3 := fun g p => IsProposer.voter (S := S) wf (g := g) (p := p)
   have w4 := wf.conflict_symm; have w5 := fun g x => wf.conflict_refl (g := g) (x := x); clear wf
@@ -471,9 +471,9 @@ theorem Inv.lineUp (wf : S.WF) (h : Inv S c H) {x : Ag} (e : Att Ag)
       exact ⟨h1, h2, fun hh => .inr ⟨hy, h3 hh⟩, t, .inr ⟨hy, h4⟩, h5⟩
 
 set_option maxHeartbeats 0 in
-theorem Inv.voteYes (wf : S.WF) (h : Inv S c H) {x : Ag} (e : Att Ag)
-    {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) (.voteYes e) D N) :
-    Inv S (Function.update c x ((c x \ D) ∪ N)) (H.next x (c x) N (.voteYes e)) := by
+theorem Inv.voteYes (wf : S.WF) (h : Inv S c H) {x : Ag} (e : Att Ag) (g : A)
+    {D N : PLoc Ag Atom Vol A} (hf : Fires S x (c x) (.voteYes e g) D N) :
+    Inv S (Function.update c x ((c x \ D) ∪ N)) (H.next x (c x) N (.voteYes e g)) := by
   have w1 := wf.guards_voters; have w2 := wf.voters_parts
   have w3 := fun g p => IsProposer.voter (S := S) wf (g := g) (p := p)
   have w4 := wf.conflict_symm; have w5 := fun g x => wf.conflict_refl (g := g) (x := x); clear wf
@@ -569,12 +569,12 @@ theorem Inv.loc (wf : S.WF) (h : Inv S c H) {x : Ag} {l : Rule Ag Vol A}
   case willing => exact h.willing wf _ hf
   case withdraw => exact h.withdraw wf _ hf
   case ask => exact h.ask wf _ hf
-  case consent => exact h.consent wf _ hf
+  case consent => exact h.consent wf _ _ hf
   case cancel => exact h.cancel wf _ _ hf
   case giveUp => exact h.giveUp wf _ _ hf
-  case attempt => exact h.attempt wf _ hf
+  case attempt => exact h.attempt wf _ _ hf
   case lineUp => exact h.lineUp wf _ hf
-  case voteYes => exact h.voteYes wf _ hf
+  case voteYes => exact h.voteYes wf _ _ hf
   case voteNo => exact h.voteNo wf _ hf
   case commit => exact h.commit wf _ _ hf
   case abort => exact h.abort wf _ _ hf
