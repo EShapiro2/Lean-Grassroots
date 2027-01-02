@@ -63,7 +63,7 @@ theorem Undone.no_first [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectWith T)
     intro m hm y h1
     obtain ⟨-, ⟨g', -, h2, -⟩, -⟩ := (r.inv L m).sent_ok _ _ _ h1
     exact absurd ((r.inv L m).atts_pos _ _ h2) (by simp)
-  have ans : ∀ y ∈ {y | y ∈ S.guards g ∧ y ≠ p}, ∃ m₀, ∀ m ≥ m₀, .recd (.ready ⟨p, k, 0⟩ y) ∈ r.at m p := by
+  have ans : ∀ y ∈ {y | y ∈ S.guards g ∧ y ≠ p}, Ev fun m => .recd (.ready ⟨p, k, 0⟩ y) ∈ r.at m p := by
     rintro y ⟨hy, hyp⟩
     have hyv := L.wf.guards_voters g hy
     have hyT := U.free _ hyv
@@ -117,7 +117,7 @@ theorem Undone.no_first [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectWith T)
   have hfin : {y | y ∈ S.guards g ∧ y ≠ p}.Finite :=
     (L.wf.voters_finite g).subset fun y hy => L.wf.guards_voters g hy.1
   obtain ⟨m₀, h0⟩ := Ev.all hfin
-    (P := fun y m => .recd (.ready ⟨p, k, 0⟩ y) ∈ r.at m p) ans
+    (P := fun y m => PAtom.recd (Msg.ready ⟨p, k, 0⟩ y) ∈ r.at m p) ans
   have hv := (r.inv L n).asked_voter _ _ _ _ h
   obtain ⟨y, hy⟩ := first_voter L.wf hv
   refine U.request L hr (n := max n m₀) (by omega) (hA _ (le_max_left _ _)) (fun m hm => hs m (by omega)) ?_
