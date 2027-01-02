@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 9 (The Compilation is
 Correct), of the proof of Lemma (Own Acts): the acts that an agent may propose in a local state are
 finitely many, by W7 of the Calculus.
-Source: EShapiro2/IVMAT, commit 48e5add, sections/compilation-correct.tex.
+Source: EShapiro2/IVMAT, commit 32623e3, sections/compilation-correct.tex.
 -/
 import Grassroots.IVMAT.Assumptions
 import Grassroots.Calculus.Countable
@@ -108,14 +108,14 @@ section
 variable {TS : TypeSystem} {Ag : Type} {W : World TS Ag} {𝒢 : Set (Contract TS)}
 
 /-- An act with the implication `C`, with one variable for each set of variables with one value, in which
-`v₀` has the value `x`; the literals `B` of its body at `x` hold in `s`; and its head variables and its
+`v₀` has the value `x`; the atoms of its body at `x` hold in `s`; and its head variables and its
 agents have values of `H`, if it has a guard. -/
-structure Given (W : World TS Ag) (𝒢 : Set (Contract TS)) (C : Imp TS) (B : BLit → Prop) (v₀ : Var) (x : Ag)
+structure HasValues (W : World TS Ag) (𝒢 : Set (Contract TS)) (C : Imp TS) (v₀ : Var) (x : Ag)
     (s : LocalState Ag) (H : Set (Tm Ag)) (a : Act TS Ag) : Prop where
   isAct : a.IsAct W 𝒢
   merged : a.merged (sig 𝒢) = C
   agent : W.agentOf (a.val v₀) = x
-  lits : ∀ l, B l → (a.bodyLit W l).agent = x → LitAt W 𝒢 x s (a.bodyLit W l)
+  lits : ∀ l ∈ C.body, (a.bodyLit W l).agent = x → LitAt W 𝒢 x s (a.bodyLit W l)
   head : C.guards ≠ [] → ∀ v, v ∈ C.headVars ∨ v ∈ C.agents → a.val v ∈ H
 
 theorem map_some_inj {l l' : List (Tm Ag)} (h : l.map (Tm.map some) = l'.map (Tm.map some)) : l = l' :=
@@ -130,31 +130,42 @@ theorem sig_clause_not_computable (hS : ContractSet.WellFormed 𝒢) {φ : Pred}
   · rw [((hS.wf G hG).c2.1 d hd h1).1] at hc; cases hc
   · rw [((hS.wf G hG).decls.1 d hd).1 hc |>.2.2.2] at hcl; cases hcl
 
-/-- A computable atom that is true at an agent is ground, and true of it. -/
+/-- A computable predicate is not counted. -/
+theorem sig_computable_not_counted (hS : ContractSet.WellFormed 𝒢) {φ : Pred} (hp : (sig 𝒢).computable φ) :
+    ¬ (sig 𝒢).counted φ := by
+  rintro ⟨G, hG, d, hd, rfl, hc⟩
+  obtain ⟨K, hK, d', hd', hpred, hc'⟩ := hp
+  rcases sig_decl_eq hS hK hG hd' hd hpred with h | rfl
+  · rw [((hS.wf K hK).c2.1 d' hd' h).1] at hc'; cases hc'
+  · have := ((hS.wf K hK).decls.1 d' hd').1 hc'
+    simp_all
+
+/-- A computable atom that is true at an agent is an instance of one that its local state has or that the algorithm gives. -/
 theorem trueAt_comp (hS : ContractSet.WellFormed 𝒢) {c : Config Ag} {p : Ag}
     {s : Atom (Tm (Option Ag))} (hc : (sig 𝒢).computable s.pred) (h : TrueAt W (sig 𝒢) c p s) :
-    ∃ A : GAtom Ag, s = A.up ∧ W.compTrue p (c p) A := by
-  rcases h with (⟨h, -⟩ | ⟨-, h⟩) | ⟨cl, h, -⟩
-  · exact absurd hc (sig_primitive_not_computable hS h)
-  · exact h
+    ∃ A : GAtom Ag, Atom.IsInstance s A ∧ (A ∈ c p ∨ W.compTrue p (c p) A) := by
+  have hp : ¬ (sig 𝒢).primitive s.pred := fun h => sig_primitive_not_computable hS h hc
+  rcases trueAt_iff.1 h with h | ⟨cl, h, -⟩
+  · rcases trueIn_base.1 h with ⟨A, hA | ⟨hA, -⟩ | ⟨-, hA, -⟩, hi⟩ | ⟨A, hA, hi⟩ | ⟨-, A, hA, hi⟩
+    · exact ⟨A, hi, .inl hA⟩
+    · exact absurd (show (sig 𝒢).reflexive s.pred from hi.1 ▸ hA) (sig_computable_not_reflexive hS hc)
+    · exact absurd (by rw [hi.1, hA]; exact sig_primitive_person) hp
+    · exact absurd (hi.1 ▸ hA.1) (sig_computable_not_counted hS hc)
+    · exact ⟨A, hi, .inr hA⟩
   · exact absurd hc (sig_clause_not_computable hS h)
 
-variable (hS : Setting W 𝒢) {C : Imp TS} {B : BLit → Prop} {v₀ : Var} {x : Ag} {s : LocalState Ag} {H : Set (Tm Ag)}
+variable (hS : Setting W 𝒢) {C : Imp TS} {v₀ : Var} {x : Ag} {s : LocalState Ag} {H : Set (Tm Ag)}
 include hS
 
 /-- "A value is in a primitive atom that is true at the agent, is given by an equation, or is the last
 argument of a functional computable atom, which the algorithm of its predicate determines from the other
 arguments." -/
 theorem given_finite (hs : s.Finite) (hH : H.Finite) {v : Var} (h₀ : v₀ ∈ C.agents)
-    (h : GivenVia (sig 𝒢) C v₀ B v) : ∃ F : Set (Tm Ag), F.Finite ∧ ∀ a, Given W 𝒢 C B v₀ x s H a → a.val v ∈ F := by
+    (h : C.GivenBy (sig 𝒢) v₀ v) : ∃ F : Set (Tm Ag), F.Finite ∧ ∀ a, HasValues W 𝒢 C v₀ x s H a → a.val v ∈ F := by
   classical
   induction h with
-  | self =>
-    refine ⟨{Tm.leaf x}, Set.finite_singleton _, fun a ha => ?_⟩
-    rw [Set.mem_singleton_iff, ← ha.agent]
-    exact merged_val ha.isAct (ha.merged ▸ h₀)
-  | @volition v h1 h2 => exact ⟨H, hH, fun a ha => ha.head h1 v h2⟩
-  | @body l t v hB hl ht ho =>
+  | @head v h1 h2 _ => exact ⟨H, hH, fun a ha => ha.head (List.ne_nil_of_mem h1) v (.inl h2)⟩
+  | @body l t v hl ht ho =>
     let Fs : Set (Tm Ag) := ⋃ A ∈ s, ⋃ t ∈ {t | t ∈ A.args}, {u | Sub u t}
     let Fn : Set (Tm Ag) := ⋃ A ∈ s, ⋃ t ∈ {t | t ∈ A.args},
       {u | ∃ n m : ℤ, 0 < n ∧ n ≤ m ∧ t = Tm.const (.int m) ∧ u = Tm.const (.int n)}
@@ -176,9 +187,9 @@ theorem given_finite (hs : s.Finite) (hH : H.Finite) {v : Var} (h₀ : v₀ ∈ 
       have hag : (a.bodyLit W l).agent = x := by
         show W.agentOf (a.val l.agent) = x
         rw [hl3]; exact ha.agent
-      have h1 := (ha.lits _ hB hag).1 hl2
-      have h2 := (trueAt_primitive hS.wf (s := (a.bodyLit W l).atom) hl4).1 h1
-      rcases h2 with ⟨A, hA, hp, hi⟩ | ⟨hc, A, hA, hp, ts, us, n, m, e1, e2, hi, hnm⟩
+      have h1 := (ha.lits _ hl1 hag).1 hl2
+      have h2 := (trueAt_split hS.wf (s := (a.bodyLit W l).atom) hl4).1 h1
+      rcases h2 with ⟨A, hA, hp, hi⟩ | ⟨hc, A, hA, hp, ts, us, n, m, e1, e2, hi, hnm, hk⟩
       · obtain ⟨u, hu, hiu⟩ : ∃ u ∈ A.args, Tm.IsInstance (t.bind (bodyVal a.val)) u := by
           exact forall₂_mem_left hi _ (List.mem_map_of_mem ht)
         have h3 := Sub.of_instance ho hiu
@@ -218,14 +229,9 @@ theorem given_finite (hs : s.Finite) (hH : H.Finite) {v : Var} (h₀ : v₀ ∈ 
             have e7 : a.val v = Tm.const (.int n) := Tm.map_some_injective (by
               rw [show Tm.map some (Tm.const (.int n) : Tm Ag) = Tm.const (.int n) by simp [Tm.map]]
               exact e6)
-            have hv : v ∈ a.imp.vars := merged_vars (𝒢 := 𝒢) (a := a) (by
-              rw [ha.merged]; exact Act.occurs_vars (.inr hl1) (by rw [e3]; simp) (Tm.occurs_leaf.2 rfl))
-            have hty : a.imp.ty v = C.ty v := by rw [← ha.merged]; rfl
-            obtain ⟨k, hk, e8⟩ := W.count_val _ (hty ▸ hw) _ (ha.isAct.wellTyped v hv)
-            rw [e7] at e8; injection e8 with e8; injection e8 with e8; subst e8
             refine .inl (.inr (Set.mem_biUnion hs' (Set.mem_biUnion
-              (show Tm.const (.int m) ∈ A.args by rw [e2]; simp) ⟨n, m, hk, hnm, rfl, e7⟩)))
-  | @comp l ts u v hB hl hneg hag hc hf hargs _ hgiv ho ih =>
+              (show Tm.const (.int m) ∈ A.args by rw [e2]; simp) ⟨n, m, by omega, hnm, rfl, e7⟩)))
+  | @comp l ts u v hl hneg hag hc hf hargs _ hgiv ho ih =>
     let G : Var → Set (Tm Ag) := fun w =>
       if e : ∃ t, ∃ ht : t ∈ ts, t.Occurs (some w) then
         (ih e.choose e.choose_spec.choose w e.choose_spec.choose_spec).choose else ∅
@@ -234,7 +240,7 @@ theorem given_finite (hs : s.Finite) (hH : H.Finite) {v : Var} (h₀ : v₀ ∈ 
       · rename_i e
         exact (ih e.choose e.choose_spec.choose w e.choose_spec.choose_spec).choose_spec.1
       · exact Set.finite_empty
-    have hGa : ∀ a, Given W 𝒢 C B v₀ x s H a → ∀ t ∈ ts, ∀ w, t.Occurs (some w) → a.val w ∈ G w := by
+    have hGa : ∀ a, HasValues W 𝒢 C v₀ x s H a → ∀ t ∈ ts, ∀ w, t.Occurs (some w) → a.val w ∈ G w := by
       intro a ha t ht w hw
       have e : ∃ t, ∃ ht : t ∈ ts, t.Occurs (some w) := ⟨t, ht, hw⟩
       simp only [G, e, dite_true]
@@ -263,14 +269,19 @@ theorem given_finite (hs : s.Finite) (hH : H.Finite) {v : Var} (h₀ : v₀ ∈ 
       subst e
       exact hS.comp_functional x s (Atom.mk l.atom.pred (as' ++ [w])) (Atom.mk l.atom.pred (as' ++ [w']))
         hc hf rfl h1 h3 _ _ _ rfl rfl
-    refine ⟨⋃ k ∈ K, ⋃ w ∈ Q k, {u | Sub u w}, hK.biUnion fun k _ =>
-        (hQ k).biUnion fun w _ => Sub.finite w, fun a ha => ?_⟩
+    refine ⟨(⋃ k ∈ K, ⋃ w ∈ Q k, {u | Sub u w}) ∪
+        ⋃ A ∈ s, ⋃ t ∈ {t | t ∈ A.args}, {u | Sub u t},
+      (hK.biUnion fun k _ => (hQ k).biUnion fun w _ => Sub.finite w).union
+        (hs.biUnion fun A _ => (List.finite_toSet A.args).biUnion fun t _ => Sub.finite t), fun a ha => ?_⟩
     · have hag' : (a.bodyLit W l).agent = x := by
         show W.agentOf (a.val l.agent) = x
         rw [hag]; exact ha.agent
-      have h1 := (ha.lits _ hB hag').1 hneg
-      obtain ⟨A, hA1, hA2⟩ : ∃ A : GAtom Ag, (a.bodyLit W l).atom = A.up ∧ W.compTrue x s A :=
-        trueAt_comp hS.wf (s := (a.bodyLit W l).atom) hc h1
+      have h1 := (ha.lits _ hl hag').1 hneg
+      obtain ⟨A, hA1, hA2⟩ : ∃ A : GAtom Ag, (a.bodyLit W l).atom = A.up ∧ (A ∈ s ∨ W.compTrue x s A) := by
+        obtain ⟨A, hi, hA⟩ := trueAt_comp hS.wf (s := (a.bodyLit W l).atom) hc h1
+        obtain ⟨A', hA'⟩ := bodyLit_ground (W := W) (a := a)
+          ((show C.W4 (sig 𝒢) from ha.merged ▸ ha.isAct.wf.w4).1 l hl hc)
+        exact ⟨A, by rw [hA'] at hi ⊢; rw [hi.eq_of_up], hA⟩
       have e1 : ts.map (Tm.bind (bodyVal a.val)) ++ [u.bind (bodyVal a.val)] =
           A.args.map (Tm.map some) := by
         have := congrArg Atom.args hA1
@@ -279,7 +290,10 @@ theorem given_finite (hs : s.Finite) (hH : H.Finite) {v : Var} (h₀ : v₀ ∈ 
         simpa [Atom.up] using this
       obtain ⟨as, bs, e2, e3, e4⟩ := List.map_eq_append_iff.1 e1.symm
       obtain ⟨w, rfl, e5⟩ := List.map_eq_singleton_iff.1 e4
-      refine Set.mem_biUnion (show ts.map (Tm.bind (bodyVal a.val)) ∈ K from ⟨a.val, fun w hw => ?_, rfl⟩)
+      have hsub : Sub (a.val v) w := Sub.of_instance ho (e5 ▸ Tm.isInstance_map_some w)
+      rcases hA2 with hA2 | hA2
+      · exact .inr (Set.mem_biUnion hA2 (Set.mem_biUnion (show w ∈ A.args by rw [e2]; simp) hsub))
+      refine .inl <| Set.mem_biUnion (show ts.map (Tm.bind (bodyVal a.val)) ∈ K from ⟨a.val, fun w hw => ?_, rfl⟩)
         (Set.mem_biUnion (x := w) ⟨as, e3, ?_⟩ ?_)
       · obtain ⟨t, ht, hw⟩ := of_decide_eq_true (List.mem_filter.1 hw).2
         exact hGa a ha t ht w hw
@@ -289,7 +303,7 @@ theorem given_finite (hs : s.Finite) (hH : H.Finite) {v : Var} (h₀ : v₀ ∈ 
           simp only [Atom.up, Act.bodyLit] at hp e2 ⊢
           rw [hp, e2]
         rw [this]; exact hA2
-      · exact Sub.of_instance ho (e5 ▸ Tm.isInstance_map_some w)
+      · exact hsub
 
 end
 
@@ -307,8 +321,8 @@ theorem headVals_finite (a : Act TS Ag) : (headVals (a.volition W (sig 𝒢))).F
     refine (a.imp.agents_finite.image fun x => W.agentOf (a.val x)).subset ?_
     rintro p ⟨x, hx, rfl⟩; exact ⟨x, hx, rfl⟩
   refine (h1.image _).union ?_
-  have h2 : (⋃ l ∈ {l | l ∈ a.head W (sig 𝒢)}, ⋃ t ∈ {t | t ∈ l.atom.args}, {u | Sub u t}).Finite :=
-    (List.finite_toSet _).biUnion fun l _ => (List.finite_toSet _).biUnion fun t _ => Sub.finite t
+  have h2 : (⋃ l ∈ (a.volition W (sig 𝒢)).head, ⋃ t ∈ {t | t ∈ l.atom.args}, {u | Sub u t}).Finite :=
+    (a.volition_finite W (sig 𝒢)).biUnion fun l _ => (List.finite_toSet _).biUnion fun t _ => Sub.finite t
   refine (h2.preimage (f := Tm.map some) (Tm.map_some_injective.injOn)).subset ?_
   rintro u ⟨l, hl, t, ht, h⟩
   exact Set.mem_biUnion hl (Set.mem_biUnion ht h)
@@ -338,7 +352,7 @@ theorem head_value {a : Act TS Ag} (ha : a.IsAct W 𝒢) {v : Var} (hv : v ∈ a
         exact Tm.map_some_injective (hw.trans (by simp [Tm.map]))
       rw [h2, ← Act.val_agent hf ha.wellTyped (.inl ⟨l, hl, rfl⟩)]
       exact hag
-    · exact .inr ⟨_, Act.mem_head.2 ⟨l, hl, rfl, hr⟩, _, List.mem_map_of_mem ht,
+    · exact .inr ⟨_, Act.head_subset_volition (Act.mem_head.2 ⟨l, hl, rfl, hr⟩), _, List.mem_map_of_mem ht,
         Sub.bind (σ := bodyVal a.val) ho⟩
 
 /-- Where a variable is in no literal of `C′`, its value is that of the initiator, or the head of an
@@ -440,11 +454,10 @@ theorem merged_finite (C : Imp TS) :
     · simp only [hr]; rfl
 
 /-- "So its acts that are ready at the agent in an agent state are finitely many": the acts of finitely many
-contracts, of which the agent is an initiator, with the literals of the body by which it has the values
-true at it, and with one of finitely many volitions if they have a guard. -/
-theorem acts_finite (Ch : Choice W 𝒢 P) (h𝒢 : 𝒢.Finite) (p : P) {s : LocalState Ag} (hs : s.Finite)
+contracts, of which the agent is an initiator, whose conditions on it hold, and with one of finitely many volitions if they have a guard. -/
+theorem acts_finite (h𝒢 : 𝒢.Finite) (p : P) {s : LocalState Ag} (hs : s.Finite)
     {I : Set (Volition TS Ag)} (hI : I.Finite) :
-    {g : ActOver W 𝒢 P | InitiatorAt W 𝒢 g.1 p.1 ∧ Ch.rules.condInit g p s ∧
+    {g : ActOver W 𝒢 P | InitiatorAt W 𝒢 g.1 p.1 ∧ ReadyAt W 𝒢 g.1 p.1 s ∧
       (g.1.guards W ≠ ∅ → g.1.volition W (sig 𝒢) ∈ I)}.Finite := by
   classical
   obtain ⟨x, hx⟩ := p
@@ -452,23 +465,26 @@ theorem acts_finite (Ch : Choice W 𝒢 P) (h𝒢 : 𝒢.Finite) (p : P) {s : Lo
   let H : Set (Tm Ag) := ⋃ i ∈ I', headVals i
   have hH : H.Finite := (hI.subset fun i (h : i ∈ I') => h.1).biUnion fun i hi => by
     obtain ⟨-, a, rfl⟩ := hi; exact headVals_finite a
-  -- the acts of one implication, with one `C′`, one initiator and one set of literals
-  let T : Contract TS → Imp TS → Imp TS → Var → Set BLit → Set (Act TS Ag) := fun G C C' v₀ B =>
-    {a | a.contract = G ∧ a.imp = C ∧ Given W 𝒢 C' (· ∈ B) v₀ x s H a ∧ (v₀ ∈ C'.agents ∧
-      ∀ v ∈ C'.vars, GivenVia (sig 𝒢) C' v₀ (· ∈ B) v) ∧ a.Bare ∧
+  -- the acts of one implication, with one `C′` and one initiator
+  let T : Contract TS → Imp TS → Imp TS → Var → Set (Act TS Ag) := fun G C C' v₀ =>
+    {a | a.contract = G ∧ a.imp = C ∧ HasValues W 𝒢 C' v₀ x s H a ∧ C'.Initiator (sig 𝒢) v₀ ∧ a.Bare ∧
       (a.imp.guards ≠ [] → a.volition W (sig 𝒢) ∈ I')}
-  have hT : ∀ G C C' v₀ B, (T G C C' v₀ B).Finite := by
-    intro G C C' v₀ B
-    by_cases hin : v₀ ∈ C'.agents ∧ ∀ v ∈ C'.vars, GivenVia (sig 𝒢) C' v₀ (· ∈ B) v
+  have hT : ∀ G C C' v₀, (T G C C' v₀).Finite := by
+    intro G C C' v₀
+    by_cases hin : C'.Initiator (sig 𝒢) v₀
     swap
     · refine Set.finite_empty.subset ?_
       rintro a ⟨-, -, -, h, -⟩; exact (hin h).elim
     have hF : ∀ w, ∃ F : Set (Tm Ag), F.Finite ∧
-        (w ∈ C'.vars → ∀ a, Given W 𝒢 C' (· ∈ B) v₀ x s H a → a.val w ∈ F) := by
+        (w ∈ C'.vars → ∀ a, HasValues W 𝒢 C' v₀ x s H a → a.val w ∈ F) := by
       intro w
       by_cases hw : w ∈ C'.vars
-      · obtain ⟨F, h1, h2⟩ := given_finite (x := x) hS hs hH hin.1 (hin.2 w hw)
-        exact ⟨F, h1, fun _ => h2⟩
+      · by_cases hne : w = v₀
+        · subst hne
+          exact ⟨{Tm.leaf x}, Set.finite_singleton _, fun _ a ha => by
+            rw [Set.mem_singleton_iff, merged_val ha.isAct (ha.merged ▸ hin.1), ha.agent]⟩
+        · obtain ⟨F, h1, h2⟩ := given_finite (x := x) hS hs hH hin.1 (hin.2 w hw hne)
+          exact ⟨F, h1, fun _ => h2⟩
       · exact ⟨∅, Set.finite_empty, fun h => absurd h hw⟩
     choose F hF1 hF2 using hF
     let U : Set (Tm Ag) := (⋃ w ∈ C'.vars, F w) ∪ H ∪ {Tm.leaf x}
@@ -503,14 +519,11 @@ theorem acts_finite (Ch : Choice W 𝒢 P) (h𝒢 : 𝒢.Finite) (p : P) {s : Lo
     · exact .inr ⟨n, hn, h.symm⟩
   have hall : (⋃ G ∈ 𝒢, ⋃ C ∈ {C | G.ImpIn C},
       ⋃ C' ∈ {C' : Imp TS | ∃ a : Act TS Ag, a.imp = C ∧ a.merged (sig 𝒢) = C'},
-        ⋃ v₀ ∈ C'.vars, ⋃ B ∈ {B : Set BLit | B ⊆ {l | l ∈ C'.body}}, T G C C' v₀ B).Finite :=
+        ⋃ v₀ ∈ C'.vars, T G C C' v₀).Finite :=
     h𝒢.biUnion fun G _ => (hC G).biUnion fun C _ => (merged_finite C).biUnion fun C' _ =>
-      (vars_finite C').biUnion fun v₀ _ => (List.finite_toSet C'.body).finite_subsets.biUnion fun B _ =>
-        hT G C C' v₀ B
+      (vars_finite C').biUnion fun v₀ _ => hT G C C' v₀
   refine (hall.preimage (f := fun g : ActOver W 𝒢 P => g.1) Subtype.val_injective.injOn).subset ?_
   rintro ⟨a, ha, ho, hf⟩ ⟨⟨v₀, h1, h2⟩, h3, h4⟩
-  have h5 := Ch.given ⟨a, ha, ho, hf⟩ ⟨x, hx⟩ v₀ h1 h2
-  have h6 := Ch.gives_body ⟨a, ha, ho, hf⟩ ⟨x, hx⟩
   have hb : a.Bare := hf ▸ (Act.first_spec hS.wf ha).2.1
   have hgi : a.imp.guards ≠ [] → a.volition W (sig 𝒢) ∈ I' := by
     intro h
@@ -518,9 +531,8 @@ theorem acts_finite (Ch : Choice W 𝒢 P) (h𝒢 : 𝒢.Finite) (p : P) {s : Lo
     obtain ⟨y, hy⟩ := List.exists_mem_of_ne_nil _ h
     exact (Set.eq_empty_iff_forall_notMem.1 h') _ ⟨y, hy, rfl⟩
   refine Set.mem_biUnion ha.mem (Set.mem_biUnion ha.impIn (Set.mem_biUnion ⟨a, rfl, rfl⟩
-    (Set.mem_biUnion (Imp.agents_subset_vars h1.1) (Set.mem_biUnion
-      (x := {l | Ch.gives ⟨a, ha, ho, hf⟩ ⟨x, hx⟩ l}) (fun l hl => h6 l hl)
-      ⟨rfl, rfl, ⟨ha, rfl, h2, fun l hl _ => h3 l hl, ?_⟩, ⟨h1.1, h5⟩, hb, hgi⟩))))
+    (Set.mem_biUnion (Imp.agents_subset_vars h1.1)
+      ⟨rfl, rfl, ⟨ha, rfl, h2, fun l hl => h3.body _ (Act.mem_body_merged.2 ⟨l, hl, rfl⟩), ?_⟩, h1, hb, hgi⟩)))
   intro hg v hv
   have hg' : a.imp.guards ≠ [] := by
     rintro h; exact hg (by simp [Act.merged, Imp.merge, h])
