@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters):
 Definition (Implementation, Correct, Complete), and the parts Correct and Liveness of the theorem
 for the sequence that a run induces.
-Source: EShapiro2/IVMAT, commit 48e5add, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 32623e3, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Liveness
 import Grassroots.Calculus.Destutter
@@ -54,7 +54,7 @@ noncomputable def inducedLab (r : PRun S) (k : ℕ) : Option (SLabel Ag Vol A) :
 
 variable {M : Names S} {Δ : Ag → Set Atom} {r : PRun S} {T : Set Ag}
 
-/-- Proposition (Safety): "For each run `r` of `𝒢^P` over `P`, `σ(r)` is a run of `𝒢` over `P`." -/
+/-- Proposition (Safety): "For each run `r` of `M(𝒢)` over `P`, `σ(r)` is a run of `𝒢` over `P`." -/
 theorem induced_isRun (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hs : S.Suffice) (r : PRun S) :
     S.IsRun (induced r) (inducedLab r) where
   init := by
@@ -144,25 +144,28 @@ theorem not_taken_of_induced (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hs : S.Suff
   rfl
 
 /-- Proposition (Liveness in a Run with Stopped Agents): "The sequence `σ(r)` is a run of `𝒢` over
-`P` that is correct for the acts that are free in `r`." -/
+`P` that is correct for the acts that are free in `r`."  "We order the ground terms, and write an act with a set of its
+guards as the first of its terms with these guards": so the acts are the first terms.
+Difference: representation.  Decision 235. -/
 theorem liveness_in_run [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectWith T) (C : Contracts S Δ) :
     S.IsRun (induced r) (inducedLab r) ∧
-      S.CorrectFor (induced r) (inducedLab r) {g | FreeIn r T g} := by
+      S.CorrectFor (induced r) (inducedLab r) {g | S.firstTerm g ∧ FreeIn r T g} := by
   refine ⟨induced_isRun L.wf L.hΔ C.suffice r, ?_⟩
-  rintro ⟨g, hg, k₀, h0, h⟩
-  exact live_freeIn L hr C hg ((suffix_of_induced (P := fun s => S.MayBeTaken s g) h0
+  rintro ⟨g, ⟨hf, hg⟩, k₀, h0, h⟩
+  exact live_freeIn L hr C hf hg ((suffix_of_induced (P := fun s => S.MayBeTaken s g) h0
     fun k hk => (h k hk).1).and (not_taken_of_induced L.wf L.hΔ C.suffice C.acts h0
       fun k hk => (h k hk).2))
 
-/-- Corollary (Liveness): "For each correct run of `𝒢^P` over `P`, the sequence that it induces is a
+/-- Corollary (Liveness): "For each correct run of `M(𝒢)` over `P`, the sequence that it induces is a
 correct run of `𝒢` over `P`."  A run is correct if it is correct with the empty set stopped, and a
-run of `𝒢` is correct if it is correct for each act. -/
+run of `𝒢` is correct if it is correct for each act.
+Difference: representation.  Decision 235. -/
 theorem liveness [Finite Ag] (L : Live S M Δ r ∅) (hr : r.CorrectWith ∅) (C : Contracts S Δ) :
     S.IsRun (induced r) (inducedLab r) ∧
-      S.CorrectFor (induced r) (inducedLab r) Set.univ := by
+      S.CorrectFor (induced r) (inducedLab r) {g | S.firstTerm g} := by
   refine ⟨(liveness_in_run L hr C).1, ?_⟩
-  rintro ⟨g, -, k₀, h0, h⟩
-  exact live_correct L hr C g ((suffix_of_induced (P := fun s => S.MayBeTaken s g) h0
+  rintro ⟨g, hf, k₀, h0, h⟩
+  exact live_correct L hr C hf ((suffix_of_induced (P := fun s => S.MayBeTaken s g) h0
     fun k hk => (h k hk).1).and (not_taken_of_induced L.wf L.hΔ C.suffice C.acts h0
       fun k hk => (h k hk).2))
 
@@ -184,23 +187,16 @@ voters suffice." -/
 theorem strong_suffice (hv : ∀ g, S.voters g = S.parts g) : S.Suffice :=
   fun _ _ g _ h x hx => h x (hv g ▸ hx)
 
-def strongTests : Tests S (fun _ => ∅) where
-  atoms _ _ := ∅
-  finite _ _ := Set.finite_empty
-  tests g q _ s D hD _ h _ := by rw [Set.subset_empty_iff.1 hD, Set.union_empty] at h; exact h
-  conflict _ _ _ _ h := absurd h id
-
 /-- Corollary (Strong Consistency), the part Correct: "With each participant of each act a voter of
-it", a run of `𝒢^P` over `P` induces a run of `𝒢` over `P`, and a correct run induces a correct
+it", a run of `M(𝒢)` over `P` induces a run of `𝒢` over `P`, and a correct run induces a correct
 run. -/
 theorem strong_consistency (wf : S.WF) (ha : Acts S) (hv : ∀ g, S.voters g = S.parts g)
-    (I : Inits S (fun _ => ∅)) (r : PRun S) :
+    (I : Lits S (fun _ => ∅)) (r : PRun S) :
     S.IsRun (induced r) (inducedLab r) ∧ (Finite Ag → Names S → (∀ g x s, S.cond g x s → S.condHead g x s) →
-      r.CorrectWith ∅ → S.CorrectFor (induced r) (inducedLab r) Set.univ) := by
+      r.CorrectWith ∅ → S.CorrectFor (induced r) (inducedLab r) {g | S.firstTerm g}) := by
   have hΔ := strong_deliveries wf hv
   refine ⟨induced_isRun wf hΔ (strong_suffice hv) r, fun _ M hh hr => ?_⟩
-  have L : Live S M (fun _ => ∅) r ∅ := ⟨wf, hΔ, ⟨hh, fun g x _ s D hD h => by
-    rw [Set.subset_empty_iff.1 hD, Set.union_empty]; exact h⟩, hr.near⟩
-  exact (liveness L hr ⟨ha, ⟨strongTests⟩, ⟨I⟩, strong_suffice hv⟩).2
+  have L : Live S M (fun _ => ∅) r ∅ := ⟨wf, hΔ, hh, hr.near⟩
+  exact (liveness L hr ⟨ha, ⟨I⟩, strong_suffice hv⟩).2
 
 end Grassroots.IVMAT
