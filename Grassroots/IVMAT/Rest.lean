@@ -368,4 +368,321 @@ theorem past_steady [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 3)) : Ev
   have h5 := (atts_label h3 h4).2
   exact h4 (h1 (e.by_, e.num, g) (back (n + 1) (by omega) _ _ _ ⟨_, h5⟩) e rfl rfl h3)
 
+/-! ## (4): finitely many transitions for one request, attempt or message -/
+
+theorem no_open_new (L : Live S M Δ r ∅) {n : ℕ} (h : Steady r n) {x : Ag} {k a : ℕ} {g : A}
+    (hl : r.label n = some (.loc x (.attempt k g))) (h1 : .asked k a g ∈ r.at n x) :
+    .asked k (a + 1) g ∉ r.at (n + 1) x := by
+  intro h2
+  have h3 : ((⟨x, k, a + 1⟩ : Att Ag), g) ∈ (r.hist n).atts := by
+    apply h
+    obtain ⟨D, N', hf, he, -⟩ := r.at_loc hl
+    by_cases h4 : .asked k (a + 1) g ∈ r.at n x
+    · exact absurd ((r.inv L n).asked_unique _ _ _ _ _ _ h1 h4).1 (by omega)
+    · have h5 := h2
+      rw [PRun.at, he, mem_upd] at h5
+      simp only [PRun.hist, hl, Hist.after, he, Hist.next]
+      refine .inr ⟨rfl, ?_⟩
+      have h6 : .asked k (a + 1) g ∈ N' := by
+        rcases h5 with ⟨-, h5 | h5⟩ | ⟨h5, -⟩
+        exacts [absurd h5.1 h4, h5, absurd rfl h5]
+      simp [h6]
+  have := ((r.inv L n).atts_asked _ _ _ _ h3 h1).1
+  simp at this
+
+/-- The attempt of a run with no new attempt is to the next voter. -/
+theorem attempt_on (L : Live S M Δ r ∅) {n : ℕ} (h : Steady r n) {x : Ag} {k : ℕ} {g : A}
+    (hl : r.label n = some (.loc x (.attempt k g))) :
+    ∃ a z, .sent ⟨x, k, a⟩ z ∉ r.at n x ∧ ((⟨x, k, a⟩ : Att Ag), g) ∈ (r.hist n).atts ∧
+      (r.state (n + 1)).conf = Function.update (r.state n).conf x
+        ((r.at n x \ ∅) ∪ {.sent ⟨x, k, a⟩ z, sendTo x (.att ⟨x, k, a⟩ g) z}) := by
+  obtain ⟨D, N', hf, he, -⟩ := r.at_loc hl
+  cases hf with
+  | attempt h1 => exact absurd (by rw [PRun.at, he, mem_upd]; simp) (no_open_new L h hl h1)
+  | attemptNext h1 => exact absurd (by rw [PRun.at, he, mem_upd]; simp) (no_open_new L h hl h1)
+  | @attemptOn _ _ a y z h1 _ _ h2 _ _ h3 =>
+    obtain ⟨-, ⟨g', h4, h5, -⟩, -⟩ := (r.inv L n).sent_ok _ _ _ h2
+    obtain ⟨-, rfl⟩ := (r.inv L n).asked_unique _ _ _ _ _ _ h4 h1
+    exact ⟨a, z, h3, h5, he⟩
+
+/-- An atom is added by Communicate or by a rule of a higher rank. -/
+theorem gain_rank {n k : ℕ} (hp : Past r k n) {x : Ag} {b : PAtom Ag Atom Vol A} (h : b ∉ r.at n x)
+    (h' : b ∈ r.at (n + 1) x) (hb : ¬ b.Other) :
+    (∃ μ, b = .recd μ ∧ k < μ.rank) ∨ ∃ l D N, r.label n = some (.loc x l) ∧ Fires S x (r.at n x) l D N ∧ b ∈ N ∧
+      k < l.rank := by
+  rcases r.gain h h' hb with ⟨μ, w, hl, e, -⟩ | ⟨l, D, N', hl, hf, hN, -⟩
+  · exact .inl ⟨μ, e, hp _ hl⟩
+  · exact .inr ⟨l, D, N', hl, hf, hN, hp _ hl⟩
+
+theorem past_four [Finite Ag] (L : Live S M Δ r ∅) (h : Ev fun n => Past r 3 n ∧ Steady r n) :
+    Ev fun n => Past r 4 n ∧ Steady r n := by
+  refine past_next L h (fun _ b => ∃ k a g, b = .asked k a g) ?_ ?_
+  · rintro n hp hs x b ⟨k, a, g, rfl⟩ h0 h1
+    rcases gain_rank hp h0 h1 id with ⟨μ, e', -⟩ | ⟨l, D, N', hl, hf, hN, hr⟩
+    · exact absurd e' (by simp)
+    · cases hf <;> simp [toGuards, cancelHead, eq_sendTo, Rule.rank] at hN hr
+      case attempt h2 _ _ _ => obtain ⟨rfl, rfl, rfl⟩ := hN; exact no_open_new L hs hl h2 h1
+      case attemptNext h2 _ _ _ _ _ => obtain ⟨rfl, rfl, rfl⟩ := hN; exact no_open_new L hs hl h2 h1
+  · rintro n hp - l hl hr
+    cases l <;> simp [PLabel.rank] at hr
+    case communicate x μ y => cases μ <;> simp [Msg.rank] at hr
+    case loc x l =>
+      cases l <;> simp [Rule.rank] at hr
+      case consent => split at hr <;> simp at hr
+      all_goals
+        obtain ⟨D, N', hf, he, -⟩ := r.at_loc hl
+        cases hf <;> refine ⟨x, _, ⟨_, _, _, rfl⟩, by assumption, ?_⟩ <;> rw [PRun.at, he, mem_upd] <;>
+          simp [toGuards, cancelHead]
+
+theorem past_five [Finite Ag] (L : Live S M Δ r ∅) (h : Ev fun n => Past r 4 n ∧ Steady r n) :
+    Ev fun n => Past r 5 n ∧ Steady r n := by
+  refine (h.strict (C := fun n => ∃ l, r.label n = some l ∧ l.rank = 5)
+    (Q := fun n => {q | q ∈ (r.hist n).atts ∧ q.1 ∉ (r.hist n).abt})
+    (fun n => (atts_finite L n).subset fun q hq => hq.1) ?_ ?_).mono ?_
+  · rintro n ⟨-, hs⟩ q ⟨h1, h2⟩
+    exact ⟨hs h1, fun h3 => h2 ((r.hist_mono (Nat.le_succ n)).2.2 h3)⟩
+  · rintro n ⟨-, hs⟩ ⟨l, hl, hr⟩
+    cases l <;> simp [PLabel.rank] at hr
+    case communicate x μ y => cases μ <;> simp [Msg.rank] at hr
+    case loc x l =>
+      cases l <;> simp [Rule.rank] at hr
+      case consent => split at hr <;> simp at hr
+      case abort e g =>
+        obtain ⟨D, N', hf, he, -⟩ := r.at_loc hl
+        cases hf with
+        | abort h1 _ _ h2 =>
+          obtain ⟨-, ⟨g', -, h3, -⟩, -, h4⟩ := (r.inv L n).sent_ok _ _ _ h2
+          refine ⟨(_, g'), ⟨h3, h4⟩, fun h5 => h5.2 ?_⟩
+          simp [PRun.hist, hl, Hist.after, Hist.next]
+  · rintro n ⟨⟨h1, h2⟩, h3⟩
+    exact ⟨fun l hl => lt_of_le_of_ne (h1 l hl) fun e => h3 ⟨l, hl, e.symm⟩, h2⟩
+
+theorem past_six [Finite Ag] (L : Live S M Δ r ∅) (h : Ev fun n => Past r 5 n ∧ Steady r n) : Ev (Past r 6) := by
+  refine (h.strict (C := fun n => ∃ l, r.label n = some l ∧ l.rank = 6)
+    (Q := fun n => {q : (Att Ag × A) × Ag | q.1 ∈ (r.hist n).atts ∧ .sent q.1.1 q.2 ∉ r.at n q.1.1.by_})
+    (fun n => ((atts_finite L n).prod Set.finite_univ).subset fun q hq => ⟨hq.1, trivial⟩) ?_ ?_).mono ?_
+  · rintro n ⟨hp, hs⟩ q ⟨h1, h2⟩
+    refine ⟨hs h1, fun h3 => h2 (by_contra fun h4 => ?_)⟩
+    obtain ⟨l, D, N', hl, hf, hD, -⟩ := r.lost_loc h3 h4 (by simp)
+    have hr := hp _ hl
+    cases hf <;> simp [clears, PLabel.rank, Rule.rank] at hD hr
+  · rintro n ⟨-, hs⟩ ⟨l, hl, hr⟩
+    cases l <;> simp [PLabel.rank] at hr
+    case communicate x μ y => cases μ <;> simp [Msg.rank] at hr
+    case loc x l =>
+      cases l <;> simp [Rule.rank] at hr
+      case consent => split at hr <;> simp at hr
+      case attempt k g =>
+        obtain ⟨a, z, h1, h2, he⟩ := attempt_on L hs hl
+        refine ⟨((⟨x, k, a⟩, g), z), ⟨h2, h1⟩, fun h5 => h5.2 ?_⟩
+        rw [PRun.at, he, mem_upd]
+        simp
+  · rintro n ⟨⟨h1, h2⟩, h3⟩
+    exact fun l hl => lt_of_le_of_ne (h1 l hl) fun e => h3 ⟨l, hl, e.symm⟩
+
+/-- The messages of a proposer are not sent again, when it takes no transition more. -/
+theorem past_sends [Finite Ag] (L : Live S M Δ r ∅) {k : ℕ} (h : Ev (Past r k))
+    (hadd : ∀ n x l D N, Fires S x (r.at n x) l D N → k < l.rank → ∀ μ y, .send μ y ∈ N → μ.rank ≠ k + 1)
+    (hrule : ∀ l : Rule Ag Vol A, l.rank ≠ k + 1) (h0 : k ≠ 0) : Ev (Past r (k + 1)) := by
+  refine (past_next L (B := fun _ => True) (h.mono fun n h => ⟨h, trivial⟩)
+    (fun _ b => ∃ μ y, b = .send μ y ∧ μ.rank = k + 1) ?_ ?_).mono fun n h => h.1
+  · rintro n hp - x b ⟨μ, y, rfl, hμ⟩ h0 h1
+    rcases gain_rank hp h0 h1 id with ⟨μ, e', -⟩ | ⟨l, D, N', hl, hf, hN, hr⟩
+    · exact absurd e' (by simp)
+    · exact hadd n x l D N' hf hr μ y hN hμ
+  · rintro n hp - l hl hr
+    cases l with
+    | communicate x μ y =>
+      obtain ⟨h1, h2⟩ := r.at_comm hl
+      exact ⟨x, _, ⟨μ, y, rfl, hr⟩, h1, h2⟩
+    | loc x l => exact absurd hr (hrule l)
+    | _ => simp [PLabel.rank] at hr
+
+theorem Rule.rank_ne (l : Rule Ag Vol A) : l.rank ≠ 7 ∧ l.rank ≠ 14 := by
+  cases l <;> simp [Rule.rank] <;> split <;> simp
+
+theorem past_seven [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 6)) : Ev (Past r 7) := by
+  refine past_sends L h ?_ (fun l => l.rank_ne.1) (by simp)
+  rintro n x l D N hf hr μ y hN
+  cases hf <;> simp [toGuards, cancelHead, eq_sendTo, Rule.rank] at hN hr <;>
+    grind [Msg.rank]
+
+theorem past_fourteen [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 13)) : Ev (Past r 14) := by
+  refine past_sends L h ?_ (fun l => l.rank_ne.2) (by simp)
+  rintro n x l D N hf hr μ y hN
+  cases hf <;> simp [toGuards, cancelHead, eq_sendTo, Rule.rank] at hN hr
+  all_goals split at hr <;> simp at hr
+
+/-- The step by the atoms `P`, for rules. -/
+theorem past_rule [Finite Ag] (L : Live S M Δ r ∅) {k : ℕ} (h : Ev (Past r k)) (P : PAtom Ag Atom Vol A → Prop)
+    (ho : ∀ b, P b → ¬ b.Other) (hm : ∀ μ : Msg Ag A, P (.recd μ) → μ.rank ≤ k) (hk : ∀ μ : Msg Ag A, μ.rank ≠ k + 1)
+    (hk0 : k ≠ 0)
+    (hadd : ∀ n x l D N, Fires S x (r.at n x) l D N → k < l.rank → ∀ b, P b → b ∉ N)
+    (hlose : ∀ n x l D N, Fires S x (r.at n x) l D N → l.rank = k + 1 → ∃ b, P b ∧ b ∈ r.at n x ∧ b ∈ D ∧ b ∉ N) :
+    Ev (Past r (k + 1)) := by
+  refine (past_next L (B := fun _ => True) (h.mono fun n h => ⟨h, trivial⟩) (fun _ b => P b) ?_ ?_).mono fun n h => h.1
+  · rintro n hp - x b hb h0 h1
+    rcases gain_rank hp h0 h1 (ho b hb) with ⟨μ, rfl, h2⟩ | ⟨l, D, N', hl, hf, hN, hr⟩
+    · exact absurd (hm μ hb) (by omega)
+    · exact hadd n x l D N' hf hr b hb hN
+  · rintro n hp - l hl hr
+    cases l with
+    | communicate x μ y => exact absurd hr (hk μ)
+    | loc x l =>
+      obtain ⟨D, N', hf, he, -⟩ := r.at_loc hl
+      obtain ⟨b, h1, h2, h3, h4⟩ := hlose n x l D N' hf hr
+      refine ⟨x, b, h1, h2, ?_⟩
+      rw [PRun.at, he, mem_upd]
+      simp [h3, h4]
+    | _ => simp [PLabel.rank] at hr
+
+theorem past_eight [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 7)) : Ev (Past r 8) := by
+  refine past_rule L h (fun b => ∃ e g, b = .recd (.att e g)) ?_ ?_ ?_ (by simp) ?_ ?_
+  · rintro b ⟨e, g, rfl⟩; exact id
+  · rintro μ ⟨e, g, h⟩; cases h; simp [Msg.rank]
+  · rintro μ; cases μ <;> simp [Msg.rank]
+  · rintro n x l D N hf hr b ⟨e, g, rfl⟩
+    cases hf <;> simp [toGuards, cancelHead, eq_sendTo, Rule.rank] at hr ⊢
+  · rintro n x l D N hf hr
+    cases hf <;> simp [Rule.rank] at hr
+    case lineUp => exact ⟨_, ⟨_, _, rfl⟩, by assumption, by simp, by simp⟩
+    all_goals split at hr <;> simp at hr
+
+theorem past_nine [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 8)) : Ev (Past r 9) := by
+  refine past_rule L h (fun b => ∃ e g m, b = .line e g m) ?_ ?_ ?_ (by simp) ?_ ?_
+  · rintro b ⟨e, g, m, rfl⟩; exact id
+  · rintro μ ⟨e, g, m, h⟩; cases h
+  · rintro μ; cases μ <;> simp [Msg.rank]
+  · rintro n x l D N hf hr b ⟨e, g, m, rfl⟩
+    cases hf <;> simp [toGuards, cancelHead, eq_sendTo, Rule.rank] at hr ⊢
+  · rintro n x l D N hf hr
+    cases hf <;> simp [Rule.rank] at hr
+    case voteNo => exact ⟨_, ⟨_, _, _, rfl⟩, by assumption, by simp, by simp⟩
+    all_goals split at hr <;> simp at hr
+
+theorem past_ten [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 9)) : Ev (Past r 10) := by
+  refine (h.strict (C := fun n => ∃ l, r.label n = some l ∧ l.rank = 10)
+    (Q := fun n => {q : Ag × Att Ag × A × ℕ | .line q.2.1 q.2.2.1 q.2.2.2 ∈ r.at n q.1 ∧
+      .busy q.2.1 q.2.2.1 (bindOf S q.2.2.1 q.1 q.2.1) ∉ r.at n q.1}) (fun n => ?_) ?_ ?_).mono ?_
+  · refine ((pairs_finite L n).preimage
+      (f := fun q : Ag × Att Ag × A × ℕ => (q.1, PAtom.line q.2.1 q.2.2.1 q.2.2.2)) ?_).subset fun q hq => hq.1
+    intro a _ b _ h
+    simp at h; exact Prod.ext h.1 (Prod.ext h.2.1 (Prod.ext h.2.2.1 h.2.2.2))
+  · rintro n hp ⟨x, e, g, m⟩ ⟨h1, h2⟩
+    simp only at h1 h2
+    have h3 : .line e g m ∈ r.at n x := by
+      by_contra h3
+      rcases gain_rank hp h3 h1 id with ⟨μ, e', -⟩ | ⟨l, D, N', hl, hf, hN, hr⟩
+      · exact absurd e' (by simp)
+      · cases hf <;> simp [toGuards, cancelHead, eq_sendTo, Rule.rank] at hN hr
+    refine ⟨h3, fun h4 => ?_⟩
+    obtain ⟨l, D, N', hl, hf, hD, he⟩ := r.lost_loc h4 h2 (by simp)
+    have hr := hp _ hl
+    rw [PRun.at, he, mem_upd] at h1
+    cases hf <;> simp [clears, PLabel.rank, Rule.rank] at hD hr h1
+    case closeAbort => exact h1.2 hD
+  · rintro n hp ⟨l, hl, hr⟩
+    cases l <;> simp [PLabel.rank] at hr
+    case communicate x μ y => cases μ <;> simp [Msg.rank] at hr
+    case loc x l =>
+      obtain ⟨D, N', hf, he, -⟩ := r.at_loc hl
+      cases hf <;> simp [Rule.rank] at hr
+      case consentAgain => split at hr <;> simp at hr
+      case voteYes g e m _ h1 _ h2 _ =>
+        refine ⟨(x, e, g, m), ⟨h1, h2⟩, fun h5 => h5.2 ?_⟩
+        rw [PRun.at, he, mem_upd]
+        simp
+  · rintro n ⟨h1, h3⟩
+    exact fun l hl => lt_of_le_of_ne (h1 l hl) fun e => h3 ⟨l, hl, e.symm⟩
+
+theorem past_eleven [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 10)) : Ev (Past r 11) := by
+  refine past_rule L h (fun b => ∃ e, b = .recd (.retry e)) ?_ ?_ ?_ (by simp) ?_ ?_
+  · rintro b ⟨e, rfl⟩; exact id
+  · rintro μ ⟨e, h⟩; cases h; simp [Msg.rank]
+  · rintro μ; cases μ <;> simp [Msg.rank]
+  · rintro n x l D N hf hr b ⟨e, rfl⟩
+    cases hf <;> simp [toGuards, cancelHead, eq_sendTo, Rule.rank] at hr ⊢
+  · rintro n x l D N hf hr
+    cases hf <;> simp [Rule.rank] at hr
+    case closeRetry => exact ⟨_, ⟨_, rfl⟩, by assumption, by simp, by simp⟩
+
+theorem past_twelve [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 11)) : Ev (Past r 12) := by
+  refine past_rule L h (fun b => ∃ e g, b = .again e g) ?_ ?_ ?_ (by simp) ?_ ?_
+  · rintro b ⟨e, g, rfl⟩; exact id
+  · rintro μ ⟨e, g, h⟩; cases h
+  · rintro μ; cases μ <;> simp [Msg.rank]
+  · rintro n x l D N hf hr b ⟨e, g, rfl⟩
+    cases hf <;> simp [toGuards, cancelHead, eq_sendTo, Rule.rank] at hr ⊢
+  · rintro n x l D N hf hr
+    cases hf <;> simp [Rule.rank] at hr
+    case consentAgain => exact ⟨_, ⟨_, _, rfl⟩, by assumption, by simp, by simp⟩
+
+theorem past_thirteen [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 12)) : Ev (Past r 13) := by
+  refine (h.strict (C := fun n => ∃ l, r.label n = some l ∧ l.rank = 13)
+    (Q := fun n => {q : Ag × Ag × ℕ × A | .recd (.req q.2.1 q.2.2.1 q.2.2.2) ∈ r.at n q.1 ∧
+      .recd (.ready ⟨q.2.1, q.2.2.1, 0⟩ q.1) ∉ r.at n q.1}) (fun n => ?_) ?_ ?_).mono ?_
+  · refine ((pairs_finite L n).preimage
+      (f := fun q : Ag × Ag × ℕ × A => (q.1, PAtom.recd (Msg.req q.2.1 q.2.2.1 q.2.2.2))) ?_).subset fun q hq => hq.1
+    intro a _ b _ h
+    simp at h; exact Prod.ext h.1 (Prod.ext h.2.1 (Prod.ext h.2.2.1 h.2.2.2))
+  · rintro n hp ⟨x, p, k, g⟩ ⟨h1, h2⟩
+    simp only at h1 h2
+    have h3 : .recd (.req p k g) ∈ r.at n x := by
+      by_contra h3
+      rcases gain_rank hp h3 h1 id with ⟨μ, e', h4⟩ | ⟨l, D, N', hl, hf, hN, hr⟩
+      · simp only [PAtom.recd.injEq] at e'; subst e'; simp [Msg.rank] at h4
+      · cases hf <;> simp [toGuards, cancelHead, eq_sendTo, Rule.rank] at hN hr
+    have h0 := ((r.reqs L.wf n).rec_ok _ _ _ _ h3).2.1
+    refine ⟨h3, fun h4 => ?_⟩
+    obtain ⟨l, D, N', hl, hf, hD, he⟩ := r.lost_loc h4 h2 (by simp)
+    have hr := hp _ hl
+    rw [PRun.at, he, mem_upd] at h1
+    cases hf <;> simp [clears, PLabel.rank, Rule.rank] at hD hr h1 <;> grind
+  · rintro n hp ⟨l, hl, hr⟩
+    cases l <;> simp [PLabel.rank] at hr
+    case communicate x μ y => cases μ <;> simp [Msg.rank] at hr
+    case loc x l =>
+      obtain ⟨D, N', hf, he, -⟩ := r.at_loc hl
+      cases hf <;> simp [Rule.rank] at hr
+      case consent g p k _ _ h1 _ h2 =>
+        refine ⟨(x, p, k, g), ⟨h1, h2⟩, fun h5 => h5.2 ?_⟩
+        rw [PRun.at, he, mem_upd]
+        simp
+      case consentAgain h1 _ =>
+        have := (r.inv L n).atts_pos _ _ ((r.reqs L.wf n).again_ok _ _ _ h1).1
+        omega
+  · rintro n ⟨h1, h3⟩
+    exact fun l hl => lt_of_le_of_ne (h1 l hl) fun e => h3 ⟨l, hl, e.symm⟩
+
+theorem past_fifteen [Finite Ag] (L : Live S M Δ r ∅) (h : Ev (Past r 14)) : Ev (Past r 15) := by
+  refine past_rule L h (fun b => ∃ μ, b = .recd μ) ?_ ?_ ?_ (by simp) ?_ ?_
+  · rintro b ⟨e, rfl⟩; exact id
+  · rintro μ -; cases μ <;> simp [Msg.rank]
+  · rintro μ; cases μ <;> simp [Msg.rank]
+  · rintro n x l D N hf hr b ⟨e, rfl⟩
+    cases hf <;> simp [toGuards, cancelHead, eq_sendTo, Rule.rank] at hr ⊢
+  · rintro n x l D N hf hr
+    cases hf <;> simp [Rule.rank] at hr
+    case consentAgain => split at hr <;> simp at hr
+    all_goals exact ⟨_, ⟨_, rfl⟩, by assumption, by simp, by simp⟩
+
+/-- Proposition (Rest).  "A correct run of `M(𝒢)` over `P` with finitely many transitions by Will and by Decide with the
+commit is finite."
+Difference: reading.  Decision 219. -/
+theorem rest [Finite Ag] (L : Live S M Δ r ∅) (ha : Acts S) (hS : S.Finitary)
+    (hw : Ev fun n => ∀ x v, r.label n ≠ some (.will x v))
+    (hc : Ev fun n => ∀ x e g, r.label n ≠ some (.loc x (.commit e g))) : ∃ n, r.label n = none := by
+  obtain ⟨n, hn⟩ := past_fifteen L (past_fourteen L (past_thirteen L (past_twelve L (past_eleven L (past_ten L
+    (past_nine L (past_eight L (past_seven L (past_six L (past_five L (past_four L (past_steady L
+      (past_three L ha hS (past_two L (past_zero hw hc)))))))))))))))
+  refine ⟨n, ?_⟩
+  cases hl : r.label n with
+  | none => rfl
+  | some l =>
+    have h := hn n le_rfl l hl
+    exfalso
+    cases l <;> simp [PLabel.rank] at h
+    case communicate x μ y => cases μ <;> simp [Msg.rank] at h
+    case loc x l => cases l <;> simp [Rule.rank] at h <;> split at h <;> simp at h
+
 end Grassroots.IVMAT
