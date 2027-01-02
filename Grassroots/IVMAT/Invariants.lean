@@ -34,6 +34,7 @@ structure Inv [LinearOrder Ag] (S : Sys Ag Atom Vol A) (c : PConf Ag Atom Vol A)
   asked_unique : ∀ x k a g a' g', .asked k a g ∈ c x → .asked k a' g' ∈ c x → a = a' ∧ g = g'
   asked_act : ∀ x k a k' a' g, .asked k a g ∈ c x → .asked k' a' g ∈ c x → k = k'
   asked_voter : ∀ x k a g, .asked k a g ∈ c x → x ∈ S.voters g
+  asked_proposer : ∀ x k a g, .asked k a g ∈ c x → IsProposer S g x
   atts_fun : ∀ e g g', (e, g) ∈ H.atts → (e, g') ∈ H.atts → g = g'
   atts_pos : ∀ e g, (e, g) ∈ H.atts → 1 ≤ e.try_
   atts_voter : ∀ e g, (e, g) ∈ H.atts → e.by_ ∈ S.voters g
@@ -130,6 +131,7 @@ theorem Inv.other (h : Inv S c H) {c' : PConf Ag Atom Vol A}
   · exact h.asked_unique
   · exact h.asked_act
   · exact h.asked_voter
+  · exact h.asked_proposer
   · exact h.atts_fun
   · exact h.atts_pos
   · exact h.atts_voter
@@ -169,6 +171,8 @@ macro "inv_tac" h:ident : tactic => `(tactic| (
     have h0 := ($h).asked_act; intros; (try simp only [Hist.next, mem_upd, clears, toGuards, cancelHead, sendTo, IsFirst, Set.mem_union, Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_empty_iff_false, Set.mem_image] at *); (try simp at *); first | done | grind (branches := 20) | skip
   case' asked_voter =>
     have h0 := ($h).asked_voter; intros; (try simp only [Hist.next, mem_upd, clears, toGuards, cancelHead, sendTo, IsFirst, Set.mem_union, Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_empty_iff_false, Set.mem_image] at *); (try simp at *); first | done | grind (branches := 20) | skip
+  case' asked_proposer =>
+    have h0 := ($h).asked_proposer; intros; (try simp only [Hist.next, mem_upd, clears, toGuards, cancelHead, sendTo, IsFirst, Set.mem_union, Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_empty_iff_false, Set.mem_image] at *); (try simp at *); first | done | grind (branches := 20) | skip
   case' atts_fun =>
     have h0 := ($h).atts_fun; have h1 := ($h).atts_asked; have h2 := ($h).asked_unique; intros; (try simp only [Hist.next, mem_upd, clears, toGuards, cancelHead, sendTo, IsFirst, Set.mem_union, Set.mem_ofPred_eq, Set.mem_insert_iff, Set.mem_singleton_iff, Set.mem_empty_iff_false, Set.mem_image] at *); (try simp at *); first | done | grind (branches := 20) | skip
   case' atts_pos =>
@@ -245,6 +249,8 @@ theorem Inv.communicate (h : Inv S c H) {x y : Ag} (hxy : x ≠ y) {μ : Msg Ag 
     have h0 := h.asked_act; clear h; intros; (try simp only [mem_comm hxy, IsFirst] at *); grind
   case asked_voter =>
     have h0 := h.asked_voter; clear h; intros; (try simp only [mem_comm hxy, IsFirst] at *); grind
+  case asked_proposer =>
+    have h0 := h.asked_proposer; clear h; intros; (try simp only [mem_comm hxy, IsFirst] at *); grind
   case atts_fun =>
     have h0 := h.atts_fun; clear h; intros; (try simp only [mem_comm hxy, IsFirst] at *); grind
   case atts_pos =>

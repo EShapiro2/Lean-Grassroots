@@ -144,6 +144,8 @@ structure WF (S : Sys Ag Atom Vol A) : Prop where
   proposer_voter : ∀ g, S.guards g = ∅ → S.proposer g ∈ S.voters g
   /-- "Two acts with the same volition have the same voters." -/
   vol_voters : ∀ g g', S.vol g = S.vol g' → S.voters g = S.voters g'
+  /-- An implication has guards or has none, and a volition has the implication. -/
+  vol_guards : ∀ g g', S.vol g = S.vol g' → S.guards g = ∅ → S.guards g' = ∅
   /-- A volition has the participants and the head. -/
   vol_parts : ∀ g g', S.vol g = S.vol g' → S.parts g = S.parts g'
   vol_add : ∀ g g', S.vol g = S.vol g' → S.add g = S.add g'
