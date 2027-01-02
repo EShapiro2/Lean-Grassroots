@@ -45,15 +45,19 @@ theorem Only.commit (wf : S.WF) (h : PReach S s) (O : Only S g p s.conf) {x : Ag
       · simp at h4
       · exact h4 (O.one _ _ _ h5)
 
-theorem Free.step (F : Free g s.conf) {l : PLabel Ag Vol A} (hl : l.In S {g} s.conf) (hs : PStep S s l t) :
+theorem Free.step (F : Free g s.conf) {l : PLabel Ag Vol A} (hl : ∀ x h, l ≠ .loc x (.ask h)) (hs : PStep S s l t) :
     Free g t.conf := by
   intro x k a h1
   rcases hs.gained (F x k a) h1 id with ⟨μ, w, -, e', -⟩ | ⟨l', D, N', rfl, hf, hN⟩
   · exact absurd e' (by simp)
   · cases hf <;> simp [toGuards, cancelHead, eq_sendTo] at hN
-    case ask => exact hl.2
+    case ask => exact hl _ _ rfl
     case attempt h2 _ _ _ => obtain ⟨-, -, rfl⟩ := hN; exact F _ _ _ h2
     case attemptNext h2 _ _ _ _ _ => obtain ⟨-, -, rfl⟩ := hN; exact F _ _ _ h2
+
+theorem PLabel.In.no_ask {G : Set A} {c : PConf Ag Atom Vol A} {l : PLabel Ag Vol A} (h : l.In S G c) :
+    ∀ x h, l ≠ .loc x (.ask h) := by
+  rintro x h rfl; exact h.2
 
 theorem takes_cons (x : PLabel Ag Vol A × PState Ag Atom Vol A) : Seg.takes (x :: L) = x.1.takes ++ Seg.takes L := by
   simp [Seg.takes]
@@ -68,7 +72,7 @@ theorem Path.free (wf : S.WF) (P : Path S {g} s L t) (h : PReach S s) (O : Only 
   induction P with
   | nil => exact ⟨rfl, F⟩
   | @cons s l t L s' h1 h2 _ ih =>
-    obtain ⟨h3, h4⟩ := ih (.step h h1) (O.step wf h h2.of h1) (F.step h2 h1)
+    obtain ⟨h3, h4⟩ := ih (.step h h1) (O.step wf h h2.of h1) (F.step h2.no_ask h1)
     refine ⟨?_, h4⟩
     rw [takes_cons, h3, List.append_nil]
     rcases takes_cases l with h5 | ⟨x, e, g', rfl⟩
