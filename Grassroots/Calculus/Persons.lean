@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 3.2, Observation (Persons).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 06c348d1, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 081d6300, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Observations
 

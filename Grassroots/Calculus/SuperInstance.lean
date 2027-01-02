@@ -1,7 +1,7 @@
 /-
 Grassroots Contracts Calculus, what C1 gives: "An implication of `G` that changes facts of supercontracts augments
 an instance of one implication of theirs."
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 06c348d1, main.tex and
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 081d6300, main.tex and
 sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Semantics

@@ -1,6 +1,6 @@
 /-
 Grassroots Contracts Calculus, Section 3.1, Definition (Syntax).
-Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit 06c348d1, sections/01b-contract-object.tex.
+Source: EShapiro2/GCC-Grassroots-Contracts-Calculus, branch revision, commit 081d6300, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Terms
 
@@ -54,14 +54,14 @@ def bodyVal {α β : Type} (g : β → Tm α) : Option β → Tm (Option α)
 A list is read as the set of its members.
 "In a volition-guarded implication `C`, or implication, the head `H` is a finite nonempty set of
 agent literals and the body `B` a finite set of agent literals" "its guards are the set `Q` of
-agents of `C`, which may be empty"
-Difference: representation.  Decisions 2, 3. -/
+agents of `C`, which may be empty.  Two implications with the same head, body and guards are one implication" (`Imp.parts`)
+Difference: representation.  Decisions 2, 3, 237. -/
 structure Imp (TS : TypeSystem) where
   head : List HLit
   body : List BLit
   guards : List Var
   ty : Var → TS.Ty
-  /-- "Each implication has also a set of pairs of its variables over agents, each pair possibly
+  /-- "In `G` each implication has also a set of pairs of its variables over agents, each pair possibly
   one" (C3). -/
   one : List (Var × Var) := []
 
@@ -531,7 +531,7 @@ structure _root_.Grassroots.Calculus.Imp.OneNamed (C D : Imp TS) : Prop where
 /-- (C3)
 "The names of the predicates that it declares and of the predicates of `G₁, …, Gₖ` are distinct."  "Each
 implication `C` of `G` has one origin, the name of `G` or of another contract and an implication `C′` that `C`
-augments, with the name of `C′`."  "Each implication has also a set of pairs of its variables over
+augments, with the name of `C′`."  "In `G` each implication has also a set of pairs of its variables over
 agents, each pair possibly one, and `C` has the set of `C′`."  "If `C` or `C′` is introductory, then `C`
 is `C′`."  "The implications of `G` whose origins have the same name of a contract and the same name of an
 implication are a named act of `G`.  They have the same agents and the same pairs, and create the same agents.

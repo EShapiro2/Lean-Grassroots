@@ -60,6 +60,7 @@ def:syntax	In a \emph{volition-guarded implication} $C$, or \emph{implication}, 
 def:syntax	The anonymous variable is only in $B$ and in the negated atoms of $H$.
 def:syntax	Each occurrence of the anonymous variable is existentially quantified within its atom, and every other variable is universally quantified.
 def:syntax	The \emph{agents} of $C$ are the variables $x$ of its literals $x{:}s$ and $\neg x{:}s$, and its \emph{guards} are the set $Q$ of agents of $C$, which may be empty.
+def:syntax	Two implications with the same head, body and guards are one implication.
 def:syntax	An agent atom of $H$ is a \emph{head atom}, and an agent atom of $B$ a \emph{body atom}.
 def:syntax	If $Q$ is not empty, an agent of $C$ that is not a guard and does not occur in $B$ is \emph{created} by $C$.
 def:predicates	With $\varphi$ the name of a predicate and $\tau_i$ a type:
@@ -110,7 +111,7 @@ def:contract	Two variables over agents that have the same term, or terms that ar
 def:contract	It declares $\mathit{person}$, a primitive predicate with no arguments, and $k = 0$; or it does not declare $\mathit{person}$, and $k \ge 1$.
 def:contract	It has a name and each of its implications has a name, a name being a string.
 def:contract	Each implication $C$ of $G$ has one \emph{origin}, the name of $G$ or of another contract and an implication $C'$ that $C$ augments, with the name of $C'$.
-def:contract	Each implication has also a set of pairs of its variables over agents, each pair \emph{possibly one}, and $C$ has the set of $C'$.
+def:contract	In $G$ each implication has also a set of pairs of its variables over agents, each pair \emph{possibly one}, and $C$ has the set of $C'$.
 def:contract	If $C$ or $C'$ is introductory, then $C$ is $C'$.
 def:contract	The implications of $G$ whose origins have the same name of a contract and the same name of an implication are a \emph{named act} of $G$.
 def:contract	They have the same agents and the same pairs, and create the same agents.

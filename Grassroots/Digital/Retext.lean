@@ -4,7 +4,7 @@ Section 3, Definition (The map μ): "The map `μ` carries the canonical text of 
 each `G ∈ 𝒢`, as a value of the type contract, also inside a compound term, and as the text of a predicate."  Here are a map of the canonical
 texts, on terms, atoms, implications, contracts and acts, and its facts.
 Source: EShapiro2/DigitalRealisation-of-Grassroots-Contracts, commit db67f26a, main.tex; and
-EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 06c348d1, sections/01b-contract-object.tex.
+EShapiro2/GCC-Grassroots-Contracts-Calculus, commit 081d6300, sections/01b-contract-object.tex.
 -/
 import Grassroots.Calculus.Meeting
 import Mathlib.Logic.Equiv.Defs
