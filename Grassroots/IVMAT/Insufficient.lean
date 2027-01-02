@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): item 2
 of Theorem (Sufficient Voters).
-Source: EShapiro2/IVMAT, commit 48e5add, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 32623e3, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Complete
 
@@ -13,25 +13,46 @@ namespace Grassroots.IVMAT
 
 open Grassroots.Calculus (once blockStart block_cover nextChange_of_ne)
 
-variable {Ag Atom Vol A : Type} {S : Sys Ag Atom Vol A} [LinearOrder Ag]
+variable {Ag Atom Vol A : Type} {S : Sys Ag Atom Vol A} [LinearOrder Ag] {Δ : Ag → Set Atom}
 
-/-- "with no failing round, a run `r` of `𝒢^P` over `P` reaches a still state `u` whose value of `σ`
-has the configuration `c`. … With no failing round no agent votes no, so no agent has a refusal." -/
-theorem stage_reach [Finite Ag] (wf : S.WF) (hh : ∀ g x s, S.cond g x s → S.condHead g x s)
-    (ha : Acts S) (F : Firsts S) (M : Names S) {s : SState Ag Atom Vol} (h : S.Reach s) :
-    ∃ q, Stage S q s.conf ∧ ∀ p g r y, .refused g r y ∉ q p := by
+/-- "We order the ground terms, and write an act with a set of its guards as the first of its terms with these guards": each
+term has a first one of the same act, with the same guards.
+Difference: representation.  Decision 235. -/
+def Terms (S : Sys Ag Atom Vol A) : Prop :=
+  ∀ g, ∃ g', S.firstTerm g' ∧ S.parts g' = S.parts g ∧ S.guards g' = S.guards g ∧ S.voters g' = S.voters g ∧
+    S.vol g' = S.vol g ∧ S.cond g' = S.cond g ∧ S.add g' = S.add g ∧ S.del g' = S.del g
+
+/-- The round of an act that is ready at each voter, from a quiet state. -/
+theorem act_round [Finite Ag] (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries Δ)
+    (hh : ∀ g x s, S.cond g x s → S.condHead g x s) (ha : Acts S) (F : Firsts S) {u : PState Ag Atom Vol A}
+    {c : Ag → Set Atom} {g : A} (h : Stage S u c) (hg : S.firstTerm g) (W : Willed S c g) (hr : S.AtVoters c g) :
+    Commits S c g ∧ ∃ t, Stage S t (S.produce c g) := by
+  by_cases hu : S.guards g = ∅
+  · obtain ⟨L, t, -, k2, -⟩ := free_round wf M hΔ hh ha F h W.undertook hu
+    obtain ⟨-, -, k3, k4⟩ := k2.resolve_left fun k => k.2.2 hg hr
+    exact ⟨k3, t, k4⟩
+  · obtain ⟨L, t, -, -, k3, k4⟩ := guarded_round wf M hΔ hh ha F h hu hg W hr
+    exact ⟨k3, t, k4⟩
+
+/-- "a run `r` of `M(𝒢)` over `P` reaches a quiet state `u` whose value of `σ` has the configuration `c`.  It has the
+round of each act that `ρ` takes." -/
+theorem stage_reach [Finite Ag] (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries Δ)
+    (hh : ∀ g x s, S.cond g x s → S.condHead g x s) (ha : Acts S) (F : Firsts S) (T : Terms S)
+    {s : SState Ag Atom Vol} (h : S.Reach s) : ∃ u, Stage S u s.conf := by
   induction h with
-  | init => obtain ⟨q, h1, h2, -⟩ := stage_zero (S := S) (Vol := Vol); exact ⟨q, h1, h2⟩
+  | init => obtain ⟨-, u, -, -, h⟩ := stage_zero (S := S) (Vol := Vol); exact ⟨u, h⟩
   | step hr hs ih =>
-    obtain ⟨q, h1, h2⟩ := ih
+    obtain ⟨u, h⟩ := ih
     have K := Known.reach wf F hr
     cases hs with
-    | will => exact ⟨q, h1, h2⟩
-    | unwill => exact ⟨q, h1, h2⟩
+    | will => exact ⟨u, h⟩
+    | unwill => exact ⟨u, h⟩
     | @act _ g hm =>
-      obtain ⟨q', k1, k2, -⟩ := act_stage M wf hh ha F h1 (K.willed hm.willed) hm.ready
-        fun p r y => h2 p g r y
-      exact ⟨q', k1, fun p g r y hx => h2 _ _ _ _ (k2 _ _ _ _ hx)⟩
+      obtain ⟨g', h1, h2, h3, h4, h5, h6, h7, h8⟩ := T g
+      have e : ∀ c, S.produce c g' = S.produce c g := fun c => by unfold Sys.produce; rw [h7, h8]
+      have := (act_round wf M hΔ hh ha F h h1 (K.willed (g := g') (by rw [h3, h5]; exact hm.willed))
+        (by rw [Sys.AtVoters, h4, h6]; exact fun m hv => hm.ready m (wf.voters_parts g hv))).2
+      rw [e] at this; exact this
 
 theorem Sys.Step.ready {s t : SState Ag Atom Vol} {g : A} (h : S.Step s (.act g) t) :
     S.Ready s.conf g := by
@@ -65,136 +86,39 @@ theorem not_run (r : PRun S) {n : ℕ} {x : Ag} {r₁ : Att Ag} {g : A}
     exact key _ _ (hl.symm.trans h6) h7 h8
   · exact absurd h5 (by simp)
 
-theorem sigma_quiet {q : PConf Ag Atom Vol A} (hd : ∀ x r g, ¬ Due q x r g) (x : Ag) :
-    sigmaConf S q x = (q x).app := by
-  ext a; simp [sigmaConf, hd]
-
 /-- Theorem (Sufficient Voters), item 2: "If the voters do not suffice, then the implementation is
-not correct": some run of `𝒢^P` induces a sequence that is not a run of `𝒢`.
+not correct": some run of `M(𝒢)` induces a sequence that is not a run of `𝒢`.
 Difference: none. -/
-theorem insufficient_voters [Finite Ag] (wf : S.WF) (hh : ∀ g x s, S.cond g x s → S.condHead g x s)
-    (ha : Acts S) (F : Firsts S) (M : Names S) (hs : ¬ S.Suffice) :
+theorem insufficient_voters [Finite Ag] (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries Δ)
+    (hh : ∀ g x s, S.cond g x s → S.condHead g x s) (ha : Acts S) (F : Firsts S) (T : Terms S) (hs : ¬ S.Suffice) :
     ∃ r : PRun S, ¬ S.IsRun (induced r) (inducedLab r) := by
   unfold Sys.Suffice at hs
   push Not at hs
-  obtain ⟨s, hr, g, hw, hc, hn⟩ := hs
-  have K := (Known.reach wf F hr).willed hw
-  obtain ⟨q, h, href⟩ := stage_reach wf hh ha F M hr
-  have hcr : S.created g = ∅ := by
-    by_contra hcr; exact hn (by rw [Sys.Ready, ← wf.creating g hcr]; exact hc)
-  have hch : S.guards g = ∅ → ∃ x ∈ S.voters g, S.produce s.conf g x ≠ s.conf x := fun hu => by
-    obtain ⟨x, hx, h⟩ := ha.changes g hu
-    exact ⟨x, hx, h s hr (hc x hx)⟩
-  generalize s.conf = c at *
-  obtain ⟨p, q₁, h1, h2, h3, h4, h5, h6, h7, h8⟩ := proposer M wf ha F h K hc
-  have happ : ∀ x, (q₁ x).app = c x := by
-    intro x; rw [← h.app]; ext a; exact h4 x (.app a) trivial
-  have hpv := h1.voter wf
-  have hj : ∀ x ∈ S.voters g, .joined ∈ q₁ x := by
-    intro x hx
-    rcases F.part g x _ (wf.voters_parts g hx) (hc x hx) with h9 | h9 | ⟨a, h9, -⟩
-    · exact h6 x h9
-    · exact h5 x (h.joined wf M ((K.guards x h9).imp id And.right))
-    · exact h5 x (h.joined wf M (.inr ⟨a, h9⟩))
-  obtain ⟨q', k, k1, k2, k3, k4, k5⟩ := votes_go (S := S) wf hh h3 h1 h2
-    (by rw [happ]; exact ha.init_cond g p _ h2 (hc p hpv)) (fun y hy => by rw [happ]; exact hc y hy)
-    (fun y hy => K.present happ hy) (fun r y hh => href _ _ _ _ ((h4 p (.refused g r y) trivial).1 hh))
-    hj
-  have happ' : ∀ x, (q' x).app = c x := by
-    intro x
-    by_cases hx : x = p
-    · subst hx; rw [k3.app]; exact happ x
-    · rw [k2 x hx]; exact happ x
-  have hreach := (h8.trans k4).reach h.reach
-  obtain ⟨r, n, e1, e2⟩ := hreach.run
-  rw [← e1] at k5
-  obtain ⟨r', e3, e4, e5, -⟩ := r.extend k5 e2
-  have hdq : ∀ x r g', ¬ Due (yConf S q' g p ⟨p, k, 1⟩ k {y | y ∈ S.voters g ∧ y ≠ p}) x r g' := by
-    rintro x r g' (hd | ⟨y, hd⟩) <;>
-    · simp only [yConf] at hd
-      split at hd
-      · simp [wAt] at hd; exact absurd (k1 _ _ hd) id
-      · split at hd
-        · simp [wAt] at hd; exact absurd (k1 _ _ hd) id
-        · exact absurd (k1 _ _ hd) id
-  have happY : ∀ x, (yConf S q' g p ⟨p, k, 1⟩ k {y | y ∈ S.voters g ∧ y ≠ p} x).app = c x := by
-    intro x
-    rw [← happ' x]
-    ext a
-    simp only [PLoc.app, yConf, Set.mem_ofPred_eq]
-    split
-    · subst_vars; simp [wAt]
-    · split <;> simp [wAt]
+  obtain ⟨s, hr, g₀, hw, hc, hn⟩ := hs
+  obtain ⟨g, h1, h2, h3, h4, h5, h6, h7, h8⟩ := T g₀
+  rw [← h3, ← h5] at hw
+  rw [← h4, ← h6] at hc
+  rw [Sys.Ready, ← h2, ← h6] at hn
+  obtain ⟨u, h⟩ := stage_reach wf M hΔ hh ha F T hr
+  obtain ⟨a, b, x, e, k1, k2, k3⟩ := (act_round wf M hΔ hh ha F h h1 ((Known.reach wf F hr).willed hw) hc).1
+  obtain ⟨r, n, rfl, e2, -⟩ := k1.run
+  obtain ⟨r', e3, -, e4, e5, -⟩ := r.extend k2 e2
+  have e3 := e3 n le_rfl
+  obtain ⟨q1, -, q2⟩ := ((k1.good wf hΔ).step wf hΔ k2).2.2 _ _ _ rfl
   refine ⟨r', not_run r' e4 ?_ ?_⟩
-  all_goals rw [e3, e1]
-  · rw [e5]
+  · rw [e3, e5, q2]
     intro e
     by_cases hu : S.guards g = ∅
     · -- "So `g` changes the local state `c_x`."
-      obtain ⟨x, hx, h9⟩ := hch hu
-      apply h9
+      obtain ⟨x, hx, h9⟩ := ha.changes g hu
+      refine h9 s hr (hc x hx) ?_
       have e := congrFun (congrArg SState.conf e) x
-      simp only [sigma] at e
-      rw [sigma_quiet hdq, happY x] at e
-      rw [← e]
-      have hxp := wf.voters_parts g hx
-      have M' := k1.made (S := S) g
-      have hdue : ∀ r g', Due (cConf S q' g p ⟨p, k, 1⟩ ∅) x r g' ↔
-          r = ⟨p, k, 1⟩ ∧ g' = g ∧ x ≠ p := by
-        intro r g'
-        constructor
-        · rintro (hd | ⟨y, hd⟩) <;> simp only [cConf] at hd <;> split at hd
-          · simp at hd; exact absurd (M' _ _ hd) id
-          · split at hd
-            · exact absurd ‹_› id
-            · simp [wAt] at hd; exact absurd (k1 _ _ hd) id
-          · rcases hd with hd | ⟨z, hz, hzp, -, hd⟩
-            · exact absurd (M' _ _ hd) id
-            · simp at hd; obtain ⟨⟨rfl, rfl⟩, rfl⟩ := hd; exact ⟨rfl, rfl, hzp⟩
-          · split at hd
-            · exact absurd ‹_› id
-            · split at hd
-              · simp [wAt] at hd; exact absurd (k1 _ _ hd) id
-              · exact absurd (k1 _ _ hd) id
-        · rintro ⟨rfl, rfl, hne⟩
-          exact .inr ⟨p, by simp [cConf, hxp, hne]⟩
-      have happC : (cConf S q' g p ⟨p, k, 1⟩ ∅ x).app = if x = p then S.produce c g x else c x := by
-        split
-        · subst_vars
-          have : (cConf S q' g x ⟨x, k, 1⟩ ∅ x).app = (made S q' g x).app := by
-            ext a; simp [cConf, PLoc.app]
-          rw [this, made_app wf, happ']; rfl
-        · rw [← happ' x]; ext a; simp [cConf, PLoc.app, *, wAt]
-      unfold sigmaConf
-      simp only [hdue, happC]
-      split
-      · simp [*]
-      · ext a; simp [*, Sys.produce]
-    have hpg : p ∈ S.guards g := h1.resolve_right fun h => hu h.1
-    have e := congrArg SState.wills e
-    have h9 : (p, S.vol g) ∈ sigmaWills S
-        (yConf S q' g p ⟨p, k, 1⟩ k {y | y ∈ S.voters g ∧ y ≠ p}) := by
-      refine ⟨.inl (by simp [yConf, wAt, hpg]), ?_⟩
-      rintro r g' (hd | ⟨y, hd⟩)
-      · simp [yConf, wAt] at hd; exact absurd (k1 _ _ hd) id
-      · simp only [yConf] at hd
-        split at hd
-        · simp [wAt] at hd; exact absurd (k1 _ _ hd) id
-        · split at hd
-          · simp [wAt] at hd; exact absurd (k1 _ _ hd) id
-          · exact absurd (k1 _ _ hd) id
-    have h10 : (p, S.vol g) ∉ sigmaWills S (cConf S q' g p ⟨p, k, 1⟩ ∅) := by
-      have M' := k1.made (S := S) g p
-      rintro ⟨h11 | ⟨r, g', h11, -⟩, -⟩
-      · simp [cConf] at h11; exact M' _ h11
-      · simp [cConf] at h11; exact M' _ h11
-    simp only [sigma] at e
-    rw [e] at h10
-    exact h10 h9
-  · have e : (sigma S ⟨yConf S q' g p ⟨p, k, 1⟩ k {y | y ∈ S.voters g ∧ y ≠ p}, ∅⟩).conf = c := by
-      funext x
-      simp only [sigma]
-      rw [sigma_quiet hdq, happY x]
-    rw [e]; exact hn
+      rw [k3] at e; exact e
+    · -- "Before Decide `y` is willing `i` …, so the value of `σ` has the pair `(y, i)`.  After it …"
+      obtain ⟨y, hy⟩ := Set.ne_empty_iff_nonempty.1 hu
+      have h9 := q1 y hy
+      rw [← e] at h9
+      exact h9.2 rfl
+  · rw [e3, k3]; exact hn
 
 end Grassroots.IVMAT
