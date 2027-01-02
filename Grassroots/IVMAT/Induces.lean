@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 9 (The Compilation is
 Correct): Theorem (Compilation), item 1.
-Source: EShapiro2/IVMAT, commit 48e5add, sections/compilation-correct.tex.
+Source: EShapiro2/IVMAT, commit 32623e3, sections/compilation-correct.tex.
 -/
 import Grassroots.IVMAT.Compiled
 
@@ -16,61 +16,59 @@ theorem Fires.keeps {x : Ag} {s D N : PLoc Ag Atom Vol A} {l : Rule Ag Vol A}
     (h : Fires S x s l D N) : .joined ∉ D ∧ .joined ∉ N ∧ (∀ y, .met y ∉ D ∧ .met y ∉ N) ∧
       (∀ y, .started y ∉ D ∧ .started y ∉ N) ∧ (∀ y, .maker y ∉ D ∧ .maker y ∉ N) ∧
       ∀ μ y, .send μ y ∉ D := by
-  cases h <;> simp
+  cases h <;> simp [clears, toGuards, cancelHead, eq_sendTo]
 
 /-- "Each literal of `send` of a local implication is in its head." -/
 theorem Fires.congr {x : Ag} {s s' D N : PLoc Ag Atom Vol A} {l : Rule Ag Vol A}
     (h : Fires S x s l D N) (e : ∀ b, ¬ b.IsSend → (b ∈ s' ↔ b ∈ s)) : Fires S x s' l D N := by
   have e0 : ∀ a, PAtom.app a ∈ s ↔ PAtom.app a ∈ s' := fun a => (e (.app a) id).symm
   have e1 : ∀ μ, PAtom.recd μ ∈ s ↔ PAtom.recd μ ∈ s' := fun μ => (e (.recd μ) id).symm
-  have e2 : ∀ r, PAtom.busy r ∈ s ↔ PAtom.busy r ∈ s' := fun r => (e (.busy r) id).symm
-  have e3 : ∀ r, PAtom.voted r ∈ s ↔ PAtom.voted r ∈ s' := fun r => (e (.voted r) id).symm
-  have e4 : ∀ k a g, PAtom.prop k a g ∈ s ↔ PAtom.prop k a g ∈ s' := fun k a g => (e (.prop k a g) id).symm
+  have e2 : ∀ i, PAtom.willing i ∈ s ↔ PAtom.willing i ∈ s' := fun i => (e (.willing i) id).symm
+  have e3 : ∀ i, PAtom.met i ∈ s ↔ PAtom.met i ∈ s' := fun i => (e (.met i) id).symm
+  have e4 : ∀ i, PAtom.started i ∈ s ↔ PAtom.started i ∈ s' := fun i => (e (.started i) id).symm
   have e5 : ∀ k, PAtom.count k ∈ s ↔ PAtom.count k ∈ s' := fun k => (e (.count k) id).symm
-  have e6 : ∀ r g, PAtom.heard r g ∈ s ↔ PAtom.heard r g ∈ s' := fun r g => (e (.heard r g) id).symm
-  have e7 : ∀ g r y, PAtom.refused g r y ∈ s ↔ PAtom.refused g r y ∈ s' := fun g r y => (e (.refused g r y) id).symm
-  have e8 : ∀ g r y, PAtom.declined g r y ∈ s ↔ PAtom.declined g r y ∈ s' := fun g r y => (e (.declined g r y) id).symm
-  have e9 : ∀ i, PAtom.willing i ∈ s ↔ PAtom.willing i ∈ s' := fun i => (e (.willing i) id).symm
-  have e10 : ∀ i, PAtom.met i ∈ s ↔ PAtom.met i ∈ s' := fun i => (e (.met i) id).symm
-  have e11 : ∀ i, PAtom.started i ∈ s ↔ PAtom.started i ∈ s' := fun i => (e (.started i) id).symm
-  have e12 : ∀ r, PAtom.unchanged r ∈ s ↔ PAtom.unchanged r ∈ s' := fun r => (e (.unchanged r) id).symm
+  have e6 : ∀ k a g, PAtom.asked k a g ∈ s ↔ PAtom.asked k a g ∈ s' := fun k a g => (e (.asked k a g) id).symm
+  have e7 : ∀ r y, PAtom.sent r y ∈ s ↔ PAtom.sent r y ∈ s' := fun r y => (e (.sent r y) id).symm
+  have e8 : ∀ r y, PAtom.waits r y ∈ s ↔ PAtom.waits r y ∈ s' := fun r y => (e (.waits r y) id).symm
+  have e9 : ∀ k, PAtom.tick k ∈ s ↔ PAtom.tick k ∈ s' := fun k => (e (.tick k) id).symm
+  have e10 : ∀ r g m, PAtom.line r g m ∈ s ↔ PAtom.line r g m ∈ s' := fun r g m => (e (.line r g m) id).symm
+  have e11 : ∀ r g b, PAtom.busy r g b ∈ s ↔ PAtom.busy r g b ∈ s' := fun r g b => (e (.busy r g b) id).symm
+  have e12 : ∀ r g, PAtom.voted r g ∈ s ↔ PAtom.voted r g ∈ s' := fun r g => (e (.voted r g) id).symm
+  have e13 : ∀ r g, PAtom.again r g ∈ s ↔ PAtom.again r g ∈ s' := fun r g => (e (.again r g) id).symm
   have ea : s.app = s'.app := by ext a; exact e0 a
   clear e
-  cases h <;> simp only [First, Free, Present, Knows, e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, ea] at * <;>
+  cases h <;> simp only [VoteNoTest, IsReady, IsFirst, IsAt, NoReq, Present, Knows, e0, e1, e2, e3, e4, e5, e6, e7, e8, e9, e10, e11, e12, e13, ea] at * <;>
     first
     | (apply Fires.willing <;> assumption)
-    | (apply Fires.willingAtt <;> assumption)
-    | (apply Fires.willingHeard <;> assumption)
+    | (apply Fires.willingReq <;> assumption)
     | (apply Fires.willingAgain <;> assumption)
     | (apply Fires.withdraw <;> assumption)
-    | (apply Fires.propose <;> assumption)
+    | (apply Fires.ask <;> assumption)
+    | (apply Fires.consent <;> assumption)
+    | (apply Fires.consentAgain <;> assumption)
+    | (apply Fires.cancel <;> assumption)
+    | (apply Fires.cancelWaits <;> assumption)
+    | (apply Fires.cancelAt <;> assumption)
+    | (apply Fires.giveUp <;> assumption)
     | (apply Fires.attempt <;> assumption)
+    | (apply Fires.attemptNext <;> assumption)
+    | (apply Fires.attemptOn <;> assumption)
+    | (apply Fires.lineUp <;> assumption)
     | (apply Fires.voteYes <;> assumption)
     | (apply Fires.voteNo <;> assumption)
-    | (apply Fires.voteUnwilling <;> assumption)
     | (apply Fires.commit <;> assumption)
-    | (apply Fires.abortNo <;> assumption)
-    | (apply Fires.abortUnwilling <;> assumption)
-    | (apply Fires.abortWithdrawal <;> assumption)
-    | (apply Fires.abortWound <;> assumption)
-    | (apply Fires.giveUp <;> assumption)
-    | (apply Fires.dropGiveUp <;> assumption)
+    | (apply Fires.abort <;> assumption)
     | (apply Fires.closeVoter <;> assumption)
     | (apply Fires.closeRecipient <;> assumption)
     | (apply Fires.closeAbort <;> assumption)
-    | (apply Fires.closeAbortFree <;> assumption)
-    | (apply Fires.closeAbortVoted <;> assumption)
-    | (apply Fires.wound <;> assumption)
-    | (apply Fires.dropUnwilling <;> assumption)
-    | (apply Fires.dropNo <;> assumption)
-    | (apply Fires.retract <;> assumption)
-    | (apply Fires.retracted <;> assumption)
-    | (apply Fires.retractOwn <;> assumption)
-    | (apply Fires.retractDecline <;> assumption)
-    | (apply Fires.clear <;> assumption)
+    | (apply Fires.closeRetry <;> assumption)
+    | (apply Fires.closeCancel <;> assumption)
+    | (apply Fires.clearVote <;> assumption)
+    | (apply Fires.clearAnswer <;> assumption)
+
 variable {P : Dispatch S} {c : CConf Ag Atom Vol A}
 
-/-- "each transition of `r` keeps the value of `τ` or changes it by a transition of `𝒢^P` over
+/-- "each transition of `r` keeps the value of `τ` or changes it by a transition of `M(𝒢)` over
 `P`": it is kept if there is no label. -/
 def Moves (s : PState Ag Atom Vol A) (o : Option (PLabel Ag Vol A)) (s' : PState Ag Atom Vol A) :
     Prop := (o = none ∧ s' = s) ∨ ∃ l, o = some l ∧ PStep S s l s'
@@ -156,7 +154,7 @@ theorem follows_readAns (I : CInv S c) {x : Ag} {a : Ans Ag Vol A} (hp : (c x).p
     | @request i D N h h1 h2 =>
       refine key (.willing x i) rfl (.inl rfl) ?_ (fun h => by simpa using nw _ h) (h.imp id (⟨·, h1⟩))
       cases h2 <;> exact .willing ‹_›
-    | @yes r g D N h h1 _ h2 h3 =>
+    | @yes p k g D N h h1 _ h2 h3 =>
       exact key (.willing x _) rfl (.inl rfl) (.willing h2) (fun h => by simpa using nw _ h)
         (h.imp id (⟨·, h1⟩))
     | @cancel i D N h h1 h2 =>
@@ -220,7 +218,7 @@ theorem follows_readMsg (wf : S.WF) (M : Names S) (I : CInv S c) (R : PReach S (
     have h1 : .send μ x ∈ tauConf c q := .inr (.inl ⟨μ, x, rfl, hin⟩)
     have J := R.joined wf M q _ h1
     refine ⟨.communicate q μ x, rfl, ((PStep.communicate (S := S) (c := tauConf c) (w := tauWills P c)
-      hqx.symm J.1 (J.2 x (.inr rfl)) h1).upto ?_)⟩
+      hqx.symm J.1 (J.2 x (.inl rfl)) h1).upto ?_)⟩
     refine PState.ext ?_ (by ext ⟨y, v⟩; exact (hw y v).symm)
     funext y; ext b
     refine (mem_comm hqx.symm).trans ?_
@@ -244,10 +242,10 @@ theorem tau_idle {x : Ag} {a : AGoal Ag Atom Vol A} (h1 : a.st = (c x).st) (h2 :
     grind
 
 /-- "`x` has `rec(μ)`" from the reading of `μ`. -/
-theorem tau_dispProto {x q : Ag} {μ : Msg Ag A} {R : Set (Att Ag × A)}
+theorem tau_dispProto {x q : Ag} {μ : Msg Ag A}
     (hp : (c x).pend = some (.msg q (.proto μ))) :
     tau P (Function.update c x { c x with
-      pend := none, st := insert (.recd μ) (c x).st, refd := R }) = tau P c := by
+      pend := none, st := insert (.recd μ) (c x).st }) = tau P c := by
   refine tau_ext ?_ ?_
   · intro y b
     simp only [tauConf, Starts, Function.update_apply, Set.mem_ofPred_eq]
@@ -397,7 +395,7 @@ theorem step_own (I : CInv S c) {x : Ag} {l : Rule Ag Vol A} {D N : PLoc Ag Atom
   · subst hy; simp [hp, PAtom.IsSend, hm]; grind
   · simp only [hy, ite_false]
     have : ∀ q, (.met y ∈ (if q = x then (⟨((c x).st \ D) ∪ {b ∈ N | ¬ b.IsSend}, (c x).sent,
-        (c x).got, (c x).refd, (c x).found, none, (c x).out ++ L⟩ : AGoal Ag Atom Vol A) else c q).st) ↔
+        (c x).got, (c x).found, none, (c x).out ++ L⟩ : AGoal Ag Atom Vol A) else c q).st) ↔
         .met y ∈ (c q).st := by
       intro q; split
       · subst_vars; simp [hm]
@@ -491,7 +489,7 @@ theorem step_create (I : CInv S c) {x : Ag} {a : Ans Ag Vol A} {g : A} {L : List
       simp only [tauConf, Starts, Function.update_apply, Set.mem_ofPred_eq, hy, ite_false,
         List.mem_append] at hz ⊢
       have : ∀ z, ((NMsg.started, y) ∈ (if z = x then (⟨(c x).st ∪ {b | b = .willing (S.vol g) ∨
-          ∃ z ∈ S.created g, b = .started z}, (c x).sent, (c x).got, (c x).refd, (c x).found, none,
+          ∃ z ∈ S.created g, b = .started z}, (c x).sent, (c x).got, (c x).found, none,
           (c x).out ++ L⟩ : AGoal Ag Atom Vol A) else c z).out) ↔
           (NMsg.started, y) ∈ (c z).out ∨ z = x ∧ y ∈ S.created g := by
         intro z; split
@@ -582,11 +580,11 @@ theorem CInv.step (wf : S.WF) (I : CInv S c) (R : PReach S (tau P c))
     constructor <;> simp only [Starts, Function.update_apply] at * <;> grind
   | ownInput hp =>
     constructor <;> simp only [Starts, Function.update_apply] at * <;> grind
-  | drop _ hp =>
+  | drop hp =>
     constructor <;> simp only [Starts, Function.update_apply] at * <;> grind
   | report hp =>
     constructor <;> simp only [Starts, Function.update_apply] at * <;> grind
-  | dispProto _ hp =>
+  | dispProto hp =>
     constructor <;> simp only [Starts, Function.update_apply] at * <;> grind
   | dispHello hp =>
     constructor <;> simp only [Starts, Function.update_apply] at * <;> grind
@@ -658,7 +656,7 @@ theorem CInv.step (wf : S.WF) (I : CInv S c) (R : PReach S (tau P c))
     constructor <;> simp only [Starts, AGoal.make, Function.update_apply] at * <;> grind [PAtom.IsSend]
 
 /-- Each transition of the compiled program keeps the value of `τ` or changes it by its transition
-of `𝒢^P`. -/
+of `M(𝒢)`. -/
 theorem CStep.moves (wf : S.WF) (M : Names S) (I : CInv S c) (R : PReach S (tau P c))
     {c' : CConf Ag Atom Vol A} {o : Option (PLabel Ag Vol A)} (hs : CStep P c o c')
     (hnew : ∀ x a g, (c x).pend = some (.ans a) → P.take x (c x).st (c x).sent a = some (.create g) →
@@ -670,7 +668,7 @@ theorem CStep.moves (wf : S.WF) (M : Names S) (I : CInv S c) (R : PReach S (tau 
   | @readMsg x q m L₁ L₂ hp ho => exact follows_readMsg wf M I R hp ho
   | readOwn hp => exact .inl ⟨rfl, tau_idle rfl rfl rfl (by simp [hp]) (by simp) (by simp [hp])⟩
   | ownInput hp => exact .inl ⟨rfl, tau_idle rfl rfl rfl (by simp [hp]) (by simp) (by simp [hp])⟩
-  | drop _ hp _ ht =>
+  | drop hp _ ht =>
     refine .inl ⟨rfl, tau_idle rfl rfl rfl (by simp [hp]) (by simp) ?_⟩
     intro b h; rw [hp] at h; cases h; exact ht
   | @report x F hp =>
@@ -679,7 +677,7 @@ theorem CStep.moves (wf : S.WF) (M : Names S) (I : CInv S c) (R : PReach S (tau 
     cases ht : P.take x (c x).st (c x).sent .report with
     | none => rfl
     | some t => cases P.may _ _ _ _ _ ht
-  | dispProto _ hp => exact .inl ⟨rfl, tau_dispProto hp⟩
+  | dispProto hp => exact .inl ⟨rfl, tau_dispProto hp⟩
   | dispHello hp => exact .inl ⟨rfl, tau_dispHello hp⟩
   | dispStarted hp => exact .inl ⟨rfl, tau_dispStarted I hp⟩
   | join hp ht => exact .inr ⟨_, rfl, step_join I hp ht⟩

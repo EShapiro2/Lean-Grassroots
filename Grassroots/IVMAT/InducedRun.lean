@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 9 (The Compilation is
 Correct): the run `τ(r)`, Theorem (Compilation), item 1, and Corollary (Cascade), its first part.
-Source: EShapiro2/IVMAT, commit 48e5add, sections/compilation-correct.tex.
+Source: EShapiro2/IVMAT, commit 32623e3, sections/compilation-correct.tex.
 -/
 import Grassroots.IVMAT.Induces
 import Grassroots.IVMAT.Induced
@@ -54,7 +54,7 @@ theorem onceLab_some (hm : ∀ n, Moves (S := S) (f n) (lab n) (f (n + 1))) {k m
     · exact ⟨m, l, rfl, by rw [place_eq f h0], by rw [place_eq f h0, e], by simp [onceLab, h, h4], h4, h5⟩
 
 /-- The sequence of the values of `f`, "in their order, with consecutive equal ones taken once", is
-a run of `𝒢^P`. -/
+a run of `M(𝒢)`. -/
 noncomputable def onceRun (h0 : f 0 = .initial)
     (hm : ∀ n, Moves (S := S) (f n) (lab n) (f (n + 1))) : PRun S where
   state k := f (place f k)
@@ -131,7 +131,7 @@ variable {P : Dispatch S}
 
 /-- "The sequence `τ(r)` that `r` induces has the values of `τ` at the configurations of `r`, in
 their order, with consecutive equal ones taken once."  Theorem (Compilation), item 1: "If `r` creates
-new agents, then `τ(r)` is a run of `𝒢^P` over `P`."
+new agents, then `τ(r)` is a run of `M(𝒢)` over `P`."
 Difference: representation.  Decision 163. -/
 noncomputable def CRun.induces (wf : S.WF) (M : Names S) (r : CRun P) (hn : r.CreatesNew) : PRun S :=
   onceRun (f := fun n => tau P (r.state n)) (lab := r.label) (by simp only [r.init]; exact tau_initial)
