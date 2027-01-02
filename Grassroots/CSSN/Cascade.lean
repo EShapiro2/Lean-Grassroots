@@ -1,7 +1,7 @@
 /-
 Child-Safe Social Networking, Section 3.6 (The App): Corollary (Cascade) of the protocol paper, of Children.
 Source: EShapiro2/SGLP, commit 36b771d, sections/implementation.tex, over EShapiro2/Children, commit 681a923, and
-EShapiro2/IVMAT, commit 32623e3, sections/compilation-correct.tex.
+EShapiro2/IVMAT, commit faf0462, sections/compilation-correct.tex.
 -/
 import Grassroots.CSSN.Contracts
 import Grassroots.IVMAT.Cascade
@@ -17,7 +17,8 @@ variable {Ag : Type} {W : World TS Ag} {P : Set Ag}
 the agents created are new, induces a run of the contract.  A correct run induces a correct run if each approval
 question is answered or decided, and the machines find each act."  The voters pass the check of that paper, `h`.  Since
 IVMAT 32623e3 the corollary has no condition on the questions.
-Decisions 199, 239. -/
+The program is that of `M(𝒢)`, in which no act is given up.
+Decisions 199, 239, 243. -/
 theorem children_cascade [Finite P] [LinearOrder P] (hS : Setting W children.set) (Ch : Choice W children.set P)
     {Δ : P → Set (GAtom Ag)} (h : PassCheck Ch.voters Δ) {D : Dispatch (sysOf W children.set P Ch.rules)}
     (r : CRun D) (σ : Order r) (hn : r.CreatesNew) :
