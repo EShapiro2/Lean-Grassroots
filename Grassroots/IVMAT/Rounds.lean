@@ -277,7 +277,7 @@ theorem round [Finite Ag] (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries Δ)
 /-- "In both cases the attempt runs to the last voter, and each voter votes yes": a round takes the act `g` if `p` has a
 request of `g` and each voter of `g` is ready.  This is by Proposition (Liveness). -/
 theorem Did.commits [Finite Ag] (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries Δ)
-    (hh : ∀ g x s, S.cond g x s → S.condHead g x s) (ha : Acts S) (hg : S.firstTerm g) (D : Did S g p s L t)
+    (hh : ∀ g x s, S.cond g x s → S.condHead g x s) (ha : Acts S) (D : Did S g p s L t)
     (h : PReach S s) (hp : IsProposer S g p) (nd : NoDue s.conf) (hq : ∃ k a, .asked k a g ∈ s.conf p)
     (hr : ∀ v ∈ S.voters g, S.cond g v (s.conf v).app ∧ (v ∈ S.guards g → .willing (S.vol g) ∈ s.conf v)) : Seg.takes L = [g] := by
   refine ((D.takes.imp And.left And.left).resolve_left fun h0 => ?_)
@@ -309,7 +309,7 @@ theorem Did.commits [Finite Ag] (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries
   have hqt := U.asked_stays LL le_rfl h01 (p := p) (k := k) (a := a) (by rw [PRun.at, e0]; exact hq)
   rw [PRun.at, e1] at hqt
   obtain ⟨H, I, -, R⟩ := D.reach.facts wf
-  refine U.contra LL (fun κ N h1 h2 h3 => ?_) ha hg
+  refine U.contra LL (fun κ N h1 h2 h3 => ?_) ha
   exfalso
   have h4 := h2 (max n₁ N) (le_max_right _ _)
   rw [(r.stopped hl _ (le_max_left _ _)).2, e1] at h4
@@ -323,7 +323,7 @@ theorem Did.commits [Finite Ag] (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries
         obtain ⟨-, e6⟩ := c1
         rw [e6, e5] at hf
         cases hf with
-        | ask h6 _ _ _ h7 h8 =>
+        | ask h6 _ _ h7 h8 =>
           by_cases hyp : y = p
           · subst hyp; exact h7 _ _ hqt
           · have hy : y ∈ S.guards g := by

@@ -85,7 +85,7 @@ theorem Cnt.loc (h : Inv S c H) {u : Ag} {l : Rule Ag Vol A} {D N : PLoc Ag Atom
   clear h
   simp only [Cnt, mem_upd]
   cases hf <;> simp [clears, toGuards, cancelHead, eq_sendTo] <;> first | done | grind | skip
-  rename_i g m _ _ hm _ _ _
+  rename_i g m _ hm _ _ _
   by_cases hp : p = u
   · subst hp
     exact ⟨m + 1, Or.inl ⟨rfl, Or.inr rfl⟩, by grind⟩

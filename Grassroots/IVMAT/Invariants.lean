@@ -324,7 +324,7 @@ theorem Inv.ask (wf : S.WF) (h : Inv S c H) {x : Ag} (g : A)
   have w3 := fun g p => IsProposer.voter (S := S) wf (g := g) (p := p)
   have w4 := wf.conflict_symm; have w5 := fun g x => wf.conflict_refl (g := g) (x := x); clear wf
   cases hf with
-  | @ask g k hp _ hc hw hi hr =>
+  | @ask g k hp hc hw hi hr =>
   have le1 : ∀ k' a g, .asked k' a g ∈ c x → k' ≤ k := fun k' a g hh => by
     obtain ⟨n, hn, hle⟩ := h.asked_le _ _ _ _ hh
     rcases hc with hc | ⟨-, hc⟩

@@ -162,7 +162,7 @@ inductive Fires (x : Ag) (s : PLoc Ag Atom Vol A) :
   | withdraw {g} : x ∈ S.guards g → .willing (S.vol g) ∈ s →
       Fires x s (.withdraw (S.vol g)) {.willing (S.vol g)} ∅
   /-- Ask.  An agent with no atom of `count` has the number `0`. -/
-  | ask {g k} : IsProposer S g x → S.firstTerm g → (.count k ∈ s ∨ k = 0 ∧ ∀ k', .count k' ∉ s) → IsReady S g x s →
+  | ask {g k} : IsProposer S g x → (.count k ∈ s ∨ k = 0 ∧ ∀ k', .count k' ∉ s) → IsReady S g x s →
       (∀ k a, .asked k a g ∉ s) → (∀ p k, .recd (.req p k g) ∉ s) →
       Fires x s (.ask g) {.count k} ({.asked (k + 1) 0 g, .count (k + 1)} ∪ toGuards S g x (.req x (k + 1) g))
   | consent {g p k} : x ∈ S.guards g → x ≠ p → .recd (.req p k g) ∈ s → IsReady S g x s →

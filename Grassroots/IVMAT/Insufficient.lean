@@ -15,29 +15,22 @@ open Grassroots.Calculus (once blockStart block_cover nextChange_of_ne)
 
 variable {Ag Atom Vol A : Type} {S : Sys Ag Atom Vol A} [LinearOrder Ag] {Δ : Ag → Set Atom}
 
-/-- "We order the ground terms, and write an act with a set of its guards as the first of its terms with these guards": each
-term has a first one of the same act, with the same guards.
-Difference: representation.  Decision 235. -/
-def Terms (S : Sys Ag Atom Vol A) : Prop :=
-  ∀ g, ∃ g', S.firstTerm g' ∧ S.parts g' = S.parts g ∧ S.guards g' = S.guards g ∧ S.voters g' = S.voters g ∧
-    S.vol g' = S.vol g ∧ S.cond g' = S.cond g ∧ S.add g' = S.add g ∧ S.del g' = S.del g
-
 /-- The round of an act that is ready at each voter, from a quiet state. -/
 theorem act_round [Finite Ag] (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries Δ)
     (hh : ∀ g x s, S.cond g x s → S.condHead g x s) (ha : Acts S) (F : Firsts S) {u : PState Ag Atom Vol A}
-    {c : Ag → Set Atom} {g : A} (h : Stage S u c) (hg : S.firstTerm g) (W : Willed S c g) (hr : S.AtVoters c g) :
+    {c : Ag → Set Atom} {g : A} (h : Stage S u c) (W : Willed S c g) (hr : S.AtVoters c g) :
     Commits S c g ∧ ∃ t, Stage S t (S.produce c g) := by
   by_cases hu : S.guards g = ∅
   · obtain ⟨L, t, -, k2, -⟩ := free_round wf M hΔ hh ha F h W.undertook hu
-    obtain ⟨-, -, k3, k4⟩ := k2.resolve_left fun k => k.2.2 hg hr
+    obtain ⟨-, k3, k4⟩ := k2.resolve_left fun k => k.2.2 hr
     exact ⟨k3, t, k4⟩
-  · obtain ⟨L, t, -, -, k3, k4⟩ := guarded_round wf M hΔ hh ha F h hu hg W hr
+  · obtain ⟨L, t, -, -, k3, k4⟩ := guarded_round wf M hΔ hh ha F h hu W hr
     exact ⟨k3, t, k4⟩
 
 /-- "a run `r` of `M(𝒢)` over `P` reaches a quiet state `u` whose value of `σ` has the configuration `c`.  It has the
 round of each act that `ρ` takes." -/
 theorem stage_reach [Finite Ag] (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries Δ)
-    (hh : ∀ g x s, S.cond g x s → S.condHead g x s) (ha : Acts S) (F : Firsts S) (T : Terms S)
+    (hh : ∀ g x s, S.cond g x s → S.condHead g x s) (ha : Acts S) (F : Firsts S)
     {s : SState Ag Atom Vol} (h : S.Reach s) : ∃ u, Stage S u s.conf := by
   induction h with
   | init => obtain ⟨-, u, -, -, h⟩ := stage_zero (S := S) (Vol := Vol); exact ⟨u, h⟩
@@ -48,11 +41,7 @@ theorem stage_reach [Finite Ag] (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries
     | will => exact ⟨u, h⟩
     | unwill => exact ⟨u, h⟩
     | @act _ g hm =>
-      obtain ⟨g', h1, h2, h3, h4, h5, h6, h7, h8⟩ := T g
-      have e : ∀ c, S.produce c g' = S.produce c g := fun c => by unfold Sys.produce; rw [h7, h8]
-      have := (act_round wf M hΔ hh ha F h h1 (K.willed (g := g') (by rw [h3, h5]; exact hm.willed))
-        (by rw [Sys.AtVoters, h4, h6]; exact fun m hv => hm.ready m (wf.voters_parts g hv))).2
-      rw [e] at this; exact this
+      exact (act_round wf M hΔ hh ha F h (K.willed hm.willed) fun m hv => hm.ready m (wf.voters_parts g hv)).2
 
 theorem Sys.Step.ready {s t : SState Ag Atom Vol} {g : A} (h : S.Step s (.act g) t) :
     S.Ready s.conf g := by
@@ -90,17 +79,13 @@ theorem not_run (r : PRun S) {n : ℕ} {x : Ag} {r₁ : Att Ag} {g : A}
 not correct": some run of `M(𝒢)` induces a sequence that is not a run of `𝒢`.
 Difference: none. -/
 theorem insufficient_voters [Finite Ag] (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries Δ)
-    (hh : ∀ g x s, S.cond g x s → S.condHead g x s) (ha : Acts S) (F : Firsts S) (T : Terms S) (hs : ¬ S.Suffice) :
+    (hh : ∀ g x s, S.cond g x s → S.condHead g x s) (ha : Acts S) (F : Firsts S) (hs : ¬ S.Suffice) :
     ∃ r : PRun S, ¬ S.IsRun (induced r) (inducedLab r) := by
   unfold Sys.Suffice at hs
   push Not at hs
-  obtain ⟨s, hr, g₀, hw, hc, hn⟩ := hs
-  obtain ⟨g, h1, h2, h3, h4, h5, h6, h7, h8⟩ := T g₀
-  rw [← h3, ← h5] at hw
-  rw [← h4, ← h6] at hc
-  rw [Sys.Ready, ← h2, ← h6] at hn
-  obtain ⟨u, h⟩ := stage_reach wf M hΔ hh ha F T hr
-  obtain ⟨a, b, x, e, k1, k2, k3⟩ := (act_round wf M hΔ hh ha F h h1 ((Known.reach wf F hr).willed hw) hc).1
+  obtain ⟨s, hr, g, hw, hc, hn⟩ := hs
+  obtain ⟨u, h⟩ := stage_reach wf M hΔ hh ha F hr
+  obtain ⟨a, b, x, e, k1, k2, k3⟩ := (act_round wf M hΔ hh ha F h ((Known.reach wf F hr).willed hw) hc).1
   obtain ⟨r, n, rfl, e2, -⟩ := k1.run
   obtain ⟨r', e3, -, e4, e5, -⟩ := r.extend k2 e2
   have e3 := e3 n le_rfl

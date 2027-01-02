@@ -264,14 +264,14 @@ theorem fails [Finite Ag] (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries Δ)
     {c : Ag → Set Atom} (h : Stage S s c) (hc : ∀ x, ¬ S.person x → (c x).Nonempty → ∃ a ∈ c x, S.undertaking a)
     {V : Set A} (hV : V.Finite) :
     ∃ L t, Exec S s L t ∧ Seg.takes L = [] ∧ Stage S t c ∧ ∀ g ∈ V, S.guards g = ∅ →
-      ¬ (S.firstTerm g ∧ S.AtVoters c g) → ∀ κ : Cls Ag Vol A, κ.Of g → Fair S κ s L := by
+      ¬ S.AtVoters c g → ∀ κ : Cls Ag Vol A, κ.Of g → Fair S κ s L := by
   induction V, hV using Set.Finite.induction_on with
   | empty => exact ⟨[], s, rfl, rfl, h, fun _ h => h.elim⟩
   | @insert g V _ _ ih =>
     obtain ⟨L, t, h1, h2, h3, h4⟩ := ih
-    by_cases hg : S.guards g = ∅ ∧ ¬ (S.firstTerm g ∧ S.AtVoters c g)
+    by_cases hg : S.guards g = ∅ ∧ ¬ S.AtVoters c g
     · obtain ⟨L', u, k1, k2, k3⟩ := free_round wf M hΔ hh ha F h3 hc hg.1
-      obtain ⟨k4, k5, -⟩ := k2.resolve_right fun k => hg.2 ⟨k.2.1, k.2.2.1.atVoters wf hΔ⟩
+      obtain ⟨k4, k5, -⟩ := k2.resolve_right fun k => hg.2 (k.2.1.atVoters wf hΔ)
       refine ⟨L ++ L', u, h1.append k1, by
         rw [Seg.takes, List.flatMap_append]; exact congrArg₂ (· ++ ·) h2 k4, k5, ?_⟩
       rintro g' (rfl | hg') h5 h6 κ h7
@@ -285,10 +285,10 @@ theorem fails [Finite Ag] (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries Δ)
 /-- From `u_j` to `u_{j+1}`. -/
 theorem one_stage [Finite Ag] (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries Δ)
     (hh : ∀ g x s, S.cond g x s → S.condHead g x s) (ha : Acts S) (F : Firsts S) (h : S.IsRun ρ lab)
-    (hf : ∀ j g, ρ (j + 1) ≠ none → lab j = some (.act g) → S.firstTerm g) {V : Set A} (hV : V.Finite)
+    {V : Set A} (hV : V.Finite)
     (j : ℕ) (s : PState Ag Atom Vol A) (hq : Stage S s (tot ρ j).conf) :
     ∃ L t, Exec S s L t ∧ Seg.takes L = actAt ρ lab j ∧ Stage S t (tot ρ (j + 1)).conf ∧
-      ∀ g, S.guards g = ∅ → (g ∈ V ∧ ¬ (S.firstTerm g ∧ S.AtVoters (tot ρ j).conf g) ∨
+      ∀ g, S.guards g = ∅ → (g ∈ V ∧ ¬ S.AtVoters (tot ρ j).conf g ∨
         ρ (j + 1) ≠ none ∧ lab j = some (.act g)) → ∀ κ : Cls Ag Vol A, κ.Of g → Fair S κ s L := by
   have K := Known.tot wf F h j
   obtain ⟨L, t, h1, h2, h3, h4⟩ := fails wf M hΔ hh ha F hq K.undertook hV
@@ -299,12 +299,11 @@ theorem one_stage [Finite Ag] (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries �
       · exact h4 g h6 h5 h7
       · exact absurd h7 (e3 g h6)⟩ : ∃ L t, Exec S s L t ∧ Seg.takes L = actAt ρ lab j ∧
       Stage S t (tot ρ (j + 1)).conf ∧
-      ∀ g, S.guards g = ∅ → (g ∈ V ∧ ¬ (S.firstTerm g ∧ S.AtVoters (tot ρ j).conf g) ∨
+      ∀ g, S.guards g = ∅ → (g ∈ V ∧ ¬ S.AtVoters (tot ρ j).conf g ∨
         ρ (j + 1) ≠ none ∧ lab j = some (.act g)) → ∀ κ : Cls Ag Vol A, κ.Of g → Fair S κ s L)
   rcases tot_step h j with ⟨h5, h6⟩ | ⟨-, h5, l, h6, h7⟩
   · exact same (by simp [actAt, h5]) (by rw [h6]) fun g h => absurd h5 h
-  · have hf' := fun g => hf j g h5
-    obtain ⟨s', h5⟩ := Option.ne_none_iff_exists'.1 h5
+  · obtain ⟨s', h5⟩ := Option.ne_none_iff_exists'.1 h5
     have e0 : actAt ρ lab j = l.takes := by simp [actAt, h5, h6]
     generalize tot ρ j = a at *
     generalize tot ρ (j + 1) = b at *
@@ -313,14 +312,13 @@ theorem one_stage [Finite Ag] (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries �
     | unwill => exact same e0 rfl fun g _ e => by rw [h6] at e; cases e
     | @act _ g hm =>
       have hv : S.AtVoters a.conf g := fun m hm' => hm.ready m (wf.voters_parts g hm')
-      have hg := hf' g h6
       obtain ⟨L', u, k1, k2, k3, k4⟩ : ∃ L' u, Exec S t L' u ∧ Seg.takes L' = [g] ∧
           Stage S u (S.produce a.conf g) ∧ (S.guards g = ∅ → ∀ κ : Cls Ag Vol A, κ.Of g → Fair S κ t L') := by
         by_cases hu : S.guards g = ∅
         · obtain ⟨L', u, k1, k2, k3⟩ := free_round wf M hΔ hh ha F h3 K.undertook hu
-          obtain ⟨k4, -, -, k5⟩ := k2.resolve_left fun k => k.2.2 hg hv
+          obtain ⟨k4, -, k5⟩ := k2.resolve_left fun k => k.2.2 hv
           exact ⟨L', u, k1, k4, k5, fun _ => k3⟩
-        · obtain ⟨L', u, k1, k2, -, k3⟩ := guarded_round wf M hΔ hh ha F h3 hu hg (K.willed hm.willed) hv
+        · obtain ⟨L', u, k1, k2, -, k3⟩ := guarded_round wf M hΔ hh ha F h3 hu (K.willed hm.willed) hv
           exact ⟨L', u, k1, k2, k3, fun h => absurd h hu⟩
       refine ⟨L ++ L', u, h1.append k1, ?_, k3, fun g' h8 h9 κ h10 => ?_⟩
       · rw [e0, Seg.takes, List.flatMap_append]; exact congrArg₂ (· ++ ·) h2 k2
@@ -338,7 +336,7 @@ theorem Quiet.enabled [Finite Ag] (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveri
     obtain ⟨t, h1⟩ := enabled_ask he
     cases h1 with
     | loc _ hf => cases hf with
-      | ask h1 _ _ h2 =>
+      | ask h1 _ h2 =>
         rcases h1 with h1 | h1
         · rcases h2.2 h1.1 with h3 | ⟨e, g', h3⟩
           · exact absurd h3 (Q.willing _ _)
@@ -350,8 +348,8 @@ theorem Quiet.enabled [Finite Ag] (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveri
 
 /-- "Otherwise `g` may be taken in every state of a suffix of `ρ`.  …  So `ρ` is infinite and, being
 correct, takes `g` in that suffix." -/
-theorem not_ready_or_taken (h : S.IsRun ρ lab) (hc : S.CorrectFor ρ lab {g | S.firstTerm g}) {g : A}
-    (hf : S.firstTerm g) (hu : S.guards g = ∅) (J : ℕ) : ∃ j ≥ J, ¬ S.Ready (tot ρ j).conf g ∨
+theorem not_ready_or_taken (h : S.IsRun ρ lab) (hc : S.CorrectFor ρ lab Set.univ) {g : A}
+    (hu : S.guards g = ∅) (J : ℕ) : ∃ j ≥ J, ¬ S.Ready (tot ρ j).conf g ∨
       ρ (j + 1) ≠ none ∧ lab j = some (.act g) := by
   by_contra hno
   push Not at hno
@@ -385,24 +383,24 @@ theorem not_ready_or_taken (h : S.IsRun ρ lab) (hc : S.CorrectFor ρ lab {g | S
         by_contra h5; exact h2 J (by omega) hJ
       rw [← hlast J h5]; exact may J le_rfl
     · exact ⟨J, hJ, fun k hk _ => ⟨may k hk, (hno k hk).2⟩⟩
-  refine hc ⟨g, hf, k₀, h0, fun k hkk => ⟨fun s hs => ?_, fun h1 h2 => ?_⟩⟩
+  refine hc ⟨g, trivial, k₀, h0, fun k hkk => ⟨fun s hs => ?_, fun h1 h2 => ?_⟩⟩
   · rw [← tot_some h hs]; exact (hk k hkk (by rw [hs]; simp)).1
   · have h3 : ρ k ≠ none := fun h3 => h1 (h.closed k h3)
     exact (hk k hkk h3).2 h1 h2
 
 /-- Proposition (Completeness): "For each correct run `ρ` of `𝒢` over `P`, some correct run `r` of
 `M(𝒢)` over `P` is such that `σ(r)` takes the acts that `ρ` takes, in their order."
-Difference: representation.  Decision 235. -/
+Difference: none. -/
 theorem completeness [Finite Ag] [Countable A] (wf : S.WF) (hΔ : S.HasDeliveries Δ)
     (hh : ∀ g x s, S.cond g x s → S.condHead g x s) (hs : S.Suffice) (ha : Acts S) (F : Firsts S)
-    (M : Names S) (h : S.IsRun ρ lab) (hf : ∀ j g, ρ (j + 1) ≠ none → lab j = some (.act g) → S.firstTerm g)
-    (hc : S.CorrectFor ρ lab {g | S.firstTerm g}) :
+    (M : Names S) (h : S.IsRun ρ lab)
+    (hc : S.CorrectFor ρ lab Set.univ) :
     ∃ r : PRun S, r.CorrectWith ∅ ∧ SameActs ρ lab (induced r) (inducedLab r) := by
   obtain ⟨f, hinj⟩ := exists_injective_nat A
   have hV : ∀ j, {g : A | f g ≤ j}.Finite := fun j => (Set.finite_le_nat j).preimage hinj.injOn
   obtain ⟨L₀, s₀, z1, z2, z3⟩ := stage_zero (S := S)
   choose L nx hL1 hL2 hnx hL3 using fun (j : ℕ) (s : {s // Stage S s (tot ρ j).conf}) =>
-    one_stage wf M hΔ hh ha F h hf (hV j) j s.1 s.2
+    one_stage wf M hΔ hh ha F h (hV j) j s.1 s.2
   let Q : ∀ j, {s // Stage S s (tot ρ j).conf} := fun j =>
     Nat.rec (motive := fun j => {s // Stage S s (tot ρ j).conf}) ⟨s₀, z3⟩
       (fun j q => ⟨nx j q, hnx j q⟩) j
@@ -430,13 +428,11 @@ theorem completeness [Finite Ag] [Countable A] (wf : S.WF) (hΔ : S.HasDeliverie
   · -- fairness
     intro κ J hen
     obtain ⟨g, hu, hκ⟩ := (Q J).2.quiet.enabled wf M hΔ hh (hen (J + 1) (by omega)).1
-    obtain ⟨j, hj, hV', hor⟩ : ∃ j ≥ J, f g ≤ j ∧ (¬ (S.firstTerm g ∧ S.AtVoters (tot ρ j).conf g) ∨
+    obtain ⟨j, hj, hV', hor⟩ : ∃ j ≥ J, f g ≤ j ∧ (¬ S.AtVoters (tot ρ j).conf g ∨
         ρ (j + 1) ≠ none ∧ lab j = some (.act g)) := by
-      by_cases hg : S.firstTerm g
-      · obtain ⟨j, hj, hn⟩ := not_ready_or_taken h hc hg hu (max J (f g))
-        refine ⟨j, le_trans (le_max_left _ _) hj, le_trans (le_max_right _ _) hj, hn.imp (fun hn k => hn ?_) id⟩
-        exact hs _ (Known.tot wf F h j).reached g (by simp [hu]) k.2
-      · exact ⟨max J (f g), le_max_left _ _, le_max_right _ _, .inl fun k => hg k.1⟩
+      obtain ⟨j, hj, hn⟩ := not_ready_or_taken h hc hu (max J (f g))
+      refine ⟨j, le_trans (le_max_left _ _) hj, le_trans (le_max_right _ _) hj, hn.imp (fun hn k => hn ?_) id⟩
+      exact hs _ (Known.tot wf F h j).reached g (by simp [hu]) k
     have hE := hen (j + 1) (by omega)
     rcases hL3 j (Q j) g hu (hor.imp (fun k => ⟨hV', k⟩) id) κ hκ with h1 | ⟨x, h1, h2 | h2⟩
     · exact absurd hE.1 h1
@@ -462,28 +458,28 @@ theorem completeness [Finite Ag] [Countable A] (wf : S.WF) (hΔ : S.HasDeliverie
 
 /-- Theorem (Sufficient Voters), item 1: "If the voters suffice, then `M` with `σ` is a
 correct and complete implementation of `𝒢`" (Definition Implementation, Correct, Complete).
-Difference: representation.  Decision 235. -/
+Difference: none. -/
 theorem sufficient_voters [Finite Ag] [Countable A] (wf : S.WF) (hh : ∀ g x s, S.cond g x s → S.condHead g x s)
     (hΔ : S.HasDeliveries Δ) (C : Contracts S Δ) (F : Firsts S) (M : Names S) :
     (∀ r : PRun S, S.IsRun (induced r) (inducedLab r)) ∧
-    (∀ r : PRun S, r.CorrectWith ∅ → S.CorrectFor (induced r) (inducedLab r) {g | S.firstTerm g}) ∧
-    ∀ ρ lab, S.IsRun ρ lab → (∀ j g, ρ (j + 1) ≠ none → lab j = some (.act g) → S.firstTerm g) →
-      S.CorrectFor ρ lab {g | S.firstTerm g} →
+    (∀ r : PRun S, r.CorrectWith ∅ → S.CorrectFor (induced r) (inducedLab r) Set.univ) ∧
+    ∀ ρ lab, S.IsRun ρ lab →
+      S.CorrectFor ρ lab Set.univ →
       ∃ r : PRun S, r.CorrectWith ∅ ∧ SameActs ρ lab (induced r) (inducedLab r) :=
   ⟨induced_isRun wf hΔ C.suffice,
     fun r hr => (liveness (M := M) (Δ := Δ) ⟨wf, hΔ, hh, hr.near⟩ hr C).2,
-    fun _ _ h hf hc => completeness wf hΔ hh C.suffice C.acts F M h hf hc⟩
+    fun _ _ h hc => completeness wf hΔ hh C.suffice C.acts F M h hc⟩
 
 /-- Corollary (Strong Consistency): "With each participant of each act a voter of it, `M`
 with `σ` is a correct and complete implementation of `𝒢`."
-Difference: representation.  Decision 235. -/
+Difference: none. -/
 theorem strong_consistency_complete [Finite Ag] [Countable A] (wf : S.WF) (ha : Acts S) (F : Firsts S)
     (M : Names S) (hh : ∀ g x s, S.cond g x s → S.condHead g x s) (hv : ∀ g, S.voters g = S.parts g)
     (I : Lits S (fun _ => ∅)) :
     (∀ r : PRun S, S.IsRun (induced r) (inducedLab r)) ∧
-    (∀ r : PRun S, r.CorrectWith ∅ → S.CorrectFor (induced r) (inducedLab r) {g | S.firstTerm g}) ∧
-    ∀ ρ lab, S.IsRun ρ lab → (∀ j g, ρ (j + 1) ≠ none → lab j = some (.act g) → S.firstTerm g) →
-      S.CorrectFor ρ lab {g | S.firstTerm g} →
+    (∀ r : PRun S, r.CorrectWith ∅ → S.CorrectFor (induced r) (inducedLab r) Set.univ) ∧
+    ∀ ρ lab, S.IsRun ρ lab →
+      S.CorrectFor ρ lab Set.univ →
       ∃ r : PRun S, r.CorrectWith ∅ ∧ SameActs ρ lab (induced r) (inducedLab r) :=
   sufficient_voters (Δ := fun _ => ∅) wf hh (strong_deliveries wf hv) ⟨ha, ⟨I⟩, strong_suffice hv⟩ F M
 

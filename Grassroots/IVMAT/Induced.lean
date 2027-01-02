@@ -149,10 +149,10 @@ guards as the first of its terms with these guards": so the acts are the first t
 Difference: representation.  Decision 235. -/
 theorem liveness_in_run [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectWith T) (C : Contracts S Δ) :
     S.IsRun (induced r) (inducedLab r) ∧
-      S.CorrectFor (induced r) (inducedLab r) {g | S.firstTerm g ∧ FreeIn r T g} := by
+      S.CorrectFor (induced r) (inducedLab r) {g | FreeIn r T g} := by
   refine ⟨induced_isRun L.wf L.hΔ C.suffice r, ?_⟩
-  rintro ⟨g, ⟨hf, hg⟩, k₀, h0, h⟩
-  exact live_freeIn L hr C hf hg ((suffix_of_induced (P := fun s => S.MayBeTaken s g) h0
+  rintro ⟨g, hg, k₀, h0, h⟩
+  exact live_freeIn L hr C hg ((suffix_of_induced (P := fun s => S.MayBeTaken s g) h0
     fun k hk => (h k hk).1).and (not_taken_of_induced L.wf L.hΔ C.suffice C.acts h0
       fun k hk => (h k hk).2))
 
@@ -162,10 +162,10 @@ run of `𝒢` is correct if it is correct for each act.
 Difference: representation.  Decision 235. -/
 theorem liveness [Finite Ag] (L : Live S M Δ r ∅) (hr : r.CorrectWith ∅) (C : Contracts S Δ) :
     S.IsRun (induced r) (inducedLab r) ∧
-      S.CorrectFor (induced r) (inducedLab r) {g | S.firstTerm g} := by
+      S.CorrectFor (induced r) (inducedLab r) Set.univ := by
   refine ⟨(liveness_in_run L hr C).1, ?_⟩
-  rintro ⟨g, hf, k₀, h0, h⟩
-  exact live_correct L hr C hf ((suffix_of_induced (P := fun s => S.MayBeTaken s g) h0
+  rintro ⟨g, -, k₀, h0, h⟩
+  exact live_correct L hr C ((suffix_of_induced (P := fun s => S.MayBeTaken s g) h0
     fun k hk => (h k hk).1).and (not_taken_of_induced L.wf L.hΔ C.suffice C.acts h0
       fun k hk => (h k hk).2))
 
@@ -193,7 +193,7 @@ run. -/
 theorem strong_consistency (wf : S.WF) (ha : Acts S) (hv : ∀ g, S.voters g = S.parts g)
     (I : Lits S (fun _ => ∅)) (r : PRun S) :
     S.IsRun (induced r) (inducedLab r) ∧ (Finite Ag → Names S → (∀ g x s, S.cond g x s → S.condHead g x s) →
-      r.CorrectWith ∅ → S.CorrectFor (induced r) (inducedLab r) {g | S.firstTerm g}) := by
+      r.CorrectWith ∅ → S.CorrectFor (induced r) (inducedLab r) Set.univ) := by
   have hΔ := strong_deliveries wf hv
   refine ⟨induced_isRun wf hΔ (strong_suffice hv) r, fun _ M hh hr => ?_⟩
   have L : Live S M (fun _ => ∅) r ∅ := ⟨wf, hΔ, hh, hr.near⟩

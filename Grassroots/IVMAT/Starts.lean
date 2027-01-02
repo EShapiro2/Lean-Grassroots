@@ -169,7 +169,7 @@ structure Started (S : Sys Ag Atom Vol A) (g : A) (p : Ag) (s : PState Ag Atom V
 
 /-- A proposer that is ready asks. -/
 theorem asks {c : PConf Ag Atom Vol A} (wf : S.WF) (h : PReach S ⟨c, ∅⟩) (O : Only S g p c) (nd : NoDue c)
-    (hg : S.firstTerm g) (hp : IsProposer S g p) (hj : .joined ∈ c p) (hr : IsReady S g p (c p))
+    (hp : IsProposer S g p) (hj : .joined ∈ c p) (hr : IsReady S g p (c p))
     (F : ∀ k a, .asked k a g ∉ c p) (hn : ∀ q k, .recd (.req q k g) ∉ c p) :
     ∃ t, PStep S ⟨c, ∅⟩ (.loc p (.ask g)) t ∧ Pre S g p ⟨c, ∅⟩ [(.loc p (.ask g), t)] t ∧
       ∃ k a, .asked k a g ∈ t.conf p := by
@@ -177,7 +177,7 @@ theorem asks {c : PConf Ag Atom Vol A} (wf : S.WF) (h : PReach S ⟨c, ∅⟩) (
     by_cases h : ∃ k, .count k ∈ c p
     · obtain ⟨k, h⟩ := h; exact ⟨k, .inl h⟩
     · exact ⟨0, .inr ⟨rfl, fun k' h' => h ⟨k', h'⟩⟩⟩
-  have s1 := PStep.loc (S := S) (w := ∅) hj (.ask hp hg hk hr F hn) (by simp [Rule.vol])
+  have s1 := PStep.loc (S := S) (w := ∅) hj (.ask hp hk hr F hn) (by simp [Rule.vol])
   have e : ({z ∈ (∅ : Set (Ag × PVol Ag Vol A)) | some z.2 ≠ (Rule.ask g : Rule Ag Vol A).vol p} : Set _) = ∅ := by
     ext; simp
   rw [e] at s1

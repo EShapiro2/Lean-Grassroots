@@ -241,7 +241,7 @@ theorem Undone.req_leaves [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectOn T 
 
 /-- There is no act that is ready at each of its voters from a state on, and that is neither given up nor taken.  This is
 the last case of the proof: "No agent has a request of `g` in `r₃`." -/
-theorem Undone.contra [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectOn T g) (ha : Acts S) (hg : S.firstTerm g)
+theorem Undone.contra [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectOn T g) (ha : Acts S)
     (U : Undone r T g N) : False := by
   obtain ⟨q, hq⟩ := ha.proposer L.wf g
   have hqv := hq.voter L.wf
@@ -305,7 +305,7 @@ theorem Undone.contra [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectOn T g) (
         by_cases h : ∃ k, .count k ∈ r.at m q
         · obtain ⟨k, h⟩ := h; exact ⟨k, .inl h⟩
         · exact ⟨0, .inr ⟨rfl, fun k' h' => h ⟨k', h'⟩⟩⟩
-      exact r.enabled_loc hqT (hj m (by omega)) (.ask hq hg hk (U.ready m (by omega) q hqv)
+      exact r.enabled_loc hqT (hj m (by omega)) (.ask hq hk (U.ready m (by omega) q hqv)
         (fun k a => U.no_asked L hr (by omega) q k a) (fun p k h => h1 m (by omega) p trivial k (.inr h))) rfl rfl)
     (by rintro g' h; simp [Cls.act] at h; subst h; exact U.free)
   cases l <;> simp [PLabel.cls] at hc
@@ -327,7 +327,7 @@ structure Contracts (S : Sys Ag Atom Vol A) (Δ : Ag → Set Atom) : Prop where
 /-- Proposition (Liveness in a Run with Stopped Agents): "The sequence `σ(r)` is a run of `𝒢` over
 `P` that is correct for the acts that are free in `r`."  This is the second part, of the states of
 `r`; `safety` is the first. -/
-theorem live_freeIn [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectWith T) (C : Contracts S Δ) (hf : S.firstTerm g)
+theorem live_freeIn [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectWith T) (C : Contracts S Δ)
     (hg : FreeIn r T g) :
     ¬ Ev fun n => S.MayBeTaken (sigma S (r.state n)) g ∧
       ∀ x e, r.label n ≠ some (.loc x (.commit e g)) := by
@@ -339,7 +339,7 @@ theorem live_freeIn [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectWith T) (C 
         (h.mono fun n h => h.1.ready q (L.wf.voters_parts g hq))
   obtain ⟨n₁, h1⟩ := h.and hc
   obtain ⟨n₂, h2⟩ := hr.given g
-  refine Undone.contra (N := max n₁ n₂) L (hr.on g) C.acts hf ⟨?_, ?_, ?_, hg.1, hg.not_holds L.wf⟩
+  refine Undone.contra (N := max n₁ n₂) L (hr.on g) C.acts ⟨?_, ?_, ?_, hg.1, hg.not_holds L.wf⟩
   · intro n hn v hv
     obtain ⟨⟨h3, -⟩, h4⟩ := h1 n (by omega)
     exact ⟨h4 v hv, fun hvg => (h3.willed v hvg).1⟩
@@ -348,9 +348,9 @@ theorem live_freeIn [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectWith T) (C 
 
 /-- Corollary (Liveness): "For each correct run of `M(𝒢)` over `P`, the sequence that it induces is a correct run of `𝒢`
 over `P`." -/
-theorem live_correct [Finite Ag] (L : Live S M Δ r ∅) (hr : r.CorrectWith ∅) (C : Contracts S Δ) (hf : S.firstTerm g) :
+theorem live_correct [Finite Ag] (L : Live S M Δ r ∅) (hr : r.CorrectWith ∅) (C : Contracts S Δ) :
     ¬ Ev fun n => S.MayBeTaken (sigma S (r.state n)) g ∧
       ∀ x e, r.label n ≠ some (.loc x (.commit e g)) :=
-  live_freeIn L hr C hf ⟨fun _ _ h => h, fun _ _ g' _ => not_holds_empty g'⟩
+  live_freeIn L hr C ⟨fun _ _ h => h, fun _ _ g' _ => not_holds_empty g'⟩
 
 end Grassroots.IVMAT

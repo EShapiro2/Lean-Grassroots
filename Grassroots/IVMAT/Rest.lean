@@ -151,7 +151,7 @@ theorem asks_finitely (L : Given S r) (h : ∀ n ≥ N, Past r 2 n) (p : Ag) (g 
   obtain ⟨n₂, hn₂, hl₂⟩ := hinf (n₁ + 1)
   obtain ⟨D, N', hf, -⟩ := r.at_loc hl₂
   cases hf with
-  | ask _ _ _ h1 h2 =>
+  | ask _ _ h1 h2 =>
     rcases inv n₂ hn₂ with ⟨k, a, h3⟩ | h3
     · exact h2 k a h3
     · exact h3 h1
@@ -197,7 +197,7 @@ theorem past_three [Finite Ag] (L : Given S r) (ha : Acts S) (hS : S.Finitary) (
     case ask g =>
       obtain ⟨D, N', hf, -⟩ := r.at_loc hl
       cases hf with
-      | ask h3 _ _ h4 =>
+      | ask h3 _ h4 =>
         have h5 : x ∈ S.initiators g := by
           rcases h3 with h3 | ⟨h3, rfl⟩
           exacts [h3.2, L.wf.proposer g h3]

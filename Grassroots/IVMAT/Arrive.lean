@@ -113,7 +113,7 @@ theorem fires_agents (wf : S.WF) (J : AllJoined M c) {x : Ag}
   | willingReq h1 h2 => refine ⟨id, ?_⟩; rintro b rfl z hz; exact (J _ _ h2).2 z (.inr hz)
   | willingAgain h1 h2 h3 h4 h5 => refine ⟨id, ?_⟩; rintro b rfl z hz; exact knows h1 h4 h5 z hz
   | withdraw => simp
-  | ask hp _ _ hr =>
+  | ask hp _ hr =>
     refine ⟨by simp, ?_⟩
     have h1 := ready hp hr
     rintro b ((rfl | rfl) | hb) z hz

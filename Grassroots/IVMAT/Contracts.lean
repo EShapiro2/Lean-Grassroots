@@ -54,9 +54,6 @@ structure Sys (Ag Atom Vol A : Type) where
   /-- The other agents of `C` or of `H` that the conditions on `x` do not name and that `C` does
   not create. -/
   unnamed : A → Ag → Set Ag
-  /-- "We order the ground terms, and write an act with a set of its guards as the first of its terms with these
-  guards." -/
-  firstTerm : A → Prop
   /-- "Two acts conflict at a participant `x` of both" (Definition Conflict). -/
   conflict : A → A → Ag → Prop
 
