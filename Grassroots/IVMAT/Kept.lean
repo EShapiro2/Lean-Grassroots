@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 9 (The Compilation is
 Correct): what the agent goals of a correct run keep and reach, for Theorem (Compilation), item 2.
-Source: EShapiro2/IVMAT, commit 48e5add, sections/compilation-correct.tex.
+Source: EShapiro2/IVMAT, commit 32623e3, sections/compilation-correct.tex.
 -/
 import Grassroots.IVMAT.Takes
 
@@ -57,107 +57,24 @@ theorem CStep.st_lost (h : CStep P c o c') {x : Ag} {b : PAtom Ag Atom Vol A} (h
   | quiet => exact absurd h1 h2
   | _ => simp only [Function.update_apply] at h2; split at h2 <;> simp_all
 
-/-- A decline comes to an agent state only by an act of its agent. -/
-theorem CStep.declined_new (h : CStep P c o c') {x : Ag} {g : A} {e : Att Ag} {y : Ag}
-    (h1 : .declined g e y ∉ (c x).st) (h2 : .declined g e y ∈ (c' x).st) :
-    ∃ l D N, o = some (.loc x l) ∧ Fires S x (c x).st l D N ∧ .declined g e y ∈ N := by
-  have key : ∀ l, o = some (.loc x l) →
-      ∃ l D N, o = some (.loc x l) ∧ Fires S x (c x).st l D N ∧ .declined g e y ∈ N := by
-    intro l hl
-    obtain ⟨D, N, h3, h4, h5, -⟩ := h.at_loc hl
-    refine ⟨l, D, N, hl, h3, ?_⟩
-    rw [h4] at h2
-    rcases h2 with h2 | h2
-    · exact absurd h2.1 h1
-    · exact h2.1
-  cases h with
-  | @loc z =>
-    by_cases hxy : x = z
-    · subst hxy; exact key _ rfl
-    · simp [Function.update_apply, hxy, h1] at h2
-  | @own z =>
-    by_cases hxy : x = z
-    · subst hxy; exact key _ rfl
-    · simp [Function.update_apply, hxy, h1] at h2
-  | readMsg => simp [h1] at h2
-  | quiet => exact absurd h2 h1
-  | _ => simp only [Function.update_apply] at h2; split at h2 <;> simp_all
-
-/-- An act of one agent refuses no attempt. -/
-theorem CStep.loc_refd (h : CStep P c o c') {x : Ag} {l : Rule Ag Vol A} (ho : o = some (.loc x l)) :
-    (c' x).refd = (c x).refd := by
-  cases h with
-  | readAns => simp only [Option.map_eq_some_iff] at ho; obtain ⟨_, _, h⟩ := ho; cases h
-  | @readMsg y q m => cases m <;> simp at ho
-  | loc => simp only [Option.some.injEq, PLabel.loc.injEq] at ho; obtain ⟨rfl, rfl⟩ := ho; simp [AGoal.make]
-  | own => simp only [Option.some.injEq, PLabel.loc.injEq] at ho; obtain ⟨rfl, rfl⟩ := ho; simp [AGoal.make]
-  | _ => simp at ho
-
-/-- The declines of an agent are finitely many. -/
-theorem CStep.declines (h : CStep P c o c') (x : Ag)
-    (hf : {q : A × Att Ag × Ag | .declined q.1 q.2.1 q.2.2 ∈ (c x).st}.Finite) :
-    {q : A × Att Ag × Ag | .declined q.1 q.2.1 q.2.2 ∈ (c' x).st}.Finite := by
-  by_cases hl : ∃ l, o = some (.loc x l)
-  · obtain ⟨l, hl⟩ := hl
-    obtain ⟨D, N, h3, h4, -, -⟩ := h.at_loc hl
-    have hN : {q : A × Att Ag × Ag | .declined q.1 q.2.1 q.2.2 ∈ N}.Finite := by
-      cases h3 with
-      | @abortUnwilling g r y =>
-        refine (Set.finite_singleton (g, r, y)).subset ?_
-        rintro ⟨g', r', y'⟩ hq
-        simp at hq; simp [hq]
-      | _ => simp
-    refine (hf.union hN).subset ?_
-    intro q hq
-    rw [Set.mem_ofPred_eq, h4] at hq
-    rcases hq with hq | hq
-    · exact .inl hq.1
-    · exact .inr hq.1
-  · refine hf.subset ?_
-    intro q hq
-    by_contra hn
-    refine hl ?_
-    cases h with
-    | @loc z =>
-      by_cases hxy : x = z
-      · subst hxy; exact ⟨_, rfl⟩
-      · simp only [Set.mem_ofPred_eq, Function.update_apply, hxy, ite_false] at hq hn; exact absurd hq hn
-    | @own z =>
-      by_cases hxy : x = z
-      · subst hxy; exact ⟨_, rfl⟩
-      · simp only [Set.mem_ofPred_eq, Function.update_apply, hxy, ite_false] at hq hn; exact absurd hq hn
-    | readMsg => exact absurd hq hn
-    | quiet => exact absurd hq hn
-    | _ => simp only [Set.mem_ofPred_eq, Function.update_apply] at hq hn; split at hq <;> simp_all
-
-/-- What an agent goal keeps: its undertaking, the agents of its `hello`s, and the attempts that
-its person refused. -/
+/-- What an agent goal keeps: its undertaking and the agents of its `hello`s. -/
 theorem CStep.mono (h : CStep P c o c') (x : Ag) :
-    (.joined ∈ (c x).st → .joined ∈ (c' x).st) ∧ (c x).sent ⊆ (c' x).sent ∧ (c x).got ⊆ (c' x).got ∧
-      (c x).refd ⊆ (c' x).refd := by
+    (.joined ∈ (c x).st → .joined ∈ (c' x).st) ∧ (c x).sent ⊆ (c' x).sent ∧ (c x).got ⊆ (c' x).got := by
   refine ⟨fun h1 => ?_, ?_⟩
   · by_contra h2
     obtain ⟨l, D, N, -, h3, h4, -⟩ := h.st_lost h1 h2
     exact h3.keeps.1 h4
   · cases h with
-    | readMsg => exact ⟨.rfl, .rfl, .rfl⟩
-    | quiet => exact ⟨.rfl, .rfl, .rfl⟩
-    | drop hR =>
-      simp only [Function.update_apply]; split
-      · subst_vars; exact ⟨.rfl, .rfl, Set.subset_union_left.trans hR⟩
-      · exact ⟨.rfl, .rfl, .rfl⟩
-    | dispProto hR =>
-      simp only [Function.update_apply]; split
-      · subst_vars; exact ⟨.rfl, .rfl, hR⟩
-      · exact ⟨.rfl, .rfl, .rfl⟩
+    | readMsg => exact ⟨.rfl, .rfl⟩
+    | quiet => exact ⟨.rfl, .rfl⟩
     | _ => simp only [Function.update_apply]; split <;> subst_vars <;> simp [AGoal.make]
 
 /-- While an agent goal has an input that it read, its agent state stays. -/
 theorem CStep.still (h : CStep P c o c') {x : Ag} (hp : (c' x).pend ≠ none) :
-    (c' x).st = (c x).st ∧ (c' x).refd = (c x).refd := by
+    (c' x).st = (c x).st := by
   cases h with
-  | readMsg => exact ⟨rfl, rfl⟩
-  | quiet => exact ⟨rfl, rfl⟩
+  | readMsg => rfl
+  | quiet => rfl
   | _ =>
     simp only [Function.update_apply] at hp ⊢
     split <;> simp_all [AGoal.make]
@@ -231,7 +148,7 @@ theorem Hellos.step (H : Hellos c) (h : CStep P c o c') : Hellos c' := by
       · rcases h.kept h1 with h3 | h3
         · exact .inr (.inl h3.1)
         · exact absurd h3 h2
-    · exact .inr (.inr ((h.mono q).2.2.1 h1))
+    · exact .inr (.inr ((h.mono q).2.2 h1))
   · left
     cases h with
     | @hello y a q' h1 h2 =>

@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 9 (The Compilation is
 Correct): Lemma (Own Acts), over the order in which the dispatch takes the own acts (Section 8).
-Source: EShapiro2/IVMAT, commit 48e5add, sections/compilation-correct.tex and
+Source: EShapiro2/IVMAT, commit 32623e3, sections/compilation-correct.tex and
 sections/compilation.tex.
 -/
 import Grassroots.IVMAT.CorrectRun
@@ -22,7 +22,6 @@ abbrev OCls (Ag Vol A : Type) := Cls Ag Vol A ⊕ A
 
 def PLabel.ocls (S : Sys Ag Atom Vol A) : PLabel Ag Vol A → Option (OCls Ag Vol A)
   | .loc _ (.giveUp _ g) => some (.inr g)
-  | .loc _ (.dropGiveUp _ g) => some (.inr g)
   | l => (l.cls S).map .inl
 
 theorem PLabel.ocls_inl {l : PLabel Ag Vol A} {κ : Cls Ag Vol A} : l.ocls S = some (.inl κ) ↔ l.cls S = some κ := by
@@ -115,7 +114,7 @@ theorem CStep.idle {c c' : CConf Ag Atom Vol A} {o : Option (PLabel Ag Vol A)} (
     {x : Ag} (hp : (c x).pend = none) (hp' : (c' x).pend = none)
     (ho : ∀ l, o = some l → ¬ ((∃ l', l = .loc x l' ∧ l'.vol x = none) ∨ ∃ q, l = .meet x q)) :
     (c' x).st = (c x).st ∧ (c' x).sent = (c x).sent ∧ (c' x).got = (c x).got ∧
-      (c' x).refd = (c x).refd ∧ (c' x).found = (c x).found := by
+      (c' x).found = (c x).found := by
   cases h with
   | quiet => simp
   | readMsg => simp
@@ -210,29 +209,19 @@ theorem Order.Correct.first (C : σ.Correct) {n : ℕ} {x : Ag} (hs : r.Step n x
       have h8 := h3 j hj (by omega)
       have hp : (r.state (j + 1) x).pend = none := by
         by_contra h9; exact h8 (.inr ⟨h5, h9⟩)
-      obtain ⟨e1, e2, e3, e4, e5⟩ := (r.step j).idle h5 hp
+      obtain ⟨e1, e2, e3, e5⟩ := (r.step j).idle h5 hp
         (fun l hl ho => h8 (.inl ⟨l, hl, ho⟩))
       refine ⟨hp, fun κ hκ => ?_⟩
-      obtain ⟨l, ⟨h9, h11, h12⟩, h10⟩ := h7 κ hκ
-      refine ⟨l, ⟨?_, ?_, ?_⟩, h10⟩
+      obtain ⟨l, ⟨h9, h11⟩, h10⟩ := h7 κ hκ
+      refine ⟨l, ⟨?_, ?_⟩, h10⟩
       · cases h9 with
         | loc a b c => exact .loc (e1 ▸ a) b (e1 ▸ c)
         | meet a b c => exact .meet (e2 ▸ a) (e3 ▸ b) (e1 ▸ c)
       · cases l with
         | loc y l =>
           simp only [Up] at h11 ⊢
-          cases l <;> simp only [PutsUp, e1, e4, e5] at h11 ⊢ <;> exact h11
+          cases l <;> simp only [PutsUp, e1, e5] at h11 ⊢ <;> exact h11
         | _ => trivial
-      · -- it waits for nothing: Propose is ready since the same step
-        rintro g rfl ⟨m, hs, b, h13, h14⟩
-        have hle : m ≤ j := by
-          by_contra hle
-          have : m = j + 1 := by have := hs.le; omega
-          subst this
-          obtain ⟨k, h15, h16, -, h17⟩ := hs.new j (by omega) h5
-          have : k = j := by omega
-          subst this; exact h17 h9
-        refine h12 g rfl ⟨m, ⟨hle, hs.step, fun k hk hk' => hs.can k hk (by omega), hs.new⟩, b, h13, e1 ▸ h14⟩
   exact ⟨_, h1, (h4 _ h1 le_rfl).1, h2, (h4 _ h1 le_rfl).2⟩
 
 /-! ## The counts -/
@@ -430,27 +419,6 @@ theorem Order.Correct.correct (C : σ.Correct) : r.Correct where
       (fun n hn hp => (h1 n hn hp).imp fun l h => ⟨h.1, PLabel.ocls_inl.2 h.2⟩)
       (fun m => (h2 m).imp fun n h => ⟨h.1, h.2.1, h.2.2.imp fun l h => ⟨h.1, PLabel.ocls_inl.2 h.2⟩⟩) N
     exact ⟨n, hn, l, h3.1, PLabel.ocls_inl.1 h4⟩
-
-/-- "each approval question of an attempt in `r` is answered or decided".  "The
-Willing of that volition by its implication with the attempt is ready at the agent", when the question is
-asked.
-Difference: none.  Decision 165. -/
-def Order.Answered (σ : Order r) : Prop :=
-  ∀ n x e g D N, r.Step n x → S.Willer x → x ∈ S.guards g →
-    .joined ∈ (r.state n x).st → .recd (.att e g) ∈ (r.state n x).st →
-    .willing (S.vol g) ∉ (r.state n x).st → (e, g) ∉ (r.state n x).refd →
-    Fires S x (r.state n x).st (.willing (S.vol g)) D N →
-    r.Decided e ∨ ∃ m ≥ n, σ.given m x (.yes e g) ∨ σ.given m x (.no e g) ∨
-      .recd (.att e g) ∉ (r.state m x).st ∨ .willing (S.vol g) ∈ (r.state m x).st
-
-theorem Order.Correct.answered (C : σ.Correct) (h : σ.Answered) : r.Answered := by
-  intro n x e g D N h1 h2 h3 h4 h5 h6 h7 h8
-  rcases h n x e g D N h1 h2 h3 h4 h5 h6 h7 h8 with h | ⟨m, hm, h | h | h | h⟩
-  · exact .inl h
-  · obtain ⟨k, hk, h⟩ := C.reads_ans h; exact .inr ⟨k, by omega, .inl h⟩
-  · obtain ⟨k, hk, h⟩ := C.reads_ans h; exact .inr ⟨k, by omega, .inr (.inl h)⟩
-  · exact .inr ⟨m, hm, .inr (.inr (.inl h))⟩
-  · exact .inr ⟨m, hm, .inr (.inr (.inr h))⟩
 
 end
 
