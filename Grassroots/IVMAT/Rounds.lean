@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): the round of an act, for
 the proof of Proposition (Completeness).
-Source: EShapiro2/IVMAT, commit 32623e3, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 59d396a, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Quiet
 
@@ -315,7 +315,8 @@ theorem Did.commits [Finite Ag] (wf : S.WF) (M : Names S) (hΔ : S.HasDeliveries
   rw [(r.stopped hl _ (le_max_left _ _)).2, e1] at h4
   rcases D.still.enabled D.wills h4 with ⟨x, g', rfl⟩ | ⟨x, e, g', rfl, h5, -⟩
   · have e5 := h1 g' rfl
-    obtain ⟨l, t', ⟨c1, -⟩, c3, -⟩ := h4
+    obtain ⟨l, t', c1, c3, -⟩ := h4
+    unfold InCls at c1
     cases c3 with
     | @loc _ _ y l _ _ _ hf _ =>
       cases l <;> simp [PLabel.cls, Rule.cls] at c1

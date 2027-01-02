@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): Lemma (Delivery),
 Definitions (Holds) and (Free), and Lemma (Termination).
-Source: EShapiro2/IVMAT, commit 32623e3, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 59d396a, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Waiting
 
@@ -16,9 +16,9 @@ variable {Ag Atom Vol A : Type} {S : Sys Ag Atom Vol A} [LinearOrder Ag] {M : Na
 
 /-! ## Transactions that are due -/
 
-/-- Lemma (Delivery).  "Let `q` and `m` be agents that are not in `S`.  Each transaction of an attempt by `q`
-that is due at `m` is taken by `m`."
-Difference: none. -/
+/-- Lemma (Delivery), with stopped agents: it "holds of a transaction, of an attempt by an agent that is not in `S`, that
+is due at an agent `m` that is not in `S`".  Without them it is `delivery_correct`.
+Difference: none.  Decision 242. -/
 theorem delivery (L : Live S M Δ r T) {n : ℕ} {q : Ag} {e : Att Ag} {g : A} (hp : e.by_ ∉ T)
     (hq : q ∉ T) (h : Due (r.state n).conf q e g) :
     ∃ m ≥ n, r.label m = some (.loc q (.closeCommit e g)) := by
@@ -83,6 +83,38 @@ that `S` holds in `r`."
 Difference: none. -/
 def FreeIn (r : PRun S) (T : Set Ag) (g : A) : Prop :=
   (∀ v ∈ S.voters g, v ∉ T) ∧ ∀ v ∈ S.voters g, ∀ g', S.conflict g' g v → ¬ Holds r T g'
+
+/-- "correct with `S` stopped" (Definition Correct with Stopped Agents).
+Difference: representation.  Decision 242. -/
+structure PRun.CorrectWith (r : PRun S) (T : Set Ag) : Prop where
+  stops : ∃ N, ∀ n ≥ N, ∀ l, r.label n = some l → ∀ x ∈ l.agents S, x ∉ T
+  /-- "it has no suffix in every state of which some liveness class is enabled apart from `S` and in which no transition
+  of that class is taken, other than a class of item 2 or of item 6 of Definition (Equivalent Acts), of an act with a voter
+  in `S`" -/
+  fair : ∀ κ N, (∀ n ≥ N, EnabledApart S T κ (r.state n)) →
+    (∀ n ≥ N, ∀ l, r.label n = some l → ¬ InCls S κ l) → ∃ g, κ.act = some g ∧ ∃ v ∈ S.voters g, v ∈ T
+  /-- "each attempt of an act with a voter in `S`, by an agent that is not in `S`, ends" -/
+  ends : ∀ e g, e.by_ ∉ T → (∃ v ∈ S.voters g, v ∈ T) → ∀ n y, .sent e y ∈ r.at n e.by_ →
+    .asked e.num e.try_ g ∈ r.at n e.by_ → ∃ m ≥ n, ∀ z, .sent e z ∉ r.at m e.by_
+  /-- "each act that is free in `r`, and that `σ(r)` takes finitely many times, is given up in `r` finitely many times":
+  `σ(r)` takes an act by each Decide of `r` with the commit. -/
+  given : ∀ g, FreeIn r T g → (Ev fun n => ∀ x e, r.label n ≠ some (.loc x (.commit e g))) →
+    Ev fun n => ∀ l, r.label n = some l → ¬ GivesUp g l
+
+theorem PRun.CorrectWith.near (h : r.CorrectWith T) : r.NearCorrect T :=
+  ⟨h.stops, fun κ N _ _ h1 h2 => h.fair κ N h1 h2, h.ends⟩
+
+theorem PRun.CorrectWith.on (h : r.CorrectWith T) (g : A) : r.CorrectOn T g :=
+  fun κ N _ _ => h.fair κ N
+
+/-- "If `S` is empty": a correct run of `M(𝒢)` is a run of `M⁺(𝒢)` that is correct with the empty set stopped. -/
+theorem PRun.Correct.with (h : r.Correct) : r.CorrectWith ∅ where
+  stops := ⟨0, fun _ _ _ _ _ _ => id⟩
+  fair κ N h1 h2 := by
+    obtain ⟨n, hn, l, hl, h3⟩ := h.fair κ N h1
+    exact absurd h3 (h2 n hn l hl)
+  ends _ _ _ := fun ⟨_, _, h⟩ => h.elim
+  given g _ _ := ⟨0, fun n _ l hl => h.none n l hl g⟩
 
 /-- An act that is free in `r` is not one that `S` holds in `r`: it conflicts with itself at its voters. -/
 theorem FreeIn.not_holds {g : A} (h : FreeIn r T g) (wf : S.WF) : ¬ Holds r T g := by
@@ -282,7 +314,7 @@ theorem not_in_line [Finite Ag] (L : Live S M Δ r T) (x : Ag) : x ∉ T → ∀
     subst hxp
     have E := (endless hxT).mono hN₂
     have hT := E.voters L hxT
-    obtain ⟨m, hm, -, l, hl, hc, -⟩ := L.correct.leads (.request e.by_ e.num g) (fun _ => True) (n := N₂) trivial
+    obtain ⟨m, hm, -, l, hl, hc⟩ := L.correct.leads (.request e.by_ e.num g) (fun _ => True) (n := N₂) trivial
       (fun _ _ _ _ => trivial)
       (fun m hm _ => by
         by_cases hr : IsReady S g e.by_ (r.at m e.by_)
@@ -315,7 +347,7 @@ theorem not_in_line [Finite Ag] (L : Live S M Δ r T) (x : Ag) : x ∉ T → ∀
         have h11 := (K m).line_sent _ _ _ _ h10
         exact agreed ((K m).sent_before _ _ _ _ _ (by tauto : .sent e y ∈ r.at m e.by_) (E.atts m hm) hx h8).2
   · -- "If `x` is not `p`, it is that of Vote on `e`"
-    obtain ⟨m, hm, -, l, hl, hc, -⟩ := L.correct.leads (.vote x e) (fun _ => True) (n := N₂) trivial
+    obtain ⟨m, hm, -, l, hl, hc⟩ := L.correct.leads (.vote x e) (fun _ => True) (n := N₂) trivial
       (fun _ _ _ _ => trivial)
       (fun m hm _ => by
         have h1 := hN m (by omega)
@@ -350,10 +382,10 @@ theorem not_in_line [Finite Ag] (L : Live S M Δ r T) (x : Ag) : x ∉ T → ∀
 /-- "The attempt `e` ends": its proposer has no atom `sent` of it. -/
 def PRun.Ends (r : PRun S) (e : Att Ag) : Prop := Ev fun n => ∀ y, .sent e y ∉ r.at n e.by_
 
-/-- Lemma (Termination).  "Let `e` be an attempt in `r`, by an agent `p`, of an act `g` that `S` does not hold in `r`.
-1. The attempt `e` is in line at no agent that is not in `S` in every state of a suffix of `r`.  2. If `p` is not in `S`,
-then `e` ends."
-Difference: none. -/
+/-- Lemma (Termination), with stopped agents: "Let `e` be an attempt by `p` of an act `g`, and let `S` not hold `g` in `r`.
+Statement (1) holds of each agent `x` that is not in `S`, and (2) holds if `p` is not in `S`."  Without them it is
+`termination_correct`.
+Difference: none.  Decision 242. -/
 theorem termination [Finite Ag] (L : Live S M Δ r T) {n : ℕ} {e : Att Ag} {g : A} (he : (e, g) ∈ (r.hist n).atts)
     (hg : ¬ Holds r T g) :
     (∀ x ∉ T, ¬ Ev fun n => ∃ k, .line e g k ∈ r.at n x) ∧ (e.by_ ∉ T → r.Ends e) := by
@@ -380,5 +412,20 @@ theorem termination [Finite Ag] (L : Live S M Δ r T) {n : ℕ} {e : Att Ag} {g 
     exact (r.dec_iff L ((r.hist_mono (hm.trans hm')).1 he)).1 (hd.mono hm')
   obtain ⟨y, -, hy, N, -, h2⟩ := E.waits L hp
   exact h1 y hy ⟨N, fun m hm => (h2 m hm).1⟩
+
+/-- Lemma (Termination): "Let `e` be an attempt in `r` of an act `g`, and `p` its proposer.  1. The attempt `e` is in line at
+no agent in every state of a suffix of `r`.  2. The attempt `e` ends."  Here `r` is a correct run of `M(𝒢)` over `P`.
+Difference: none.  Decision 242. -/
+theorem termination_correct [Finite Ag] (L : Live S M Δ r ∅) {n : ℕ} {e : Att Ag} {g : A}
+    (he : (e, g) ∈ (r.hist n).atts) : (∀ x, ¬ Ev fun n => ∃ k, .line e g k ∈ r.at n x) ∧ r.Ends e :=
+  have h := termination L he (not_holds_empty g)
+  ⟨fun x => h.1 x id, h.2 id⟩
+
+/-- Lemma (Delivery): "Each transaction that is due at an agent `m` in a state of `r` is taken by `m`."  Here `r` is a
+correct run of `M(𝒢)` over `P`.
+Difference: none.  Decision 242. -/
+theorem delivery_correct (L : Live S M Δ r ∅) {n : ℕ} {m : Ag} {e : Att Ag} {g : A}
+    (h : Due (r.state n).conf m e g) : ∃ k ≥ n, r.label k = some (.loc m (.closeCommit e g)) :=
+  delivery L id id h
 
 end Grassroots.IVMAT

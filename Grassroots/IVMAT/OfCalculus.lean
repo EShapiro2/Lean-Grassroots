@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Sections 2 to 4 over the contracts of
 the Calculus: the acts of `𝒢` over `P`, the conditions of an act on a participant, and Lemma
 (Locality).
-Source: EShapiro2/IVMAT, commit 32623e3, sections/digital-contracts.tex, sections/cvgi.tex and
+Source: EShapiro2/IVMAT, commit 59d396a, sections/digital-contracts.tex, sections/cvgi.tex and
 sections/cvgi-correct.tex.
 -/
 import Grassroots.Calculus.Records

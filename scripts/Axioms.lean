@@ -7,6 +7,9 @@ open Grassroots.IVMAT
 #print axioms safety
 #print axioms termination
 #print axioms delivery
+#print axioms termination_correct
+#print axioms delivery_correct
+#print axioms PRun.Correct.with
 #print axioms induced_isRun
 #print axioms liveness_in_run
 #print axioms liveness

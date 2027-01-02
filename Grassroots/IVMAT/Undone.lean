@@ -1,8 +1,8 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): the steps of the proof of
-Proposition (Liveness in a Run with Stopped Agents) after (e), for an act that is ready at each of its voters from a
+Proposition (Liveness with Stopped Agents) after (e), for an act that is ready at each of its voters from a
 state on, and is not taken.
-Source: EShapiro2/IVMAT, commit 32623e3, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 59d396a, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.RequestsRun
 import Grassroots.IVMAT.Delivery
@@ -152,7 +152,7 @@ theorem Undone.no_open [Finite Ag] (L : Live S M Δ r T) (U : Undone r T g N) {n
     simp [eq_sendTo] at h' h4; exact h (by grind)
   | attemptOn h3 => simp [eq_sendTo] at h'; exact h h'
 
-/-- "In `r₂` no request of `g` ends". -/
+/-- "In `r₁` no request of `g` ends". -/
 theorem Undone.asked_stays [Finite Ag] (L : Live S M Δ r T) (U : Undone r T g N) {n m : ℕ} (hn : N ≤ n) (hm : n ≤ m)
     {p : Ag} {k a : ℕ} (h : .asked k a g ∈ r.at n p) : .asked k a g ∈ r.at m p := by
   induction m, hm using Nat.le_induction with
@@ -176,7 +176,7 @@ theorem Undone.asked_stays [Finite Ag] (L : Live S M Δ r T) (U : Undone r T g N
       exact absurd ((r.inv L m).asked_unique _ _ _ _ _ _ h1 h2).1 (by simp)
     case commit => obtain ⟨-, -, rfl⟩ := hD; exact U.nocommit m (by omega) _ _ hl
 
-/-- "So a transition of the class is taken.  It is by Attempt, and an attempt of `g` is then open." -/
+/-- "It is by Attempt, and it makes an attempt of `g` in `r₁`." -/
 theorem Undone.no_request [Finite Ag] (L : Live S M Δ r T) (U : Undone r T g N) {n : ℕ} (hn : N ≤ n) {p : Ag} {k a : ℕ}
     (h : .asked k a g ∈ r.at n p) (hs : ∀ y, .sent ⟨p, k, a⟩ y ∉ r.at n p) {l : PLabel Ag Vol A} (hl : r.label n = some l)
     (hc : l.cls S = some (.request p k g)) : False := by

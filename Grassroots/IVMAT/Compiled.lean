@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 8 (Compiling the Protocol
 into vGLP), and the function `τ` of Section 9.
-Source: EShapiro2/IVMAT, commit 32623e3, sections/compilation.tex and
+Source: EShapiro2/IVMAT, commit 59d396a, sections/compilation.tex and
 sections/compilation-correct.tex.
 -/
 import Grassroots.IVMAT.Once
@@ -48,8 +48,8 @@ structure AGoal (Ag Atom Vol A : Type) where
   /-- "the agents that the agent goal sent `hello` to and received `hello` from" -/
   sent : Set Ag
   got : Set Ag
-  /-- The acts that are found by the last reports of the machine: "It is found if the last report shows each such atom that
-  its head adds."  "An act with two voters or more is found if the machine of the agent reaches each other voter." -/
+  /-- The acts that are found by the last report of the machine: "It is found if the last report shows each such atom that
+  its head adds." -/
   found : Set A
   pend : Option (Input Ag Vol A)
   out : List (NMsg Ag A × Ag)
@@ -67,9 +67,6 @@ inductive Take (Ag Atom Vol A : Type)
 
 section
 variable [LinearOrder Ag] (S : Sys Ag Atom Vol A)
-
-/-- The act has two voters or more. -/
-def Sys.Shared (g : A) : Prop := ∃ y ∈ S.voters g, ∃ z ∈ S.voters g, y ≠ z
 
 /-- "It takes an act with a guard only at an agent that is a person or is operated." -/
 def Sys.Willer (x : Ag) : Prop := S.person x ∨ S.operated x
@@ -95,29 +92,30 @@ inductive MayTake (x : Ag) (s : PLoc Ag Atom Vol A) (sent : Set Ag) :
       MayTake x s sent (.yesHello q) (.hello q)
 
 /-- The dispatch: "The acts that the dispatch of an input takes are computed from the input and
-that agent state" (Lemma Inputs).  It may drop an answer whose act is ready: of an answer `yes` it has also a test on the numbers of the
-request, which Lean has not.
-Difference: widening.  Decision 238. -/
+that agent state" (Lemma Inputs).  It may drop an answer whose act is ready: of an answer `yes` it has also a test on the
+numbers of the request, which Lean has not.
+Difference: widening.  Decisions 238, 243. -/
 structure Dispatch where
-  /-- The acts of the machine: no guard, one agent, and an atom that a machine finds.  "An act with no guard and with
-  two voters or more is of the machine too." -/
+  /-- "Let an act of `𝒢` have no guard and one agent, and let its head add an atom of such a predicate.  The act is of the
+  machine." -/
   mach : Set A
-  shared : ∀ g, S.guards g = ∅ → S.Shared g → g ∈ mach
+  /-- The program is that of `M⁺(𝒢)` (Section 10), whose agent goal may give up an act.  That of `M(𝒢)` gives up none. -/
+  gives : Prop
   take : Ag → PLoc Ag Atom Vol A → Set Ag → Ans Ag Vol A → Option (Take Ag Atom Vol A)
   may : ∀ x s h a t, take x s h a = some t → MayTake S x s h a t
 
 open Classical in
 /-- There is a dispatch that takes an act on each answer on which it may take one. -/
-theorem Dispatch.exists (mach : Set A) (h : ∀ g, S.guards g = ∅ → S.Shared g → g ∈ mach) : 
-    ∃ P : Dispatch S, P.mach = mach ∧ ∀ x s h a, P.take x s h a = none → ∀ t, ¬ MayTake S x s h a t :=
+theorem Dispatch.exists (mach : Set A) (gives : Prop) :
+    ∃ P : Dispatch S, P.mach = mach ∧ (P.gives ↔ gives) ∧ ∀ x s h a, P.take x s h a = none → ∀ t, ¬ MayTake S x s h a t :=
   ⟨{ mach := mach
-     shared := h
+     gives := gives
      take := fun x s h a => if e : ∃ t, MayTake S x s h a t then some e.choose else none
      may := by
        intro x s h a t ht
        by_cases e : ∃ t, MayTake S x s h a t
        · rw [dite_eq_left e] at ht; cases ht; exact e.choose_spec
-       · rw [dite_eq_right e] at ht; cases ht }, rfl, by
+       · rw [dite_eq_right e] at ht; cases ht }, rfl, .rfl, by
     intro x s h a ht t hm
     simp [dite_eq_left (⟨t, hm⟩ : ∃ t, MayTake S x s h a t)] at ht⟩
 
@@ -151,15 +149,13 @@ def AGoal.make (a : AGoal Ag Atom Vol A) (D N : PLoc Ag Atom Vol A) (L : List (N
     AGoal Ag Atom Vol A :=
   { a with st := (a.st \ D) ∪ {b ∈ N | ¬ b.IsSend}, pend := none, out := a.out ++ L }
 
-/-- The own acts that the agent goal puts up: "It puts up Ask of an act of the machine, and the first and the next attempt
-of an act with two voters or more, only if the act is found.  It gives up only an act with an open attempt and with two
-voters or more that is not found".  The first and the next attempt are those of an agent that sent its last attempt to no
-voter.
-Difference: reading.  Decision 238. -/
+/-- The own acts that the agent goal puts up: "It puts up Ask of an act of the machine only if the act is found."  In the
+program of `M⁺(𝒢)` "the agent goal gives up an act with an open attempt that is late".  Lean has no clock, so there it may
+give up each act with an open attempt.
+Difference: widening.  Decision 243. -/
 def PutsUp (P : Dispatch S) (x : Ag) (a : AGoal Ag Atom Vol A) : Rule Ag Vol A → Prop
   | .ask g => g ∈ P.mach → g ∈ a.found
-  | .attempt k g => S.Shared g → (∀ n y, .sent ⟨x, k, n⟩ y ∉ a.st) → g ∈ a.found
-  | .giveUp _ g => S.Shared g ∧ g ∉ a.found
+  | .giveUp _ _ => P.gives
   | _ => True
 
 /-- The transitions of the compiled program that read an input or take an act, by the agent goal

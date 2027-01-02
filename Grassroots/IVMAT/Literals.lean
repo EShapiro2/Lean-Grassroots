@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 3, the assumption on the literals of the conditions:
 it holds of each literal of a primitive predicate, other than an atom with an anonymous variable.
-Source: EShapiro2/IVMAT, commit 32623e3, sections/cvgi.tex.
+Source: EShapiro2/IVMAT, commit 59d396a, sections/cvgi.tex.
 -/
 import Grassroots.IVMAT.Assumptions
 

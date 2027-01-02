@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): item (c) of the proof of
 Lemma (Termination).
-Source: EShapiro2/IVMAT, commit 32623e3, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 59d396a, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Decided
 
@@ -141,7 +141,7 @@ theorem Endless.cancel (L : Live S M Δ r T) {n : ℕ} {e : Att Ag} {g : A} (h :
   obtain ⟨y, hy⟩ := h.isAt L hm
   exact r.enabled_loc (l := .cancel e.num g) hp ((r.jn L m) _ _ h1).1 (.cancelAt h1 hr hy) rfl rfl
 
-/-- "Let `e'` not end.  Then no voter of `g'` is in `S`". -/
+/-- "If `e'` does not end, no voter of its act is in `S`, by item 2 of Definition (Correct with Stopped Agents)". -/
 theorem Endless.voters (L : Live S M Δ r T) {n : ℕ} {e : Att Ag} {g : A} (h : Endless r n e g) (hp : e.by_ ∉ T) :
     ∀ v ∈ S.voters g, v ∉ T := by
   intro v hv hT
@@ -150,7 +150,7 @@ theorem Endless.voters (L : Live S M Δ r T) {n : ℕ} {e : Att Ag} {g : A} (h :
   obtain ⟨-, z, h4⟩ := h.opened L hm
   exact h3 z h4
 
-/-- "and `e'` is in line at a voter that does not vote on it, in every state of a suffix of `r`."  The voter is the last
+/-- "(c) Let `e'` not end.  Then `e'` is in line at a voter that does not vote on it, in every state of a suffix of `r`."  The voter is the last
 to which the proposer sends the attempt. -/
 theorem Endless.waits (L : Live S M Δ r T) {n : ℕ} {e : Att Ag} {g : A} (h : Endless r n e g) (hp : e.by_ ∉ T) :
     ∃ y ∈ S.voters g, y ∉ T ∧ ∃ N ≥ n, ∀ m ≥ N, (∃ k, .line e g k ∈ r.at m y) ∧ (∀ b, .busy e g b ∉ r.at m y) ∧
@@ -183,7 +183,7 @@ theorem Endless.waits (L : Live S M Δ r T) {n : ℕ} {e : Att Ag} {g : A} (h : 
       · exact ⟨m₁, le_rfl, h1⟩
       by_contra hnl
       push Not at hnl
-      obtain ⟨m, hm, hP, l, hl, hc, -⟩ := L.correct.leads (.lineUp y e) (fun m => .recd (.att e g) ∈ r.at m y) h1
+      obtain ⟨m, hm, hP, l, hl, hc⟩ := L.correct.leads (.lineUp y e) (fun m => .recd (.att e g) ∈ r.at m y) h1
         (by
           intro m hm hP hnc
           by_contra hn
@@ -288,7 +288,7 @@ theorem Endless.waits (L : Live S M Δ r T) {n : ℕ} {e : Att Ag} {g : A} (h : 
         · exact absurd hc (lt_irrefl _)
         · exact hc
     · exact ((r.msgs L m).sent_before _ _ _ _ _ (hs m (by omega)).1 (h.atts m (by omega)) hz hlt).2
-  obtain ⟨m, hm, hP, l, hl, hc, -⟩ := L.correct.leads (.request e.by_ e.num g)
+  obtain ⟨m, hm, hP, l, hl, hc⟩ := L.correct.leads (.request e.by_ e.num g)
     (fun m => .recd (.yes e y) ∈ r.at m e.by_ ∨ .recd (.no e y) ∈ r.at m e.by_) v₂
     (by
       intro m hm hP _

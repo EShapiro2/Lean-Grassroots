@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 3 (Communicating Agents):
 volition-guarded two-phase commit, the mapping of Figure 1.
-Source: EShapiro2/IVMAT, commit 32623e3, sections/cvgi.tex.
+Source: EShapiro2/IVMAT, commit 59d396a, sections/cvgi.tex.
 -/
 import Grassroots.IVMAT.Contracts
 
@@ -178,7 +178,9 @@ inductive Fires (x : Ag) (s : PLoc Ag Atom Vol A) :
   /-- Cancel, with the attempt at `x_j`. -/
   | cancelAt {g k a y} : .asked k a g ∈ s → ¬ IsReady S g x s → IsAt S g s ⟨x, k, a⟩ y →
       Fires x s (.cancel k g) ({.asked k a g} ∪ clears ⟨x, k, a⟩) (cancelHead S g x k a y)
-  /-- "Cancel with the attempt at `x_j` is there also with no test that `p` is not ready." -/
+  /-- Section 10: "Let `M⁺(𝒢)` be `M(𝒢)` with one more implication of Cancel with the attempt at `x_j`", "for each
+  implication `C` of `𝒢` and each voter `x_j` of `C`.  Its body has no test that `p` is not ready.  By it `p` gives up the act."
+  Decision 241. -/
   | giveUp {g k a y} : .asked k a g ∈ s → IsAt S g s ⟨x, k, a⟩ y →
       Fires x s (.giveUp k g) ({.asked k a g} ∪ clears ⟨x, k, a⟩) (cancelHead S g x k a y)
   /-- Attempt, the first. -/

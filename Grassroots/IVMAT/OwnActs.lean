@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 9 (The Compilation is
 Correct): Lemma (Own Acts), over the order in which the dispatch takes the own acts (Section 8).
-Source: EShapiro2/IVMAT, commit 32623e3, sections/compilation-correct.tex and
+Source: EShapiro2/IVMAT, commit 59d396a, sections/compilation-correct.tex and
 sections/compilation.tex.
 -/
 import Grassroots.IVMAT.CorrectRun
@@ -16,8 +16,8 @@ variable {Ag Atom Vol A : Type} [LinearOrder Ag] {S : Sys Ag Atom Vol A} {P : Di
 
 /-! ## The dispatch -/
 
-/-- The classes of the own acts: "A class of own acts is a liveness class", and "the acts that give up one act
-are a class too". -/
+/-- The classes of the own acts: "A class of own acts is a liveness class", and in the program of `M⁺(𝒢)`
+"the acts that give up one act are a class of own acts". -/
 abbrev OCls (Ag Vol A : Type) := Cls Ag Vol A ⊕ A
 
 def PLabel.ocls (S : Sys Ag Atom Vol A) : PLabel Ag Vol A → Option (OCls Ag Vol A)

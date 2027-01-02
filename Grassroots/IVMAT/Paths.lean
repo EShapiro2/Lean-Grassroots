@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): finite sequences of
 transitions by which no agent wills or asks, for the proof of Proposition (Completeness).
-Source: EShapiro2/IVMAT, commit 32623e3, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 59d396a, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Stages
 
@@ -226,7 +226,9 @@ theorem exhaust [Finite Ag] (wf : S.WF) (hs : PReach S s) (hw : s.wills = ∅) (
 guard." -/
 theorem Still.enabled (h : Still S G s) (hw : s.wills = ∅) {κ : Cls Ag Vol A} (he : EnabledApart S ∅ κ s) :
     (∃ x g, κ = .ask x g) ∨ ∃ x e g, κ = .consent x e g ∧ g ∉ G ∧ S.guards g = ∅ := by
-  obtain ⟨l, t, ⟨h1, h2⟩, hs, -⟩ := he
+  obtain ⟨l, t, h1, hs, -⟩ := he
+  have h2 := h1.keeps
+  unfold InCls at h1
   by_contra hno
   push Not at hno
   refine h l t ?_ hs

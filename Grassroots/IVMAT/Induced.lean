@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters):
 Definition (Implementation, Correct, Complete), and the parts Correct and Liveness of the theorem
 for the sequence that a run induces.
-Source: EShapiro2/IVMAT, commit 32623e3, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 59d396a, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Liveness
 import Grassroots.Calculus.Destutter
@@ -144,7 +144,7 @@ theorem not_taken_of_induced (wf : S.WF) (hΔ : S.HasDeliveries Δ) (hs : S.Suff
   cases h3
   rfl
 
-/-- Proposition (Liveness in a Run with Stopped Agents): "The sequence `σ(r)` is a run of `𝒢` over
+/-- Proposition (Liveness with Stopped Agents): "The sequence `σ(r)` is a run of `𝒢` over
 `P` that is correct for the acts that are free in `r`."  "We order the ground terms, and write an act with a set of its
 guards as the first of its terms with these guards": so the acts are the first terms.
 Difference: representation.  Decision 235. -/
@@ -157,14 +157,13 @@ theorem liveness_in_run [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectWith T)
     fun k hk => (h k hk).1).and (not_taken_of_induced L.wf L.hΔ C.suffice C.acts h0
       fun k hk => (h k hk).2))
 
-/-- Corollary (Liveness): "For each correct run of `M(𝒢)` over `P`, the sequence that it induces is a
-correct run of `𝒢` over `P`."  A run is correct if it is correct with the empty set stopped, and a
-run of `𝒢` is correct if it is correct for each act.
+/-- Proposition (Liveness): "The sequence `σ(r)` is a correct run of `𝒢` over `P`."  Here `r` is a correct run of `M(𝒢)`
+over `P`.  A run of `𝒢` is correct if it is correct for each act.
 Difference: representation.  Decision 235. -/
-theorem liveness [Finite Ag] (L : Live S M Δ r ∅) (hr : r.CorrectWith ∅) (C : Contracts S Δ) :
+theorem liveness [Finite Ag] (L : Live S M Δ r ∅) (hr : r.Correct) (C : Contracts S Δ) :
     S.IsRun (induced r) (inducedLab r) ∧
       S.CorrectFor (induced r) (inducedLab r) Set.univ := by
-  refine ⟨(liveness_in_run L hr C).1, ?_⟩
+  refine ⟨(liveness_in_run L hr.with C).1, ?_⟩
   rintro ⟨g, -, k₀, h0, h⟩
   exact live_correct L hr C ((suffix_of_induced (P := fun s => S.MayBeTaken s g) h0
     fun k hk => (h k hk).1).and (not_taken_of_induced L.wf L.hΔ C.suffice C.acts h0
@@ -194,10 +193,10 @@ run. -/
 theorem strong_consistency (wf : S.WF) (ha : Acts S) (hv : ∀ g, S.voters g = S.parts g)
     (I : Lits S (fun _ => ∅)) (r : PRun S) :
     S.IsRun (induced r) (inducedLab r) ∧ (Finite Ag → Names S → (∀ g x s, S.cond g x s → S.condHead g x s) →
-      r.CorrectWith ∅ → S.CorrectFor (induced r) (inducedLab r) Set.univ) := by
+      r.Correct → S.CorrectFor (induced r) (inducedLab r) Set.univ) := by
   have hΔ := strong_deliveries wf hv
   refine ⟨induced_isRun wf hΔ (strong_suffice hv) r, fun _ M hh hr => ?_⟩
-  have L : Live S M (fun _ => ∅) r ∅ := ⟨wf, hΔ, hh, hr.near⟩
+  have L : Live S M (fun _ => ∅) r ∅ := ⟨wf, hΔ, hh, hr.with.near⟩
   exact (liveness L hr ⟨ha, ⟨I⟩, strong_suffice hv⟩).2
 
 end Grassroots.IVMAT

@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 over the contracts of the
 Calculus: the acts of `𝒢` over `P` have what the proofs of Section 4 assume of them, so its theorems
 hold of the contracts of the Calculus.
-Source: EShapiro2/IVMAT, commit 32623e3, sections/cvgi.tex and sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 59d396a, sections/cvgi.tex and sections/cvgi-correct.tex.
 -/
 import Grassroots.Calculus.Countable
 import Grassroots.Calculus.NoGuard
@@ -817,9 +817,9 @@ theorem sufficient_voters_contracts [Finite P] [LinearOrder P] (Ch : Choice W �
     {Δ : P → Set (GAtom Ag)} (hD : Deliveries Ch.voters Δ) (hs : (sysOf W 𝒢 P Ch.rules).Suffice) :
     let S := sysOf W 𝒢 P Ch.rules
     (∀ r : PRun S, S.IsRun (induced r) (inducedLab r)) ∧
-    (∀ r : PRun S, r.CorrectWith ∅ → S.CorrectFor (induced r) (inducedLab r) Set.univ) ∧
+    (∀ r : PRun S, r.Correct → S.CorrectFor (induced r) (inducedLab r) Set.univ) ∧
     ∀ ρ lab, S.IsRun ρ lab → S.CorrectFor ρ lab Set.univ →
-      ∃ r : PRun S, r.CorrectWith ∅ ∧ SameActs ρ lab (induced r) (inducedLab r) := by
+      ∃ r : PRun S, r.Correct ∧ SameActs ρ lab (induced r) (inducedLab r) := by
   have := countable_acts (P := P) hS
   exact sufficient_voters (contracts_wf hS Ch) (contracts_heads Ch) (hD.has hS Ch.rules)
     ⟨contracts_acts hS Ch, ⟨contracts_lits hS Ch hD⟩, hs⟩ (contracts_firsts hS Ch) (contracts_names hS Ch)
@@ -841,9 +841,9 @@ theorem strong_consistency_contracts [Finite P] [LinearOrder P] (Ch : Choice W �
     (hv : ∀ g, ∀ x : P, x.1 ∈ g.1.participants W → x ∈ Ch.voters g) :
     let S := sysOf W 𝒢 P Ch.rules
     (∀ r : PRun S, S.IsRun (induced r) (inducedLab r)) ∧
-    (∀ r : PRun S, r.CorrectWith ∅ → S.CorrectFor (induced r) (inducedLab r) Set.univ) ∧
+    (∀ r : PRun S, r.Correct → S.CorrectFor (induced r) (inducedLab r) Set.univ) ∧
     ∀ ρ lab, S.IsRun ρ lab → S.CorrectFor ρ lab Set.univ →
-      ∃ r : PRun S, r.CorrectWith ∅ ∧ SameActs ρ lab (induced r) (inducedLab r) := by
+      ∃ r : PRun S, r.Correct ∧ SameActs ρ lab (induced r) (inducedLab r) := by
   have := countable_acts (P := P) hS
   exact strong_consistency_complete (contracts_wf hS Ch) (contracts_acts hS Ch) (contracts_firsts hS Ch)
     (contracts_names hS Ch) (contracts_heads Ch) (fun g => Set.Subset.antisymm (Ch.parts g) (hv g))
@@ -857,9 +857,9 @@ theorem check_contracts [Finite P] [LinearOrder P] (Ch : Choice W 𝒢 P) {Δ : 
     (h : PassCheck Ch.voters Δ) :
     let S := sysOf W 𝒢 P Ch.rules
     (∀ r : PRun S, S.IsRun (induced r) (inducedLab r)) ∧
-    (∀ r : PRun S, r.CorrectWith ∅ → S.CorrectFor (induced r) (inducedLab r) Set.univ) ∧
+    (∀ r : PRun S, r.Correct → S.CorrectFor (induced r) (inducedLab r) Set.univ) ∧
     ∀ ρ lab, S.IsRun ρ lab → S.CorrectFor ρ lab Set.univ →
-      ∃ r : PRun S, r.CorrectWith ∅ ∧ SameActs ρ lab (induced r) (inducedLab r) := by
+      ∃ r : PRun S, r.Correct ∧ SameActs ρ lab (induced r) (inducedLab r) := by
   obtain ⟨h1, h2⟩ := the_check hS Ch.rules h Ch.parts
   exact sufficient_voters_contracts hS Ch h1 h2
 

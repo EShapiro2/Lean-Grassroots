@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters):
 Proposition (Completeness), item 1 of Theorem (Sufficient Voters), and Corollary (Strong
 Consistency).
-Source: EShapiro2/IVMAT, commit 32623e3, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 59d396a, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Turns
 import Grassroots.IVMAT.Induced
@@ -395,7 +395,7 @@ theorem completeness [Finite Ag] [Countable A] (wf : S.WF) (hΔ : S.HasDeliverie
     (hh : ∀ g x s, S.cond g x s → S.condHead g x s) (hs : S.Suffice) (ha : Acts S) (F : Firsts S)
     (M : Names S) (h : S.IsRun ρ lab)
     (hc : S.CorrectFor ρ lab Set.univ) :
-    ∃ r : PRun S, r.CorrectWith ∅ ∧ SameActs ρ lab (induced r) (inducedLab r) := by
+    ∃ r : PRun S, r.Correct ∧ SameActs ρ lab (induced r) (inducedLab r) := by
   obtain ⟨f, hinj⟩ := exists_injective_nat A
   have hV : ∀ j, {g : A | f g ≤ j}.Finite := fun j => (Set.finite_le_nat j).preimage hinj.injOn
   obtain ⟨L₀, s₀, z1, z2, z3⟩ := stage_zero (S := S)
@@ -462,12 +462,12 @@ Difference: none. -/
 theorem sufficient_voters [Finite Ag] [Countable A] (wf : S.WF) (hh : ∀ g x s, S.cond g x s → S.condHead g x s)
     (hΔ : S.HasDeliveries Δ) (C : Contracts S Δ) (F : Firsts S) (M : Names S) :
     (∀ r : PRun S, S.IsRun (induced r) (inducedLab r)) ∧
-    (∀ r : PRun S, r.CorrectWith ∅ → S.CorrectFor (induced r) (inducedLab r) Set.univ) ∧
+    (∀ r : PRun S, r.Correct → S.CorrectFor (induced r) (inducedLab r) Set.univ) ∧
     ∀ ρ lab, S.IsRun ρ lab →
       S.CorrectFor ρ lab Set.univ →
-      ∃ r : PRun S, r.CorrectWith ∅ ∧ SameActs ρ lab (induced r) (inducedLab r) :=
+      ∃ r : PRun S, r.Correct ∧ SameActs ρ lab (induced r) (inducedLab r) :=
   ⟨induced_isRun wf hΔ C.suffice,
-    fun r hr => (liveness (M := M) (Δ := Δ) ⟨wf, hΔ, hh, hr.near⟩ hr C).2,
+    fun r hr => (liveness (M := M) (Δ := Δ) ⟨wf, hΔ, hh, hr.with.near⟩ hr C).2,
     fun _ _ h hc => completeness wf hΔ hh C.suffice C.acts F M h hc⟩
 
 /-- Corollary (Strong Consistency): "With each participant of each act a voter of it, `M`
@@ -477,10 +477,10 @@ theorem strong_consistency_complete [Finite Ag] [Countable A] (wf : S.WF) (ha : 
     (M : Names S) (hh : ∀ g x s, S.cond g x s → S.condHead g x s) (hv : ∀ g, S.voters g = S.parts g)
     (I : Lits S (fun _ => ∅)) :
     (∀ r : PRun S, S.IsRun (induced r) (inducedLab r)) ∧
-    (∀ r : PRun S, r.CorrectWith ∅ → S.CorrectFor (induced r) (inducedLab r) Set.univ) ∧
+    (∀ r : PRun S, r.Correct → S.CorrectFor (induced r) (inducedLab r) Set.univ) ∧
     ∀ ρ lab, S.IsRun ρ lab →
       S.CorrectFor ρ lab Set.univ →
-      ∃ r : PRun S, r.CorrectWith ∅ ∧ SameActs ρ lab (induced r) (inducedLab r) :=
+      ∃ r : PRun S, r.Correct ∧ SameActs ρ lab (induced r) (inducedLab r) :=
   sufficient_voters (Δ := fun _ => ∅) wf hh (strong_deliveries wf hv) ⟨ha, ⟨I⟩, strong_suffice hv⟩ F M
 
 end Grassroots.IVMAT

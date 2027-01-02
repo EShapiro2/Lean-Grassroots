@@ -2,7 +2,7 @@
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 9 (The Compilation is
 Correct), of the proof of Lemma (Own Acts): the acts that an agent may propose in a local state are
 finitely many, by W7 of the Calculus.
-Source: EShapiro2/IVMAT, commit 32623e3, sections/compilation-correct.tex.
+Source: EShapiro2/IVMAT, commit 59d396a, sections/compilation-correct.tex.
 -/
 import Grassroots.IVMAT.Assumptions
 import Grassroots.IVMAT.Rest
@@ -574,7 +574,7 @@ theorem contracts_finitary (hS : Setting W 𝒢) (h𝒢 : 𝒢.Finite) (Ch : Cho
 transitions by Will and by Decide with the commit is finite."
 Difference: reading.  Decision 219. -/
 theorem rest_contracts [Finite P] [LinearOrder P] (hS : Setting W 𝒢) (h𝒢 : 𝒢.Finite) (Ch : Choice W 𝒢 P)
-    (r : PRun (sysOf W 𝒢 P Ch.rules)) (hr : r.CorrectWith ∅)
+    (r : PRun (sysOf W 𝒢 P Ch.rules)) (hr : r.Correct)
     (hw : Ev fun n => ∀ x v, r.label n ≠ some (.will x v))
     (hc : Ev fun n => ∀ x e g, r.label n ≠ some (.loc x (.commit e g))) : ∃ n, r.label n = none :=
   rest (contracts_wf hS Ch) (contracts_acts hS Ch) (contracts_finitary hS h𝒢 Ch) hr hw hc

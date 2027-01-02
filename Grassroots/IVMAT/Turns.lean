@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): the round of an act from a
 quiet state, for the proof of Proposition (Completeness).
-Source: EShapiro2/IVMAT, commit 32623e3, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 59d396a, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Starts
 
@@ -263,7 +263,8 @@ theorem Fair.right {κ : Cls Ag Vol A} (E : Exec S s L t) (h : Fair S κ t L') :
 
 theorem enabled_ask {x : Ag} (h : EnabledApart S ∅ (.ask x g) s) :
     ∃ t, PStep S s (.loc x (.ask g)) t := by
-  obtain ⟨l, t, ⟨h1, -⟩, h2, -⟩ := h
+  obtain ⟨l, t, h1, h2, -⟩ := h
+  unfold InCls at h1
   cases l with
   | loc y l =>
     cases l <;> simp [PLabel.cls, Rule.cls] at h1

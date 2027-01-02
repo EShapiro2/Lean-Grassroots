@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): item 5
 of Lemma (Invariants), and item (a) of the proof of Lemma (Termination).
-Source: EShapiro2/IVMAT, commit 32623e3, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 59d396a, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Runs
 
@@ -323,8 +323,7 @@ theorem PRun.send_ne (wf : S.WF) (r : PRun S) (n : ℕ) : ∀ x μ, .send μ x �
     · exact absurd h (by simp)
     · cases hf <;> simp [toGuards, cancelHead, sendTo] at hN <;> grind
 
-/-- "(a) Each message that an agent that is not in `S` has to send to an agent that is not in `S`
-arrives." -/
+/-- "(a) Each message that an agent has to send arrives", of two agents that did not stop. -/
 theorem PRun.NearCorrect.arrives (wf : S.WF) (M : Names S) {r : PRun S} {T : Set Ag}
     (hr : r.NearCorrect T) {n : ℕ} {x y : Ag} {μ : Msg Ag A} (h : .send μ y ∈ r.at n x)
     (hx : x ∉ T) (hy : y ∉ T) : ∃ m ≥ n, .recd μ ∈ r.at m y := by
@@ -335,19 +334,18 @@ theorem PRun.NearCorrect.arrives (wf : S.WF) (M : Names S) {r : PRun S} {T : Set
       rcases r.lost hP hn with ⟨μ', y', hl, he⟩ | ⟨l, D, N, -, hf, hD⟩
       · simp only [PAtom.send.injEq] at he
         obtain ⟨rfl, rfl⟩ := he
-        exact hno _ hl ⟨rfl, fun g h => h⟩
+        exact hno _ hl rfl
       · exact send_not_removed hf _ _ hD)
     (by
       intro m hm hP
       have hne : x ≠ y := by rintro rfl; exact r.send_ne wf m _ _ hP
       have J := r.joined wf M m _ _ hP
-      refine ⟨.communicate x μ y, _, ⟨rfl, fun g h => h⟩, PStep.communicate (c := (r.state m).conf)
+      refine ⟨.communicate x μ y, _, rfl, PStep.communicate (c := (r.state m).conf)
         (w := (r.state m).wills) hne J.1 (J.2 y (.inl rfl)) hP, ?_⟩
       · rintro z (rfl | rfl)
         · exact hx
         · exact hy)
   refine ⟨m + 1, by omega, ?_⟩
-  replace hc := hc.1
   cases l <;> simp [PLabel.cls] at hc
   case communicate =>
     obtain ⟨rfl, rfl, rfl⟩ := hc

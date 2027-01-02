@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4, Rest: "The agents must not send messages
 for ever while no act is taken."
-Source: EShapiro2/IVMAT, commit 32623e3, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 59d396a, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Ranks
 
@@ -679,10 +679,10 @@ theorem ends_of_three [Finite Ag] (L : Given S r) (h : Ev (Past r 3)) : ∃ n, r
 /-- Proposition (Rest).  "A correct run of `M(𝒢)` over `P` with finitely many transitions by Will and by Decide with the
 commit is finite."
 Difference: reading.  Decision 219. -/
-theorem rest [Finite Ag] (wf : S.WF) (ha : Acts S) (hS : S.Finitary) (hr : r.CorrectWith ∅)
+theorem rest [Finite Ag] (wf : S.WF) (ha : Acts S) (hS : S.Finitary) (hr : r.Correct)
     (hw : Ev fun n => ∀ x v, r.label n ≠ some (.will x v))
     (hc : Ev fun n => ∀ x e g, r.label n ≠ some (.loc x (.commit e g))) : ∃ n, r.label n = none :=
-  let L : Given S r := ⟨wf, hr.given⟩
+  let L : Given S r := ⟨wf, fun g => ⟨0, fun n _ l hl => hr.none n l hl g⟩⟩
   ends_of_three L (past_three L ha hS (past_two L (past_zero hw hc)))
 
 /-- A run in which no agent wills or asks from some state on is finite: each commit ends a request. -/

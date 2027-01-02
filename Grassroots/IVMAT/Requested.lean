@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): the last step of the proof of
-Proposition (Liveness in a Run with Stopped Agents), its two cases in which an agent has a request of the act.
-Source: EShapiro2/IVMAT, commit 32623e3, sections/cvgi-correct.tex.
+Proposition (Liveness with Stopped Agents), its two cases in which an agent has a request of the act.
+Source: EShapiro2/IVMAT, commit 59d396a, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Undone
 
@@ -44,7 +44,7 @@ taken." -/
 theorem Undone.request [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectOn T g) (U : Undone r T g N) {n : ℕ} (hn : N ≤ n)
     {p : Ag} {k a : ℕ} (h : .asked k a g ∈ r.at n p) (hs : ∀ m ≥ n, ∀ y, .sent ⟨p, k, a⟩ y ∉ r.at m p)
     (he : ∀ m ≥ n, ∃ D N', Fires S p (r.at m p) (.attempt k g) D N') : False := by
-  obtain ⟨m, hm, -, l, hl, hc, -⟩ := hr.leads (.request p k g) (fun _ => True) (n := n) trivial
+  obtain ⟨m, hm, -, l, hl, hc⟩ := hr.leads (.request p k g) (fun _ => True) (n := n) trivial
     (fun _ _ _ _ => trivial) (by
       intro m hm _
       obtain ⟨D, N', hf⟩ := he m hm
@@ -53,7 +53,7 @@ theorem Undone.request [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectOn T g) 
     (by rintro g' h1; simp [Cls.act] at h1; subst h1; exact U.free)
   exact U.no_request L (le_trans hn hm) (U.asked_stays L hn hm h) (hs m hm) hl hc
 
-/-- "Some agent has a request of `g` in `r₃`", and it has no attempt. -/
+/-- "In a state of `r₁` an agent `p` has a request of `g`, and in no state of `r₁` a request of `g` has an attempt." -/
 theorem Undone.no_first [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectOn T g) (U : Undone r T g N) {n : ℕ}
     (hn : N ≤ n) {p : Ag} {k : ℕ} : .asked k 0 g ∉ r.at n p := by
   intro h
@@ -92,7 +92,7 @@ theorem Undone.no_first [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectOn T g)
     obtain ⟨m₁, hm₁, h3⟩ : ∃ m₁ ≥ m, .recd (.ready ⟨p, k, 0⟩ y) ∈ r.at m₁ y := by
       by_contra hno
       push Not at hno
-      obtain ⟨m₁, hm₁, -, l, hl, hc, -⟩ := hr.leads (.consent y ⟨p, k, 0⟩ g) (fun _ => True) (n := m) trivial
+      obtain ⟨m₁, hm₁, -, l, hl, hc⟩ := hr.leads (.consent y ⟨p, k, 0⟩ g) (fun _ => True) (n := m) trivial
         (fun _ _ _ _ => trivial) (by
           intro m₁ hm₁ _
           exact r.enabled_loc hyT ((r.jn L m₁) _ _ (h2 m₁ hm₁)).1
@@ -124,7 +124,7 @@ theorem Undone.no_first [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectOn T g)
   exact ⟨_, _, .attempt (hA m (by omega)) (U.ready m (by omega) p hv)
     (fun z hz hzp => h0 m (by omega) z ⟨hz, hzp⟩) hy⟩
 
-/-- "Some request of `g` in `r₃`, by an agent `p`, has an attempt." -/
+/-- "In a state of `r₁` a request of `g`, by an agent `p`, has an attempt." -/
 theorem Undone.no_later [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectOn T g) (U : Undone r T g N) {n : ℕ}
     (hn : N ≤ n) {p : Ag} {k a : ℕ} (ha : a ≠ 0) : .asked k a g ∉ r.at n p := by
   intro h
@@ -164,13 +164,13 @@ theorem Undone.no_later [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectOn T g)
         rcases (W2 n' le_rfl).2 with h2 | h2
         · exact L.correct.arrives L.wf M h2 hpT hzT
         · exact ⟨n', le_rfl, h2⟩
-      obtain ⟨m', hm', h3, l, hl, hc, -⟩ := hr.leads (.close z ⟨p, k, a⟩)
+      obtain ⟨m', hm', h3, l, hl, hc⟩ := hr.leads (.close z ⟨p, k, a⟩)
         (fun m => .recd (.retry ⟨p, k, a⟩) ∈ r.at m z) h2 (by
           intro m' hm' h3 hx
           by_contra h'
           obtain ⟨l, D, N', hl, hf, hD, he⟩ := r.lost_loc h3 h' (by simp)
           cases hf <;> simp [clears] at hD
-          case closeRetry => subst hD; exact hx _ hl ⟨rfl, fun _ h => h⟩
+          case closeRetry => subst hD; exact hx _ hl rfl
           case clearVote h4 _ _ => subst hD; simp at h4)
         (by
           intro m' hm' h3
@@ -188,13 +188,13 @@ theorem Undone.no_later [Finite Ag] (L : Live S M Δ r T) (hr : r.CorrectOn T g)
             ((r.msgs L m').voted_ok _ _ _ (W2 m' (by omega)).1).1
           subst h5
           exact hna (m' + 1) (by omega) (by rw [PRun.at, he, mem_upd]; simp)
-    obtain ⟨m', hm', h3, l, hl, hc, -⟩ := hr.leads (.consent z ⟨p, k, a⟩ g)
+    obtain ⟨m', hm', h3, l, hl, hc⟩ := hr.leads (.consent z ⟨p, k, a⟩ g)
       (fun m => .again ⟨p, k, a⟩ g ∈ r.at m z) h2 (by
         intro m' hm' h3 hx
         by_contra h'
         obtain ⟨l, D, N', hl, hf, hD, he⟩ := r.lost_loc h3 h' (by simp)
         cases hf <;> simp [clears] at hD
-        case consentAgain => obtain ⟨rfl, rfl⟩ := hD; exact hx _ hl ⟨rfl, fun _ h => h⟩
+        case consentAgain => obtain ⟨rfl, rfl⟩ := hD; exact hx _ hl rfl
         case closeCancel h4 _ _ =>
           obtain ⟨rfl, rfl⟩ := hD
           exact ((r.reqs L.wf m').cancel_ok _ _ _ _ (.inl h4)).1 _ _ (hA m' (by omega)))

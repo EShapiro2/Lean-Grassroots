@@ -215,9 +215,9 @@ instance : Countable Act := by
 /-- Theorem (Sufficient Voters), item 1, of the example. -/
 theorem example_implemented :
     (∀ r : PRun sys, sys.IsRun (induced r) (inducedLab r)) ∧
-    (∀ r : PRun sys, r.CorrectWith ∅ → sys.CorrectFor (induced r) (inducedLab r) Set.univ) ∧
+    (∀ r : PRun sys, r.Correct → sys.CorrectFor (induced r) (inducedLab r) Set.univ) ∧
     ∀ ρ lab, sys.IsRun ρ lab → sys.CorrectFor ρ lab Set.univ →
-      ∃ r : PRun sys, r.CorrectWith ∅ ∧ SameActs ρ lab (induced r) (inducedLab r) :=
+      ∃ r : PRun sys, r.Correct ∧ SameActs ρ lab (induced r) (inducedLab r) :=
   sufficient_voters wf heads deliveries ⟨acts, ⟨lits⟩, suffice⟩ firsts names
 
 end Grassroots.IVMAT.Example

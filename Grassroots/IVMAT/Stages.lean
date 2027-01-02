@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): a run
 of `M(𝒢)` from stages, each a finite sequence of transitions.
-Source: EShapiro2/IVMAT, commit 32623e3, sections/cvgi-correct.tex, the proof of Proposition
+Source: EShapiro2/IVMAT, commit 59d396a, sections/cvgi-correct.tex, the proof of Proposition
 (Completeness).
 -/
 import Grassroots.IVMAT.Rest
@@ -309,13 +309,12 @@ noncomputable def stageRun (h0 : U 0 = .initial) (hU : ∀ j, Exec S (U j) (segs
 transition of the class in these stages. -/
 theorem stageRun_correct (h0 : U 0 = .initial) (hU : ∀ j, Exec S (U j) (segs j) (U (j + 1)))
     (h : ∀ κ J, (∀ j ≥ J, EnabledApart S ∅ κ (U j) ∧ ∀ x ∈ segs j, EnabledApart S ∅ κ x.2) →
-      ∃ j ≥ J, ∃ x ∈ segs j, x.1.cls S = some κ) : (stageRun h0 hU).CorrectWith ∅ where
-  stops := ⟨0, fun _ _ _ _ _ _ => id⟩
-  given g := ⟨0, fun n _ l hl => machs_keeps h0 hU _ hl g⟩
-  ends _ _ _ h := by obtain ⟨_, _, h⟩ := h; exact h.elim
+      ∃ j ≥ J, ∃ x ∈ segs j, x.1.cls S = some κ) : (stageRun h0 hU).Correct where
+  none n l hl g := machs_keeps h0 hU _ hl g
   fair := by
-    rintro κ N h1 h2
-    exfalso
+    intro κ N h1
+    by_contra h2
+    push Not at h2
     set f := fun n => (machs segs n).lab with hf
     have hs := fun n (h : f n = none) => (machs_step h0 hU n).2 h
     -- from the step of `N` on
@@ -364,7 +363,7 @@ theorem stageRun_correct (h0 : U 0 = .initial) (hU : ∀ j, Exec S (U j) (segs j
           have := Nat.find_min hnone h6
           push Not at this; exact this h5] at this
     have h2 : ∀ n ≥ N, ∀ l, (stageRun h0 hU).label n = some l → l.cls S ≠ some κ := fun n hn l hl hc =>
-      h2 n hn l hl ⟨hc, machs_keeps h0 hU _ hl⟩
+      h2 n hn l hl hc
     have h2' : ∀ n ≥ pos f N, ∀ l, f n = some l → l.cls S ≠ some κ := by
       intro n hn l hl
       obtain ⟨k, hk⟩ := pos_hits f (n := n) (by rw [hl]; simp)

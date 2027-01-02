@@ -136,7 +136,7 @@ Source: `EShapiro2/Grassroots-atomic-transactions`, commit `9a2957b` (2026-11-28
 
 ## Implementing Volition-Guarded Multiagent Atomic Transactions (IVMAT)
 
-Source: `EShapiro2/IVMAT`, commit `32623e3` of its branch `revision` (2027-01-02), which the Lean files name.  Its protocol is new: requests, and the votes one after another (decisions 235, 236, 238, 239).  The Lean files are of its Sections 2 to 9 and its Appendix of proofs.  Udi has not yet approved the paper.  Lean: `Grassroots/IVMAT/`.
+Source: `EShapiro2/IVMAT`, commit `59d396a` of its branch `revision-async` (2027-01-02), which the Lean files name.  Its protocol is requests, and the votes one after another (decisions 235, 236, 238, 239).  No agent stops and no agent gives up an act in its Sections 3 to 9, and its Section 10 has both (decisions 241 to 243).  The Lean files are of its Sections 2 to 10 and its Appendix of proofs.  Udi has not yet approved the paper.  Lean: `Grassroots/IVMAT/`.
 
 | Statement of the paper | Lean | State |
 |---|---|---|
@@ -149,15 +149,13 @@ Source: `EShapiro2/IVMAT`, commit `32623e3` of its branch `revision` (2027-01-02
 | Definition (The Function sigma) | `Safety.lean`: `sigma` | defined |
 | Lemma (Invariants), item 3 | `Safety.lean`: `sigma_local`, `sigma_puts`; `Exchange.lean`: `Sys.WF.puts_perm` | proved, with no assumption that the voters suffice (decision 222) |
 | Lemma (Invariants), item 4 | `Ready.lean`: `agreed_ready`; `Safety.lean`: `agreed_ready_sigma` | proved, with no assumption that the voters suffice (decision 222) |
-| Proposition (Safety) | `safety`, `induced_isRun` | proved, of each transition and of the sequence `sigma(r)` |
-| Definitions (Equivalent Acts), (Runs of the Protocol), (Stops), (Correct with Stopped Agents) | `Runs.lean`: `Cls`, `PRun`, `InCls`, `GivesUp`, `PRun.CorrectWith` | defined (decision 236) |
+| Proposition (Safety), also of `M⁺(𝒢)` of Section 10 | `safety`, `induced_isRun` | proved, of each transition and of the sequence `sigma(r)` (decision 241) |
+| Definitions (Equivalent Acts), (Runs of the Protocol) | `Runs.lean`: `Cls`, `PRun`, `InCls`, `PRun.Correct` | defined (decisions 236, 241) |
 | Lemma (Invariants), item 5 | `Arrive.lean`: `PRun.joined` | proved |
 | Lemma (Termination), (a), (b) and (c) of its proof | `PRun.NearCorrect.arrives`; `Decided.lean`: `decided_gone`; `Waiting.lean`; `Delivery.lean`: `not_in_line` | proved |
-| Lemma (Termination) | `Delivery.lean`: `PRun.Ends`, `termination` | proved |
-| Definition (Holds, Free) | `Holds`, `FreeIn` | defined |
-| Lemma (Delivery) | `delivery` | proved |
-| Proposition (Liveness in a Run with Stopped Agents) | `liveness_in_run`; the exchanges: `Exchange.lean`: `Sys.Skips`, `Sys.Along.take`; `Conditions.lean`: `atom_comes`, `cond_comes`; `Undone.lean`, `Requested.lean`, `Liveness.lean` | proved, with the assumption of Section 3, and with no step (f) |
-| Corollary (Liveness) | `liveness` | proved |
+| Lemma (Termination) | `Delivery.lean`: `PRun.Ends`, `termination_correct` | proved |
+| Lemma (Delivery) | `delivery_correct` | proved |
+| Proposition (Liveness) | `liveness`; the exchanges: `Exchange.lean`: `Sys.Skips`, `Sys.Along.take`; `Conditions.lean`: `atom_comes`, `cond_comes`; `Undone.lean`, `Requested.lean`, `Liveness.lean` | proved, with the assumption of Section 3 |
 | Proposition (Rest) | `Rest.lean`: `rest`; `FinitelyMany.lean`: `rest_contracts` | proved (decision 219) |
 | Proposition (Completeness) | `Complete.lean`: `completeness`; the rounds: `Turns.lean`: `guarded_round`, `free_round` | proved, by rounds from quiet states |
 | Theorem (Sufficient Voters), item 1 | `sufficient_voters` | proved |
@@ -181,19 +179,24 @@ Source: `EShapiro2/IVMAT`, commit `32623e3` of its branch `revision` (2027-01-02
 | The paragraph "The check on the implications" | `OnImplications.lean`: `SDirect`, `SCheck`, `implications_suffice` | proved, for every `P` (decisions 171, 172, 240) |
 | Proposition (Eventual Consistency) | `Eventual.lean`: `eventual_consistency_taken`, `eventual_consistency_state` | proved |
 | "An agent has a message to send to an agent at most once", in the proof of Lemma (Termination) | `Once.lean`: `PRun.once`, `PReach.send_new` | proved |
-| Section 8, the agent goal and its dispatch | `Compiled.lean`: `AGoal`, `Dispatch`, `PutsUp`, `CStep` | defined, over the acts of the protocol (decisions 163, 238) |
+| Section 8, the agent goal and its dispatch | `Compiled.lean`: `AGoal`, `Dispatch`, `PutsUp`, `CStep` | defined, over the acts of the protocol (decisions 163, 238, 243) |
 | Definitions (The Function tau: Local States), (Wills) | `tauConf`, `tauWills`, `tau` | defined |
-| Theorem (Compilation), item 1 | `Induces.lean`: `CStep.moves`; `InducedRun.lean`: `CRun.induces`, `CRun.induces_once` | proved |
+| Theorem (Compilation), item 1, also of the program of `M⁺(𝒢)` of Section 10 | `Induces.lean`: `CStep.moves`; `InducedRun.lean`: `CRun.induces`, `CRun.induces_once` | proved |
 | Corollary (Cascade), its first sentence | `InducedRun.lean`: `cascade_isRun` | proved |
 | The correct runs of the compiled program | `CorrectRun.lean`: `CRun.Correct` | defined (decision 166) |
-| "The machines find each act in `r`" | `CRun.FindsEach`; that the agent goal then puts up each act of a class that is enabled in a suffix: `CRun.FindsEach.puts_up` | defined; proved (decision 239) |
+| "The machines find each act in `r`" | `CRun.FindsEach`; that the agent goal then puts up each act of a class that is enabled in a suffix: `CRun.FindsEach.puts_up` | defined; proved (decisions 239, 243) |
 | Lemma (Ready), items 1 and 2 | `Induces.lean`: `ready_at`; `CorrectRun.lean`: `ready_of` | proved |
-| Theorem (Compilation), item 2 | `CorrectRun.lean`: `compilation_of`; "Each act is given up finitely many times in `r`": `PRun.attempt_between`, `Ctx.given` | proved |
+| Theorem (Compilation), item 2 | `CorrectRun.lean`: `compilation_of` | proved, of the program of `M(𝒢)` (decision 243) |
 | Theorem (Compilation) and Corollary (Cascade), of the contracts of the Calculus | `Cascade.lean`: `compilation_contracts`, `cascade_contracts` | proved |
 | The order in which the dispatch takes the own acts (Section 8) | `OwnActs.lean`: `Order`, `Order.Rules` | defined (decision 168) |
 | Lemma (Inputs) | | not in Lean: it holds of the model by definition |
 | Lemma (Own Acts) | `Order.Correct.reads_msg`, `Order.Correct.reads_ans`, `Order.Correct.own_acts` | proved (decision 168) |
 | "At each step the agent goal puts up finitely many own acts", in the proof of Lemma (Own Acts) | `PutUp.lean`: `CRun.up_finite`, `Order.Rules.correct` | proved, by W7 of the Calculus (decision 169) |
+| Section 10, the rule of `M⁺(𝒢)`, and Definition (Stops) | `Protocol.lean`: `Fires.giveUp`; `Runs.lean`: `GivesUp`, `PLabel.agents`, `EnabledApart` | defined (decision 241) |
+| Definitions (Holds), (Free), (Correct with Stopped Agents) | `Delivery.lean`: `Holds`, `FreeIn`, `PRun.CorrectWith` | defined (decision 242) |
+| Lemmas (Termination) and (Delivery), with stopped agents, in the proof of the next proposition | `termination`, `delivery` | proved |
+| Proposition (Liveness with Stopped Agents) | `liveness_in_run` | proved, with the assumption of Section 3 |
+| "If `S` is empty", a correct run of `M(𝒢)` is a run of `M⁺(𝒢)` that is correct with `S` stopped | `PRun.Correct.with` | proved |
 
 ## Child-Safe Social Networking (CSSN)
 

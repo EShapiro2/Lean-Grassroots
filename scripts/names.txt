@@ -27,8 +27,8 @@ IVMAT | lem:invariants | 3 | sigma_local, sigma_puts |
 IVMAT | lem:invariants | 4 | agreed_ready, agreed_ready_sigma |
 IVMAT | lem:invariants | 5 | PRun.joined |
 IVMAT | prop:safety | | induced_isRun |
-IVMAT | lem:termination | | termination |
-IVMAT | lem:delivery | | delivery |
+IVMAT | lem:termination | | termination_correct |
+IVMAT | lem:delivery | | delivery_correct |
 IVMAT | prop:stopsrun | | liveness_in_run |
 IVMAT | prop:liveness | | liveness |
 IVMAT | prop:rest | | rest_contracts |

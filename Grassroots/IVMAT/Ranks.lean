@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4, Rest: "The agents must not send messages
 for ever while no act is taken."
-Source: EShapiro2/IVMAT, commit 32623e3, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 59d396a, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Liveness
 import Mathlib.Data.Set.Card
@@ -121,7 +121,8 @@ theorem pairs_finite [Finite Ag] (wf : S.WF) (r : PRun S) (n : ℕ) :
   rintro ⟨x, b⟩ h
   exact Set.mem_iUnion.2 ⟨x, b, h, rfl⟩
 
-/-- What the proof uses of a correct run: "each act is given up in it finitely many times". -/
+/-- What the proof uses of a correct run: that each act is given up in it finitely many times.  In a correct run of `M(𝒢)`
+no act is given up. -/
 structure Given (S : Sys Ag Atom Vol A) (r : PRun S) : Prop where
   wf : S.WF
   given : ∀ g, ∃ N, ∀ n ≥ N, ∀ l, r.label n = some l → ¬ GivesUp g l

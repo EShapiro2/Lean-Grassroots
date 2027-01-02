@@ -1,7 +1,7 @@
 /-
 Implementing Volition-Guarded Multiagent Atomic Transactions, Section 4 (Sufficient Voters): item (b) of the proof of
 Lemma (Termination).
-Source: EShapiro2/IVMAT, commit 32623e3, sections/cvgi-correct.tex.
+Source: EShapiro2/IVMAT, commit 59d396a, sections/cvgi-correct.tex.
 -/
 import Grassroots.IVMAT.Arrive
 import Grassroots.IVMAT.Ready
@@ -11,35 +11,6 @@ set_option linter.unusedVariables false
 set_option linter.unusedSimpArgs false
 
 namespace Grassroots.IVMAT
-
-/-! ## In every state of a suffix -/
-
-/-- `P` holds in every state of a suffix. -/
-def Ev (P : ℕ → Prop) : Prop := ∃ N, ∀ n ≥ N, P n
-
-theorem Ev.and {P Q : ℕ → Prop} (h : Ev P) (h' : Ev Q) : Ev fun n => P n ∧ Q n := by
-  obtain ⟨N, h⟩ := h
-  obtain ⟨N', h'⟩ := h'
-  exact ⟨max N N', fun n hn => ⟨h n (le_trans (le_max_left _ _) hn),
-    h' n (le_trans (le_max_right _ _) hn)⟩⟩
-
-theorem Ev.mono {P Q : ℕ → Prop} (h : Ev P) (hq : ∀ n, P n → Q n) : Ev Q := by
-  obtain ⟨N, h⟩ := h
-  exact ⟨N, fun n hn => hq n (h n hn)⟩
-
-theorem Ev.from {P : ℕ → Prop} (h : Ev P) (m : ℕ) : ∃ N ≥ m, ∀ n ≥ N, P n := by
-  obtain ⟨N, h⟩ := h
-  exact ⟨max N m, le_max_right _ _, fun n hn => h n (le_trans (le_max_left _ _) hn)⟩
-
-theorem Ev.all {ι : Type} {s : Set ι} (hs : s.Finite) {P : ι → ℕ → Prop}
-    (h : ∀ i ∈ s, Ev (P i)) : Ev fun n => ∀ i ∈ s, P i n := by
-  induction s, hs using Set.Finite.induction_on with
-  | empty => exact ⟨0, by simp⟩
-  | @insert a s _ _ ih =>
-    refine ((h a (by simp)).and (ih fun i hi => h i (by simp [hi]))).mono ?_
-    rintro n ⟨h1, h2⟩ i (rfl | hi)
-    · exact h1
-    · exact h2 i hi
 
 variable {Ag Atom Vol A : Type} {S : Sys Ag Atom Vol A} [LinearOrder Ag] {M : Names S}
   {Δ : Ag → Set Atom} {r : PRun S} {T : Set Ag}
@@ -136,17 +107,17 @@ theorem PRun.head (L : Live S M Δ r T) {n : ℕ} {x : Ag} {e : Att Ag} {g : A} 
 theorem commit_closed (L : Live S M Δ r T) {n : ℕ} {y : Ag} {e : Att Ag} {g : A}
     (hy : y ∉ T) (h : .recd (.commit e g) ∈ r.at n y) :
     ∃ m ≥ n, r.label m = some (.loc y (.closeCommit e g)) ∧ .recd (.commit e g) ∈ r.at m y := by
-  obtain ⟨m, hm, hP, l, hl, hc, -⟩ := L.correct.leads (.close y e)
+  obtain ⟨m, hm, hP, l, hl, hc⟩ := L.correct.leads (.close y e)
     (fun m => .recd (.commit e g) ∈ r.at m y) h
     (by
       intro m hm hP hno
       by_contra hn
       rcases r.lost hP hn with ⟨μ', y', hl, he⟩ | ⟨l, D, N, hl, hf, hD⟩
       · exact absurd he (by simp)
-      · refine hno _ hl ⟨?_, ?_⟩
-        · cases hf <;> simp [clears] at hD <;> simp [PLabel.cls, Rule.cls, *]
-          case clearVote _ h1 _ _ => subst hD; simp at h1
-        · cases hf <;> simp [clears] at hD <;> intro g h <;> first | exact h | skip)
+      · refine hno _ hl ?_
+        unfold InCls
+        cases hf <;> simp [clears] at hD <;> simp [PLabel.cls, Rule.cls, *]
+        case clearVote _ h1 _ _ => subst hD; simp at h1)
     (by
       intro m hm hP
       have I := r.inv L m
@@ -204,7 +175,7 @@ theorem gone_of_close (L : Live S M Δ r T) {n : ℕ} {y : Ag} {e : Att Ag} {l :
     have := hs y g'
     rcases hc with rfl | rfl <;> cases hf <;> simp at h <;> grind
 
-/-- "(b) If `e'` ends, it leaves the line of each agent that is not in `S`." -/
+/-- "(b) If `e'` ends, it leaves the line of each agent", of the agents that did not stop. -/
 theorem decided_gone (L : Live S M Δ r T) {n : ℕ} {y : Ag} {e : Att Ag} {g : A}
     (hat : (e, g) ∈ (r.hist n).atts) (hd : r.Dec n e)
     (hv : y ∈ S.voters g) (hp : e.by_ ∉ T) (hy : y ∉ T) : ∃ m ≥ n, Gone r m y e := by
@@ -295,7 +266,7 @@ theorem decided_gone (L : Live S M Δ r T) {n : ℕ} {y : Ag} {e : Att Ag} {g : 
     have closed : ∀ m ≥ n₂, r.label m = some (.loc y (.closeAbort e)) → False := fun m hm hl =>
       hno (m + 1) (by omega) (gone_of_close L hl (.inr rfl) (.inr (habt m (by omega))) (hat' m (by omega)) hv
         (gone_ns m (by omega)) fun h => by cases h)
-    obtain ⟨m, hm, hP, l, hl, hc, -⟩ := L.correct.leads (.close y e)
+    obtain ⟨m, hm, hP, l, hl, hc⟩ := L.correct.leads (.close y e)
       (fun m => .recd (.abort e) ∈ r.at m y) h
       (by
         intro m hm hP hnc

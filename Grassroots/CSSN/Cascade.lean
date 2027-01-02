@@ -24,7 +24,7 @@ theorem children_cascade [Finite P] [LinearOrder P] (hS : Setting W children.set
     ∃ R : PRun (sysOf W children.set P Ch.rules),
       (∀ k s, once (fun n => tau D (r.state n)) k = some s → R.state k = s) ∧
       (sysOf W children.set P Ch.rules).IsRun (induced R) (inducedLab R) ∧
-      (σ.Rules → r.FindsEach →
+      (¬ D.gives → σ.Rules → r.FindsEach →
         (sysOf W children.set P Ch.rules).CorrectFor (induced R) (inducedLab R) Set.univ) := by
   obtain ⟨h1, h2⟩ := the_check hS Ch.rules h Ch.parts
   exact cascade_contracts hS ((Set.finite_singleton _).insert _) Ch h1 h2 r σ hn
